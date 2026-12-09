@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Zekra Preview · Quiet Sandbox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Indie+Flower&family=Nunito:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="lab-preview.css">
+</head>
+<body>
+    <!-- Non-blocking Floating Pet Layer (TikTok-inspired gentle hover, never blocks clicks) -->
+    <div class="floating-pet-layer" aria-live="polite">
+        <div id="floating-pet" class="floating-pet" role="button" tabindex="0" aria-label="Your floating Zekra puppy companion">
+            <div id="floating-pet-bubble" class="pet-speech-bubble hidden">
+                <span id="floating-pet-speech">happy to see you</span>
+            </div>
+            <div class="pet-drift-wrap" id="pet-drift-wrap">
+                <div class="pet-orb" id="floating-pet-orb">
+                    <span class="pet-emoji" id="floating-pet-emoji">🐶</span>
+                    <span class="pet-touch-badge hidden" id="floating-pet-touch"></span>
+                    <span class="pet-sleep-badge hidden" id="floating-pet-sleep">💤</span>
+                </div>
+                <span class="pet-name-tag" id="floating-pet-tag">Mochi · Lv.1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Isolated Sandbox Control Strip (Does not affect core Zekra files) -->
+    <aside class="lab-toolbar" aria-label="Preview Controls">
+        <div class="lab-toolbar-inner">
+            <div class="lab-brand">
+                <span class="lab-dot"></span>
+                <span class="lab-badge-text">Zekra Lab · Local Preview</span>
+            </div>
+
+            <div class="lab-controls-group">
+                <div class="partner-switcher" role="group" aria-label="Switch active partner">
+                    <span class="switcher-label">Viewing as</span>
+                    <button type="button" id="switch-partner-a" class="partner-pill active" data-side="A">
+                        <span id="pill-emoji-a">🐶</span>
+                        <span id="pill-name-a">Maya</span>
+                    </button>
+                    <button type="button" id="switch-partner-b" class="partner-pill" data-side="B">
+                        <span id="pill-emoji-b">🐶</span>
+                        <span id="pill-name-b">Liam</span>
+                    </button>
+                    <button type="button" id="btn-edit-names" class="icon-chip" title="Rename partners">
+                        <i class="ri-pencil-line"></i>
+                    </button>
+                </div>
+
+                <div class="sim-actions">
+                    <button type="button" id="btn-sim-next-day" class="sim-btn" title="Simulate a fresh morning">
+                        <i class="ri-sun-line"></i>
+                        <span>Next Day</span>
+                    </button>
+                    <button type="button" id="btn-sim-quiet-day" class="sim-btn" title="Test gentle missed-day state">
+                        <i class="ri-moon-clear-line"></i>
+                        <span>Quiet Day</span>
+                    </button>
+                    <button type="button" id="btn-pet-dock" class="sim-btn" title="Toggle pet float or corner rest">
+                        <i class="ri-sparkling-line"></i>
+                        <span id="pet-dock-label">Floating</span>
+                    </button>
+                    <button type="button" id="btn-open-schema" class="sim-btn sim-btn-soft" title="View Firebase merge plan">
+                        <i class="ri-database-2-line"></i>
+                        <span>Merge Map</span>
+                    </button>
+                    <button type="button" id="btn-reset-lab" class="icon-chip" title="Reset demo data">
+                        <i class="ri-refresh-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Rename Partners Modal -->
+    <div id="names-modal" class="lab-modal hidden" role="dialog" aria-modal="true" aria-labelledby="names-modal-title">
+        <div class="lab-modal-card">
+            <div class="modal-head">
+                <h3 id="names-modal-title" class="f-ser">Partner Names</h3>
+                <button type="button" class="icon-chip close-modal-btn" data-close="names-modal"><i class="ri-close-line"></i></button>
+            </div>
+            <p class="modal-sub">Try the preview with your own names (stored locally only).</p>
+            <div class="modal-fields">
+                <label class="field-group">
+                    <span>Partner A</span>
+                    <input type="text" id="input-name-a" maxlength="16" placeholder="Maya">
+                </label>
+                <label class="field-group">
+                    <span>Partner B</span>
+                    <input type="text" id="input-name-b" maxlength="16" placeholder="Liam">
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-ghost close-modal-btn" data-close="names-modal">Cancel</button>
+                <button type="button" id="btn-save-names" class="btn-rose">Save Names</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Merge Map Modal -->
+    <div id="schema-modal" class="lab-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schema-modal-title">
+        <div class="lab-modal-card lab-modal-wide">
+            <div class="modal-head">
+                <h3 id="schema-modal-title" class="f-ser">Firebase Merge Blueprint</h3>
+                <button type="button" class="icon-chip close-modal-btn" data-close="schema-modal"><i class="ri-close-line"></i></button>
+            </div>
+            <p class="modal-sub">
+                This preview runs purely in <code>localStorage</code>. When ready to merge into <code>vault.html</code>, each piece maps cleanly to Zekra's existing <code>safeFbWrite(cardId, subPath, payload)</code>:
+            </p>
+            <div class="schema-grid">
+                <div class="schema-item">
+                    <strong>1. Floating Puppy Companion</strong>
+                    <code>users/{cardId}/companions/{A|B}</code>
+                    <p>Stores pet name, buddy emoji, little touch, collar color, mood, growth points, and pats.</p>
+                </div>
+                <div class="schema-item">
+                    <strong>2. Shared Corner State</strong>
+                    <code>users/{cardId}/space_state</code>
+                    <p>Derives plant growth stage and corner warmth from memories, plans, and daily check-ins.</p>
+                </div>
+                <div class="schema-item">
+                    <strong>3. Daily Renewing Rituals</strong>
+                    <code>users/{cardId}/daily_rituals/{YYYY-MM-DD}</code>
+                    <p>Stores today's photo frame, fresh note, canvas doodle, and daily voice postcard per partner.</p>
+                </div>
+                <div class="schema-item">
+                    <strong>4. Little Moments Log</strong>
+                    <code>users/{cardId}/moments_log/{pushId}</code>
+                    <p>Stores tone (warmth/tender), fromSide, toSide, message, acknowledgement, and soft reply.</p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-rose close-modal-btn" data-close="schema-modal">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN ZEKRA SANCTUARY COLUMN -->
+    <main class="sanctuary-shell">
+        <header class="vault-header">
+            <div class="vault-logo-row">
+                <div class="zekra-mark">
+                    <span class="mark-heart"><i class="ri-heart-3-fill"></i></span>
+                    <span class="mark-word">zekra</span>
+                    <span class="mark-tag">lab</span>
+                </div>
+                <div class="day-pill">
+                    <i class="ri-calendar-heart-line"></i>
+                    <span id="day-counter-label">Day 184 together</span>
+                </div>
+            </div>
+
+            <div class="couple-hero">
+                <h1 class="couple-title f-nun" id="hero-couple-names">Maya &amp; Liam</h1>
+                <p class="couple-sub f-cur">just us two</p>
+            </div>
+
+            <div class="rhythm-banner" id="rhythm-banner">
+                <span class="rhythm-dot" id="rhythm-dot"></span>
+                <span id="rhythm-text">Warm &amp; steady — 4 quiet days tended this week</span>
+            </div>
+        </header>
+
+        <!-- SECTION 1 & 2: OUR LITTLE SPACE + SIMPLE EMOJI PETS -->
+        <section class="s-card" id="sec-space" aria-labelledby="space-heading">
+            <div class="card-top-row">
+                <div>
+                    <span class="eyebrow">Shared Corner</span>
+                    <h2 id="space-heading" class="section-title f-ser">Our Little Space</h2>
+                </div>
+                <button type="button" id="btn-time-cycle" class="space-time-pill" title="Switch light mood">
+                    <span id="space-time-emoji">🌤️</span>
+                    <span id="time-label">Morning</span>
+                </button>
+            </div>
+
+            <!-- Clean, organic space board (no fake cartoon illustration) -->
+            <div class="space-board" id="space-board">
+                <!-- Row 1: Both Partners' Emoji Companions + Growth Stage -->
+                <div class="space-companions-strip">
+                    <div class="companion-mini-card" id="space-pet-a"></div>
+                    <div class="space-heart-bridge" aria-hidden="true">· 🤍 ·</div>
+                    <div class="companion-mini-card" id="space-pet-b"></div>
+                </div>
+
+                <!-- Pet Growth Bar -->
+                <div class="pet-growth-box">
+                    <div class="pet-growth-top">
+                        <span class="pet-stage-label" id="pet-stage-label">Stage 2 · Playful Pup 🐶</span>
+                        <span class="pet-points-label" id="pet-points-label">6 small moments</span>
+                    </div>
+                    <div class="warmth-meter-track">
+                        <div class="warmth-meter-fill" id="pet-growth-fill" style="width: 45%;"></div>
+                    </div>
+                    <p class="pet-stage-hint" id="pet-stage-hint">
+                        Grows gently with your daily rituals &amp; memories — never resets if you miss a day.
+                    </p>
+                </div>
+
+                <!-- Row 2: Live Artifacts Grid (Updates directly from rituals & plans) -->
+                <div class="space-artifacts-grid">
+                    <!-- Today's Frame -->
+                    <div class="artifact-tile" data-scroll="ritual-card-photo">
+                        <span class="artifact-label">Today's Frame</span>
+                        <div id="space-photo-slot" class="artifact-photo-slot">
+                            <span class="artifact-empty">No photo yet</span>
+                        </div>
+                    </div>
+
+                    <!-- Cork Note -->
+                    <div class="artifact-tile artifact-note-tile" data-scroll="ritual-card-note">
+                        <span class="artifact-label">Corkboard Note</span>
+                        <p id="space-note-slot" class="artifact-note-text">No note pinned yet today.</p>
+                    </div>
+
+                    <!-- Desk Doodle -->
+                    <div class="artifact-tile" data-scroll="ritual-card-doodle">
+                        <span class="artifact-label">Desk Pad</span>
+                        <div id="space-doodle-slot" class="artifact-doodle-slot">
+                            <span class="artifact-empty">Empty page</span>
+                        </div>
+                    </div>
+
+                    <!-- Window Plant + Voice + Plans -->
+                    <div class="artifact-tile artifact-life-tile">
+                        <span class="artifact-label">Window &amp; Shelf</span>
+                        <div class="life-stats">
+                            <div class="life-stat-line" id="space-plant-line">🌿 Sprouting · 6 memories</div>
+                            <div class="life-stat-line" id="space-plans-line">📖 4 plans waiting</div>
+                            <button type="button" id="space-voice-pill" class="space-voice-btn hidden">
+                                <i class="ri-volume-up-line"></i>
+                                <span id="space-voice-label">Play morning hello</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Row -->
+            <div class="room-action-row">
+                <button type="button" id="btn-toggle-studio" class="btn-soft-cream">
+                    <i class="ri-edit-2-line"></i>
+                    <span>Customize <span id="customize-who-label">Maya</span>'s Pup</span>
+                </button>
+                <button type="button" id="btn-pocket-hug" class="btn-rose-soft">
+                    <i class="ri-hand-heart-line"></i>
+                    <span>Pat &amp; Hug</span>
+                </button>
+            </div>
+
+            <!-- Simple Inline Pet Studio -->
+            <div id="companion-studio" class="companion-studio hidden">
+                <div class="studio-header">
+                    <div>
+                        <span class="eyebrow">Simple Touches</span>
+                        <h3 class="studio-title f-ser"><span id="studio-owner-name">Maya</span>'s Floating Buddy</h3>
+                    </div>
+                    <button type="button" id="btn-close-studio" class="icon-chip" title="Done">
+                        <i class="ri-check-line"></i>
+                    </button>
+                </div>
+
+                <div class="studio-preview-strip">
+                    <div class="pet-orb pet-orb-lg" id="studio-preview-orb">
+                        <span class="pet-emoji" id="studio-preview-emoji">🐶</span>
+                        <span class="pet-touch-badge hidden" id="studio-preview-touch"></span>
+                    </div>
+                    <div class="studio-preview-info">
+                        <input type="text" id="input-pet-name" class="pet-name-input" maxlength="14" placeholder="Name your pup (e.g. Mochi)">
+                        <span class="studio-sub" id="studio-companion-caption">Keeping you company gently</span>
+                    </div>
+                </div>
+
+                <div class="studio-controls" id="studio-controls">
+                    <div class="studio-row">
+                        <label>Companion</label>
+                        <div class="option-chips" data-prop="buddy"></div>
+                    </div>
+                    <div class="studio-row">
+                        <label>Little Touch</label>
+                        <div class="option-chips" data-prop="touch"></div>
+                    </div>
+                    <div class="studio-row">
+                        <label>Soft Ring</label>
+                        <div class="option-chips" data-prop="ring"></div>
+                    </div>
+                    <div class="studio-row">
+                        <label>Mood</label>
+                        <div class="option-chips" data-prop="mood"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: TODAY'S LITTLE RITUALS -->
+        <section class="s-card" id="sec-rituals" aria-labelledby="rituals-heading">
+            <div class="card-top-row">
+                <div>
+                    <span class="eyebrow" id="ritual-day-eyebrow">Today's Shared Rhythm</span>
+                    <h2 id="rituals-heading" class="section-title f-ser">Little Daily Rituals</h2>
+                </div>
+                <span class="soft-counter" id="ritual-progress-badge">1 of 4</span>
+            </div>
+
+            <p class="section-lead">
+                Light, unhurried check-ins that refresh every morning. Each one brightens your corner and helps your pup grow.
+            </p>
+
+            <div class="rituals-list">
+                <!-- Ritual 1: Snap Today's Frame -->
+                <article class="ritual-item" id="ritual-card-photo">
+                    <div class="ritual-head">
+                        <div class="ritual-icon-box tone-rose"><i class="ri-camera-3-line"></i></div>
+                        <div class="ritual-meta">
+                            <h3>Snap Today's Frame</h3>
+                            <p>Share one tiny glimpse from your day — coffee, sky, or a smile.</p>
+                        </div>
+                    </div>
+                    <div class="ritual-status-row" id="status-photo"></div>
+                    <div class="ritual-body">
+                        <div id="photo-preview-grid" class="photo-preview-grid"></div>
+                        <div class="ritual-actions-inline">
+                            <label class="btn-soft-cream upload-label">
+                                <i class="ri-image-add-line"></i>
+                                <span>Upload Photo</span>
+                                <input type="file" id="input-ritual-photo" accept="image/*" hidden>
+                            </label>
+                            <button type="button" id="btn-sample-photo" class="btn-outline-soft">
+                                <i class="ri-sparkling-2-line"></i>
+                                <span>Try Cozy Sample</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ritual 2: Leave a Fresh Note -->
+                <article class="ritual-item" id="ritual-card-note">
+                    <div class="ritual-head">
+                        <div class="ritual-icon-box tone-honey"><i class="ri-sticky-note-line"></i></div>
+                        <div class="ritual-meta">
+                            <h3>Leave a Fresh Note</h3>
+                            <p>Pin one warm sentence to your corner for the other to read.</p>
+                        </div>
+                    </div>
+                    <div class="ritual-status-row" id="status-note"></div>
+                    <div class="ritual-body">
+                        <div class="pinned-notes-box" id="pinned-notes-box"></div>
+                        <div class="inline-composer">
+                            <input type="text" id="input-daily-note" maxlength="140" placeholder="Leave a gentle note for today...">
+                            <button type="button" id="btn-save-daily-note" class="btn-rose-sm">Pin Note</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ritual 3: 60-Second Desk Doodle -->
+                <article class="ritual-item" id="ritual-card-doodle">
+                    <div class="ritual-head">
+                        <div class="ritual-icon-box tone-sage"><i class="ri-brush-line"></i></div>
+                        <div class="ritual-meta">
+                            <h3>60-Second Desk Doodle</h3>
+                            <p>Draw a quick heart, mug, or silly face to leave on the desk.</p>
+                        </div>
+                    </div>
+                    <div class="ritual-status-row" id="status-doodle"></div>
+                    <div class="ritual-body">
+                        <div id="doodle-saved-gallery" class="doodle-saved-gallery"></div>
+                        <div class="doodle-pad-shell">
+                            <canvas id="doodle-canvas" width="340" height="140"></canvas>
+                            <div class="doodle-tools">
+                                <div class="ink-dots" id="doodle-colors">
+                                    <button type="button" class="ink-dot active" data-color="#5C4A3D" style="background:#5C4A3D" aria-label="Cocoa ink"></button>
+                                    <button type="button" class="ink-dot" data-color="#D96B8A" style="background:#D96B8A" aria-label="Rose ink"></button>
+                                    <button type="button" class="ink-dot" data-color="#6F8E76" style="background:#6F8E76" aria-label="Sage ink"></button>
+                                    <button type="button" class="ink-dot" data-color="#D99B52" style="background:#D99B52" aria-label="Honey ink"></button>
+                                </div>
+                                <div class="doodle-btns">
+                                    <button type="button" id="btn-clear-doodle" class="btn-ghost-xs">Clear</button>
+                                    <button type="button" id="btn-save-doodle" class="btn-rose-sm">Save Doodle</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ritual 4: Morning Voice Postcard -->
+                <article class="ritual-item" id="ritual-card-voice">
+                    <div class="ritual-head">
+                        <div class="ritual-icon-box tone-plum"><i class="ri-mic-line"></i></div>
+                        <div class="ritual-meta">
+                            <h3>Morning Voice Postcard</h3>
+                            <p>A short daily voice hello that clears gently for each new morning.</p>
+                        </div>
+                    </div>
+                    <div class="ritual-status-row" id="status-voice"></div>
+                    <div class="ritual-body">
+                        <div id="voice-clips-list" class="voice-clips-list"></div>
+                        <div class="voice-recorder-bar">
+                            <button type="button" id="btn-record-voice" class="btn-soft-cream">
+                                <i class="ri-mic-fill"></i>
+                                <span>Record Voice Note</span>
+                            </button>
+                            <button type="button" id="btn-sample-voice" class="btn-outline-soft">
+                                <i class="ri-music-2-line"></i>
+                                <span>Sample Voice Hello</span>
+                            </button>
+                        </div>
+                        <div id="recording-live-indicator" class="recording-live hidden">
+                            <span class="rec-pulse"></span>
+                            <span id="recording-timer">Recording 0:00</span>
+                            <button type="button" id="btn-stop-voice" class="btn-rose-sm">Finish &amp; Save</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 4: LITTLE MOMENTS LOG -->
+        <section class="s-card" id="sec-moments" aria-labelledby="moments-heading">
+            <div class="card-top-row">
+                <div>
+                    <span class="eyebrow">Gentle Check-In</span>
+                    <h2 id="moments-heading" class="section-title f-ser">Little Moments Log</h2>
+                </div>
+                <span class="soft-counter" id="moments-count-badge">3 entries</span>
+            </div>
+
+            <p class="section-lead">
+                Share something that warmed your heart today, or say gently if something felt heavy.
+            </p>
+
+            <form id="moments-form" class="moments-composer">
+                <div class="composer-direction">
+                    <span class="direction-pill" id="composer-direction-label">From Maya → For Liam</span>
+                    <div class="tone-selector" role="group" aria-label="Moment tone">
+                        <button type="button" class="tone-btn active" data-tone="warmth">
+                            <i class="ri-sun-line"></i>
+                            <span>Warm Moment</span>
+                        </button>
+                        <button type="button" class="tone-btn" data-tone="tender">
+                            <i class="ri-cloud-line"></i>
+                            <span>Tender Spot</span>
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="input-moment-text" rows="3" maxlength="320" placeholder="Write something you loved about them today..."></textarea>
+
+                <div class="composer-footer">
+                    <span class="gentle-hint" id="moment-tone-hint">Shared with warmth and appreciation.</span>
+                    <button type="submit" class="btn-rose-sm">Share Gently</button>
+                </div>
+            </form>
+
+            <div class="moments-filters" role="tablist" aria-label="Filter moments">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="warmth">Warm Moments</button>
+                <button type="button" class="filter-chip" data-filter="tender">Tender Spots</button>
+                <button type="button" class="filter-chip" data-filter="for-me">For <span id="filter-forme-name">Maya</span></button>
+            </div>
+
+            <div id="moments-feed" class="moments-feed"></div>
+        </section>
+
+        <footer class="whispers-footer">
+            <span class="eyebrow">Recent Quiet Whispers</span>
+            <ul id="whispers-list" class="whispers-list"></ul>
+        </footer>
+    </main>
+
+    <div id="lab-toast" class="lab-toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="lab-preview.js"></script>
+</body>
+</html>

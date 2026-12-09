@@ -4177,6 +4177,23 @@
     <canvas id="anim-cvs"></canvas>
     <div id="bg-cvs-backdrop" class="fixed inset-0 z-[-2]"></div>
 
+    <!-- Floating Puppy Companion (Non-blocking TikTok-like drift, starts as 🐶) -->
+    <div id="zk-floating-pet-layer" class="zk-floating-pet-layer" aria-live="polite">
+        <div id="zk-floating-pet" class="zk-floating-pet" role="button" tabindex="0" aria-label="Your floating Zekra puppy companion">
+            <div id="zk-floating-pet-bubble" class="zk-pet-speech hidden">
+                <span id="zk-floating-pet-speech">happy to see you</span>
+            </div>
+            <div class="zk-pet-drift-wrap">
+                <div class="zk-pet-orb" id="zk-floating-pet-orb">
+                    <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🐶</span>
+                    <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
+                    <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
+                </div>
+                <span class="zk-pet-name-tag" id="zk-floating-pet-tag">Mochi · Lv.1</span>
+            </div>
+        </div>
+    </div>
+
     <!-- 1. Header Section: Small Top-Left Logo -->
     <div id="zekra-logo" class="fixed top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
@@ -4342,6 +4359,235 @@
                 </div>
             </section>
 
+            <!-- 5b. OUR LITTLE SPACE & FLOATING COMPANION STUDIO -->
+            <section class="s-box w-full mt-4 relative z-[15] zk-card" data-k="space" id="sec-little-space">
+                <div class="g-card p-6 w-full">
+                    <div class="zk-card-top">
+                        <div>
+                            <span class="zk-eyebrow">Shared Corner</span>
+                            <h2 class="zk-title">Our Little Space</h2>
+                        </div>
+                        <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch light mood">
+                            <span id="zk-space-time-emoji">🌤️</span>
+                            <span id="zk-time-label">Morning</span>
+                        </button>
+                    </div>
+
+                    <div class="zk-space-board" id="zk-space-board">
+                        <div class="zk-companions-strip">
+                            <div class="zk-companion-mini" id="zk-space-pet-a"></div>
+                            <div class="zk-bridge" aria-hidden="true">· 🤍 ·</div>
+                            <div class="zk-companion-mini" id="zk-space-pet-b"></div>
+                        </div>
+
+                        <div class="zk-growth-box">
+                            <div class="zk-growth-top">
+                                <span id="zk-pet-stage-label" class="text-[#3A2D28]">Stage 1 · Sleepy Pup 🐶</span>
+                                <span id="zk-pet-points-label" class="text-[#C45173]">0 shared moments</span>
+                            </div>
+                            <div class="zk-meter-track">
+                                <div class="zk-meter-fill" id="zk-pet-growth-fill" style="width: 25%;"></div>
+                            </div>
+                            <p class="zk-stage-hint" id="zk-pet-stage-hint">
+                                Grows gently with your rituals &amp; memories — never resets if you miss a day.
+                            </p>
+                        </div>
+
+                        <div class="zk-artifacts-grid">
+                            <div class="zk-artifact-tile" data-zk-scroll="zk-ritual-card-photo">
+                                <span class="zk-artifact-label">Today's Frame</span>
+                                <div id="zk-space-photo-slot" class="zk-artifact-slot">
+                                    <span class="zk-empty-txt">No photo yet</span>
+                                </div>
+                            </div>
+
+                            <div class="zk-artifact-tile zk-note-tile" data-zk-scroll="zk-ritual-card-note">
+                                <span class="zk-artifact-label">Corkboard Note</span>
+                                <p id="zk-space-note-slot" class="zk-note-preview">No note pinned yet today.</p>
+                            </div>
+
+                            <div class="zk-artifact-tile" data-zk-scroll="zk-ritual-card-doodle">
+                                <span class="zk-artifact-label">Desk Pad</span>
+                                <div id="zk-space-doodle-slot" class="zk-artifact-slot zk-artifact-doodle">
+                                    <span class="zk-empty-txt">Empty page</span>
+                                </div>
+                            </div>
+
+                            <div class="zk-artifact-tile">
+                                <span class="zk-artifact-label">Window &amp; Shelf</span>
+                                <div class="zk-life-lines">
+                                    <div id="zk-space-plant-line">🌱 Seedling · 0 memories</div>
+                                    <div id="zk-space-plans-line">📖 0 plans waiting</div>
+                                    <button type="button" id="zk-space-voice-pill" class="zk-space-voice-btn hidden">
+                                        <i class="ri-volume-up-line"></i>
+                                        <span id="zk-space-voice-label">Play hello</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="zk-action-row">
+                        <button type="button" id="zk-btn-toggle-studio" class="zk-btn-cream">
+                            <i class="ri-edit-2-line"></i>
+                            <span>Customize <span id="zk-customize-who">My</span> Pup</span>
+                        </button>
+                        <button type="button" id="zk-btn-pocket-hug" class="zk-btn-rose-soft">
+                            <i class="ri-hand-heart-line"></i>
+                            <span>Pat</span>
+                        </button>
+                        <button type="button" id="zk-btn-pet-dock" class="zk-btn-cream" title="Toggle floating or tucked in corner">
+                            <span id="zk-pet-dock-label">Tuck</span>
+                        </button>
+                    </div>
+
+                    <!-- Inline Simple Pet Studio -->
+                    <div id="zk-companion-studio" class="zk-studio hidden">
+                        <div class="zk-studio-head">
+                            <div>
+                                <span class="zk-eyebrow">Simple Touches</span>
+                                <h3 class="text-base font-bold text-[#3A2D28] f-ser"><span id="zk-studio-owner-name">My</span> Floating Buddy</h3>
+                            </div>
+                            <button type="button" id="zk-btn-close-studio" class="zk-pill-badge">Done</button>
+                        </div>
+
+                        <div class="zk-studio-preview">
+                            <div class="zk-pet-orb zk-pet-orb-lg" id="zk-studio-preview-orb">
+                                <span class="zk-pet-emoji" id="zk-studio-preview-emoji">🐶</span>
+                                <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
+                            </div>
+                            <div class="flex-1 min-w-0 flex flex-col gap-1">
+                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="14" placeholder="Name your pup (e.g. Mochi)">
+                                <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Keeping you company gently</span>
+                            </div>
+                        </div>
+
+                        <div id="zk-studio-controls">
+                            <div class="zk-studio-row">
+                                <label>Companion</label>
+                                <div class="zk-chips-wrap" data-prop="buddy"></div>
+                            </div>
+                            <div class="zk-studio-row">
+                                <label>Little Touch</label>
+                                <div class="zk-chips-wrap" data-prop="touch"></div>
+                            </div>
+                            <div class="zk-studio-row">
+                                <label>Soft Ring</label>
+                                <div class="zk-chips-wrap" data-prop="ring"></div>
+                            </div>
+                            <div class="zk-studio-row">
+                                <label>Mood</label>
+                                <div class="zk-chips-wrap" data-prop="mood"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5c. LITTLE DAILY RITUALS (Auto-renews daily) -->
+            <section class="s-box w-full mt-4 relative z-[15] zk-card" data-k="rituals" id="sec-daily-rituals">
+                <div class="g-card p-6 w-full">
+                    <div class="zk-card-top">
+                        <div>
+                            <span class="zk-eyebrow">Renews Every Morning</span>
+                            <h2 class="zk-title">Little Daily Rituals</h2>
+                        </div>
+                        <span class="zk-pill-badge" id="zk-ritual-progress-badge">0 of 4</span>
+                    </div>
+                    <p class="zk-lead">
+                        Light, unhurried check-ins between you two. Each one brightens your corner and helps your pup grow.
+                    </p>
+
+                    <div class="zk-rituals-list">
+                        <article class="zk-ritual-item" id="zk-ritual-card-photo">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-rose"><i class="ri-camera-3-line"></i></div>
+                                <div>
+                                    <h3>Snap Today's Frame</h3>
+                                    <p>Share one small glimpse from your day — coffee, sky, or a smile.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-photo"></div>
+                            <div id="zk-photo-preview-grid" class="zk-photo-grid"></div>
+                            <label class="zk-btn-cream cursor-pointer">
+                                <i class="ri-image-add-line"></i>
+                                <span>Upload Today's Photo</span>
+                                <input type="file" id="zk-input-ritual-photo" accept="image/*" hidden>
+                            </label>
+                        </article>
+
+                        <article class="zk-ritual-item" id="zk-ritual-card-note">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-honey"><i class="ri-sticky-note-line"></i></div>
+                                <div>
+                                    <h3>Leave a Fresh Note</h3>
+                                    <p>Pin one warm sentence to your corner for the other to read.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-note"></div>
+                            <div id="zk-pinned-notes-box" class="zk-notes-box"></div>
+                            <div class="zk-inline-row">
+                                <input type="text" id="zk-input-daily-note" maxlength="140" placeholder="Leave a gentle note for today...">
+                                <button type="button" id="zk-btn-save-daily-note" class="zk-btn-rose">Pin Note</button>
+                            </div>
+                        </article>
+
+                        <article class="zk-ritual-item" id="zk-ritual-card-doodle">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-sage"><i class="ri-brush-line"></i></div>
+                                <div>
+                                    <h3>60-Second Desk Doodle</h3>
+                                    <p>Draw a quick heart, mug, or silly face to leave on the desk.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-doodle"></div>
+                            <div id="zk-doodle-saved-gallery" class="zk-doodle-gallery"></div>
+                            <div class="zk-doodle-pad">
+                                <canvas id="zk-doodle-canvas" width="340" height="130"></canvas>
+                                <div class="zk-doodle-tools">
+                                    <div class="zk-ink-dots" id="zk-doodle-colors">
+                                        <button type="button" class="zk-ink-dot active" data-color="#5C4A3D" style="background:#5C4A3D" aria-label="Cocoa ink"></button>
+                                        <button type="button" class="zk-ink-dot" data-color="#D96B8A" style="background:#D96B8A" aria-label="Rose ink"></button>
+                                        <button type="button" class="zk-ink-dot" data-color="#6F8E76" style="background:#6F8E76" aria-label="Sage ink"></button>
+                                        <button type="button" class="zk-ink-dot" data-color="#D99B52" style="background:#D99B52" aria-label="Honey ink"></button>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <button type="button" id="zk-btn-clear-doodle" class="zk-btn-outline">Clear</button>
+                                        <button type="button" id="zk-btn-save-doodle" class="zk-btn-rose">Save Doodle</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="zk-ritual-item" id="zk-ritual-card-voice">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-plum"><i class="ri-mic-line"></i></div>
+                                <div>
+                                    <h3>Morning Voice Postcard</h3>
+                                    <p>A short daily voice hello that clears gently for each new morning.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-voice"></div>
+                            <div id="zk-voice-clips-list" class="zk-voice-list"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="zk-btn-record-voice" class="zk-btn-cream">
+                                    <i class="ri-mic-fill"></i>
+                                    <span>Record Voice Note</span>
+                                </button>
+                                <button type="button" id="zk-btn-sample-voice" class="zk-btn-outline">
+                                    <i class="ri-music-2-line"></i>
+                                    <span>Sample Voice Hello</span>
+                                </button>
+                            </div>
+                            <div id="zk-rec-live" class="zk-rec-live hidden">
+                                <span id="zk-rec-timer">Recording 0:00</span>
+                                <button type="button" id="zk-btn-stop-voice" class="zk-btn-rose">Finish &amp; Save</button>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
             <!-- 6. WHAT WE FEEL (Quotes): Thick stacks, exact fonts -->
             <section class="s-box w-full text-center" data-k="qts" id="sec-qts">
                 <span class="text-[10px] font-black text-pink-400 uppercase tracking-widest block mb-1">Our Words</span>
@@ -4501,6 +4747,52 @@
                         class="relative z-20 cursor-pointer w-full mt-4 bg-[#e65c87] hover:bg-[#d84b78] text-white font-bold py-2.5 rounded-2xl text-[12px] tracking-wide active:scale-[0.98] transition-all f-qs flex items-center justify-center gap-1.5">
                         <i class="ri-edit-line"></i> Write a Love Note
                     </button>
+                </div>
+            </section>
+
+            <!-- 7c. LITTLE MOMENTS LOG (Warmth & Tender Spots) -->
+            <section class="s-box w-full mt-4 relative z-[15] zk-card" data-k="moments" id="sec-moments-log">
+                <div class="g-card p-6 w-full">
+                    <div class="zk-card-top">
+                        <div>
+                            <span class="zk-eyebrow">Gentle Check-In</span>
+                            <h2 class="zk-title">Little Moments Log</h2>
+                        </div>
+                        <span class="zk-pill-badge" id="zk-moments-count-badge">0 entries</span>
+                    </div>
+                    <p class="zk-lead">
+                        Share something that warmed your heart today, or say gently if something felt heavy.
+                    </p>
+
+                    <form id="zk-moments-form" class="zk-moments-composer">
+                        <div class="zk-composer-top">
+                            <span class="zk-dir-pill" id="zk-composer-direction">From Partner A → For Partner B</span>
+                            <div class="flex gap-1">
+                                <button type="button" class="zk-tone-btn active" data-tone="warmth">
+                                    <i class="ri-sun-line"></i>
+                                    <span>Warm Moment</span>
+                                </button>
+                                <button type="button" class="zk-tone-btn" data-tone="tender">
+                                    <i class="ri-cloud-line"></i>
+                                    <span>Tender Spot</span>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="Write something you loved about them today..."></textarea>
+                        <div class="flex items-center justify-between gap-2 mt-2">
+                            <span class="text-[10.5px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared with warmth and appreciation.</span>
+                            <button type="submit" class="zk-btn-rose">Share Gently</button>
+                        </div>
+                    </form>
+
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                        <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
+                        <button type="button" class="zk-filter-chip" data-filter="warmth">Warm Moments</button>
+                        <button type="button" class="zk-filter-chip" data-filter="tender">Tender Spots</button>
+                        <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
+                    </div>
+
+                    <div id="zk-moments-feed" class="zk-moments-feed"></div>
                 </div>
             </section>
 
@@ -12295,6 +12587,7 @@
             window.renderDualStory();
             if (typeof window.syncAdminStoryFields === 'function') window.syncAdminStoryFields();
             if (typeof window.updateFirstDatePairEmblem === 'function') window.updateFirstDatePairEmblem();
+            if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
         };
 
         function getStoryPartnerNames() {
@@ -12789,6 +13082,7 @@
             if (elB && bName) elB.innerText = String(bName).substring(0, 12);
             updateGenderLabel();
             if (typeof window.renderDualStory === 'function') window.renderDualStory();
+            if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
         }
 
         function loadPartnerNames() {
@@ -13467,13 +13761,16 @@
             'msc': { name: 'Our Song 🎵', desc: 'مشغل الأغنية والموسيقى', icon: 'ri-music-2-line' },
             'gal': { name: 'Our Moments 📸', desc: 'كروت الصور والذكريات', icon: 'ri-gallery-line' },
             'stt': { name: 'Daily Msg & Days ⏳', desc: 'الرسالة اليومية وعداد الأيام', icon: 'ri-calendar-line' },
+            'space': { name: 'Our Little Space 🐶', desc: 'ركننا المشترك والحيوان الأليف', icon: 'ri-home-heart-line' },
+            'rituals': { name: 'Little Daily Rituals 🌱', desc: 'المهام اليومية المتجددة', icon: 'ri-sun-line' },
             'qts': { name: 'What We Feel 💬', desc: 'كلماتنا وعبارات المشاعر', icon: 'ri-chat-quote-line' },
             'vibe': { name: 'Heartbeats in Sync 💫', desc: 'مؤشر المزاج ونبض القلوب اللحظي', icon: 'ri-heart-pulse-line' },
             'notes': { name: 'Our Love Letters 💌', desc: 'صندوق رسائل الحب المتبادلة', icon: 'ri-mail-heart-line' },
+            'moments': { name: 'Little Moments Log 🤍', desc: 'سجل المواقف الحلوة والهادئة', icon: 'ri-chat-heart-line' },
             'memory': { name: 'Our Next Memory ✨', desc: 'الخطط والأمنيات (Bucket List)', icon: 'ri-sparkling-line' },
             'first_date': { name: 'Our First Date 💕', desc: 'كارت تاريخ أول لقاء', icon: 'ri-calendar-heart-line' }
         };
-        const DEFAULT_SECTION_ORDER = ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'];
+        const DEFAULT_SECTION_ORDER = ['msc', 'gal', 'stt', 'space', 'rituals', 'qts', 'vibe', 'notes', 'moments', 'memory', 'first_date'];
 
         window.getCurrentSectionOrder = function() {
             let order = null;
@@ -13719,11 +14016,13 @@
                 origBuildUICore.apply(this, arguments);
                 renderPlansList();
                 window.applySectionOrder();
+                if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
             };
         }
     })();
     </script>
 
+    <script src="zekra-companion.js"></script>
 </body>
 
 </html>

@@ -2966,4 +2966,1101 @@
                     z-index: -5;
                     pointer-events: none;
                 }
+
+/* ==========================================================================
+   ZEKRA COMPANION, SPACE, DAILY RITUALS & MOMENTS LOG (Scoped .zk-* Styles)
+   ========================================================================== */
+.zk-floating-pet-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    overflow: hidden;
+}
+
+.zk-floating-pet {
+    position: fixed;
+    right: 16px;
+    bottom: 24px;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 901;
+    transition: opacity 0.25s ease;
+}
+
+.zk-floating-pet:active {
+    cursor: grabbing;
+}
+
+.zk-floating-pet.is-scrolling {
+    opacity: 0.42;
+}
+
+@keyframes zkFloatDrift {
+    0%   { transform: translate(0px, 0px) rotate(-1.5deg); }
+    25%  { transform: translate(-5px, -8px) rotate(1.5deg); }
+    50%  { transform: translate(2px, -12px) rotate(-1deg); }
+    75%  { transform: translate(6px, -6px) rotate(2deg); }
+    100% { transform: translate(0px, 0px) rotate(-1.5deg); }
+}
+
+.zk-pet-drift-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: zkFloatDrift 6.4s ease-in-out infinite;
+}
+
+.zk-floating-pet.is-docked .zk-pet-drift-wrap,
+.zk-floating-pet.is-dragging .zk-pet-drift-wrap {
+    animation: none;
+}
+
+@keyframes zkPetPat {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.16) translateY(-4px); }
+    70%  { transform: scale(0.96); }
+    100% { transform: scale(1); }
+}
+
+.zk-pet-orb.just-patted {
+    animation: zkPetPat 0.48s ease;
+}
+
+.zk-pet-orb {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255, 253, 249, 0.94);
+    border: 2.5px solid #F2C7D4;
+    box-shadow: 0 8px 20px rgba(92, 74, 61, 0.11);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.zk-pet-orb-lg {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+}
+
+.zk-pet-emoji {
+    font-size: 29px;
+    line-height: 1;
+    display: inline-block;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.zk-pet-orb-lg .zk-pet-emoji {
+    font-size: 34px;
+}
+
+.zk-pet-touch-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid rgba(182, 134, 148, 0.3);
+    box-shadow: 0 2px 6px rgba(58, 45, 40, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    line-height: 1;
+}
+
+.zk-pet-sleep-badge {
+    position: absolute;
+    top: -7px;
+    left: -5px;
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.zk-pet-name-tag {
+    margin-top: 4px;
+    background: rgba(255, 253, 249, 0.92);
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    color: #3A2D28;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(92, 74, 61, 0.06);
+}
+
+.zk-pet-speech {
+    pointer-events: none;
+    margin-bottom: 7px;
+    background: rgba(58, 45, 40, 0.9);
+    color: #FFFDF9;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 14px;
+    white-space: nowrap;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 760px) {
+    .zk-floating-pet {
+        right: max(26px, calc(50% - 335px));
+        bottom: 36px;
+    }
+}
+
+/* Override global 44px button rule cleanly for compact Zekra lab controls */
+.zk-card button,
+.zk-card input,
+.zk-card label {
+    min-height: 0;
+    min-width: 0;
+}
+
+.zk-card {
+    text-align: left;
+}
+
+.zk-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.zk-eyebrow {
+    display: block;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #d46a8c;
+    margin-bottom: 2px;
+}
+
+.zk-title {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #2b2427;
+    line-height: 1.2;
+}
+
+.zk-lead {
+    margin: 5px 0 14px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #7B6962;
+}
+
+.zk-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFDF9;
+    color: #5C4A3D;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.zk-space-board {
+    margin-top: 10px;
+    background: rgba(255, 253, 249, 0.9);
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    border-radius: 24px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.zk-space-board.mode-evening {
+    background: rgba(253, 244, 240, 0.94);
+}
+
+.zk-space-board.mode-night {
+    background: rgba(245, 240, 246, 0.94);
+}
+
+.zk-companions-strip {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 7px;
+}
+
+.zk-companion-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FAF3E0;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 17px;
+    padding: 8px 9px;
+    min-width: 0;
+}
+
+.zk-mini-orb {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #F2C7D4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.zk-mini-touch {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid rgba(182, 134, 148, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+}
+
+.zk-mini-info {
+    min-width: 0;
+}
+
+.zk-mini-info strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #3A2D28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zk-mini-info span {
+    display: block;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #7B6962;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zk-bridge {
+    font-size: 11px;
+    color: #9E8C85;
+}
+
+.zk-growth-box {
+    background: #FFF9F5;
+    border: 1px solid rgba(182, 134, 148, 0.18);
+    border-radius: 16px;
+    padding: 9px 11px;
+}
+
+.zk-growth-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.zk-meter-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(217, 107, 138, 0.13);
+    overflow: hidden;
+}
+
+.zk-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E89FB4 0%, #D96B8A 100%);
+    transition: width 0.35s ease;
+}
+
+.zk-stage-hint {
+    margin: 6px 0 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9E8C85;
+}
+
+.zk-artifacts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.zk-artifact-tile {
+    background: #FFFFFF;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 15px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.zk-artifact-label {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #9E8C85;
+}
+
+.zk-artifact-slot {
+    height: 64px;
+    border-radius: 10px;
+    background: #FDF7F8;
+    border: 1px dashed rgba(182, 134, 148, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.zk-artifact-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.zk-artifact-doodle img {
+    object-fit: contain;
+    background: #FFFFFF;
+}
+
+.zk-empty-txt {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9E8C85;
+}
+
+.zk-note-tile {
+    background: #FFFBF0;
+}
+
+.zk-note-preview {
+    margin: 0;
+    font-family: 'Indie Flower', cursive;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: #3A2D28;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.zk-life-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7B6962;
+}
+
+.zk-space-voice-btn {
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(138, 116, 144, 0.28);
+    background: #F3EEF5;
+    color: #6B5570;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    width: fit-content;
+}
+
+.zk-action-row {
+    margin-top: 11px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 7px;
+}
+
+.zk-btn-cream {
+    background: #FFFDF9;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    color: #3A2D28;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.zk-btn-rose-soft {
+    background: #FBE9EE;
+    border: 1px solid rgba(217, 107, 138, 0.3);
+    color: #C45173;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.zk-btn-rose {
+    background: #e65c87;
+    border: none;
+    color: #FFFFFF;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.zk-btn-outline {
+    background: transparent;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 11px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+/* Studio */
+.zk-studio {
+    margin-top: 13px;
+    padding-top: 13px;
+    border-top: 1px dashed rgba(182, 134, 148, 0.28);
+}
+
+.zk-studio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.zk-studio-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFFDF9;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    border-radius: 18px;
+    padding: 10px 12px;
+    margin-bottom: 11px;
+}
+
+.zk-pet-name-inp {
+    width: 100%;
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3A2D28;
+    outline: none;
+}
+
+.zk-studio-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.zk-studio-row label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #9E8C85;
+}
+
+.zk-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.zk-studio-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFDF9;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.zk-studio-chip.active {
+    background: #FBE9EE;
+    border-color: #D96B8A;
+    color: #C45173;
+}
+
+.zk-swatch-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(58, 45, 40, 0.2);
+}
+
+/* Daily Rituals */
+.zk-rituals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.zk-ritual-item {
+    background: rgba(255, 253, 249, 0.92);
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    border-radius: 20px;
+    padding: 13px;
+}
+
+.zk-ritual-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.zk-ritual-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.zk-tone-rose { background: #FBE9EE; color: #C45173; }
+.zk-tone-honey { background: #FDF3E4; color: #C98B44; }
+.zk-tone-sage { background: #ECF2ED; color: #6F8E76; }
+.zk-tone-plum { background: #F3EEF5; color: #8A7490; }
+
+.zk-ritual-head h3 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #3A2D28;
+}
+
+.zk-ritual-head p {
+    margin: 2px 0 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #7B6962;
+}
+
+.zk-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 9px 0 10px;
+}
+
+.zk-check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    background: #FFFFFF;
+    color: #9E8C85;
+}
+
+.zk-check-pill.done {
+    background: #ECF2ED;
+    border-color: rgba(111, 142, 118, 0.32);
+    color: #496650;
+}
+
+.zk-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 9px;
+}
+
+.zk-photo-grid:empty,
+.zk-notes-box:empty,
+.zk-doodle-gallery:empty,
+.zk-voice-list:empty {
+    display: none;
+}
+
+.zk-snap-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 12px;
+    padding: 5px;
+}
+
+.zk-snap-card img {
+    width: 100%;
+    height: 82px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+
+.zk-snap-cap {
+    margin-top: 4px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #7B6962;
+    display: flex;
+    justify-content: space-between;
+}
+
+.zk-notes-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.zk-pinned-note {
+    background: #FFF9E6;
+    border: 1px solid #EFE0B1;
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+
+.zk-pinned-note span {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #C98B44;
+    display: block;
+}
+
+.zk-pinned-note p {
+    margin: 2px 0 0;
+    font-family: 'Indie Flower', cursive;
+    font-size: 14.5px;
+    color: #3A2D28;
+}
+
+.zk-inline-row {
+    display: flex;
+    gap: 7px;
+}
+
+.zk-inline-row input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFFFF;
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3A2D28;
+    outline: none;
+}
+
+.zk-doodle-gallery {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 9px;
+    flex-wrap: wrap;
+}
+
+.zk-doodle-mini {
+    background: #FFFFFF;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 11px;
+    padding: 4px;
+    width: 104px;
+    text-align: center;
+}
+
+.zk-doodle-mini img {
+    width: 100%;
+    height: 44px;
+    object-fit: contain;
+    display: block;
+    border-radius: 7px;
+}
+
+.zk-doodle-mini span {
+    display: block;
+    margin-top: 2px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #7B6962;
+}
+
+.zk-doodle-pad {
+    background: #FFFDF8;
+    border: 1px dashed rgba(182, 134, 148, 0.35);
+    border-radius: 14px;
+    padding: 7px;
+}
+
+#zk-doodle-canvas {
+    width: 100%;
+    height: 118px;
+    display: block;
+    border-radius: 9px;
+    background: #FFFFFF;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.zk-doodle-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 7px;
+    gap: 6px;
+}
+
+.zk-ink-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.zk-ink-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(58, 45, 40, 0.22);
+    cursor: pointer;
+    padding: 0;
+}
+
+.zk-ink-dot.active {
+    box-shadow: 0 0 0 2px #D96B8A;
+    transform: scale(1.1);
+}
+
+.zk-voice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 9px;
+}
+
+.zk-voice-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 7px 11px;
+    border-radius: 13px;
+    background: #F3EEF5;
+    border: 1px solid rgba(138, 116, 144, 0.22);
+}
+
+.zk-voice-play-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #8A7490;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.zk-rec-live {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    background: #FBE9EE;
+    border: 1px solid rgba(217, 107, 138, 0.3);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #C45173;
+}
+
+/* Moments Log */
+.zk-moments-composer {
+    background: rgba(255, 253, 249, 0.92);
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    border-radius: 20px;
+    padding: 13px;
+    margin-bottom: 12px;
+}
+
+.zk-composer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+.zk-dir-pill {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #3A2D28;
+    background: #FAF3E0;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    padding: 4px 9px;
+    border-radius: 999px;
+}
+
+.zk-tone-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    background: #FFFFFF;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.zk-tone-btn.active[data-tone="warmth"] {
+    background: #FBE9EE;
+    border-color: #D96B8A;
+    color: #C45173;
+}
+
+.zk-tone-btn.active[data-tone="tender"] {
+    background: #F3EEF5;
+    border-color: #8A7490;
+    color: #6B5570;
+}
+
+.zk-moments-composer textarea {
+    width: 100%;
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFFFF;
+    border-radius: 13px;
+    padding: 9px 11px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #3A2D28;
+    outline: none;
+}
+
+.zk-filter-chip {
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    background: #FFFDF9;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.zk-filter-chip.active {
+    background: #3A2D28;
+    border-color: #3A2D28;
+    color: #FFFDF9;
+}
+
+.zk-moments-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.zk-moment-card {
+    background: rgba(255, 253, 249, 0.94);
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 18px;
+    padding: 13px;
+}
+
+.zk-moment-card.tone-warmth {
+    border-left: 3.5px solid #E594AB;
+}
+
+.zk-moment-card.tone-tender {
+    border-left: 3.5px solid #A48FAE;
+}
+
+.zk-moment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.zk-moment-who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #3A2D28;
+}
+
+.zk-moment-badge {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+
+.zk-moment-badge.warmth {
+    background: #FBE9EE;
+    color: #C45173;
+}
+
+.zk-moment-badge.tender {
+    background: #F3EEF5;
+    color: #6B5570;
+}
+
+.zk-ack-btn {
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    background: #FFFFFF;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.zk-ack-btn:hover {
+    background: #ECF2ED;
+    color: #4D6A54;
+}
+
+.zk-ack-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #4D6A54;
+    background: #ECF2ED;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+
+.zk-reply-bubble {
+    background: #FAF3E0;
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #3A2D28;
+    margin-top: 5px;
+}
+
             
