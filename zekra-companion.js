@@ -110,6 +110,8 @@
         },
         moments: [],
         studioOpen: false,
+        modalOpen: false,
+        activeTab: 'space',
         momentFilter: 'all',
         momentToneDraft: 'warmth',
         petDocked: false,
@@ -124,6 +126,7 @@
     let recordingInterval = null;
     let recordingSeconds = 0;
     let speechTimer = null;
+    let modalWhisperTimer = null;
     let hasBoundEvents = false;
 
     function getCacheKey(cardId) {
@@ -274,6 +277,16 @@
     }
 
     function showPetSpeech(msg) {
+        if (localState.modalOpen) {
+            const whisperEl = document.getElementById('zk-modal-whisper');
+            if (whisperEl) {
+                whisperEl.textContent = msg;
+                whisperEl.classList.remove('hidden');
+                clearTimeout(modalWhisperTimer);
+                modalWhisperTimer = setTimeout(() => whisperEl.classList.add('hidden'), 2400);
+                return;
+            }
+        }
         const bubble = document.getElementById('zk-floating-pet-bubble');
         const textEl = document.getElementById('zk-floating-pet-speech');
         if (!bubble || !textEl) return;
@@ -283,8 +296,49 @@
         speechTimer = setTimeout(() => bubble.classList.add('hidden'), 2800);
     }
 
+    function setActiveTab(tabName) {
+        const nextTab = ['space', 'rituals', 'moments'].includes(tabName) ? tabName : 'space';
+        localState.activeTab = nextTab;
+        document.querySelectorAll('#zk-corner-modal .zk-tab-btn').forEach(btn => {
+            const isMatch = btn.dataset.zkTab === nextTab;
+            btn.classList.toggle('is-active', isMatch);
+            btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        document.querySelectorAll('#zk-corner-modal .zk-tab-panel').forEach(panel => {
+            panel.classList.toggle('is-active', panel.dataset.zkPanel === nextTab);
+        });
+    }
+
+    function openModal(tabName) {
+        const modal = document.getElementById('zk-corner-modal');
+        const petEl = document.getElementById('zk-floating-pet');
+        if (!modal) return;
+        if (tabName) setActiveTab(tabName);
+        else setActiveTab(localState.activeTab);
+        localState.modalOpen = true;
+        modal.hidden = false;
+        requestAnimationFrame(() => modal.classList.add('is-open'));
+        if (petEl) petEl.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        renderAll();
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('zk-corner-modal');
+        const petEl = document.getElementById('zk-floating-pet');
+        if (!modal) return;
+        localState.modalOpen = false;
+        modal.classList.remove('is-open');
+        if (petEl) petEl.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+        setTimeout(() => {
+            if (!localState.modalOpen) modal.hidden = true;
+        }, 230);
+    }
+
     function renderFloatingPet() {
         const side = getActiveSide();
+        const otherSide = side === 'A' ? 'B' : 'A';
         const pet = localState.companions[side] || defaultPet('Mochi');
         const stage = getPetStageInfo();
         const ring = getRingSpec(pet.ring);
@@ -297,7 +351,12 @@
         const emojiEl = document.getElementById('zk-floating-pet-emoji');
         const touchEl = document.getElementById('zk-floating-pet-touch');
         const sleepEl = document.getElementById('zk-floating-pet-sleep');
+        const dotEl = document.getElementById('zk-pet-activity-dot');
         const tagEl = document.getElementById('zk-floating-pet-tag');
+        const headOrb = document.getElementById('zk-modal-head-orb');
+        const headEmoji = document.getElementById('zk-modal-head-emoji');
+        const headTitle = document.getElementById('zk-modal-title');
+        const tabPetIcon = document.getElementById('zk-tab-pet-icon');
         if (!petWrap || !orb) return;
 
         petWrap.classList.toggle('is-docked', Boolean(localState.petDocked));
@@ -318,7 +377,14 @@
 
         orb.style.borderColor = ring.color;
         orb.style.backgroundColor = ring.fill;
+        if (headOrb) {
+            headOrb.style.borderColor = ring.color;
+            headOrb.style.backgroundColor = ring.fill;
+        }
         if (emojiEl) emojiEl.textContent = buddyEmoji;
+        if (headEmoji) headEmoji.textContent = buddyEmoji;
+        if (tabPetIcon) tabPetIcon.textContent = buddyEmoji;
+        if (headTitle) headTitle.textContent = `${pet.name || 'Our Little'} Corner`;
         if (touchEl) {
             if (touchEmoji) {
                 touchEl.textContent = touchEmoji;
@@ -328,6 +394,11 @@
             }
         }
         if (sleepEl) sleepEl.classList.toggle('hidden', !resting);
+        if (dotEl) {
+            const hasUnreadMoment = localState.moments.some(m => m.toSide === side && !m.ackText);
+            const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
+            dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
+        }
         if (tagEl) tagEl.textContent = `${pet.name || 'Pup'} · Lv.${stage.level}`;
     }
 
@@ -353,7 +424,7 @@
             const touchEmoji = getTouchEmoji(pet.touch, stage.level);
             const buddyEmoji = getBuddyEmoji(pet);
             const moodLabel = resting
-                ? 'resting softly 💤'
+                ? 'napping 💤'
                 : (PET_OPTIONS.mood.find(m => m.id === pet.mood)?.label.toLowerCase() || 'cozy');
 
             const slot = document.getElementById(s === 'A' ? 'zk-space-pet-a' : 'zk-space-pet-b');
@@ -377,12 +448,12 @@
         const fillEl = document.getElementById('zk-pet-growth-fill');
         const hintEl = document.getElementById('zk-pet-stage-hint');
         if (stageEl) stageEl.textContent = `Stage ${stage.level} · ${stage.title} ${getBuddyEmoji(activePet)}`;
-        if (ptsEl) ptsEl.textContent = `${pts} shared moments`;
+        if (ptsEl) ptsEl.textContent = `${pts} ${pts === 1 ? 'moment' : 'moments'}`;
         if (fillEl) fillEl.style.width = `${stage.pct}%`;
         if (hintEl) {
             hintEl.textContent = resting
-                ? 'Resting softly — zero progress lost.'
-                : 'Grows with every shared moment.';
+                ? 'Resting quietly until you are back.'
+                : 'Grows quietly as you two check in.';
         }
 
         const latestPhoto = getLatestEntry(localState.rituals.photo);
@@ -390,25 +461,25 @@
         if (photoSlot) {
             photoSlot.innerHTML = (latestPhoto && latestPhoto.dataUrl)
                 ? `<img src="${latestPhoto.dataUrl}" alt="Today's snapshot">`
-                : `<span class="zk-empty-txt">No photo yet</span>`;
+                : `<span class="zk-empty-txt">No snap yet</span>`;
         }
 
         const latestNote = getLatestEntry(localState.rituals.note);
         const noteSlot = document.getElementById('zk-space-note-slot');
-        if (noteSlot) noteSlot.textContent = latestNote ? `"${latestNote.text}"` : 'No note pinned yet today.';
+        if (noteSlot) noteSlot.textContent = latestNote ? `"${latestNote.text}"` : 'Blank page today.';
 
         const latestDoodle = getLatestEntry(localState.rituals.doodle);
         const doodleSlot = document.getElementById('zk-space-doodle-slot');
         if (doodleSlot) {
             doodleSlot.innerHTML = (latestDoodle && latestDoodle.dataUrl)
                 ? `<img src="${latestDoodle.dataUrl}" alt="Desk doodle">`
-                : `<span class="zk-empty-txt">Empty page</span>`;
+                : `<span class="zk-empty-txt">Fresh paper</span>`;
         }
 
         const plantLine = document.getElementById('zk-space-plant-line');
         const plansLine = document.getElementById('zk-space-plans-line');
         if (plantLine) plantLine.textContent = `${stage.plant} · ${memories} memories`;
-        if (plansLine) plansLine.textContent = `📖 ${plans} plans waiting`;
+        if (plansLine) plansLine.textContent = `📖 ${plans} saved plans`;
 
         const latestVoice = getLatestEntry(localState.rituals.voice);
         const voiceBtn = document.getElementById('zk-space-voice-pill');
@@ -487,22 +558,32 @@
         const names = getPartnerNames();
         const doneCount = getCompletedRitualCount();
         const badge = document.getElementById('zk-ritual-progress-badge');
-        if (badge) badge.textContent = `${doneCount} of 4`;
+        if (badge) badge.textContent = `${doneCount}/4`;
+
+        const statusHints = {
+            photo:  { none: 'Open for a photo', one: 'Your turn for a snap', both: 'Both snapped' },
+            note:   { none: 'Blank corkboard',  one: 'Add yours too',       both: 'Notes pinned' },
+            doodle: { none: 'Fresh paper',      one: 'Room for one more',   both: 'Both drew today' },
+            voice:  { none: 'Quiet so far',     one: 'Say hello back',      both: 'Voices shared' }
+        };
 
         ['photo', 'note', 'doodle', 'voice'].forEach(key => {
             const row = document.getElementById(`zk-status-${key}`);
             if (!row) return;
             const aDone = Boolean(localState.rituals[key].A);
             const bDone = Boolean(localState.rituals[key].B);
+            const hintMap = statusHints[key];
+            const stateHint = (aDone && bDone) ? hintMap.both : ((aDone || bDone) ? hintMap.one : hintMap.none);
             row.innerHTML = `
-                <span class="zk-check-pill ${aDone ? 'done' : ''}">
-                    <i class="${aDone ? 'ri-checkbox-circle-fill' : 'ri-time-line'}"></i>
-                    ${escapeHtml(names.A)} · ${aDone ? 'Done' : 'Waiting'}
+                <span class="zk-check-pill ${aDone ? 'done' : 'is-pending'}">
+                    <i class="${aDone ? 'ri-check-line' : 'ri-heart-3-line'}"></i>
+                    ${escapeHtml(names.A)}
                 </span>
-                <span class="zk-check-pill ${bDone ? 'done' : ''}">
-                    <i class="${bDone ? 'ri-checkbox-circle-fill' : 'ri-time-line'}"></i>
-                    ${escapeHtml(names.B)} · ${bDone ? 'Done' : 'Waiting'}
+                <span class="zk-check-pill ${bDone ? 'done' : 'is-pending'}">
+                    <i class="${bDone ? 'ri-check-line' : 'ri-heart-3-line'}"></i>
+                    ${escapeHtml(names.B)}
                 </span>
+                <span class="zk-ritual-soft-status">${stateHint}</span>
             `;
         });
 
@@ -563,7 +644,7 @@
                         </button>
                         <div class="flex-1 min-w-0">
                             <strong class="block text-xs text-[#3A2D28]">${escapeHtml(names[s])}'s Voice Hello</strong>
-                            <span class="text-[10.5px] text-[#7B6962]">${escapeHtml(item.durationLabel)} · Renews tomorrow</span>
+                            <span class="text-[10.5px] text-[#7B6962]">${escapeHtml(item.durationLabel)} · Today only</span>
                         </div>
                     </div>
                 `;
@@ -579,18 +660,18 @@
         const dirEl = document.getElementById('zk-composer-direction');
         const filterMe = document.getElementById('zk-filter-forme-name');
         const countEl = document.getElementById('zk-moments-count-badge');
-        if (dirEl) dirEl.textContent = `From ${names[side]} → For ${names[otherSide]}`;
+        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
         if (filterMe) filterMe.textContent = names[side];
-        if (countEl) countEl.textContent = `${localState.moments.length} ${localState.moments.length === 1 ? 'entry' : 'entries'}`;
+        if (countEl) countEl.textContent = String(localState.moments.length);
 
         const textarea = document.getElementById('zk-input-moment-text');
         const hint = document.getElementById('zk-moment-tone-hint');
         if (textarea && hint) {
             if (localState.momentToneDraft === 'tender') {
-                textarea.placeholder = 'Share gently what felt heavy today...';
-                hint.textContent = 'Shared gently with care.';
+                textarea.placeholder = 'Something gentle you want to share...';
+                hint.textContent = 'Handled softly, together.';
             } else {
-                textarea.placeholder = 'Write something you loved about them today...';
+                textarea.placeholder = 'Something you loved today...';
                 hint.textContent = 'Shared with warmth.';
             }
         }
@@ -605,7 +686,7 @@
         const feed = document.getElementById('zk-moments-feed');
         if (!feed) return;
         if (!filtered.length) {
-            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">No entries yet — write one above.</p></div>`;
+            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">Nothing here yet — share a little moment above.</p></div>`;
             return;
         }
 
@@ -620,7 +701,7 @@
             if (m.ackText) {
                 responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
             } else if (!isRecipient) {
-                responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Waiting softly for ${escapeHtml(receiverName)} to read &amp; hold this</div>`;
+                responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Sent softly to ${escapeHtml(receiverName)}</div>`;
             }
             if (m.replyText) {
                 responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
@@ -630,12 +711,12 @@
                     ? `<div class="flex flex-wrap gap-1.5 mb-2">
                            <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
                            <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Held with love">Held with love</button>
-                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you for telling me">Thank you for telling me</button>
+                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
                        </div>`
                     : '';
                 const replyInput = !m.replyText
                     ? `<form class="zk-reply-form zk-inline-row mt-1.5" data-reply-id="${m.id}">
-                           <input type="text" maxlength="180" placeholder="Write a gentle reply as ${escapeHtml(receiverName)}...">
+                           <input type="text" maxlength="180" placeholder="Write back softly...">
                            <button type="submit" class="zk-btn-rose">Reply</button>
                        </form>`
                     : '';
@@ -744,7 +825,7 @@
 
     async function startMicRecording() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-            showPetSpeech('use "Sample Voice Hello" if mic is unavailable');
+            showPetSpeech('try "Try Hello" if mic is unavailable');
             return;
         }
         try {
@@ -927,19 +1008,33 @@
             localState.petPos = { x: nextX, y: nextY };
         });
 
-        const endDrag = async () => {
+        const endDrag = () => {
             if (!isDragging) return;
             isDragging = false;
             petEl.classList.remove('is-dragging');
             if (moved) {
                 saveDevicePrefs();
             } else {
-                await patPet();
+                const orb = document.getElementById('zk-floating-pet-orb');
+                if (orb) {
+                    orb.classList.remove('just-patted');
+                    void orb.offsetWidth;
+                    orb.classList.add('just-patted');
+                }
+                if (localState.modalOpen) closeModal();
+                else openModal();
             }
         };
 
         petEl.addEventListener('pointerup', endDrag);
         petEl.addEventListener('pointercancel', endDrag);
+        petEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (localState.modalOpen) closeModal();
+                else openModal();
+            }
+        });
 
         let scrollTimer = null;
         window.addEventListener('scroll', () => {
@@ -1044,10 +1139,31 @@
             });
         }
 
+        document.querySelectorAll('#zk-corner-modal .zk-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setActiveTab(btn.dataset.zkTab);
+            });
+        });
+
+        const modal = document.getElementById('zk-corner-modal');
+        const closeModalBtn = document.getElementById('zk-btn-close-modal');
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && localState.modalOpen) closeModal();
+        });
+
         document.querySelectorAll('[data-zk-scroll]').forEach(tile => {
             tile.addEventListener('click', () => {
-                const target = document.getElementById(tile.dataset.zkScroll);
-                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setActiveTab('rituals');
+                requestAnimationFrame(() => {
+                    const target = document.getElementById(tile.dataset.zkScroll);
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
             });
         });
 
@@ -1315,7 +1431,9 @@
 
     window.ZekraCompanion = {
         init,
-        refresh: renderAll
+        refresh: renderAll,
+        open: openModal,
+        close: closeModal
     };
 
     if (document.readyState === 'loading') {
