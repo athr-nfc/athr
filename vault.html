@@ -4362,9 +4362,9 @@
     }
 
     #zk-corner-modal .zk-tone-btn.active[data-tone="warmth"] {
-        background: #FBE9EE;
-        border-color: #D96B8A;
-        color: #C45173;
+        background: #FFF6E6;
+        border-color: #E2B36C;
+        color: #7D5324;
     }
 
     #zk-corner-modal .zk-tone-btn.active[data-tone="tender"] {
@@ -4996,6 +4996,267 @@
         font-weight: 600;
         color: #8E7B74;
         margin-left: auto;
+    }
+
+    /* Interactive Plant Branches (Visual Shortcut to Little Moments) */
+    .zk-plant-stage-wrap {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .zk-plant-branches-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: center;
+        margin-top: 2px;
+    }
+
+    #zk-corner-modal .zk-branch-pill {
+        min-height: 36px;
+        min-width: 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    #zk-corner-modal .zk-branch-pill:hover {
+        transform: translateY(-1px);
+    }
+
+    #zk-corner-modal .zk-branch-pill.is-sunny {
+        background: rgba(255, 248, 232, 0.94);
+        border: 1px solid rgba(226, 179, 108, 0.45);
+        color: #7D5324;
+    }
+
+    #zk-corner-modal .zk-branch-pill.is-talk {
+        background: rgba(242, 239, 247, 0.95);
+        border: 1px solid rgba(164, 150, 184, 0.46);
+        color: #544966;
+    }
+
+    .zk-branch-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .zk-branch-count {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        flex-shrink: 0;
+    }
+
+    .zk-branch-pill.is-sunny .zk-branch-count {
+        color: #9A6324;
+    }
+
+    .zk-branch-pill.is-talk .zk-branch-count {
+        color: #5D516E;
+    }
+
+    .zk-plant-svg [data-zk-branch] {
+        cursor: pointer;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .zk-plant-svg [data-zk-branch]:hover {
+        opacity: 0.86;
+    }
+
+    /* Branch Mini-Modal / Popover */
+    .zk-branch-popover[hidden] {
+        display: none !important;
+    }
+
+    .zk-branch-popover {
+        position: fixed;
+        inset: 0;
+        z-index: 1065;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(43, 36, 39, 0.24);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .zk-branch-popover.is-open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .zk-branch-card {
+        width: 100%;
+        max-width: 470px;
+        max-height: 78vh;
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 24px;
+        box-shadow: 0 20px 48px rgba(43, 36, 39, 0.16);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform: scale(0.96) translateY(8px);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zk-branch-popover.is-open .zk-branch-card {
+        transform: scale(1) translateY(0);
+    }
+
+    .zk-branch-pop-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 15px 18px 12px;
+        border-bottom: 1px solid rgba(182, 134, 148, 0.12);
+        background: #FDFBF7;
+    }
+
+    .zk-branch-pop-head.tone-warmth {
+        background: linear-gradient(180deg, #FFF9ED 0%, #FFFDF9 100%);
+    }
+
+    .zk-branch-pop-head.tone-tender {
+        background: linear-gradient(180deg, #F5F2FA 0%, #FFFDF9 100%);
+    }
+
+    .zk-branch-pop-title {
+        margin: 0;
+        font-family: 'Fraunces', 'Playfair Display', serif;
+        font-style: italic;
+        font-variation-settings: "SOFT" 100, "WONK" 1;
+        font-size: 19px;
+        font-weight: 700;
+        color: #2b2427;
+        line-height: 1.2;
+    }
+
+    .zk-branch-pop-sub {
+        margin: 3px 0 0;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #7B6962;
+    }
+
+    .zk-branch-pop-body {
+        padding: 14px 18px 18px;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .zk-branch-composer {
+        background: #FAF8F5;
+        border: 1px solid rgba(182, 134, 148, 0.16);
+        border-radius: 16px;
+        padding: 11px;
+        margin-bottom: 12px;
+    }
+
+    .zk-branch-composer textarea {
+        width: 100%;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 9px 11px;
+        min-height: 68px;
+        resize: none;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #3A2D28;
+        outline: none;
+    }
+
+    .zk-branch-composer textarea:focus {
+        border-color: #B7A4CC;
+    }
+
+    .zk-branch-pop-foot {
+        margin-top: 10px;
+        display: flex;
+        justify-content: center;
+    }
+
+    #zk-branch-popover .zk-btn-rose {
+        background: #e65c87;
+        border: none;
+        color: #FFFFFF;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 14px;
+        min-height: 34px;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    #zk-branch-popover .zk-btn-outline,
+    #zk-branch-popover .zk-modal-close {
+        min-height: 32px;
+        min-width: 32px;
+        cursor: pointer;
+    }
+
+    #zk-branch-popover .zk-inline-row input {
+        min-height: 36px;
+    }
+
+    #zk-branch-popover .zk-ack-btn {
+        border: 1px solid rgba(182, 134, 148, 0.24);
+        background: #FFFFFF;
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        min-height: 28px;
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    #zk-branch-popover .zk-modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: #FFFFFF;
+        color: #7B6962;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
     }
 </style>
 <script>
@@ -5905,13 +6166,28 @@
                         </button>
                     </div>
 
-                    <!-- 2. Interactive Centerpiece Room + 5-Stage Memory Plant -->
+                    <!-- 2. Interactive Centerpiece Room + 5-Stage Memory Plant + Two Visual Branches -->
                     <div class="zk-room-stage" id="zk-space-board">
                         <div class="zk-room-window" aria-hidden="true"></div>
                         <div class="zk-room-light-dots" id="zk-room-light-dots" aria-hidden="true"></div>
 
-                        <div id="zk-plant-svg-host" class="zk-plant-host" role="button" tabindex="0" title="Tap to give soft light">
-                            <!-- Rendered dynamically by zekra-companion.js across all 5 visual stages -->
+                        <div class="zk-plant-stage-wrap">
+                            <div id="zk-plant-svg-host" class="zk-plant-host" role="button" tabindex="0" title="Tap plant to give soft light, or tap a branch">
+                                <!-- Rendered dynamically by zekra-companion.js across all 5 visual stages -->
+                            </div>
+
+                            <div class="zk-plant-branches-row" aria-label="Little Moments branches">
+                                <button type="button" class="zk-branch-pill is-sunny" id="zk-branch-sunny" data-zk-branch="warmth">
+                                    <span>☀️</span>
+                                    <span class="zk-branch-label">Sunny Moments</span>
+                                    <span class="zk-branch-count" id="zk-branch-count-sunny">0</span>
+                                </button>
+                                <button type="button" class="zk-branch-pill is-talk" id="zk-branch-talk" data-zk-branch="tender">
+                                    <span>🫧</span>
+                                    <span class="zk-branch-label">Things to Talk About</span>
+                                    <span class="zk-branch-count" id="zk-branch-count-talk">0</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="zk-room-footer-row">
@@ -6102,31 +6378,66 @@
                             <span class="zk-dir-pill" id="zk-composer-direction">Partner A → Partner B</span>
                             <div class="flex flex-wrap gap-1.5">
                                 <button type="button" class="zk-tone-btn active" data-tone="warmth">
-                                    <i class="ri-sparkling-line"></i>
-                                    <span>Sweet Glow</span>
+                                    <i class="ri-sun-line"></i>
+                                    <span>Sunny Moments</span>
                                 </button>
                                 <button type="button" class="zk-tone-btn" data-tone="tender">
-                                    <i class="ri-cloud-line"></i>
-                                    <span>Soft Heart</span>
+                                    <i class="ri-chat-3-line"></i>
+                                    <span>Things to Talk About</span>
                                 </button>
                             </div>
                         </div>
-                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A little sparkle or sweet thought..."></textarea>
+                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
                         <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
-                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Tucked with love.</span>
+                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
                             <button type="submit" class="zk-btn-rose">Send</button>
                         </div>
                     </form>
 
                     <div class="flex flex-wrap gap-2 mb-3.5">
                         <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
-                        <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet Glows</button>
-                        <button type="button" class="zk-filter-chip" data-filter="tender">Soft Hearts</button>
+                        <button type="button" class="zk-filter-chip" data-filter="warmth">Sunny Moments</button>
+                        <button type="button" class="zk-filter-chip" data-filter="tender">Things to Talk About</button>
                         <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
                     </div>
 
                     <div id="zk-moments-feed" class="zk-moments-feed"></div>
                 </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branch Mini-Modal / Popover (Direct Visual Shortcut to Little Moments) -->
+    <div id="zk-branch-popover" class="zk-branch-popover" role="dialog" aria-modal="true" aria-labelledby="zk-branch-pop-title" hidden>
+        <div class="zk-branch-card">
+            <header class="zk-branch-pop-head tone-warmth" id="zk-branch-pop-head">
+                <div class="min-w-0">
+                    <span class="zk-eyebrow" id="zk-branch-pop-eyebrow">Plant Branch · Little Moments</span>
+                    <h3 class="zk-branch-pop-title" id="zk-branch-pop-title">Sunny Moments</h3>
+                    <p class="zk-branch-pop-sub" id="zk-branch-pop-sub">Sweet things you noticed and loved.</p>
+                </div>
+                <button type="button" id="zk-btn-close-branch" class="zk-modal-close" aria-label="Close branch">
+                    <i class="ri-close-line"></i>
+                </button>
+            </header>
+
+            <div class="zk-branch-pop-body">
+                <form id="zk-branch-form" class="zk-branch-composer">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="zk-dir-pill" id="zk-branch-dir">Partner A → Partner B</span>
+                        <span class="text-[11px] font-semibold text-[#8E7B74] f-qs" id="zk-branch-pop-count">0 notes</span>
+                    </div>
+                    <textarea id="zk-branch-input" rows="2" maxlength="320" placeholder="Add a sunny moment..."></textarea>
+                    <div class="flex items-center justify-end gap-2 mt-2">
+                        <button type="submit" class="zk-btn-rose" id="zk-branch-submit">Add Note</button>
+                    </div>
+                </form>
+
+                <div id="zk-branch-feed" class="zk-moments-feed"></div>
+
+                <div class="zk-branch-pop-foot">
+                    <button type="button" id="zk-btn-branch-view-all" class="zk-btn-outline">Open in Little Moments</button>
+                </div>
             </div>
         </div>
     </div>

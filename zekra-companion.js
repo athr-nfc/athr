@@ -116,10 +116,30 @@
         studioOpen: false,
         modalOpen: false,
         activeTab: 'space',
+        branchPopoverTone: null,
         momentFilter: 'all',
         momentToneDraft: 'warmth',
         petDocked: false,
         petPos: null
+    };
+
+    const MOMENT_TONE_META = {
+        warmth: {
+            label: 'Sunny Moments',
+            badge: 'Sunny Moment',
+            subtitle: 'Sweet things you noticed and loved.',
+            placeholder: 'Share something lovely from today...',
+            hint: 'Shared on the sunny branch.',
+            emptyText: 'No sunny moments yet — add the first one above.'
+        },
+        tender: {
+            label: 'Things to Talk About',
+            badge: 'Talk Gently',
+            subtitle: 'Things that bothered you, shared gently to talk through together.',
+            placeholder: 'Share clearly and calmly what felt bothering or off...',
+            hint: 'Shared calmly so you can hear each other.',
+            emptyText: 'Nothing on this branch right now — a peaceful sky.'
+        }
     };
 
     let listenersAttachedFor = null;
@@ -398,10 +418,26 @@
                 }
             `;
 
+        const branchTwigsSvg = !compact
+            ? `
+                <g data-zk-branch="warmth" role="button" tabindex="0" aria-label="Open Sunny Moments">
+                    <path d="M58 102 Q36 96 22 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="20" cy="84" r="7.5" fill="#FFF3D4" stroke="#E2B36C" stroke-width="1.4"/>
+                    <circle cx="20" cy="84" r="3.4" fill="#F2B95E"/>
+                </g>
+                <g data-zk-branch="tender" role="button" tabindex="0" aria-label="Open Things to Talk About">
+                    <path d="M102 102 Q124 96 138 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="140" cy="84" r="7.5" fill="#F2EFF7" stroke="#A496B8" stroke-width="1.4"/>
+                    <circle cx="140" cy="84" r="3.4" fill="#9A89B4"/>
+                </g>
+            `
+            : '';
+
         if (stageLevel === 1) {
             return `
                 <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                     ${potSvg}
+                    ${branchTwigsSvg}
                     <path d="M80 79 C69 79 65 92 67 104 Q80 110 93 104 C95 92 91 79 80 79 Z" fill="#D9B68C" stroke="#B68E64" stroke-width="1.4"/>
                     <path d="M79 79 Q82 72 86 73" fill="none" stroke="#8EB387" stroke-width="2" stroke-linecap="round"/>
                     <path d="M72 93 Q74.5 95 77 93 M83 93 Q85.5 95 88 93" fill="none" stroke="#5C4A3D" stroke-width="1.5" stroke-linecap="round"/>
@@ -417,6 +453,7 @@
             return `
                 <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                     ${potSvg}
+                    ${branchTwigsSvg}
                     <path d="M80 103 Q79 84 80 70" fill="none" stroke="#6FA377" stroke-width="3.6" stroke-linecap="round"/>
                     <path d="M80 74 C67 66 56 71 58 80 C60 88 73 84 80 76 Z" fill="#92C598" stroke="#62936A" stroke-width="1.2"/>
                     <path d="M80 72 C93 62 104 68 102 77 C100 85 87 82 80 74 Z" fill="#82B989" stroke="#62936A" stroke-width="1.2"/>
@@ -484,6 +521,7 @@
             <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                 ${starsSvg}
                 ${potSvg}
+                ${branchTwigsSvg}
                 <path d="M80 104 Q77 72 80 39" fill="none" stroke="#5E9567" stroke-width="3.8" stroke-linecap="round"/>
                 <path d="M80 84 Q68 74 64 79" fill="none" stroke="#6EA577" stroke-width="2.3" stroke-linecap="round"/>
                 <path d="M79 80 Q91 71 96 76" fill="none" stroke="#6EA577" stroke-width="2.3" stroke-linecap="round"/>
@@ -551,6 +589,7 @@
     }
 
     function closeModal() {
+        closeBranchPopover();
         const modal = document.getElementById('zk-corner-modal');
         const petEl = document.getElementById('zk-floating-pet');
         if (!modal) return;
@@ -693,6 +732,13 @@
         const plansLine = document.getElementById('zk-space-plans-line');
         if (plantLine) plantLine.textContent = `${memories} memory ${memories === 1 ? 'leaf' : 'leaves'}`;
         if (plansLine) plansLine.textContent = `${plans} plan ${plans === 1 ? 'bloom' : 'blooms'}`;
+
+        const sunnyCount = localState.moments.filter(m => m.tone === 'warmth').length;
+        const talkCount = localState.moments.filter(m => m.tone === 'tender').length;
+        const sunnyBadge = document.getElementById('zk-branch-count-sunny');
+        const talkBadge = document.getElementById('zk-branch-count-talk');
+        if (sunnyBadge) sunnyBadge.textContent = String(sunnyCount);
+        if (talkBadge) talkBadge.textContent = String(talkCount);
     }
 
     function renderPetStudio() {
@@ -850,6 +896,56 @@
         }
     }
 
+    function renderMomentCardHtml(m, names, side) {
+        const senderName = names[m.fromSide] || m.fromSide;
+        const receiverName = names[m.toSide] || m.toSide;
+        const isRecipient = side === m.toSide;
+        const meta = MOMENT_TONE_META[m.tone === 'tender' ? 'tender' : 'warmth'];
+        const senderStage = getPetStageInfo();
+        const senderEmoji = senderStage.emoji || '🌱';
+
+        let responseHtml = '';
+        if (m.ackText) {
+            responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
+        } else if (!isRecipient) {
+            responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Sent softly to ${escapeHtml(receiverName)}</div>`;
+        }
+        if (m.replyText) {
+            responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
+        }
+        if (isRecipient && (!m.ackText || !m.replyText)) {
+            const ackButtons = !m.ackText
+                ? `<div class="flex flex-wrap gap-1.5 mb-2">
+                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
+                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Right here">Right here</button>
+                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
+                   </div>`
+                : '';
+            const replyInput = !m.replyText
+                ? `<form class="zk-reply-form zk-inline-row mt-1.5" data-reply-id="${m.id}">
+                       <input type="text" maxlength="180" placeholder="Write back softly...">
+                       <button type="submit" class="zk-btn-rose">Reply</button>
+                   </form>`
+                : '';
+            responseHtml += ackButtons + replyInput;
+        }
+
+        return `
+            <article class="zk-moment-card tone-${m.tone}">
+                <div class="zk-moment-head">
+                    <div class="zk-moment-who">
+                        <span class="w-6 h-6 rounded-full bg-[#FAF3E0] border border-[#b68694]/25 inline-flex items-center justify-center text-xs">${senderEmoji}</span>
+                        <span>${escapeHtml(senderName)} → ${escapeHtml(receiverName)}</span>
+                    </div>
+                    <span class="zk-moment-badge ${m.tone}">${meta.badge}</span>
+                </div>
+                <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
+                <span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp || '')}</span>
+                <div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>
+            </article>
+        `;
+    }
+
     function renderMomentsLog() {
         const side = getActiveSide();
         const otherSide = side === 'A' ? 'B' : 'A';
@@ -864,14 +960,10 @@
 
         const textarea = document.getElementById('zk-input-moment-text');
         const hint = document.getElementById('zk-moment-tone-hint');
+        const draftMeta = MOMENT_TONE_META[localState.momentToneDraft === 'tender' ? 'tender' : 'warmth'];
         if (textarea && hint) {
-            if (localState.momentToneDraft === 'tender') {
-                textarea.placeholder = 'Say softly if anything felt heavy today...';
-                hint.textContent = 'Held gently between you two.';
-            } else {
-                textarea.placeholder = 'A little sparkle or sweet thought...';
-                hint.textContent = 'Tucked with love.';
-            }
+            textarea.placeholder = draftMeta.placeholder;
+            hint.textContent = draftMeta.hint;
         }
 
         const filtered = localState.moments.filter(m => {
@@ -888,55 +980,119 @@
             return;
         }
 
-        feed.innerHTML = filtered.map(m => {
-            const senderName = names[m.fromSide] || m.fromSide;
-            const receiverName = names[m.toSide] || m.toSide;
-            const isRecipient = side === m.toSide;
-            const toneLabel = m.tone === 'tender' ? 'Soft Heart' : 'Sweet Glow';
-            const senderStage = getPetStageInfo();
-            const senderEmoji = senderStage.emoji || '🌱';
+        feed.innerHTML = filtered.map(m => renderMomentCardHtml(m, names, side)).join('');
+    }
 
-            let responseHtml = '';
-            if (m.ackText) {
-                responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
-            } else if (!isRecipient) {
-                responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Sent softly to ${escapeHtml(receiverName)}</div>`;
-            }
-            if (m.replyText) {
-                responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
-            }
-            if (isRecipient && (!m.ackText || !m.replyText)) {
-                const ackButtons = !m.ackText
-                    ? `<div class="flex flex-wrap gap-1.5 mb-2">
-                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
-                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Right here">Right here</button>
-                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
-                       </div>`
-                    : '';
-                const replyInput = !m.replyText
-                    ? `<form class="zk-reply-form zk-inline-row mt-1.5" data-reply-id="${m.id}">
-                           <input type="text" maxlength="180" placeholder="Write back softly...">
-                           <button type="submit" class="zk-btn-rose">Reply</button>
-                       </form>`
-                    : '';
-                responseHtml += ackButtons + replyInput;
-            }
+    function openBranchPopover(tone) {
+        const cleanTone = tone === 'tender' ? 'tender' : 'warmth';
+        localState.branchPopoverTone = cleanTone;
+        const pop = document.getElementById('zk-branch-popover');
+        if (!pop) return;
+        pop.hidden = false;
+        renderBranchPopover();
+        requestAnimationFrame(() => pop.classList.add('is-open'));
+    }
 
-            return `
-                <article class="zk-moment-card tone-${m.tone}">
-                    <div class="zk-moment-head">
-                        <div class="zk-moment-who">
-                            <span class="w-6 h-6 rounded-full bg-[#FAF3E0] border border-[#b68694]/25 inline-flex items-center justify-center text-xs">${senderEmoji}</span>
-                            <span>${escapeHtml(senderName)} → ${escapeHtml(receiverName)}</span>
-                        </div>
-                        <span class="zk-moment-badge ${m.tone}">${toneLabel}</span>
-                    </div>
-                    <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
-                    <span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp || '')}</span>
-                    <div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>
-                </article>
-            `;
-        }).join('');
+    function closeBranchPopover() {
+        const pop = document.getElementById('zk-branch-popover');
+        localState.branchPopoverTone = null;
+        if (!pop) return;
+        pop.classList.remove('is-open');
+        setTimeout(() => {
+            if (!localState.branchPopoverTone) pop.hidden = true;
+        }, 200);
+    }
+
+    function renderBranchPopover() {
+        const tone = localState.branchPopoverTone;
+        if (!tone) return;
+        const side = getActiveSide();
+        const otherSide = side === 'A' ? 'B' : 'A';
+        const names = getPartnerNames();
+        const meta = MOMENT_TONE_META[tone];
+        const items = localState.moments.filter(m => m.tone === tone);
+
+        const head = document.getElementById('zk-branch-pop-head');
+        const titleEl = document.getElementById('zk-branch-pop-title');
+        const subEl = document.getElementById('zk-branch-pop-sub');
+        const dirEl = document.getElementById('zk-branch-dir');
+        const countEl = document.getElementById('zk-branch-pop-count');
+        const inp = document.getElementById('zk-branch-input');
+        const feed = document.getElementById('zk-branch-feed');
+
+        if (head) head.className = `zk-branch-pop-head tone-${tone}`;
+        if (titleEl) titleEl.textContent = meta.label;
+        if (subEl) subEl.textContent = meta.subtitle;
+        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
+        if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
+        if (inp) inp.placeholder = meta.placeholder;
+
+        if (feed) {
+            feed.innerHTML = items.length
+                ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
+                : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`;
+        }
+    }
+
+    async function submitMomentEntry(tone, rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return false;
+        const fromSide = getActiveSide();
+        const toSide = fromSide === 'A' ? 'B' : 'A';
+        const entry = {
+            id: 'm_' + Date.now(),
+            fromSide,
+            toSide,
+            tone: tone === 'tender' ? 'tender' : 'warmth',
+            text,
+            timestamp: `Today · ${formatNowTime()}`,
+            createdAt: Date.now(),
+            ackText: '',
+            ackTime: '',
+            replyText: ''
+        };
+        localState.moments = [entry, ...localState.moments];
+        renderAll();
+        renderBranchPopover();
+        showPetSpeech(entry.tone === 'tender' ? 'held gently between you 🤍' : 'added to Sunny Moments ☀️');
+        const key = await writeNode('moments_log', entry, 'push');
+        if (key) entry.id = key;
+        await reconcileLightLedger(true);
+        return true;
+    }
+
+    function bindMomentFeedElement(feedEl) {
+        if (!feedEl) return;
+        feedEl.addEventListener('click', async (e) => {
+            const ackBtn = e.target.closest('.zk-ack-btn');
+            if (!ackBtn) return;
+            const entry = localState.moments.find(m => m.id === ackBtn.dataset.ackId);
+            if (!entry) return;
+            entry.ackText = ackBtn.dataset.ackMsg;
+            entry.ackTime = `Today · ${formatNowTime()}`;
+            renderMomentsLog();
+            renderBranchPopover();
+            await writeNode(`moments_log/${entry.id}`, entry);
+        });
+
+        feedEl.addEventListener('submit', async (e) => {
+            const form = e.target.closest('.zk-reply-form');
+            if (!form) return;
+            e.preventDefault();
+            const inp = form.querySelector('input');
+            const reply = inp ? inp.value.trim() : '';
+            if (!reply) return;
+            const entry = localState.moments.find(m => m.id === form.dataset.replyId);
+            if (!entry) return;
+            entry.replyText = reply;
+            if (!entry.ackText) {
+                entry.ackText = 'I hear you';
+                entry.ackTime = `Today · ${formatNowTime()}`;
+            }
+            renderMomentsLog();
+            renderBranchPopover();
+            await writeNode(`moments_log/${entry.id}`, entry);
+        });
     }
 
     function renderAll() {
@@ -946,6 +1102,7 @@
         renderPetStudio();
         renderRitualStatuses();
         renderMomentsLog();
+        renderBranchPopover();
     }
 
     function resizePhotoToDataUrl(file, callback) {
@@ -1398,17 +1555,67 @@
             });
         }
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && localState.modalOpen) closeModal();
+            if (e.key === 'Escape') {
+                if (localState.branchPopoverTone) closeBranchPopover();
+                else if (localState.modalOpen) closeModal();
+            }
         });
 
         const plantHost = document.getElementById('zk-plant-svg-host');
         if (plantHost) {
-            plantHost.addEventListener('click', () => patPet(false));
+            plantHost.addEventListener('click', (e) => {
+                const branchEl = e.target.closest('[data-zk-branch]');
+                if (branchEl) {
+                    e.stopPropagation();
+                    openBranchPopover(branchEl.dataset.zkBranch);
+                    return;
+                }
+                patPet(false);
+            });
             plantHost.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
+                    const branchEl = e.target.closest('[data-zk-branch]');
                     e.preventDefault();
-                    patPet(false);
+                    if (branchEl) openBranchPopover(branchEl.dataset.zkBranch);
+                    else patPet(false);
                 }
+            });
+        }
+
+        document.querySelectorAll('.zk-plant-branches-row [data-zk-branch]').forEach(btn => {
+            btn.addEventListener('click', () => openBranchPopover(btn.dataset.zkBranch));
+        });
+
+        const branchPop = document.getElementById('zk-branch-popover');
+        const closeBranchBtn = document.getElementById('zk-btn-close-branch');
+        if (closeBranchBtn) closeBranchBtn.addEventListener('click', closeBranchPopover);
+        if (branchPop) {
+            branchPop.addEventListener('click', (e) => {
+                if (e.target === branchPop) closeBranchPopover();
+            });
+        }
+
+        const viewAllBtn = document.getElementById('zk-btn-branch-view-all');
+        if (viewAllBtn) {
+            viewAllBtn.addEventListener('click', () => {
+                const tone = localState.branchPopoverTone || 'warmth';
+                closeBranchPopover();
+                localState.momentFilter = tone;
+                document.querySelectorAll('#sec-moments-log .zk-filter-chip').forEach(c => {
+                    c.classList.toggle('active', c.dataset.filter === tone);
+                });
+                setActiveTab('moments');
+                renderMomentsLog();
+            });
+        }
+
+        const branchForm = document.getElementById('zk-branch-form');
+        if (branchForm) {
+            branchForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inp = document.getElementById('zk-branch-input');
+                const ok = await submitMomentEntry(localState.branchPopoverTone || 'warmth', inp ? inp.value : '');
+                if (ok && inp) inp.value = '';
             });
         }
 
@@ -1540,62 +1747,13 @@
             momentsForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const textarea = document.getElementById('zk-input-moment-text');
-                const text = textarea ? textarea.value.trim() : '';
-                if (!text) return;
-                const fromSide = getActiveSide();
-                const toSide = fromSide === 'A' ? 'B' : 'A';
-                const entry = {
-                    id: 'm_' + Date.now(),
-                    fromSide,
-                    toSide,
-                    tone: localState.momentToneDraft,
-                    text,
-                    timestamp: `Today · ${formatNowTime()}`,
-                    createdAt: Date.now(),
-                    ackText: '',
-                    ackTime: '',
-                    replyText: ''
-                };
-                localState.moments = [entry, ...localState.moments];
-                if (textarea) textarea.value = '';
-                renderMomentsLog();
-                showPetSpeech('shared gently 🤍');
-                const key = await writeNode('moments_log', entry, 'push');
-                if (key) entry.id = key;
+                const ok = await submitMomentEntry(localState.momentToneDraft, textarea ? textarea.value : '');
+                if (ok && textarea) textarea.value = '';
             });
         }
 
-        const momentsFeed = document.getElementById('zk-moments-feed');
-        if (momentsFeed) {
-            momentsFeed.addEventListener('click', async (e) => {
-                const ackBtn = e.target.closest('.zk-ack-btn');
-                if (!ackBtn) return;
-                const entry = localState.moments.find(m => m.id === ackBtn.dataset.ackId);
-                if (!entry) return;
-                entry.ackText = ackBtn.dataset.ackMsg;
-                entry.ackTime = `Today · ${formatNowTime()}`;
-                renderMomentsLog();
-                await writeNode(`moments_log/${entry.id}`, entry);
-            });
-
-            momentsFeed.addEventListener('submit', async (e) => {
-                const form = e.target.closest('.zk-reply-form');
-                if (!form) return;
-                e.preventDefault();
-                const inp = form.querySelector('input');
-                const reply = inp ? inp.value.trim() : '';
-                if (!reply) return;
-                const entry = localState.moments.find(m => m.id === form.dataset.replyId);
-                if (!entry) return;
-                entry.replyText = reply;
-                if (!entry.ackText) {
-                    entry.ackText = 'Read & held';
-                    entry.ackTime = `Today · ${formatNowTime()}`;
-                }
-                renderMomentsLog();
-                await writeNode(`moments_log/${entry.id}`, entry);
-            });
-        }
+        bindMomentFeedElement(document.getElementById('zk-moments-feed'));
+        bindMomentFeedElement(document.getElementById('zk-branch-feed'));
 
         setupDoodleCanvas();
         setupFloatingPetBehavior();
@@ -1667,7 +1825,11 @@
             collect(momentSources.cards);
             localState.moments = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             saveLocalCaches(cardId);
+            reconcileLightLedger(false);
+            renderFloatingPet();
+            renderSpaceBoard();
             renderMomentsLog();
+            renderBranchPopover();
         };
 
         window.firebaseData.ref(`users/${cardId}/moments_log`).on('value', s => {

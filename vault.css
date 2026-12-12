@@ -4063,4 +4063,159 @@
     margin-top: 5px;
 }
 
+/* Interactive Plant Branches (Sunny Moments & Things to Talk About) */
+.zk-plant-stage-wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.zk-plant-branches-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.zk-branch-pill {
+    min-height: 36px;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.zk-branch-pill:hover {
+    transform: translateY(-1px);
+}
+
+.zk-branch-pill.is-sunny {
+    background: rgba(255, 248, 232, 0.94);
+    border: 1px solid rgba(226, 179, 108, 0.45);
+    color: #7D5324;
+}
+
+.zk-branch-pill.is-talk {
+    background: rgba(242, 239, 247, 0.95);
+    border: 1px solid rgba(164, 150, 184, 0.46);
+    color: #544966;
+}
+
+.zk-branch-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zk-branch-count {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    flex-shrink: 0;
+}
+
+.zk-branch-popover[hidden] {
+    display: none !important;
+}
+
+.zk-branch-popover {
+    position: fixed;
+    inset: 0;
+    z-index: 1065;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(43, 36, 39, 0.24);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.zk-branch-popover.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.zk-branch-card {
+    width: 100%;
+    max-width: 470px;
+    max-height: 78vh;
+    background: #FFFDF9;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    border-radius: 24px;
+    box-shadow: 0 20px 48px rgba(43, 36, 39, 0.16);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.zk-branch-pop-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 18px 12px;
+    border-bottom: 1px solid rgba(182, 134, 148, 0.12);
+    background: #FDFBF7;
+}
+
+.zk-branch-pop-head.tone-warmth {
+    background: linear-gradient(180deg, #FFF9ED 0%, #FFFDF9 100%);
+}
+
+.zk-branch-pop-head.tone-tender {
+    background: linear-gradient(180deg, #F5F2FA 0%, #FFFDF9 100%);
+}
+
+.zk-branch-pop-body {
+    padding: 14px 18px 18px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.zk-branch-composer {
+    background: #FAF8F5;
+    border: 1px solid rgba(182, 134, 148, 0.16);
+    border-radius: 16px;
+    padding: 11px;
+    margin-bottom: 12px;
+}
+
+.zk-branch-composer textarea {
+    width: 100%;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 9px 11px;
+    min-height: 68px;
+    resize: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #3A2D28;
+    outline: none;
+}
+
             
