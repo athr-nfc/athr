@@ -101,8 +101,10 @@
         companions: {
             A: defaultPet('Our Olive'),
             B: { ...defaultPet('Our Blossom'), ring: 'sage' },
+            sharedName: 'Our Olive',
             timeIndex: 0,
-            bestScore: 0
+            bestScore: 0,
+            lightLedger: {}
         },
         rituals: {
             photo: { A: null, B: null },
@@ -147,8 +149,14 @@
                 if (parsed.companions) {
                     localState.companions.A = { ...defaultPet('Our Olive'), ...(parsed.companions.A || {}) };
                     localState.companions.B = { ...defaultPet('Our Blossom'), ring: 'sage', ...(parsed.companions.B || {}) };
+                    if (typeof parsed.companions.sharedName === 'string' && parsed.companions.sharedName.trim()) {
+                        localState.companions.sharedName = parsed.companions.sharedName.trim();
+                    }
                     if (typeof parsed.companions.timeIndex === 'number') localState.companions.timeIndex = parsed.companions.timeIndex;
                     if (typeof parsed.companions.bestScore === 'number') localState.companions.bestScore = parsed.companions.bestScore;
+                    if (parsed.companions.lightLedger && typeof parsed.companions.lightLedger === 'object') {
+                        localState.companions.lightLedger = { ...parsed.companions.lightLedger };
+                    }
                 }
                 if (parsed.ritualsDate === getTodayKey() && parsed.rituals) {
                     localState.rituals = parsed.rituals;
@@ -232,15 +240,97 @@
         return count;
     }
 
-    function getSharedGrowthPoints() {
-        const { memories, plans } = getVaultCounts();
-        const pats = (localState.companions.A.pats || 0) + (localState.companions.B.pats || 0);
-        const current = memories + plans + getCompletedRitualCount() * 2 + Math.floor(pats / 2);
-        const best = Math.max(localState.companions.bestScore || 0, current);
-        if (best > (localState.companions.bestScore || 0)) {
-            localState.companions.bestScore = best;
+    function sanitizeLedgerKey(raw) {
+        return String(raw || 'item').replace(/[.#$\[\]/\s]+/g, '_').slice(0, 64);
+    }
+
+    function getSharedPlantName() {
+        const direct = (localState.companions.sharedName || '').trim();
+        if (direct) return direct;
+        const aName = (localState.companions.A && localState.companions.A.name || '').trim();
+        if (aName && aName !== 'Mochi') return aName;
+        return 'Our Olive';
+    }
+
+    function getLedgerTotal() {
+        const ledger = localState.companions.lightLedger || {};
+        return Object.keys(ledger).reduce((sum, k) => sum + (Number(ledger[k]) || 0), 0);
+    }
+
+    /**
+     * Deterministically assigns each unique activity ID a fixed Light score once:
+     * - mem_<id>: +2 per saved memory
+     * - plan_<id>: +2 per shared plan
+     * - rit_<YYYY-MM-DD>_<type>: +3 once per day per ritual type (shared, never doubled)
+     * - mom_<id>: +1 per Little Moment
+     * - care_<YYYY-MM-DD>: +1 once per day via Give Light / plant tap
+     */
+    async function reconcileLightLedger(persistToFirebase = false) {
+        const ledger = localState.companions.lightLedger || (localState.companions.lightLedger = {});
+        const eligible = {};
+
+        const memoriesList = (window.vaultState && Array.isArray(window.vaultState.g)) ? window.vaultState.g : [];
+        memoriesList.forEach((m, idx) => {
+            if (!m) return;
+            const rawId = m.id || m.ts || m.timestamp || (m.d ? `${m.d}_${m.t || idx}` : `idx_${idx}`);
+            eligible[`mem_${sanitizeLedgerKey(rawId)}`] = 2;
+        });
+
+        const plansDom = document.querySelectorAll('#plans-list-container > div');
+        const hasEmptyPlaceholder = document.querySelector('#plans-list-container')?.textContent?.includes('No plans added yet');
+        if (!hasEmptyPlaceholder && plansDom.length > 0) {
+            plansDom.forEach((node, idx) => {
+                const rawPlan = node.dataset.planId || (node.textContent || '').trim().slice(0, 32) || `plan_${idx}`;
+                eligible[`plan_${sanitizeLedgerKey(rawPlan)}`] = 2;
+            });
         }
-        return best;
+
+        const todayKey = getTodayKey();
+        ['photo', 'note', 'doodle', 'voice'].forEach(k => {
+            if (localState.rituals[k] && (localState.rituals[k].A || localState.rituals[k].B)) {
+                eligible[`rit_${todayKey}_${k}`] = 3;
+            }
+        });
+
+        (localState.moments || []).forEach(m => {
+            if (m && m.id) {
+                eligible[`mom_${sanitizeLedgerKey(m.id)}`] = 1;
+            }
+        });
+
+        const updates = {};
+        let hasChanges = false;
+        Object.keys(eligible).forEach(key => {
+            const pts = eligible[key];
+            if ((Number(ledger[key]) || 0) < pts) {
+                ledger[key] = pts;
+                updates[key] = pts;
+                hasChanges = true;
+            }
+        });
+
+        const total = Math.max(localState.companions.bestScore || 0, getLedgerTotal());
+        if (total > (localState.companions.bestScore || 0)) {
+            localState.companions.bestScore = total;
+            hasChanges = true;
+        }
+
+        const cardId = getCardId();
+        if (hasChanges) saveLocalCaches(cardId);
+
+        if (persistToFirebase && window.firebaseData && Object.keys(updates).length > 0) {
+            await Promise.allSettled([
+                window.firebaseData.ref(`users/${cardId}/companions/lightLedger`).update(updates),
+                window.firebaseData.ref(`cards/${cardId}/companions/lightLedger`).update(updates),
+                window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(total),
+                window.firebaseData.ref(`cards/${cardId}/companions/bestScore`).set(total)
+            ]);
+        }
+        return total;
+    }
+
+    function getSharedGrowthPoints() {
+        return Math.max(localState.companions.bestScore || 0, getLedgerTotal());
     }
 
     function getPetStageInfo() {
@@ -310,7 +400,7 @@
 
         if (stageLevel === 1) {
             return `
-                <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+                <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                     ${potSvg}
                     <path d="M80 79 C69 79 65 92 67 104 Q80 110 93 104 C95 92 91 79 80 79 Z" fill="#D9B68C" stroke="#B68E64" stroke-width="1.4"/>
                     <path d="M79 79 Q82 72 86 73" fill="none" stroke="#8EB387" stroke-width="2" stroke-linecap="round"/>
@@ -325,7 +415,7 @@
 
         if (stageLevel === 2) {
             return `
-                <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+                <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                     ${potSvg}
                     <path d="M80 103 Q79 84 80 70" fill="none" stroke="#6FA377" stroke-width="3.6" stroke-linecap="round"/>
                     <path d="M80 74 C67 66 56 71 58 80 C60 88 73 84 80 76 Z" fill="#92C598" stroke="#62936A" stroke-width="1.2"/>
@@ -391,7 +481,7 @@
             : '';
 
         return `
-            <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+            <svg class="${compact ? 'w-11 h-11 md:w-12 md:h-12' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
                 ${starsSvg}
                 ${potSvg}
                 <path d="M80 104 Q77 72 80 39" fill="none" stroke="#5E9567" stroke-width="3.8" stroke-linecap="round"/>
@@ -522,7 +612,7 @@
         if (emojiEl) emojiEl.innerHTML = miniSvg;
         if (headEmoji) headEmoji.textContent = stage.emoji;
         if (tabPetIcon) tabPetIcon.textContent = stage.emoji;
-        if (headTitle) headTitle.textContent = pet.name || 'Memory Plant';
+        if (headTitle) headTitle.textContent = getSharedPlantName();
         if (touchEl) {
             if (touchEmoji) {
                 touchEl.textContent = touchEmoji;
@@ -537,7 +627,7 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${stage.short} · Lv.${stage.level}`;
+        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${stage.level}`;
     }
 
     function renderLightMotes(count) {
@@ -573,7 +663,7 @@
         const duoLine = document.getElementById('zk-room-duo-line');
         const roomName = document.getElementById('zk-room-plant-name');
         if (duoLine) duoLine.textContent = `${names.A} & ${names.B}`;
-        if (roomName) roomName.textContent = activePet.name || 'Our Memory Plant';
+        if (roomName) roomName.textContent = getSharedPlantName();
 
         const svgHost = document.getElementById('zk-plant-svg-host');
         if (svgHost) {
@@ -639,7 +729,7 @@
 
         const nameInput = document.getElementById('zk-input-pet-name');
         if (nameInput && document.activeElement !== nameInput) {
-            nameInput.value = pet.name || '';
+            nameInput.value = getSharedPlantName();
         }
 
         const moodObj = PET_OPTIONS.mood.find(m => m.id === pet.mood) || PET_OPTIONS.mood[0];
@@ -776,11 +866,11 @@
         const hint = document.getElementById('zk-moment-tone-hint');
         if (textarea && hint) {
             if (localState.momentToneDraft === 'tender') {
-                textarea.placeholder = 'Something gentle you want to share...';
-                hint.textContent = 'Handled softly, together.';
+                textarea.placeholder = 'Say softly if anything felt heavy today...';
+                hint.textContent = 'Held gently between you two.';
             } else {
-                textarea.placeholder = 'Something you loved today...';
-                hint.textContent = 'Shared with warmth.';
+                textarea.placeholder = 'A little sparkle or sweet thought...';
+                hint.textContent = 'Tucked with love.';
             }
         }
 
@@ -802,7 +892,7 @@
             const senderName = names[m.fromSide] || m.fromSide;
             const receiverName = names[m.toSide] || m.toSide;
             const isRecipient = side === m.toSide;
-            const toneLabel = m.tone === 'tender' ? 'Tender Spot' : 'Warm Moment';
+            const toneLabel = m.tone === 'tender' ? 'Soft Heart' : 'Sweet Glow';
             const senderStage = getPetStageInfo();
             const senderEmoji = senderStage.emoji || '🌱';
 
@@ -819,7 +909,7 @@
                 const ackButtons = !m.ackText
                     ? `<div class="flex flex-wrap gap-1.5 mb-2">
                            <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
-                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Held with love">Held with love</button>
+                           <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Right here">Right here</button>
                            <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
                        </div>`
                     : '';
@@ -850,6 +940,7 @@
     }
 
     function renderAll() {
+        reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor));
         renderFloatingPet();
         renderSpaceBoard();
         renderPetStudio();
@@ -1157,6 +1248,7 @@
         const side = getActiveSide();
         const names = getPartnerNames();
         const targetSide = targetOther ? (side === 'A' ? 'B' : 'A') : side;
+        const todayKey = getTodayKey();
         const orb = document.getElementById('zk-floating-pet-orb');
         if (orb) {
             orb.classList.remove('just-patted');
@@ -1171,14 +1263,29 @@
         }
         const targetPet = localState.companions[targetSide];
         targetPet.pats = (targetPet.pats || 0) + 1;
-        targetPet.lastActiveDate = getTodayKey();
-        const updatedPts = getSharedGrowthPoints();
+        targetPet.lastActiveDate = todayKey;
+
+        const ledger = localState.companions.lightLedger || (localState.companions.lightLedger = {});
+        const careKey = `care_${todayKey}`;
+        const gainedDailyLight = !ledger[careKey];
+        if (gainedDailyLight) {
+            ledger[careKey] = 1;
+        }
+        const updatedPts = await reconcileLightLedger(true);
+        const cardId = getCardId();
+        if (gainedDailyLight && window.firebaseData) {
+            await Promise.allSettled([
+                window.firebaseData.ref(`users/${cardId}/companions/lightLedger/${careKey}`).set(1),
+                window.firebaseData.ref(`cards/${cardId}/companions/lightLedger/${careKey}`).set(1),
+                window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(updatedPts),
+                window.firebaseData.ref(`cards/${cardId}/companions/bestScore`).set(updatedPts)
+            ]);
+        }
         renderAll();
-        showPetSpeech(targetOther
-            ? `warm light shared with ${names[targetSide]} ✨`
-            : `fresh light for your plant 🌱`);
+        showPetSpeech(gainedDailyLight
+            ? `+1 daily Light added ✨`
+            : (targetOther ? `sunlight shared with ${names[targetSide]} 🌱` : `warm sunlight ✨`));
         await writeNode(`companions/${targetSide}`, targetPet);
-        await writeNode('companions/bestScore', updatedPts);
     }
 
     function bindEvents() {
@@ -1224,17 +1331,37 @@
             hugBtn.addEventListener('click', () => patPet(true));
         }
 
+        const editNameBtn = document.getElementById('zk-btn-edit-plant-name');
+        if (editNameBtn) {
+            editNameBtn.addEventListener('click', () => {
+                localState.studioOpen = true;
+                renderPetStudio();
+                const inp = document.getElementById('zk-input-pet-name');
+                if (inp) {
+                    setTimeout(() => { inp.focus(); inp.select(); }, 60);
+                }
+            });
+        }
+
         const nameInp = document.getElementById('zk-input-pet-name');
         let nameSaveTimer = null;
         if (nameInp) {
             nameInp.addEventListener('input', (e) => {
                 const side = getActiveSide();
-                localState.companions[side].name = e.target.value;
+                const val = e.target.value;
+                localState.companions.sharedName = val;
+                localState.companions[side].name = val;
                 localState.companions[side].lastActiveDate = getTodayKey();
                 renderFloatingPet();
                 renderSpaceBoard();
                 clearTimeout(nameSaveTimer);
-                nameSaveTimer = setTimeout(() => writeNode(`companions/${side}`, localState.companions[side]), 500);
+                nameSaveTimer = setTimeout(async () => {
+                    const cleanName = val.trim() || 'Our Olive';
+                    localState.companions.sharedName = cleanName;
+                    localState.companions.A.name = cleanName;
+                    await writeNode('companions/sharedName', cleanName);
+                    await writeNode(`companions/${side}/name`, cleanName);
+                }, 420);
             });
         }
 
@@ -1484,6 +1611,17 @@
             if (!val || typeof val !== 'object') return;
             if (val.A) localState.companions.A = { ...localState.companions.A, ...val.A };
             if (val.B) localState.companions.B = { ...localState.companions.B, ...val.B };
+            if (typeof val.sharedName === 'string' && val.sharedName.trim()) {
+                localState.companions.sharedName = val.sharedName.trim();
+            } else if (!localState.companions.sharedName && val.A && typeof val.A.name === 'string' && val.A.name.trim()) {
+                localState.companions.sharedName = val.A.name.trim();
+            }
+            if (val.lightLedger && typeof val.lightLedger === 'object') {
+                const merged = localState.companions.lightLedger || (localState.companions.lightLedger = {});
+                Object.keys(val.lightLedger).forEach(k => {
+                    merged[k] = Math.max(Number(merged[k]) || 0, Number(val.lightLedger[k]) || 0);
+                });
+            }
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
             if (typeof val.bestScore === 'number') localState.companions.bestScore = Math.max(localState.companions.bestScore || 0, val.bestScore);
             saveLocalCaches(cardId);

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=Noto+Color+Emoji&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@500;600;700&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,100,1,600;0,9..144,100,1,700;1,9..144,100,1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <script>
@@ -3525,19 +3525,22 @@
 
     .zk-eyebrow {
         display: block;
-        font-family: 'Nunito', sans-serif;
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: #d46a8c;
-        margin-bottom: 2px;
+        font-family: 'Caveat', 'Dancing Script', cursive;
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: 0.02em;
+        color: #c45173;
+        line-height: 1.1;
+        margin-bottom: 1px;
     }
 
     .zk-title {
         margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 21px;
+        font-family: 'Fraunces', 'Playfair Display', serif;
+        font-style: italic;
+        font-variation-settings: "SOFT" 100, "WONK" 1;
+        font-size: 22px;
         font-weight: 700;
         color: #2b2427;
         line-height: 1.22;
@@ -4003,14 +4006,14 @@
     .zk-rituals-list {
         display: flex;
         flex-direction: column;
-        gap: 13px;
+        gap: 12px;
     }
 
     .zk-ritual-item {
-        background: rgba(255, 253, 249, 0.94);
-        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: rgba(255, 253, 249, 0.9);
+        border: 1px solid rgba(182, 134, 148, 0.14);
         border-radius: 20px;
-        padding: 15px;
+        padding: 15px 16px;
     }
 
     .zk-ritual-head {
@@ -4313,10 +4316,10 @@
 
     /* Moments Log */
     .zk-moments-composer {
-        background: rgba(255, 253, 249, 0.94);
-        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: rgba(255, 253, 249, 0.88);
+        border: 1px solid rgba(182, 134, 148, 0.14);
         border-radius: 20px;
-        padding: 14px;
+        padding: 15px;
         margin-bottom: 14px;
     }
 
@@ -4417,10 +4420,10 @@
     }
 
     .zk-moment-card {
-        background: rgba(255, 253, 249, 0.95);
-        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: rgba(255, 253, 249, 0.92);
+        border: 1px solid rgba(182, 134, 148, 0.14);
         border-radius: 18px;
-        padding: 14px;
+        padding: 14px 15px;
     }
 
     .zk-moment-card.tone-warmth {
@@ -4512,11 +4515,18 @@
         margin-top: 6px;
     }
 
-    /* Compact Floating Memory Plant & Wider Warm Room Modal */
+    /* Larger Floating Memory Plant & Clean Our Quiet Room Modal */
     .zk-floating-pet {
-        right: 14px;
-        bottom: 18px;
+        right: 16px;
+        bottom: 20px;
         cursor: pointer;
+    }
+
+    @media (min-width: 760px) {
+        .zk-floating-pet {
+            right: max(24px, calc(50% - 365px));
+            bottom: 30px;
+        }
     }
 
     .zk-floating-pet.is-dragging {
@@ -4524,24 +4534,40 @@
     }
 
     .zk-floating-pet .zk-pet-orb {
-        width: 52px;
-        height: 52px;
-        box-shadow: 0 4px 14px rgba(92, 74, 61, 0.09);
+        width: 68px;
+        height: 68px;
+        border-width: 3px;
+        box-shadow: 0 8px 22px rgba(92, 74, 61, 0.12);
+    }
+
+    @media (min-width: 760px) {
+        .zk-floating-pet .zk-pet-orb {
+            width: 76px;
+            height: 76px;
+        }
     }
 
     .zk-floating-pet .zk-pet-emoji {
-        font-size: 24px;
+        font-size: 32px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
 
+    .zk-floating-pet .zk-pet-name-tag {
+        margin-top: 5px;
+        font-family: 'Fraunces', 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 11px;
+        padding: 3px 10px;
+    }
+
     .zk-pet-dot {
         position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 11px;
-        height: 11px;
+        top: 2px;
+        right: 2px;
+        width: 12px;
+        height: 12px;
         border-radius: 999px;
         background: #e65c87;
         border: 2px solid #FFFDF9;
@@ -4559,7 +4585,7 @@
         align-items: flex-end;
         justify-content: center;
         padding: 0;
-        background: rgba(43, 36, 39, 0.3);
+        background: rgba(43, 36, 39, 0.28);
         backdrop-filter: blur(7px);
         -webkit-backdrop-filter: blur(7px);
         opacity: 0;
@@ -4581,12 +4607,13 @@
 
     .zk-corner-sheet {
         width: 100%;
-        max-width: 600px;
-        max-height: 90vh;
-        background: linear-gradient(180deg, #FFFDF9 0%, #FDF8FA 100%);
-        border: 1px solid rgba(255, 255, 255, 0.92);
+        max-width: 640px;
+        height: 88vh;
+        max-height: 88vh;
+        background: linear-gradient(180deg, #FFFDF9 0%, #FDF7FA 100%);
+        border: 1px solid rgba(255, 255, 255, 0.94);
         border-radius: 26px 26px 0 0;
-        box-shadow: 0 -8px 30px rgba(43, 36, 39, 0.12);
+        box-shadow: 0 -8px 28px rgba(43, 36, 39, 0.12);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -4601,9 +4628,10 @@
     @media (min-width: 640px) {
         .zk-corner-sheet {
             width: 92vw;
-            max-width: 620px;
-            border-radius: 28px;
+            max-width: 640px;
+            height: auto;
             max-height: 86vh;
+            border-radius: 28px;
             box-shadow: 0 18px 42px rgba(43, 36, 39, 0.13);
         }
     }
@@ -4614,32 +4642,34 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 15px 20px 12px;
-        border-bottom: 1px solid rgba(182, 134, 148, 0.12);
-        background: rgba(255, 253, 249, 0.96);
+        padding: 16px 22px 12px;
+        border-bottom: 1px solid rgba(182, 134, 148, 0.1);
+        background: rgba(255, 253, 249, 0.98);
     }
 
     .zk-modal-brand {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 12px;
         min-width: 0;
         flex: 1;
     }
 
     .zk-modal-orb {
-        width: 38px;
-        height: 38px;
-        font-size: 19px;
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
     }
 
     .zk-modal-title {
         margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 19px;
+        font-family: 'Fraunces', 'Playfair Display', serif;
+        font-style: italic;
+        font-variation-settings: "SOFT" 100, "WONK" 1;
+        font-size: 21px;
         font-weight: 700;
         color: #2b2427;
-        line-height: 1.2;
+        line-height: 1.22;
         white-space: normal;
     }
 
@@ -4649,7 +4679,7 @@
         min-width: 34px;
         min-height: 34px;
         border-radius: 999px;
-        border: 1px solid rgba(182, 134, 148, 0.22);
+        border: 1px solid rgba(182, 134, 148, 0.2);
         background: #FFFFFF;
         color: #7B6962;
         display: inline-flex;
@@ -4671,9 +4701,9 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 9px 18px;
+        padding: 9px 20px;
         background: rgba(252, 244, 247, 0.72);
-        border-bottom: 1px solid rgba(182, 134, 148, 0.12);
+        border-bottom: 1px solid rgba(182, 134, 148, 0.1);
     }
 
     #zk-corner-modal .zk-tab-btn {
@@ -4699,7 +4729,7 @@
     #zk-corner-modal .zk-tab-btn.is-active {
         background: #FFFFFF;
         color: #c45173;
-        border-color: rgba(217, 107, 138, 0.24);
+        border-color: rgba(217, 107, 138, 0.22);
         box-shadow: 0 2px 8px rgba(217, 107, 138, 0.08);
     }
 
@@ -4713,9 +4743,11 @@
     }
 
     .zk-modal-body {
-        padding: 18px 20px 24px;
+        padding: 18px 22px 26px;
         overflow-y: auto;
+        overflow-x: hidden;
         flex: 1;
+        min-height: 0;
         -webkit-overflow-scrolling: touch;
     }
 
@@ -4724,7 +4756,7 @@
         padding: 7px 14px;
         border-radius: 999px;
         background: #FBE9EE;
-        border: 1px solid rgba(217, 107, 138, 0.22);
+        border: 1px solid rgba(217, 107, 138, 0.2);
         color: #9f3958;
         font-family: 'Quicksand', sans-serif;
         font-size: 11.5px;
@@ -4737,31 +4769,51 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
     }
 
     .zk-room-heading {
         margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 20px;
+        font-family: 'Fraunces', 'Playfair Display', serif;
+        font-style: italic;
+        font-variation-settings: "SOFT" 100, "WONK" 1;
+        font-size: 22px;
         font-weight: 700;
         color: #2b2427;
         line-height: 1.25;
     }
 
+    .zk-shared-name-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 6px 2px 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .zk-shared-name-edit-ico {
+        font-size: 13px;
+        color: #c45173;
+        opacity: 0.72;
+    }
+
     .zk-room-stage {
         position: relative;
         border-radius: 24px;
-        padding: 16px 16px 14px;
-        min-height: 224px;
+        padding: 18px 16px 14px;
+        min-height: 232px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         overflow: hidden;
         background: linear-gradient(180deg, #FDF8F1 0%, #FAF0F3 74%, #EEE0CF 74%, #E6D4BF 100%);
-        border: 1px solid rgba(182, 134, 148, 0.14);
+        border: none;
         transition: background 0.4s ease;
     }
 
@@ -4778,11 +4830,11 @@
         top: 14px;
         left: 50%;
         transform: translateX(-50%);
-        width: 116px;
-        height: 132px;
-        border-radius: 58px 58px 12px 12px;
-        background: linear-gradient(180deg, rgba(255, 253, 245, 0.72) 0%, rgba(255, 245, 247, 0.35) 100%);
-        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        width: 122px;
+        height: 138px;
+        border-radius: 61px 61px 12px 12px;
+        background: linear-gradient(180deg, rgba(255, 253, 245, 0.74) 0%, rgba(255, 245, 247, 0.32) 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.78);
         pointer-events: none;
     }
 
@@ -4816,8 +4868,8 @@
     .zk-plant-host {
         position: relative;
         z-index: 2;
-        width: 168px;
-        height: 158px;
+        width: 174px;
+        height: 162px;
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -4837,8 +4889,8 @@
     }
 
     .zk-plant-svg {
-        width: 156px;
-        height: 150px;
+        width: 160px;
+        height: 154px;
         overflow: visible;
         transform-origin: bottom center;
         animation: zkPlantSway 5.8s ease-in-out infinite;
@@ -4864,11 +4916,11 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 4px 10px;
+        padding: 4px 11px;
         min-height: 28px;
         border-radius: 999px;
-        background: rgba(255, 253, 249, 0.86);
-        border: 1px solid rgba(182, 134, 148, 0.22);
+        background: rgba(255, 253, 249, 0.88);
+        border: 1px solid rgba(182, 134, 148, 0.16);
         color: #5C4A3D;
         font-family: 'Quicksand', sans-serif;
         font-size: 11px;
@@ -4879,16 +4931,24 @@
 
     #zk-corner-modal .zk-room-link:hover {
         background: #FFFFFF;
-        border-color: rgba(217, 107, 138, 0.45);
+        border-color: rgba(217, 107, 138, 0.4);
         color: #C45173;
     }
 
     .zk-room-growth {
         margin-top: 12px;
-        background: rgba(255, 253, 249, 0.8);
-        border: 1px solid rgba(182, 134, 148, 0.14);
+        background: rgba(255, 253, 249, 0.65);
+        border: none;
         border-radius: 18px;
-        padding: 11px 14px;
+        padding: 10px 12px;
+    }
+
+    .zk-rule-note {
+        margin-top: 6px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9E8C85;
     }
 
     @keyframes zkTabFade {
@@ -5832,9 +5892,12 @@
                 <section class="zk-card zk-tab-panel is-active" role="tabpanel" data-zk-panel="space" id="sec-little-space">
                     <!-- 1. Room Corner Title -->
                     <div class="zk-room-header">
-                        <div>
+                        <div class="min-w-0">
                             <span class="zk-eyebrow" id="zk-room-duo-line">Growing Together</span>
-                            <h3 class="zk-room-heading" id="zk-room-plant-name">Our Memory Plant</h3>
+                            <button type="button" id="zk-btn-edit-plant-name" class="zk-shared-name-btn" title="Rename shared plant">
+                                <h3 class="zk-room-heading" id="zk-room-plant-name">Our Olive</h3>
+                                <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
+                            </button>
                         </div>
                         <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch room light">
                             <span id="zk-space-time-emoji">🌤️</span>
@@ -5875,6 +5938,9 @@
                         <p class="zk-stage-hint" id="zk-pet-stage-hint">
                             Leaves follow your memories, blooms follow your plans.
                         </p>
+                        <p class="zk-rule-note" id="zk-rule-note">
+                            +2 per memory · +2 per plan · +3 daily ritual (once/day) · +1 daily light
+                        </p>
                     </div>
 
                     <!-- 4. Clean Action Buttons -->
@@ -5908,8 +5974,8 @@
                                 <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col gap-1">
-                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="18" placeholder="Name your plant (e.g. Olive)">
-                                <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Growing softly by the window</span>
+                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name (e.g. Our Olive)">
+                                <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Shared name syncs for both of you</span>
                             </div>
                         </div>
 
@@ -6036,26 +6102,26 @@
                             <span class="zk-dir-pill" id="zk-composer-direction">Partner A → Partner B</span>
                             <div class="flex flex-wrap gap-1.5">
                                 <button type="button" class="zk-tone-btn active" data-tone="warmth">
-                                    <i class="ri-sun-line"></i>
-                                    <span>Warm Moment</span>
+                                    <i class="ri-sparkling-line"></i>
+                                    <span>Sweet Glow</span>
                                 </button>
                                 <button type="button" class="zk-tone-btn" data-tone="tender">
                                     <i class="ri-cloud-line"></i>
-                                    <span>Tender Spot</span>
+                                    <span>Soft Heart</span>
                                 </button>
                             </div>
                         </div>
-                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="Something you loved today..."></textarea>
+                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A little sparkle or sweet thought..."></textarea>
                         <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
-                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared with warmth.</span>
+                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Tucked with love.</span>
                             <button type="submit" class="zk-btn-rose">Send</button>
                         </div>
                     </form>
 
                     <div class="flex flex-wrap gap-2 mb-3.5">
                         <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
-                        <button type="button" class="zk-filter-chip" data-filter="warmth">Warm</button>
-                        <button type="button" class="zk-filter-chip" data-filter="tender">Tender</button>
+                        <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet Glows</button>
+                        <button type="button" class="zk-filter-chip" data-filter="tender">Soft Hearts</button>
                         <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
                     </div>
 
@@ -6079,20 +6145,7 @@
             style="color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
     </div>
 
-    <!-- Draggables -->
-    <div id="cat-w" class="f-drag pulse bg-white active:scale-95 transition-transform cursor-pointer"
-        style="top:120px;right:20px;width:70px;height:70px;border-radius:50%;border:4px solid white;">
-        <div
-            class="absolute -top-12 -right-2 bg-white px-4 py-2 rounded-2xl whitespace-nowrap font-bold text-[13px] text-pink-500 border border-pink-50">
-            Our Journey 🎯
-            <div
-                class="absolute -bottom-2 right-6 w-4 h-4 bg-white transform rotate-45 border-b border-r border-pink-50">
-            </div>
-        </div>
-        <img id="ui-cat" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            loading="lazy" class="w-full h-full object-cover rounded-full pointer-events-none"
-            onerror="this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">
-    </div>
+    <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
 
     <!-- Skethbook Handle -->
                 <!-- 📢 GLOBAL BROADCAST BANNER -->
@@ -15276,12 +15329,14 @@
             if (!container) return;
             if (!futurePlansList.length) {
                 container.innerHTML = `<div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>`;
+                if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
                 return;
             }
 
             container.innerHTML = '';
             futurePlansList.forEach(p => {
                 const item = document.createElement('div');
+                item.dataset.planId = p.id || `${p.timestamp || ''}_${p.text || ''}`;
                 item.className = `p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${p.completed ? 'bg-pink-50/40 border-pink-200/50 opacity-70' : 'bg-white/80 border-gray-100 hover:border-pink-200 shadow-xs'}`;
                 item.onclick = () => togglePlanDone(p, p.completed);
 
@@ -15320,6 +15375,7 @@
                 item.appendChild(right);
                 container.appendChild(item);
             });
+            if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
         }
 
         function initPlansListener() {
