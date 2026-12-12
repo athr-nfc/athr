@@ -9,35 +9,37 @@
     if (window.ZekraCompanion) return;
 
     const PET_OPTIONS = {
-        buddy: [
-            { id: 'pup', emoji: '🐶', label: 'Puppy' },
-            { id: 'dog', emoji: '🐕', label: 'Walking Dog' },
-            { id: 'poodle', emoji: '🐩', label: 'Fluffy Poodle' },
-            { id: 'paws', emoji: '🐾', label: 'Little Paws' }
-        ],
         touch: [
-            { id: 'none', emoji: '', label: 'None' },
-            { id: 'scarf', emoji: '🧣', label: 'Scarf' },
+            { id: 'none', emoji: '', label: 'Simple' },
+            { id: 'dew', emoji: '💧', label: 'Dewdrop' },
+            { id: 'butterfly', emoji: '🦋', label: 'Butterfly' },
             { id: 'bow', emoji: '🎀', label: 'Ribbon' },
-            { id: 'shades', emoji: '🕶️', label: 'Shades' },
-            { id: 'flower', emoji: '🌸', label: 'Flower' },
-            { id: 'coffee', emoji: '☕', label: 'Coffee' },
-            { id: 'music', emoji: '🎧', label: 'Music' }
+            { id: 'sparkle', emoji: '✨', label: 'Stardust' },
+            { id: 'flower', emoji: '🌸', label: 'Petal' },
+            { id: 'coffee', emoji: '☕', label: 'Warm Mug' }
         ],
         ring: [
-            { id: 'blush', label: 'Blush', color: '#F2C7D4', fill: '#FCE8EF' },
-            { id: 'cream', label: 'Cream', color: '#E6D6C2', fill: '#FFFDF7' },
-            { id: 'sage', label: 'Sage', color: '#B7CEBA', fill: '#EEF5EF' },
-            { id: 'honey', label: 'Honey', color: '#E8C594', fill: '#FDF5E6' },
-            { id: 'mist', label: 'Mist', color: '#CBBFE0', fill: '#F3EFFA' }
+            { id: 'blush', label: 'Blush', color: '#E89FB4', fill: '#FCEBF0', pot: '#F2C7D4', potShade: '#E2A7B9' },
+            { id: 'cream', label: 'Linen', color: '#DFCDB8', fill: '#FFFDF7', pot: '#EFE3D1', potShade: '#DCC8AE' },
+            { id: 'sage', label: 'Sage', color: '#A8C4AD', fill: '#EEF6EF', pot: '#C2DAC6', potShade: '#9FBEAA' },
+            { id: 'honey', label: 'Terracotta', color: '#DFAF7A', fill: '#FDF4E7', pot: '#E8BE96', potShade: '#D39F6E' },
+            { id: 'mist', label: 'Lavender', color: '#C2B3DA', fill: '#F3EFFA', pot: '#D6CBE8', potShade: '#B9AAD2' }
         ],
         mood: [
-            { id: 'cozy', label: 'Cozy', whisper: 'just happy to be near you' },
-            { id: 'playful', label: 'Playful', whisper: 'tail wagging softly' },
-            { id: 'sleepy', label: 'Sleepy', whisper: 'curled up in the sun' },
-            { id: 'missing', label: 'Missing You', whisper: 'keeping your spot warm' }
+            { id: 'cozy', label: 'Calm', whisper: 'soaking in warm light' },
+            { id: 'playful', label: 'Breezy', whisper: 'leaves swaying gently' },
+            { id: 'sleepy', label: 'Sleepy', whisper: 'resting by the window' },
+            { id: 'missing', label: 'Warm', whisper: 'keeping your corner bright' }
         ]
     };
+
+    const PLANT_STAGES = [
+        { level: 1, key: 'seed', short: 'Seed', title: 'Sleepy Seed', min: 0, next: 4, emoji: '🌰' },
+        { level: 2, key: 'sprout', short: 'Sprout', title: 'Calm Sprout', min: 4, next: 9, emoji: '🌱' },
+        { level: 3, key: 'heartleaf', short: 'Heartleaf', title: 'Heartleaf Plant', min: 9, next: 15, emoji: '🌿' },
+        { level: 4, key: 'blooming', short: 'Blooming', title: 'Blooming Plant', min: 15, next: 22, emoji: '🌷' },
+        { level: 5, key: 'keepsake', short: 'Full Bloom', title: 'Starlit Keepsake', min: 22, next: null, emoji: '🌸' }
+    ];
 
     const TIME_MODES = [
         { id: 'morning', label: 'Morning', emoji: '🌤️', className: '' },
@@ -86,8 +88,7 @@
 
     function defaultPet(name) {
         return {
-            name,
-            buddy: 'pup',
+            name: name === 'Mochi' ? 'Our Olive' : (name === 'Biscuit' ? 'Our Blossom' : name),
             touch: 'none',
             ring: 'blush',
             mood: 'cozy',
@@ -98,9 +99,10 @@
 
     const localState = {
         companions: {
-            A: defaultPet('Mochi'),
-            B: { ...defaultPet('Biscuit'), ring: 'sage' },
-            timeIndex: 0
+            A: defaultPet('Our Olive'),
+            B: { ...defaultPet('Our Blossom'), ring: 'sage' },
+            timeIndex: 0,
+            bestScore: 0
         },
         rituals: {
             photo: { A: null, B: null },
@@ -143,9 +145,10 @@
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed.companions) {
-                    localState.companions.A = { ...defaultPet('Mochi'), ...(parsed.companions.A || {}) };
-                    localState.companions.B = { ...defaultPet('Biscuit'), ring: 'sage', ...(parsed.companions.B || {}) };
+                    localState.companions.A = { ...defaultPet('Our Olive'), ...(parsed.companions.A || {}) };
+                    localState.companions.B = { ...defaultPet('Our Blossom'), ring: 'sage', ...(parsed.companions.B || {}) };
                     if (typeof parsed.companions.timeIndex === 'number') localState.companions.timeIndex = parsed.companions.timeIndex;
+                    if (typeof parsed.companions.bestScore === 'number') localState.companions.bestScore = parsed.companions.bestScore;
                 }
                 if (parsed.ritualsDate === getTodayKey() && parsed.rituals) {
                     localState.rituals = parsed.rituals;
@@ -232,15 +235,29 @@
     function getSharedGrowthPoints() {
         const { memories, plans } = getVaultCounts();
         const pats = (localState.companions.A.pats || 0) + (localState.companions.B.pats || 0);
-        return memories + plans + getCompletedRitualCount() * 2 + Math.floor(pats / 2);
+        const current = memories + plans + getCompletedRitualCount() * 2 + Math.floor(pats / 2);
+        const best = Math.max(localState.companions.bestScore || 0, current);
+        if (best > (localState.companions.bestScore || 0)) {
+            localState.companions.bestScore = best;
+        }
+        return best;
     }
 
     function getPetStageInfo() {
         const pts = getSharedGrowthPoints();
-        if (pts >= 14) return { level: 4, title: 'Blooming Bestie', pct: 100, plant: '🌸 In Full Bloom' };
-        if (pts >= 9)  return { level: 3, title: 'Cozy Companion', pct: 76, plant: '🌷 Budding' };
-        if (pts >= 4)  return { level: 2, title: 'Playful Pup', pct: 50, plant: '🌿 Sprouting' };
-        return { level: 1, title: 'Sleepy Pup', pct: 25, plant: '🌱 Seedling' };
+        let stage = PLANT_STAGES[0];
+        for (let i = PLANT_STAGES.length - 1; i >= 0; i--) {
+            if (pts >= PLANT_STAGES[i].min) {
+                stage = PLANT_STAGES[i];
+                break;
+            }
+        }
+        let pct = 100;
+        if (stage.next !== null) {
+            const span = Math.max(1, stage.next - stage.min);
+            pct = Math.max(14, Math.min(96, Math.round(((pts - stage.min) / span) * 100)));
+        }
+        return { ...stage, pts, pct };
     }
 
     function isQuietRestingDay() {
@@ -251,14 +268,9 @@
         return !anyDoneToday && aDate !== today && bDate !== today;
     }
 
-    function getBuddyEmoji(pet) {
-        const found = PET_OPTIONS.buddy.find(b => b.id === (pet && pet.buddy));
-        return found ? found.emoji : '🐶';
-    }
-
     function getTouchEmoji(touchId, stageLevel) {
         if (!touchId || touchId === 'none') {
-            return stageLevel >= 4 ? '🌸' : '';
+            return stageLevel >= 5 ? '✨' : '';
         }
         const found = PET_OPTIONS.touch.find(t => t.id === touchId);
         return found ? found.emoji : '';
@@ -266,6 +278,131 @@
 
     function getRingSpec(ringId) {
         return PET_OPTIONS.ring.find(r => r.id === ringId) || PET_OPTIONS.ring[0];
+    }
+
+    function buildMemoryPlantSVG(stageLevel, ring, memories, plans, compact) {
+        const potColor = (ring && ring.pot) || '#F2C7D4';
+        const potShade = (ring && ring.potShade) || '#E2A7B9';
+        const isStage5 = stageLevel >= 5;
+        const trimStroke = isStage5 ? '#D8A35D' : 'rgba(92,74,61,0.16)';
+
+        // Soil & Pot (Stage 1 smaller rounded seed pot; Stage 5 special keepsake pot with star crest)
+        const potY = stageLevel === 1 ? 106 : 102;
+        const potSvg = stageLevel === 1
+            ? `
+                <ellipse cx="80" cy="144" rx="28" ry="4.5" fill="rgba(92,74,61,0.1)"/>
+                <path d="M58 112 Q59 142 80 142 Q101 142 102 112 Z" fill="${potColor}" stroke="${trimStroke}" stroke-width="1.5"/>
+                <rect x="54" y="106" width="52" height="10" rx="5" fill="${potShade}" stroke="${trimStroke}" stroke-width="1.2"/>
+                <ellipse cx="80" cy="107" rx="21" ry="4.5" fill="#7D5A47"/>
+            `
+            : `
+                <ellipse cx="80" cy="145" rx="33" ry="5" fill="rgba(92,74,61,0.11)"/>
+                <path d="M52 ${potY + 8} L59 141 Q80 145 101 141 L108 ${potY + 8} Z" fill="${potColor}" stroke="${trimStroke}" stroke-width="${isStage5 ? '2' : '1.4'}"/>
+                <rect x="48" y="${potY}" width="64" height="11" rx="5.5" fill="${potShade}" stroke="${trimStroke}" stroke-width="${isStage5 ? '1.8' : '1.2'}"/>
+                <ellipse cx="80" cy="${potY + 2}" rx="26" ry="5" fill="#7D5A47"/>
+                ${isStage5
+                    ? `<path d="M80 119 C78 116 74 116.5 74 120 C74 123 80 127 80 127 C80 127 86 123 86 120 C86 116.5 82 116 80 119 Z" fill="#FFF7DF" opacity="0.9"/>
+                       <circle cx="64" cy="126" r="1.6" fill="#FFF7DF" opacity="0.8"/>
+                       <circle cx="96" cy="126" r="1.6" fill="#FFF7DF" opacity="0.8"/>`
+                    : `<path d="M74 124 Q80 128 86 124" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" stroke-linecap="round"/>`
+                }
+            `;
+
+        if (stageLevel === 1) {
+            return `
+                <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+                    ${potSvg}
+                    <path d="M80 79 C69 79 65 92 67 104 Q80 110 93 104 C95 92 91 79 80 79 Z" fill="#D9B68C" stroke="#B68E64" stroke-width="1.4"/>
+                    <path d="M79 79 Q82 72 86 73" fill="none" stroke="#8EB387" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M72 93 Q74.5 95 77 93 M83 93 Q85.5 95 88 93" fill="none" stroke="#5C4A3D" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="71" cy="96" r="2" fill="#F29EB5" opacity="0.65"/>
+                    <circle cx="89" cy="96" r="2" fill="#F29EB5" opacity="0.65"/>
+                    <text x="97" y="75" font-size="10" fill="#A9968E" font-family="Quicksand, sans-serif" font-weight="700">z</text>
+                    <text x="105" y="66" font-size="8" fill="#B9A69E" font-family="Quicksand, sans-serif" font-weight="700">z</text>
+                </svg>
+            `;
+        }
+
+        if (stageLevel === 2) {
+            return `
+                <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+                    ${potSvg}
+                    <path d="M80 103 Q79 84 80 70" fill="none" stroke="#6FA377" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M80 74 C67 66 56 71 58 80 C60 88 73 84 80 76 Z" fill="#92C598" stroke="#62936A" stroke-width="1.2"/>
+                    <path d="M80 72 C93 62 104 68 102 77 C100 85 87 82 80 74 Z" fill="#82B989" stroke="#62936A" stroke-width="1.2"/>
+                    <circle cx="72" cy="123" r="1.3" fill="#5C4A3D"/>
+                    <circle cx="88" cy="123" r="1.3" fill="#5C4A3D"/>
+                    <path d="M76 127 Q80 130.5 84 127" fill="none" stroke="#5C4A3D" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        // Dynamic leaves driven by memories (up to 6 balanced leaves), heart-shaped from Stage 3+
+        const totalLeaves = Math.min(6, Math.max(2, memories || (stageLevel >= 3 ? 2 : 0)));
+        const leafAnchors = [
+            { x: 64, y: 81, rot: -38, scale: 0.92 },
+            { x: 96, y: 78, rot: 36, scale: 0.92 },
+            { x: 58, y: 63, rot: -28, scale: 1.0 },
+            { x: 102, y: 60, rot: 30, scale: 1.0 },
+            { x: 69, y: 47, rot: -18, scale: 0.86 },
+            { x: 92, y: 46, rot: 20, scale: 0.86 }
+        ];
+        const heartLeavesSvg = leafAnchors.slice(0, totalLeaves).map((lf, idx) => {
+            const fill = idx % 2 === 0 ? '#85BD8D' : '#73AE7C';
+            return `<g transform="translate(${lf.x}, ${lf.y}) rotate(${lf.rot}) scale(${lf.scale})">
+                <path d="M0 10 C-10 4 -12 -6 -5 -9 C-1 -11 0 -5 0 -4 C0 -5 1 -11 5 -9 C12 -6 10 4 0 10 Z" fill="${fill}" stroke="#5A8E62" stroke-width="1.15"/>
+            </g>`;
+        }).join('');
+
+        // Dynamic pastel blossoms driven by shared plans (visible at Stage 4+, or small bud in Stage 3 if plans exist)
+        const totalFlowers = stageLevel >= 4 ? Math.min(5, Math.max(1, plans || 1)) : (plans > 0 ? 1 : 0);
+        const flowerAnchors = [
+            { x: 80, y: 31, petals: '#F4A3BA', center: '#FFE38E', scale: stageLevel >= 4 ? 1.0 : 0.65 },
+            { x: 59, y: 47, petals: '#F8C6A8', center: '#FFF0AD', scale: 0.84 },
+            { x: 102, y: 46, petals: '#D5C3ED', center: '#FFF0AD', scale: 0.84 },
+            { x: 66, y: 67, petals: '#F6B8C9', center: '#FFE38E', scale: 0.74 },
+            { x: 96, y: 66, petals: '#F6D69E', center: '#FFF5CC', scale: 0.74 }
+        ];
+        const flowersSvg = flowerAnchors.slice(0, totalFlowers).map(fl => {
+            if (stageLevel < 4) {
+                return `<g transform="translate(${fl.x}, ${fl.y + 8}) scale(0.8)">
+                    <circle cx="0" cy="0" r="5" fill="#F6B8C9" stroke="#D98BA2" stroke-width="1"/>
+                </g>`;
+            }
+            return `<g transform="translate(${fl.x}, ${fl.y}) scale(${fl.scale})">
+                <circle cx="0" cy="-6" r="4.6" fill="${fl.petals}"/>
+                <circle cx="5.7" cy="-1.8" r="4.6" fill="${fl.petals}"/>
+                <circle cx="3.5" cy="4.8" r="4.6" fill="${fl.petals}"/>
+                <circle cx="-3.5" cy="4.8" r="4.6" fill="${fl.petals}"/>
+                <circle cx="-5.7" cy="-1.8" r="4.6" fill="${fl.petals}"/>
+                <circle cx="0" cy="0" r="3.4" fill="${fl.center}"/>
+            </g>`;
+        }).join('');
+
+        const starsSvg = isStage5
+            ? `
+                <g fill="#F4C76E" opacity="0.9">
+                    <path d="M36 42 L38 47 L43 49 L38 51 L36 56 L34 51 L29 49 L34 47 Z"/>
+                    <path d="M124 38 L125.6 42 L130 43.6 L125.6 45.2 L124 49.5 L122.4 45.2 L118 43.6 L122.4 42 Z"/>
+                    <circle cx="48" cy="24" r="2.2" fill="#F9DB8E"/>
+                    <circle cx="112" cy="24" r="2" fill="#F9DB8E"/>
+                </g>
+            `
+            : '';
+
+        return `
+            <svg class="${compact ? 'w-7 h-7' : 'zk-plant-svg'}" viewBox="0 0 160 154" aria-hidden="true">
+                ${starsSvg}
+                ${potSvg}
+                <path d="M80 104 Q77 72 80 39" fill="none" stroke="#5E9567" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M80 84 Q68 74 64 79" fill="none" stroke="#6EA577" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M79 80 Q91 71 96 76" fill="none" stroke="#6EA577" stroke-width="2.3" stroke-linecap="round"/>
+                ${totalLeaves >= 3 ? `<path d="M79 66 Q65 56 59 61" fill="none" stroke="#6EA577" stroke-width="2.1" stroke-linecap="round"/>` : ''}
+                ${totalLeaves >= 4 ? `<path d="M79 63 Q94 53 101 58" fill="none" stroke="#6EA577" stroke-width="2.1" stroke-linecap="round"/>` : ''}
+                ${heartLeavesSvg}
+                ${flowersSvg}
+            </svg>
+        `;
     }
 
     function getLatestEntry(pairObj) {
@@ -339,11 +476,11 @@
     function renderFloatingPet() {
         const side = getActiveSide();
         const otherSide = side === 'A' ? 'B' : 'A';
-        const pet = localState.companions[side] || defaultPet('Mochi');
+        const pet = localState.companions[side] || defaultPet('Our Olive');
         const stage = getPetStageInfo();
         const ring = getRingSpec(pet.ring);
         const touchEmoji = getTouchEmoji(pet.touch, stage.level);
-        const buddyEmoji = getBuddyEmoji(pet);
+        const { memories, plans } = getVaultCounts();
         const resting = isQuietRestingDay();
 
         const petWrap = document.getElementById('zk-floating-pet');
@@ -381,10 +518,11 @@
             headOrb.style.borderColor = ring.color;
             headOrb.style.backgroundColor = ring.fill;
         }
-        if (emojiEl) emojiEl.textContent = buddyEmoji;
-        if (headEmoji) headEmoji.textContent = buddyEmoji;
-        if (tabPetIcon) tabPetIcon.textContent = buddyEmoji;
-        if (headTitle) headTitle.textContent = `${pet.name || 'Our Little'} Corner`;
+        const miniSvg = buildMemoryPlantSVG(stage.level, ring, memories, plans, true);
+        if (emojiEl) emojiEl.innerHTML = miniSvg;
+        if (headEmoji) headEmoji.textContent = stage.emoji;
+        if (tabPetIcon) tabPetIcon.textContent = stage.emoji;
+        if (headTitle) headTitle.textContent = pet.name || 'Memory Plant';
         if (touchEl) {
             if (touchEmoji) {
                 touchEl.textContent = touchEmoji;
@@ -399,100 +537,72 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${pet.name || 'Pup'} · Lv.${stage.level}`;
+        if (tagEl) tagEl.textContent = `${stage.short} · Lv.${stage.level}`;
+    }
+
+    function renderLightMotes(count) {
+        const host = document.getElementById('zk-room-light-dots');
+        if (!host) return;
+        const moteCount = Math.min(8, Math.max(3, Math.floor(count / 3) + 2));
+        let html = '';
+        for (let i = 0; i < moteCount; i++) {
+            const left = 24 + ((i * 13) % 52);
+            const delay = (i * 0.55).toFixed(2);
+            html += `<span class="zk-light-mote" style="left:${left}%;top:12%;animation-delay:${delay}s"></span>`;
+        }
+        host.innerHTML = html;
     }
 
     function renderSpaceBoard() {
         const names = getPartnerNames();
         const side = getActiveSide();
+        const activePet = localState.companions[side] || defaultPet('Our Olive');
+        const ring = getRingSpec(activePet.ring);
         const stage = getPetStageInfo();
-        const pts = getSharedGrowthPoints();
         const { memories, plans } = getVaultCounts();
         const resting = isQuietRestingDay();
         const timeMode = TIME_MODES[(localState.companions.timeIndex || 0) % TIME_MODES.length];
 
         const board = document.getElementById('zk-space-board');
-        if (board) board.className = `zk-space-board ${timeMode.className}`.trim();
+        if (board) board.className = `zk-room-stage ${timeMode.className}`.trim();
         const timeEmoji = document.getElementById('zk-space-time-emoji');
         const timeLabel = document.getElementById('zk-time-label');
         if (timeEmoji) timeEmoji.textContent = timeMode.emoji;
         if (timeLabel) timeLabel.textContent = timeMode.label;
 
-        ['A', 'B'].forEach(s => {
-            const pet = localState.companions[s] || defaultPet(s === 'A' ? 'Mochi' : 'Biscuit');
-            const ring = getRingSpec(pet.ring);
-            const touchEmoji = getTouchEmoji(pet.touch, stage.level);
-            const buddyEmoji = getBuddyEmoji(pet);
-            const moodLabel = resting
-                ? 'napping 💤'
-                : (PET_OPTIONS.mood.find(m => m.id === pet.mood)?.label.toLowerCase() || 'cozy');
+        const duoLine = document.getElementById('zk-room-duo-line');
+        const roomName = document.getElementById('zk-room-plant-name');
+        if (duoLine) duoLine.textContent = `${names.A} & ${names.B}`;
+        if (roomName) roomName.textContent = activePet.name || 'Our Memory Plant';
 
-            const slot = document.getElementById(s === 'A' ? 'zk-space-pet-a' : 'zk-space-pet-b');
-            if (slot) {
-                slot.innerHTML = `
-                    <div class="zk-mini-orb" style="border-color:${ring.color};background:${ring.fill}">
-                        <span>${buddyEmoji}</span>
-                        ${touchEmoji ? `<span class="zk-mini-touch">${touchEmoji}</span>` : ''}
-                    </div>
-                    <div class="zk-mini-info">
-                        <strong>${escapeHtml(pet.name || names[s] + "'s Pup")}</strong>
-                        <span>${escapeHtml(names[s])} · ${moodLabel}</span>
-                    </div>
-                `;
-            }
-        });
+        const svgHost = document.getElementById('zk-plant-svg-host');
+        if (svgHost) {
+            svgHost.innerHTML = buildMemoryPlantSVG(stage.level, ring, memories, plans, false);
+        }
+        renderLightMotes(stage.pts);
 
-        const activePet = localState.companions[side];
         const stageEl = document.getElementById('zk-pet-stage-label');
         const ptsEl = document.getElementById('zk-pet-points-label');
         const fillEl = document.getElementById('zk-pet-growth-fill');
         const hintEl = document.getElementById('zk-pet-stage-hint');
-        if (stageEl) stageEl.textContent = `Stage ${stage.level} · ${stage.title} ${getBuddyEmoji(activePet)}`;
-        if (ptsEl) ptsEl.textContent = `${pts} ${pts === 1 ? 'moment' : 'moments'}`;
+        if (stageEl) stageEl.textContent = `Stage ${stage.level} · ${stage.title}`;
+        if (ptsEl) ptsEl.textContent = `${stage.pts} light`;
         if (fillEl) fillEl.style.width = `${stage.pct}%`;
         if (hintEl) {
-            hintEl.textContent = resting
-                ? 'Resting quietly until you are back.'
-                : 'Grows quietly as you two check in.';
-        }
-
-        const latestPhoto = getLatestEntry(localState.rituals.photo);
-        const photoSlot = document.getElementById('zk-space-photo-slot');
-        if (photoSlot) {
-            photoSlot.innerHTML = (latestPhoto && latestPhoto.dataUrl)
-                ? `<img src="${latestPhoto.dataUrl}" alt="Today's snapshot">`
-                : `<span class="zk-empty-txt">No snap yet</span>`;
-        }
-
-        const latestNote = getLatestEntry(localState.rituals.note);
-        const noteSlot = document.getElementById('zk-space-note-slot');
-        if (noteSlot) noteSlot.textContent = latestNote ? `"${latestNote.text}"` : 'Blank page today.';
-
-        const latestDoodle = getLatestEntry(localState.rituals.doodle);
-        const doodleSlot = document.getElementById('zk-space-doodle-slot');
-        if (doodleSlot) {
-            doodleSlot.innerHTML = (latestDoodle && latestDoodle.dataUrl)
-                ? `<img src="${latestDoodle.dataUrl}" alt="Desk doodle">`
-                : `<span class="zk-empty-txt">Fresh paper</span>`;
+            if (resting) {
+                hintEl.textContent = 'Resting softly — never loses growth.';
+            } else if (stage.next !== null) {
+                const remain = Math.max(1, stage.next - stage.pts);
+                hintEl.textContent = `${remain} more light to the next stage.`;
+            } else {
+                hintEl.textContent = 'Starlit bloom · leaves mark memories, flowers mark plans.';
+            }
         }
 
         const plantLine = document.getElementById('zk-space-plant-line');
         const plansLine = document.getElementById('zk-space-plans-line');
-        if (plantLine) plantLine.textContent = `${stage.plant} · ${memories} memories`;
-        if (plansLine) plansLine.textContent = `📖 ${plans} saved plans`;
-
-        const latestVoice = getLatestEntry(localState.rituals.voice);
-        const voiceBtn = document.getElementById('zk-space-voice-pill');
-        if (voiceBtn) {
-            if (latestVoice) {
-                voiceBtn.classList.remove('hidden');
-                const vLabel = document.getElementById('zk-space-voice-label');
-                if (vLabel) vLabel.textContent = `${names[latestVoice.side]}'s hello`;
-                voiceBtn.dataset.voiceSide = latestVoice.side;
-            } else {
-                voiceBtn.classList.add('hidden');
-            }
-        }
+        if (plantLine) plantLine.textContent = `${memories} memory ${memories === 1 ? 'leaf' : 'leaves'}`;
+        if (plansLine) plansLine.textContent = `${plans} plan ${plans === 1 ? 'bloom' : 'blooms'}`;
     }
 
     function renderPetStudio() {
@@ -506,9 +616,7 @@
         const studioWrap = document.getElementById('zk-companion-studio');
         if (studioWrap) studioWrap.classList.toggle('hidden', !localState.studioOpen);
 
-        const whoLabel = document.getElementById('zk-customize-who');
         const ownerLabel = document.getElementById('zk-studio-owner-name');
-        if (whoLabel) whoLabel.textContent = names[side];
         if (ownerLabel) ownerLabel.textContent = names[side];
 
         const orb = document.getElementById('zk-studio-preview-orb');
@@ -517,7 +625,7 @@
             orb.style.backgroundColor = ring.fill;
         }
         const emojiEl = document.getElementById('zk-studio-preview-emoji');
-        if (emojiEl) emojiEl.textContent = getBuddyEmoji(pet);
+        if (emojiEl) emojiEl.textContent = stage.emoji;
 
         const touchBadge = document.getElementById('zk-studio-preview-touch');
         if (touchBadge) {
@@ -538,8 +646,8 @@
         const caption = document.getElementById('zk-studio-caption');
         if (caption) {
             caption.textContent = isQuietRestingDay()
-                ? 'Taking a quiet nap till you are back'
-                : `Feeling ${moodObj.label.toLowerCase()} · ${moodObj.whisper}`;
+                ? 'Resting quietly by the window'
+                : `${moodObj.label} · ${moodObj.whisper}`;
         }
 
         document.querySelectorAll('#zk-studio-controls .zk-chips-wrap').forEach(container => {
@@ -695,7 +803,8 @@
             const receiverName = names[m.toSide] || m.toSide;
             const isRecipient = side === m.toSide;
             const toneLabel = m.tone === 'tender' ? 'Tender Spot' : 'Warm Moment';
-            const senderEmoji = getBuddyEmoji(localState.companions[m.fromSide]);
+            const senderStage = getPetStageInfo();
+            const senderEmoji = senderStage.emoji || '🌱';
 
             let responseHtml = '';
             if (m.ackText) {
@@ -855,7 +964,7 @@
                     localState.rituals.voice[side] = payload;
                     localState.companions[side].lastActiveDate = getTodayKey();
                     renderAll();
-                    showPetSpeech('listening to your voice 🐶');
+                    showPetSpeech('listening to your voice 🌷');
                     await writeNode(`daily_rituals/${getTodayKey()}/voice/${side}`, payload);
                     await writeNode(`companions/${side}`, localState.companions[side]);
                 };
@@ -959,7 +1068,7 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 hasStrokes = false;
                 renderAll();
-                showPetSpeech('ooh a new doodle! 🐶');
+                showPetSpeech('new doodle added ✨');
                 await writeNode(`daily_rituals/${getTodayKey()}/doodle/${side}`, payload);
                 await writeNode(`companions/${side}`, localState.companions[side]);
             });
@@ -1054,14 +1163,22 @@
             void orb.offsetWidth;
             orb.classList.add('just-patted');
         }
+        const plantHost = document.getElementById('zk-plant-svg-host');
+        if (plantHost) {
+            plantHost.classList.remove('just-nurtured');
+            void plantHost.offsetWidth;
+            plantHost.classList.add('just-nurtured');
+        }
         const targetPet = localState.companions[targetSide];
         targetPet.pats = (targetPet.pats || 0) + 1;
         targetPet.lastActiveDate = getTodayKey();
+        const updatedPts = getSharedGrowthPoints();
         renderAll();
         showPetSpeech(targetOther
-            ? `warm hug sent to ${names[targetSide]}! 🤍`
-            : `happy to see you, ${names[side]} 🤍`);
+            ? `warm light shared with ${names[targetSide]} ✨`
+            : `fresh light for your plant 🌱`);
         await writeNode(`companions/${targetSide}`, targetPet);
+        await writeNode('companions/bestScore', updatedPts);
     }
 
     function bindEvents() {
@@ -1157,6 +1274,28 @@
             if (e.key === 'Escape' && localState.modalOpen) closeModal();
         });
 
+        const plantHost = document.getElementById('zk-plant-svg-host');
+        if (plantHost) {
+            plantHost.addEventListener('click', () => patPet(false));
+            plantHost.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    patPet(false);
+                }
+            });
+        }
+
+        document.querySelectorAll('[data-zk-jump]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.dataset.zkJump;
+                closeModal();
+                setTimeout(() => {
+                    const el = document.getElementById(targetId);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 250);
+            });
+        });
+
         document.querySelectorAll('[data-zk-scroll]').forEach(tile => {
             tile.addEventListener('click', () => {
                 setActiveTab('rituals');
@@ -1186,7 +1325,7 @@
                     localState.rituals.photo[side] = payload;
                     localState.companions[side].lastActiveDate = getTodayKey();
                     renderAll();
-                    showPetSpeech('what a lovely photo! 🐶');
+                    showPetSpeech('snapshot saved 🌱');
                     await writeNode(`daily_rituals/${getTodayKey()}/photo/${side}`, payload);
                     await writeNode(`companions/${side}`, localState.companions[side]);
                 });
@@ -1346,6 +1485,7 @@
             if (val.A) localState.companions.A = { ...localState.companions.A, ...val.A };
             if (val.B) localState.companions.B = { ...localState.companions.B, ...val.B };
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
+            if (typeof val.bestScore === 'number') localState.companions.bestScore = Math.max(localState.companions.bestScore || 0, val.bestScore);
             saveLocalCaches(cardId);
             renderAll();
         };

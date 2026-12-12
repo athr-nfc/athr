@@ -4512,7 +4512,7 @@
         margin-top: 6px;
     }
 
-    /* Compact Floating Dog & Tabbed Corner Modal */
+    /* Compact Floating Memory Plant & Wider Warm Room Modal */
     .zk-floating-pet {
         right: 14px;
         bottom: 18px;
@@ -4524,12 +4524,16 @@
     }
 
     .zk-floating-pet .zk-pet-orb {
-        width: 50px;
-        height: 50px;
+        width: 52px;
+        height: 52px;
+        box-shadow: 0 4px 14px rgba(92, 74, 61, 0.09);
     }
 
     .zk-floating-pet .zk-pet-emoji {
-        font-size: 26px;
+        font-size: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .zk-pet-dot {
@@ -4555,9 +4559,9 @@
         align-items: flex-end;
         justify-content: center;
         padding: 0;
-        background: rgba(43, 36, 39, 0.34);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
+        background: rgba(43, 36, 39, 0.3);
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.24s ease;
@@ -4571,23 +4575,23 @@
     @media (min-width: 640px) {
         .zk-corner-modal {
             align-items: center;
-            padding: 18px;
+            padding: 20px;
         }
     }
 
     .zk-corner-sheet {
         width: 100%;
-        max-width: 472px;
-        max-height: 86vh;
-        background: linear-gradient(180deg, #FFFDF9 0%, #FFF7FA 100%);
-        border: 1px solid rgba(255, 255, 255, 0.9);
+        max-width: 600px;
+        max-height: 90vh;
+        background: linear-gradient(180deg, #FFFDF9 0%, #FDF8FA 100%);
+        border: 1px solid rgba(255, 255, 255, 0.92);
         border-radius: 26px 26px 0 0;
-        box-shadow: 0 -10px 38px rgba(43, 36, 39, 0.16);
+        box-shadow: 0 -8px 30px rgba(43, 36, 39, 0.12);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         transform: translateY(18px);
-        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .zk-corner-modal.is-open .zk-corner-sheet {
@@ -4596,45 +4600,47 @@
 
     @media (min-width: 640px) {
         .zk-corner-sheet {
-            border-radius: 26px;
-            max-height: 84vh;
-            box-shadow: 0 22px 54px rgba(43, 36, 39, 0.18);
+            width: 92vw;
+            max-width: 620px;
+            border-radius: 28px;
+            max-height: 86vh;
+            box-shadow: 0 18px 42px rgba(43, 36, 39, 0.13);
         }
     }
 
     .zk-modal-head {
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding: 14px 16px 11px;
-        border-bottom: 1px solid rgba(182, 134, 148, 0.15);
-        background: rgba(255, 253, 249, 0.92);
+        gap: 12px;
+        padding: 15px 20px 12px;
+        border-bottom: 1px solid rgba(182, 134, 148, 0.12);
+        background: rgba(255, 253, 249, 0.96);
     }
 
     .zk-modal-brand {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         min-width: 0;
+        flex: 1;
     }
 
     .zk-modal-orb {
         width: 38px;
         height: 38px;
-        font-size: 20px;
+        font-size: 19px;
     }
 
     .zk-modal-title {
         margin: 0;
         font-family: 'Playfair Display', serif;
-        font-size: 18.5px;
+        font-size: 19px;
         font-weight: 700;
         color: #2b2427;
-        line-height: 1.15;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        line-height: 1.2;
+        white-space: normal;
     }
 
     #zk-corner-modal .zk-modal-close {
@@ -4643,7 +4649,7 @@
         min-width: 34px;
         min-height: 34px;
         border-radius: 999px;
-        border: 1px solid rgba(182, 134, 148, 0.24);
+        border: 1px solid rgba(182, 134, 148, 0.22);
         background: #FFFFFF;
         color: #7B6962;
         display: inline-flex;
@@ -4661,24 +4667,25 @@
     }
 
     .zk-modal-tabs {
+        flex-shrink: 0;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 9px 14px;
-        background: rgba(252, 240, 245, 0.6);
-        border-bottom: 1px solid rgba(182, 134, 148, 0.14);
+        padding: 9px 18px;
+        background: rgba(252, 244, 247, 0.72);
+        border-bottom: 1px solid rgba(182, 134, 148, 0.12);
     }
 
     #zk-corner-modal .zk-tab-btn {
         min-height: 36px;
         min-width: 0;
         border-radius: 12px;
-        padding: 6px 6px;
+        padding: 6px 8px;
         border: 1px solid transparent;
         background: transparent;
         color: #7B6962;
         font-family: 'Quicksand', sans-serif;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -4692,8 +4699,8 @@
     #zk-corner-modal .zk-tab-btn.is-active {
         background: #FFFFFF;
         color: #c45173;
-        border-color: rgba(217, 107, 138, 0.28);
-        box-shadow: 0 2px 8px rgba(217, 107, 138, 0.1);
+        border-color: rgba(217, 107, 138, 0.24);
+        box-shadow: 0 2px 8px rgba(217, 107, 138, 0.08);
     }
 
     .zk-tab-count {
@@ -4706,23 +4713,182 @@
     }
 
     .zk-modal-body {
-        padding: 14px 16px 20px;
+        padding: 18px 20px 24px;
         overflow-y: auto;
         flex: 1;
         -webkit-overflow-scrolling: touch;
     }
 
     .zk-modal-whisper {
-        margin-bottom: 10px;
-        padding: 7px 12px;
-        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 7px 14px;
+        border-radius: 999px;
         background: #FBE9EE;
-        border: 1px solid rgba(217, 107, 138, 0.28);
+        border: 1px solid rgba(217, 107, 138, 0.22);
         color: #9f3958;
         font-family: 'Quicksand', sans-serif;
         font-size: 11.5px;
         font-weight: 700;
         text-align: center;
+    }
+
+    /* Interactive Memory Plant Room */
+    .zk-room-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .zk-room-heading {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #2b2427;
+        line-height: 1.25;
+    }
+
+    .zk-room-stage {
+        position: relative;
+        border-radius: 24px;
+        padding: 16px 16px 14px;
+        min-height: 224px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+        background: linear-gradient(180deg, #FDF8F1 0%, #FAF0F3 74%, #EEE0CF 74%, #E6D4BF 100%);
+        border: 1px solid rgba(182, 134, 148, 0.14);
+        transition: background 0.4s ease;
+    }
+
+    .zk-room-stage.mode-evening {
+        background: linear-gradient(180deg, #FBF0E8 0%, #F6DEE3 74%, #E9D6C4 74%, #DFC8B4 100%);
+    }
+
+    .zk-room-stage.mode-night {
+        background: linear-gradient(180deg, #ECE8F5 0%, #E4DDF0 74%, #D9D1DF 74%, #CFC5D8 100%);
+    }
+
+    .zk-room-window {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 116px;
+        height: 132px;
+        border-radius: 58px 58px 12px 12px;
+        background: linear-gradient(180deg, rgba(255, 253, 245, 0.72) 0%, rgba(255, 245, 247, 0.35) 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        pointer-events: none;
+    }
+
+    .zk-room-stage.mode-night .zk-room-window {
+        background: linear-gradient(180deg, rgba(226, 220, 246, 0.55) 0%, rgba(242, 236, 250, 0.25) 100%);
+    }
+
+    .zk-room-light-dots {
+        position: absolute;
+        inset: 0 0 26% 0;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    @keyframes zkLightFall {
+        0%   { opacity: 0; transform: translateY(-10px) scale(0.7); }
+        30%  { opacity: 0.9; }
+        80%  { opacity: 0.85; }
+        100% { opacity: 0; transform: translateY(96px) scale(1); }
+    }
+
+    .zk-light-mote {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: radial-gradient(circle, #FFF7CC 0%, #F7C97E 70%, rgba(247, 201, 126, 0) 100%);
+        animation: zkLightFall 3.6s ease-in infinite;
+    }
+
+    .zk-plant-host {
+        position: relative;
+        z-index: 2;
+        width: 168px;
+        height: 158px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .zk-plant-host:active {
+        transform: scale(0.97);
+    }
+
+    @keyframes zkPlantSway {
+        0%, 100% { transform: rotate(-1deg); }
+        50%      { transform: rotate(1deg); }
+    }
+
+    .zk-plant-svg {
+        width: 156px;
+        height: 150px;
+        overflow: visible;
+        transform-origin: bottom center;
+        animation: zkPlantSway 5.8s ease-in-out infinite;
+    }
+
+    .zk-plant-host.just-nurtured {
+        animation: zkPetPat 0.48s ease;
+    }
+
+    .zk-room-footer-row {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+    #zk-corner-modal .zk-room-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        min-height: 28px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.86);
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        color: #5C4A3D;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    #zk-corner-modal .zk-room-link:hover {
+        background: #FFFFFF;
+        border-color: rgba(217, 107, 138, 0.45);
+        color: #C45173;
+    }
+
+    .zk-room-growth {
+        margin-top: 12px;
+        background: rgba(255, 253, 249, 0.8);
+        border: 1px solid rgba(182, 134, 148, 0.14);
+        border-radius: 18px;
+        padding: 11px 14px;
     }
 
     @keyframes zkTabFade {
@@ -4745,17 +4911,17 @@
 
     .zk-ritual-item[data-ritual="note"] {
         background: linear-gradient(180deg, #FFFDF7 0%, #FFF9E9 100%);
-        border-color: rgba(201, 139, 68, 0.24);
+        border-color: rgba(201, 139, 68, 0.2);
     }
 
     .zk-ritual-item[data-ritual="doodle"] {
         background: linear-gradient(180deg, #FCFEFC 0%, #F4F8F4 100%);
-        border-color: rgba(111, 142, 118, 0.24);
+        border-color: rgba(111, 142, 118, 0.2);
     }
 
     .zk-ritual-item[data-ritual="voice"] {
         background: linear-gradient(180deg, #FDFBFD 0%, #F7F3FA 100%);
-        border-color: rgba(138, 116, 144, 0.24);
+        border-color: rgba(138, 116, 144, 0.2);
     }
 
     .zk-check-pill.is-pending {
@@ -5606,35 +5772,35 @@
     <canvas id="anim-cvs"></canvas>
     <div id="bg-cvs-backdrop" class="fixed inset-0 z-[-2]"></div>
 
-    <!-- Floating Puppy Companion (opens Our Little Corner drawer) -->
+    <!-- Floating Memory Plant (opens Our Quiet Room) -->
     <div id="zk-floating-pet-layer" class="zk-floating-pet-layer" aria-live="polite">
-        <div id="zk-floating-pet" class="zk-floating-pet" role="button" tabindex="0" aria-label="Open Our Little Corner" aria-expanded="false" aria-controls="zk-corner-modal">
+        <div id="zk-floating-pet" class="zk-floating-pet" role="button" tabindex="0" aria-label="Open Memory Plant Room" aria-expanded="false" aria-controls="zk-corner-modal">
             <div id="zk-floating-pet-bubble" class="zk-pet-speech hidden">
-                <span id="zk-floating-pet-speech">happy to see you</span>
+                <span id="zk-floating-pet-speech">quietly growing</span>
             </div>
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
-                    <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🐶</span>
+                    <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
                     <span class="zk-pet-dot hidden" id="zk-pet-activity-dot"></span>
                 </div>
-                <span class="zk-pet-name-tag" id="zk-floating-pet-tag">Mochi · Lv.1</span>
+                <span class="zk-pet-name-tag" id="zk-floating-pet-tag">Seed · Lv.1</span>
             </div>
         </div>
     </div>
 
-    <!-- Tabbed Popup Drawer opened from Floating Puppy (🐶) -->
+    <!-- Wide Calm Room Modal opened from Floating Memory Plant -->
     <div id="zk-corner-modal" class="zk-corner-modal" role="dialog" aria-modal="true" aria-labelledby="zk-modal-title" hidden>
         <div class="zk-corner-sheet" id="zk-corner-sheet">
             <header class="zk-modal-head">
                 <div class="zk-modal-brand">
                     <div class="zk-mini-orb zk-modal-orb" id="zk-modal-head-orb">
-                        <span id="zk-modal-head-emoji">🐶</span>
+                        <span id="zk-modal-head-emoji">🌱</span>
                     </div>
                     <div class="min-w-0">
-                        <span class="zk-eyebrow">Shared Corner</span>
-                        <h2 id="zk-modal-title" class="zk-modal-title">Our Little Space</h2>
+                        <span class="zk-eyebrow">Our Quiet Room</span>
+                        <h2 id="zk-modal-title" class="zk-modal-title">Memory Plant</h2>
                     </div>
                 </div>
                 <button type="button" id="zk-btn-close-modal" class="zk-modal-close" aria-label="Close">
@@ -5642,13 +5808,13 @@
                 </button>
             </header>
 
-            <nav class="zk-modal-tabs" role="tablist" aria-label="Our Little Corner">
+            <nav class="zk-modal-tabs" role="tablist" aria-label="Memory Plant Room">
                 <button type="button" class="zk-tab-btn is-active" role="tab" aria-selected="true" data-zk-tab="space" id="zk-tab-btn-space">
-                    <span id="zk-tab-pet-icon">🐶</span>
-                    <span>Companion</span>
+                    <span id="zk-tab-pet-icon">🌱</span>
+                    <span>Memory Plant</span>
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="rituals" id="zk-tab-btn-rituals">
-                    <span>🌱</span>
+                    <span>☀️</span>
                     <span>Daily Rituals</span>
                     <span class="zk-tab-count" id="zk-ritual-progress-badge">0/4</span>
                 </button>
@@ -5662,122 +5828,102 @@
             <div class="zk-modal-body" id="zk-modal-body">
                 <div id="zk-modal-whisper" class="zk-modal-whisper hidden" aria-live="polite"></div>
 
-                <!-- TAB 1: COMPANION -->
+                <!-- TAB 1: MEMORY PLANT ROOM -->
                 <section class="zk-card zk-tab-panel is-active" role="tabpanel" data-zk-panel="space" id="sec-little-space">
-                    <div class="zk-card-top">
+                    <!-- 1. Room Corner Title -->
+                    <div class="zk-room-header">
                         <div>
-                            <span class="zk-eyebrow">Your Duo</span>
-                            <h3 class="zk-title text-[19px]">Two Buddies, One Spot</h3>
+                            <span class="zk-eyebrow" id="zk-room-duo-line">Growing Together</span>
+                            <h3 class="zk-room-heading" id="zk-room-plant-name">Our Memory Plant</h3>
                         </div>
-                        <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch light mood">
+                        <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch room light">
                             <span id="zk-space-time-emoji">🌤️</span>
                             <span id="zk-time-label">Morning</span>
                         </button>
                     </div>
 
-                    <div class="zk-space-board" id="zk-space-board">
-                        <div class="zk-companions-strip">
-                            <div class="zk-companion-mini" id="zk-space-pet-a"></div>
-                            <div class="zk-bridge" aria-hidden="true">· 🤍 ·</div>
-                            <div class="zk-companion-mini" id="zk-space-pet-b"></div>
+                    <!-- 2. Interactive Centerpiece Room + 5-Stage Memory Plant -->
+                    <div class="zk-room-stage" id="zk-space-board">
+                        <div class="zk-room-window" aria-hidden="true"></div>
+                        <div class="zk-room-light-dots" id="zk-room-light-dots" aria-hidden="true"></div>
+
+                        <div id="zk-plant-svg-host" class="zk-plant-host" role="button" tabindex="0" title="Tap to give soft light">
+                            <!-- Rendered dynamically by zekra-companion.js across all 5 visual stages -->
                         </div>
 
-                        <div class="zk-growth-box">
-                            <div class="zk-growth-top">
-                                <span id="zk-pet-stage-label" class="text-[#3A2D28]">Stage 1 · Sleepy Pup 🐶</span>
-                                <span id="zk-pet-points-label" class="text-[#C45173]">0 moments</span>
-                            </div>
-                            <div class="zk-meter-track">
-                                <div class="zk-meter-fill" id="zk-pet-growth-fill" style="width: 25%;"></div>
-                            </div>
-                            <p class="zk-stage-hint" id="zk-pet-stage-hint">
-                                Grows quietly as you two check in.
-                            </p>
-                        </div>
-
-                        <div class="zk-artifacts-grid">
-                            <div class="zk-artifact-tile" data-zk-scroll="zk-ritual-card-photo">
-                                <span class="zk-artifact-label">Today's Frame</span>
-                                <div id="zk-space-photo-slot" class="zk-artifact-slot">
-                                    <span class="zk-empty-txt">No snap yet</span>
-                                </div>
-                            </div>
-
-                            <div class="zk-artifact-tile zk-note-tile" data-zk-scroll="zk-ritual-card-note">
-                                <span class="zk-artifact-label">Corkboard</span>
-                                <p id="zk-space-note-slot" class="zk-note-preview">Blank page today.</p>
-                            </div>
-
-                            <div class="zk-artifact-tile" data-zk-scroll="zk-ritual-card-doodle">
-                                <span class="zk-artifact-label">Desk Pad</span>
-                                <div id="zk-space-doodle-slot" class="zk-artifact-slot zk-artifact-doodle">
-                                    <span class="zk-empty-txt">Fresh paper</span>
-                                </div>
-                            </div>
-
-                            <div class="zk-artifact-tile">
-                                <span class="zk-artifact-label">Shelf</span>
-                                <div class="zk-life-lines">
-                                    <div id="zk-space-plant-line">🌱 Seedling · 0 memories</div>
-                                    <div id="zk-space-plans-line">📖 0 saved plans</div>
-                                    <button type="button" id="zk-space-voice-pill" class="zk-space-voice-btn hidden">
-                                        <i class="ri-volume-up-line"></i>
-                                        <span id="zk-space-voice-label">Play hello</span>
-                                    </button>
-                                </div>
-                            </div>
+                        <div class="zk-room-footer-row">
+                            <button type="button" class="zk-room-link" id="zk-room-link-memories" data-zk-jump="sec-gal">
+                                <span>🌿</span>
+                                <span id="zk-space-plant-line">0 memory leaves</span>
+                            </button>
+                            <button type="button" class="zk-room-link" id="zk-room-link-plans" data-zk-jump="sec-next-memory">
+                                <span>🌸</span>
+                                <span id="zk-space-plans-line">0 plan blooms</span>
+                            </button>
                         </div>
                     </div>
 
+                    <!-- 3. Single Concise Stage & Score Bar -->
+                    <div class="zk-room-growth">
+                        <div class="zk-growth-top">
+                            <span id="zk-pet-stage-label" class="text-[#3A2D28]">Stage 1 · Sleepy Seed</span>
+                            <span id="zk-pet-points-label" class="text-[#C45173]">0 light</span>
+                        </div>
+                        <div class="zk-meter-track">
+                            <div class="zk-meter-fill" id="zk-pet-growth-fill" style="width: 15%;"></div>
+                        </div>
+                        <p class="zk-stage-hint" id="zk-pet-stage-hint">
+                            Leaves follow your memories, blooms follow your plans.
+                        </p>
+                    </div>
+
+                    <!-- 4. Clean Action Buttons -->
                     <div class="zk-action-row">
-                        <button type="button" id="zk-btn-toggle-studio" class="zk-btn-cream">
-                            <i class="ri-edit-2-line"></i>
-                            <span>Style <span id="zk-customize-who">My</span> Pup</span>
-                        </button>
                         <button type="button" id="zk-btn-pocket-hug" class="zk-btn-rose-soft">
-                            <i class="ri-hand-heart-line"></i>
-                            <span>Send Pat</span>
+                            <i class="ri-sun-line"></i>
+                            <span>Give Light</span>
                         </button>
-                        <button type="button" id="zk-btn-pet-dock" class="zk-btn-cream" title="Pin or float puppy">
+                        <button type="button" id="zk-btn-toggle-studio" class="zk-btn-cream">
+                            <i class="ri-palette-line"></i>
+                            <span>Style Room</span>
+                        </button>
+                        <button type="button" id="zk-btn-pet-dock" class="zk-btn-cream" title="Pin or float plant icon">
                             <span id="zk-pet-dock-label">Tuck</span>
                         </button>
                     </div>
 
+                    <!-- Collapsible Gentle Room & Pot Style -->
                     <div id="zk-companion-studio" class="zk-studio hidden">
                         <div class="zk-studio-head">
                             <div>
-                                <span class="zk-eyebrow">Little Touches</span>
-                                <h3 class="text-base font-bold text-[#3A2D28] f-ser"><span id="zk-studio-owner-name">My</span> Pup</h3>
+                                <span class="zk-eyebrow">Calm Touches</span>
+                                <h3 class="text-base font-bold text-[#3A2D28] f-ser"><span id="zk-studio-owner-name">Our</span> Memory Plant</h3>
                             </div>
                             <button type="button" id="zk-btn-close-studio" class="zk-pill-badge">Done</button>
                         </div>
 
                         <div class="zk-studio-preview">
                             <div class="zk-pet-orb zk-pet-orb-lg" id="zk-studio-preview-orb">
-                                <span class="zk-pet-emoji" id="zk-studio-preview-emoji">🐶</span>
+                                <span class="zk-pet-emoji" id="zk-studio-preview-emoji">🌱</span>
                                 <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col gap-1">
-                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="14" placeholder="Name your pup (e.g. Mochi)">
-                                <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Right here with you</span>
+                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="18" placeholder="Name your plant (e.g. Olive)">
+                                <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Growing softly by the window</span>
                             </div>
                         </div>
 
                         <div id="zk-studio-controls">
                             <div class="zk-studio-row">
-                                <label>Buddy</label>
-                                <div class="zk-chips-wrap" data-prop="buddy"></div>
-                            </div>
-                            <div class="zk-studio-row">
-                                <label>Touch</label>
-                                <div class="zk-chips-wrap" data-prop="touch"></div>
-                            </div>
-                            <div class="zk-studio-row">
-                                <label>Ring</label>
+                                <label>Pot Shade</label>
                                 <div class="zk-chips-wrap" data-prop="ring"></div>
                             </div>
                             <div class="zk-studio-row">
-                                <label>Mood</label>
+                                <label>Little Accent</label>
+                                <div class="zk-chips-wrap" data-prop="touch"></div>
+                            </div>
+                            <div class="zk-studio-row">
+                                <label>Atmosphere</label>
                                 <div class="zk-chips-wrap" data-prop="mood"></div>
                             </div>
                         </div>
