@@ -3342,6 +3342,1175 @@
         overflow-x: hidden !important;
         max-width: 100vw !important;
     }
+
+    /* ==========================================================================
+       ZEKRA COMPANION, SHARED SPACE, DAILY RITUALS & MOMENTS LOG (.zk-*)
+       ========================================================================== */
+    .zk-floating-pet-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 900;
+        overflow: hidden;
+    }
+
+    .zk-floating-pet {
+        position: fixed;
+        right: 16px;
+        bottom: 24px;
+        pointer-events: auto;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        cursor: grab;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 901;
+        transition: opacity 0.25s ease;
+    }
+
+    .zk-floating-pet:active {
+        cursor: grabbing;
+    }
+
+    .zk-floating-pet.is-scrolling {
+        opacity: 0.42;
+    }
+
+    @keyframes zkFloatDrift {
+        0%   { transform: translate(0px, 0px) rotate(-1.5deg); }
+        25%  { transform: translate(-5px, -8px) rotate(1.5deg); }
+        50%  { transform: translate(2px, -12px) rotate(-1deg); }
+        75%  { transform: translate(6px, -6px) rotate(2deg); }
+        100% { transform: translate(0px, 0px) rotate(-1.5deg); }
+    }
+
+    .zk-pet-drift-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: zkFloatDrift 6.4s ease-in-out infinite;
+    }
+
+    .zk-floating-pet.is-docked .zk-pet-drift-wrap,
+    .zk-floating-pet.is-dragging .zk-pet-drift-wrap {
+        animation: none;
+    }
+
+    @keyframes zkPetPat {
+        0%   { transform: scale(1); }
+        35%  { transform: scale(1.16) translateY(-4px); }
+        70%  { transform: scale(0.96); }
+        100% { transform: scale(1); }
+    }
+
+    .zk-pet-orb.just-patted {
+        animation: zkPetPat 0.48s ease;
+    }
+
+    .zk-pet-orb {
+        position: relative;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: rgba(255, 253, 249, 0.94);
+        border: 2.5px solid #F2C7D4;
+        box-shadow: 0 6px 16px rgba(92, 74, 61, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .zk-pet-orb-lg {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+    }
+
+    .zk-pet-emoji {
+        font-size: 29px;
+        line-height: 1;
+        display: inline-block;
+        font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+
+    .zk-pet-orb-lg .zk-pet-emoji {
+        font-size: 34px;
+    }
+
+    .zk-pet-touch-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.3);
+        box-shadow: 0 2px 6px rgba(58, 45, 40, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11.5px;
+        line-height: 1;
+    }
+
+    .zk-pet-sleep-badge {
+        position: absolute;
+        top: -7px;
+        left: -5px;
+        font-size: 13px;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    .zk-pet-name-tag {
+        margin-top: 4px;
+        background: rgba(255, 253, 249, 0.94);
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        color: #3A2D28;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        box-shadow: 0 3px 8px rgba(92, 74, 61, 0.06);
+    }
+
+    .zk-pet-speech {
+        pointer-events: none;
+        margin-bottom: 7px;
+        background: rgba(58, 45, 40, 0.92);
+        color: #FFFDF9;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 14px;
+        white-space: nowrap;
+        max-width: 210px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    @media (min-width: 760px) {
+        .zk-floating-pet {
+            right: max(26px, calc(50% - 335px));
+            bottom: 36px;
+        }
+    }
+
+    /* Reset global 44px minimum button sizing inside compact .zk-card widgets */
+    #app-v .zk-card button,
+    #app-v .zk-card input,
+    #app-v .zk-card label {
+        min-height: 0;
+        min-width: 0;
+    }
+
+    .zk-card {
+        text-align: left;
+    }
+
+    .zk-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .zk-eyebrow {
+        display: block;
+        font-family: 'Nunito', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #d46a8c;
+        margin-bottom: 2px;
+    }
+
+    .zk-title {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 21px;
+        font-weight: 700;
+        color: #2b2427;
+        line-height: 1.22;
+    }
+
+    .zk-lead {
+        margin: 4px 0 14px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #7B6962;
+    }
+
+    #app-v .zk-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid rgba(182, 134, 148, 0.28);
+        background: #FFFDF9;
+        color: #5C4A3D;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .zk-space-board {
+        margin-top: 10px;
+        background: rgba(255, 253, 249, 0.92);
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 22px;
+        padding: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .zk-space-board.mode-evening {
+        background: rgba(253, 244, 240, 0.95);
+    }
+
+    .zk-space-board.mode-night {
+        background: rgba(245, 240, 246, 0.95);
+    }
+
+    .zk-companions-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+    }
+
+    .zk-companion-mini {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: #FAF3E0;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 16px;
+        padding: 9px 10px;
+        min-width: 0;
+    }
+
+    .zk-mini-orb {
+        position: relative;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 2px solid #F2C7D4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .zk-mini-touch {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+    .zk-mini-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .zk-mini-info strong {
+        display: block;
+        font-family: 'Nunito', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        color: #3A2D28;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .zk-mini-info span {
+        display: block;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #7B6962;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .zk-bridge {
+        font-size: 11px;
+        color: #9E8C85;
+        flex-shrink: 0;
+    }
+
+    .zk-growth-box {
+        background: #FFF9F5;
+        border: 1px solid rgba(182, 134, 148, 0.2);
+        border-radius: 16px;
+        padding: 10px 12px;
+    }
+
+    .zk-growth-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        margin-bottom: 7px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .zk-meter-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(217, 107, 138, 0.14);
+        overflow: hidden;
+    }
+
+    .zk-meter-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #E89FB4 0%, #D96B8A 100%);
+        transition: width 0.35s ease;
+    }
+
+    .zk-stage-hint {
+        margin: 6px 0 0;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9E8C85;
+    }
+
+    .zk-artifacts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .zk-artifact-tile {
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 15px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .zk-artifact-tile:hover {
+        border-color: rgba(217, 107, 138, 0.45);
+    }
+
+    .zk-artifact-label {
+        font-family: 'Nunito', sans-serif;
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #9E8C85;
+    }
+
+    .zk-artifact-slot {
+        height: 66px;
+        border-radius: 10px;
+        background: #FDF7F8;
+        border: 1px dashed rgba(182, 134, 148, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .zk-artifact-slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .zk-artifact-doodle img {
+        object-fit: contain;
+        background: #FFFFFF;
+    }
+
+    .zk-empty-txt {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #9E8C85;
+    }
+
+    .zk-note-tile {
+        background: #FFFBF0;
+    }
+
+    .zk-note-preview {
+        margin: 0;
+        font-family: 'Indie Flower', cursive;
+        font-size: 13.5px;
+        line-height: 1.35;
+        color: #3A2D28;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .zk-life-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: #7B6962;
+    }
+
+    #app-v .zk-space-voice-btn {
+        margin-top: 2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid rgba(138, 116, 144, 0.28);
+        background: #F3EEF5;
+        color: #6B5570;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        width: fit-content;
+    }
+
+    .zk-action-row {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #app-v .zk-action-row #zk-btn-toggle-studio {
+        flex: 1 1 155px;
+    }
+
+    #app-v .zk-btn-cream {
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.28);
+        color: #3A2D28;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 9px 13px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    #app-v .zk-btn-cream:hover {
+        background: #FFFFFF;
+        border-color: rgba(217, 107, 138, 0.4);
+    }
+
+    #app-v .zk-btn-rose-soft {
+        background: #FBE9EE;
+        border: 1px solid rgba(217, 107, 138, 0.34);
+        color: #C45173;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 9px 13px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    #app-v .zk-btn-rose {
+        background: #e65c87;
+        border: none;
+        color: #FFFFFF;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 8px 14px;
+        min-height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    #app-v .zk-btn-rose:hover {
+        background: #d84b78;
+    }
+
+    #app-v .zk-btn-outline {
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.3);
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 8px 12px;
+        min-height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    /* Studio */
+    .zk-studio {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed rgba(182, 134, 148, 0.28);
+    }
+
+    .zk-studio-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .zk-studio-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 18px;
+        padding: 10px 12px;
+        margin-bottom: 11px;
+    }
+
+    .zk-pet-name-inp {
+        width: 100%;
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 7px 10px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #3A2D28;
+        outline: none;
+    }
+
+    .zk-studio-row {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 9px;
+    }
+
+    .zk-studio-row label {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #9E8C85;
+    }
+
+    .zk-chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    #app-v .zk-studio-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFDF9;
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    #app-v .zk-studio-chip.active {
+        background: #FBE9EE;
+        border-color: #D96B8A;
+        color: #C45173;
+    }
+
+    .zk-swatch-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1px solid rgba(58, 45, 40, 0.2);
+    }
+
+    /* Daily Rituals */
+    .zk-rituals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .zk-ritual-item {
+        background: rgba(255, 253, 249, 0.94);
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 20px;
+        padding: 15px;
+    }
+
+    .zk-ritual-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+    }
+
+    .zk-ritual-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .zk-tone-rose { background: #FBE9EE; color: #C45173; }
+    .zk-tone-honey { background: #FDF3E4; color: #C98B44; }
+    .zk-tone-sage { background: #ECF2ED; color: #6F8E76; }
+    .zk-tone-plum { background: #F3EEF5; color: #8A7490; }
+
+    .zk-ritual-head h3 {
+        margin: 0;
+        font-family: 'Nunito', sans-serif;
+        font-size: 14.5px;
+        font-weight: 800;
+        color: #3A2D28;
+        line-height: 1.25;
+    }
+
+    .zk-ritual-head p {
+        margin: 3px 0 0;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #7B6962;
+    }
+
+    .zk-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 11px;
+    }
+
+    .zk-check-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.24);
+        background: #FFFFFF;
+        color: #9E8C85;
+    }
+
+    .zk-check-pill.done {
+        background: #ECF2ED;
+        border-color: rgba(111, 142, 118, 0.34);
+        color: #496650;
+    }
+
+    .zk-photo-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .zk-photo-grid:empty,
+    .zk-notes-box:empty,
+    .zk-doodle-gallery:empty,
+    .zk-voice-list:empty {
+        display: none;
+    }
+
+    .zk-snap-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 12px;
+        padding: 5px;
+    }
+
+    .zk-snap-card img {
+        width: 100%;
+        height: 86px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+    }
+
+    .zk-snap-cap {
+        margin-top: 4px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: #7B6962;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .zk-notes-box {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .zk-pinned-note {
+        background: #FFF9E6;
+        border: 1px solid #EFE0B1;
+        border-radius: 12px;
+        padding: 9px 11px;
+    }
+
+    .zk-pinned-note span {
+        font-size: 9.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #C98B44;
+        display: block;
+    }
+
+    .zk-pinned-note p {
+        margin: 2px 0 0;
+        font-family: 'Indie Flower', cursive;
+        font-size: 14.5px;
+        color: #3A2D28;
+    }
+
+    .zk-inline-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .zk-inline-row input {
+        flex: 1 1 170px;
+        min-width: 0;
+        border: 1px solid rgba(182, 134, 148, 0.28);
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 9px 12px;
+        min-height: 38px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: #3A2D28;
+        outline: none;
+    }
+
+    .zk-inline-row input:focus {
+        border-color: #D96B8A;
+    }
+
+    .zk-doodle-gallery {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .zk-doodle-mini {
+        background: #FFFFFF;
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 12px;
+        padding: 5px;
+        width: 108px;
+        text-align: center;
+    }
+
+    .zk-doodle-mini img {
+        width: 100%;
+        height: 46px;
+        object-fit: contain;
+        display: block;
+        border-radius: 7px;
+    }
+
+    .zk-doodle-mini span {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #7B6962;
+    }
+
+    .zk-doodle-pad {
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.28);
+        border-radius: 16px;
+        padding: 10px;
+    }
+
+    #zk-doodle-canvas {
+        width: 100%;
+        height: 132px;
+        display: block;
+        border-radius: 11px;
+        border: 1px dashed rgba(182, 134, 148, 0.36);
+        background: #FFFFFF;
+        touch-action: none;
+        cursor: crosshair;
+    }
+
+    .zk-doodle-tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        gap: 10px;
+    }
+
+    .zk-ink-dots {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding-left: 2px;
+    }
+
+    #app-v .zk-ink-dot {
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        min-height: 22px !important;
+        border-radius: 9999px;
+        border: 2px solid #FFFFFF;
+        outline: 1.5px solid rgba(58, 45, 40, 0.22);
+        outline-offset: 0;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.16s ease, outline-color 0.16s ease;
+    }
+
+    #app-v .zk-ink-dot.active {
+        outline: 2.5px solid #e65c87;
+        outline-offset: 2px;
+        transform: scale(1.08);
+    }
+
+    .zk-voice-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .zk-voice-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 13px;
+        background: #F3EEF5;
+        border: 1px solid rgba(138, 116, 144, 0.24);
+    }
+
+    #app-v .zk-voice-play-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: #8A7490;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .zk-rec-live {
+        margin-top: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: #FBE9EE;
+        border: 1px solid rgba(217, 107, 138, 0.32);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #C45173;
+    }
+
+    /* Moments Log */
+    .zk-moments-composer {
+        background: rgba(255, 253, 249, 0.94);
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 20px;
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .zk-composer-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .zk-dir-pill {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: #3A2D28;
+        background: #FAF3E0;
+        border: 1px solid rgba(182, 134, 148, 0.24);
+        padding: 5px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    #app-v .zk-tone-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        min-height: 32px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFFFF;
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    #app-v .zk-tone-btn.active[data-tone="warmth"] {
+        background: #FBE9EE;
+        border-color: #D96B8A;
+        color: #C45173;
+    }
+
+    #app-v .zk-tone-btn.active[data-tone="tender"] {
+        background: #F3EEF5;
+        border-color: #8A7490;
+        color: #6B5570;
+    }
+
+    .zk-moments-composer textarea {
+        width: 100%;
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 10px 12px;
+        min-height: 82px;
+        resize: none;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #3A2D28;
+        outline: none;
+    }
+
+    .zk-moments-composer textarea:focus {
+        border-color: #D96B8A;
+    }
+
+    #app-v .zk-filter-chip {
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFDF9;
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 12px;
+        min-height: 32px;
+        border-radius: 999px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    #app-v .zk-filter-chip.active {
+        background: #3A2D28;
+        border-color: #3A2D28;
+        color: #FFFDF9;
+    }
+
+    .zk-moments-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .zk-moment-card {
+        background: rgba(255, 253, 249, 0.95);
+        border: 1px solid rgba(182, 134, 148, 0.22);
+        border-radius: 18px;
+        padding: 14px;
+    }
+
+    .zk-moment-card.tone-warmth {
+        border-left: 3.5px solid #E594AB;
+    }
+
+    .zk-moment-card.tone-tender {
+        border-left: 3.5px solid #A48FAE;
+    }
+
+    .zk-moment-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .zk-moment-who {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #3A2D28;
+    }
+
+    .zk-moment-badge {
+        font-size: 9.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .zk-moment-badge.warmth {
+        background: #FBE9EE;
+        color: #C45173;
+    }
+
+    .zk-moment-badge.tender {
+        background: #F3EEF5;
+        color: #6B5570;
+    }
+
+    #app-v .zk-ack-btn {
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        background: #FFFFFF;
+        color: #7B6962;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        min-height: 28px;
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    #app-v .zk-ack-btn:hover {
+        background: #ECF2ED;
+        color: #4D6A54;
+    }
+
+    .zk-ack-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #4D6A54;
+        background: #ECF2ED;
+        padding: 4px 9px;
+        border-radius: 999px;
+    }
+
+    .zk-reply-bubble {
+        background: #FAF3E0;
+        border-radius: 10px;
+        padding: 7px 10px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #3A2D28;
+        margin-top: 6px;
+    }
 </style>
 <script>
     // Global State for Mobile Scroll Lock
@@ -4389,7 +5558,7 @@
                                 <div class="zk-meter-fill" id="zk-pet-growth-fill" style="width: 25%;"></div>
                             </div>
                             <p class="zk-stage-hint" id="zk-pet-stage-hint">
-                                Grows gently with your rituals &amp; memories — never resets if you miss a day.
+                                Grows with every shared moment.
                             </p>
                         </div>
 
@@ -4495,7 +5664,7 @@
                         <span class="zk-pill-badge" id="zk-ritual-progress-badge">0 of 4</span>
                     </div>
                     <p class="zk-lead">
-                        Light, unhurried check-ins between you two. Each one brightens your corner and helps your pup grow.
+                        Small daily check-ins for you two.
                     </p>
 
                     <div class="zk-rituals-list">
@@ -4504,7 +5673,7 @@
                                 <div class="zk-ritual-ico zk-tone-rose"><i class="ri-camera-3-line"></i></div>
                                 <div>
                                     <h3>Snap Today's Frame</h3>
-                                    <p>Share one small glimpse from your day — coffee, sky, or a smile.</p>
+                                    <p>Share one little glimpse of today.</p>
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-photo"></div>
@@ -4521,13 +5690,13 @@
                                 <div class="zk-ritual-ico zk-tone-honey"><i class="ri-sticky-note-line"></i></div>
                                 <div>
                                     <h3>Leave a Fresh Note</h3>
-                                    <p>Pin one warm sentence to your corner for the other to read.</p>
+                                    <p>Pin a short note for your partner.</p>
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-note"></div>
                             <div id="zk-pinned-notes-box" class="zk-notes-box"></div>
                             <div class="zk-inline-row">
-                                <input type="text" id="zk-input-daily-note" maxlength="140" placeholder="Leave a gentle note for today...">
+                                <input type="text" id="zk-input-daily-note" maxlength="140" placeholder="Leave a note for today...">
                                 <button type="button" id="zk-btn-save-daily-note" class="zk-btn-rose">Pin Note</button>
                             </div>
                         </article>
@@ -4537,7 +5706,7 @@
                                 <div class="zk-ritual-ico zk-tone-sage"><i class="ri-brush-line"></i></div>
                                 <div>
                                     <h3>60-Second Desk Doodle</h3>
-                                    <p>Draw a quick heart, mug, or silly face to leave on the desk.</p>
+                                    <p>Leave a quick doodle on the desk.</p>
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-doodle"></div>
@@ -4551,7 +5720,7 @@
                                         <button type="button" class="zk-ink-dot" data-color="#6F8E76" style="background:#6F8E76" aria-label="Sage ink"></button>
                                         <button type="button" class="zk-ink-dot" data-color="#D99B52" style="background:#D99B52" aria-label="Honey ink"></button>
                                     </div>
-                                    <div class="flex gap-1.5">
+                                    <div class="flex items-center gap-2">
                                         <button type="button" id="zk-btn-clear-doodle" class="zk-btn-outline">Clear</button>
                                         <button type="button" id="zk-btn-save-doodle" class="zk-btn-rose">Save Doodle</button>
                                     </div>
@@ -4564,7 +5733,7 @@
                                 <div class="zk-ritual-ico zk-tone-plum"><i class="ri-mic-line"></i></div>
                                 <div>
                                     <h3>Morning Voice Postcard</h3>
-                                    <p>A short daily voice hello that clears gently for each new morning.</p>
+                                    <p>A short daily voice hello.</p>
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-voice"></div>
@@ -4761,13 +5930,13 @@
                         <span class="zk-pill-badge" id="zk-moments-count-badge">0 entries</span>
                     </div>
                     <p class="zk-lead">
-                        Share something that warmed your heart today, or say gently if something felt heavy.
+                        Note a sweet moment, or something on your heart.
                     </p>
 
                     <form id="zk-moments-form" class="zk-moments-composer">
                         <div class="zk-composer-top">
                             <span class="zk-dir-pill" id="zk-composer-direction">From Partner A → For Partner B</span>
-                            <div class="flex gap-1">
+                            <div class="flex flex-wrap gap-1.5">
                                 <button type="button" class="zk-tone-btn active" data-tone="warmth">
                                     <i class="ri-sun-line"></i>
                                     <span>Warm Moment</span>
@@ -4779,13 +5948,13 @@
                             </div>
                         </div>
                         <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="Write something you loved about them today..."></textarea>
-                        <div class="flex items-center justify-between gap-2 mt-2">
-                            <span class="text-[10.5px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared with warmth and appreciation.</span>
+                        <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
+                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared with warmth.</span>
                             <button type="submit" class="zk-btn-rose">Share Gently</button>
                         </div>
                     </form>
 
-                    <div class="flex flex-wrap gap-1.5 mb-3">
+                    <div class="flex flex-wrap gap-2 mb-3.5">
                         <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
                         <button type="button" class="zk-filter-chip" data-filter="warmth">Warm Moments</button>
                         <button type="button" class="zk-filter-chip" data-filter="tender">Tender Spots</button>
@@ -4839,15 +6008,15 @@
                 <div id="wal-c1"
                     class="g-pink min-h-[168px] flex flex-col justify-end p-6 relative overflow-hidden text-left w-full">
                     <div class="absolute top-5 left-5 pointer-events-none">
-                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/85 border border-rose-100 text-rose-500 text-sm">
-                            <i class="ri-calendar-heart-line"></i>
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/90 border border-rose-200/80 text-rose-500 text-base leading-none">
+                            <i class="ri-heart-3-fill"></i>
                         </span>
                     </div>
 
                     <!-- Cohesive Partner Monogram / Avatar Emblem (replaces random stock portraits) -->
-                    <div id="fd-pair-emblem" class="absolute top-5 right-5 flex items-center -space-x-2 pointer-events-none">
-                        <div id="fd-avatar-a" class="w-10 h-10 rounded-full bg-white/95 border-2 border-white flex items-center justify-center text-xs font-extrabold text-rose-500 f-nun overflow-hidden">A</div>
-                        <div id="fd-avatar-b" class="w-10 h-10 rounded-full bg-rose-100/95 border-2 border-white flex items-center justify-center text-xs font-extrabold text-rose-600 f-nun overflow-hidden">B</div>
+                    <div id="fd-pair-emblem" class="absolute top-5 right-5 flex items-center gap-1.5 pointer-events-none">
+                        <div id="fd-avatar-a" class="w-9 h-9 rounded-full bg-white/95 border-2 border-rose-200/80 flex items-center justify-center text-sm font-extrabold text-rose-500 f-nun leading-none overflow-hidden">A</div>
+                        <div id="fd-avatar-b" class="w-9 h-9 rounded-full bg-rose-100/95 border-2 border-white flex items-center justify-center text-sm font-extrabold text-rose-600 f-nun leading-none overflow-hidden">B</div>
                     </div>
 
                     <div class="relative z-10 mb-2 mt-11">
@@ -8792,16 +9961,21 @@
                 const initA = String(names.a || 'A').trim().charAt(0).toUpperCase() || 'A';
                 const initB = String(names.b || 'B').trim().charAt(0).toUpperCase() || 'B';
 
-                if (vs.y_img && String(vs.y_img).trim()) {
-                    avA.innerHTML = `<img src="${vs.y_img}" alt="${initA}" class="w-full h-full object-cover">`;
-                } else {
-                    avA.innerText = initA;
-                }
-                if (vs.m_img && String(vs.m_img).trim()) {
-                    avB.innerHTML = `<img src="${vs.m_img}" alt="${initB}" class="w-full h-full object-cover">`;
-                } else {
-                    avB.innerText = initB;
-                }
+                const applyAvatar = (el, src, initial) => {
+                    if (src && String(src).trim()) {
+                        el.innerHTML = '';
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.alt = initial;
+                        img.className = 'w-full h-full object-cover';
+                        img.onerror = function () { el.textContent = initial; };
+                        el.appendChild(img);
+                    } else {
+                        el.textContent = initial;
+                    }
+                };
+                applyAvatar(avA, vs.y_img, initA);
+                applyAvatar(avB, vs.m_img, initB);
             };
 
             window.updateDaysTogetherCounter = function (sdStr) {
@@ -13768,7 +14942,7 @@
             'notes': { name: 'Our Love Letters 💌', desc: 'صندوق رسائل الحب المتبادلة', icon: 'ri-mail-heart-line' },
             'moments': { name: 'Little Moments Log 🤍', desc: 'سجل المواقف الحلوة والهادئة', icon: 'ri-chat-heart-line' },
             'memory': { name: 'Our Next Memory ✨', desc: 'الخطط والأمنيات (Bucket List)', icon: 'ri-sparkling-line' },
-            'first_date': { name: 'Our First Date 💕', desc: 'كارت تاريخ أول لقاء', icon: 'ri-calendar-heart-line' }
+            'first_date': { name: 'Our First Date 💕', desc: 'كارت تاريخ أول لقاء', icon: 'ri-heart-3-fill' }
         };
         const DEFAULT_SECTION_ORDER = ['msc', 'gal', 'stt', 'space', 'rituals', 'qts', 'vibe', 'notes', 'moments', 'memory', 'first_date'];
 

@@ -381,8 +381,8 @@
         if (fillEl) fillEl.style.width = `${stage.pct}%`;
         if (hintEl) {
             hintEl.textContent = resting
-                ? 'Resting gently while away — zero lost progress when you return.'
-                : 'Grows softly with your rituals & memories — never resets if you miss a day.';
+                ? 'Resting softly — zero progress lost.'
+                : 'Grows with every shared moment.';
         }
 
         const latestPhoto = getLatestEntry(localState.rituals.photo);
@@ -587,11 +587,11 @@
         const hint = document.getElementById('zk-moment-tone-hint');
         if (textarea && hint) {
             if (localState.momentToneDraft === 'tender') {
-                textarea.placeholder = 'Share gently what hurt or felt heavy today...';
-                hint.textContent = 'Shared softly so you can talk it through with care.';
+                textarea.placeholder = 'Share gently what felt heavy today...';
+                hint.textContent = 'Shared gently with care.';
             } else {
                 textarea.placeholder = 'Write something you loved about them today...';
-                hint.textContent = 'Shared with warmth and appreciation.';
+                hint.textContent = 'Shared with warmth.';
             }
         }
 
@@ -605,7 +605,7 @@
         const feed = document.getElementById('zk-moments-feed');
         if (!feed) return;
         if (!filtered.length) {
-            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">Nothing in this view yet — leave a gentle note above.</p></div>`;
+            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">No entries yet — write one above.</p></div>`;
             return;
         }
 
