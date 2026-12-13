@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
@@ -8,14 +8,15 @@
 <meta charset="UTF-8">
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Zekra · Vault</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A211C'/%3E%3Ctext x='32' y='46' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23FBF7F2'%3EZ%3C/text%3E%3C/svg%3E">
+<title>Zekra v2 ⚡ | My Vault 🔐</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=4.4.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zekra">
-<meta name="theme-color" content="#FDFCF0">
+<meta name="theme-color" content="#fff0f5">
 
-
+<!-- Blank Favicon to prevent browser loop requests -->
+<link rel="icon" href="data:;base64,iVBORw0KGgo=">
 
 <!-- Premium Fonts per Request (Serif, Script, Sans, Pixel) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,35 +62,13 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
     if (window.tailwind) {
-        /* The vault reads the same type and the same palette as the rest of the
-           site. Remapping the utility colours here recolours the page at the
-           source instead of overriding it element by element: pink and rose
-           become the one terracotta accent, the cool greys become warm graphite,
-           white becomes the paper surface. */
-        const ZK_TERRACOTTA = {
-            50: '#FBF3F0', 100: '#F6E4DE', 200: '#EFCFC5', 300: '#A85B48',
-            400: '#B4432F', 500: '#A03A28', 600: '#8C3222', 700: '#76291C',
-            800: '#5E2116', 900: '#471910'
-        };
-        const ZK_GRAPHITE = {
-            50: '#FAF6F1', 100: '#F3ECE4', 200: '#E7DDD2', 300: '#7E736B',
-            400: '#6E645B', 500: '#5C524B', 600: '#4A423C', 700: '#3A332E',
-            800: '#2A211C', 900: '#1C1613'
-        };
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'IBM Plex Sans Arabic', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
                         playfair: ['Playfair Display', 'serif'],
-                        quicksand: ['Inter', 'IBM Plex Sans Arabic', 'sans-serif']
-                    },
-                    colors: {
-                        pink: ZK_TERRACOTTA,
-                        rose: ZK_TERRACOTTA,
-                        gray: ZK_GRAPHITE,
-                        slate: ZK_GRAPHITE,
-                        white: '#FFFDFA'
+                        quicksand: ['Quicksand', 'sans-serif']
                     }
                 }
             }
@@ -122,11 +101,26 @@
     <style>
         /* Global Core Variables */
         :root {
-            --bg: #FDFCF0;
-            --cd: #FFFDFA;
-            --rad: 16px;
-            --blur: 0px;
+            --bg: #FCE4EC;
+            --cd: #FAF3E0;
+            --rad: 45px;
+            --blur: 8px;
             --emoji-font: "Apple Color Emoji", "Segoe UI Emoji", "Twemoji Mozilla", "Noto Color Emoji";
+        }
+
+        /* V2 Watermark - Verification Marker */
+        #v2-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            color: rgba(0, 0, 0, 0.08);
+            pointer-events: none;
+            user-select: none;
+            z-index: 999999;
+            letter-spacing: 2px;
         }
 
         /* Dynamic Couple Names */
@@ -157,8 +151,8 @@
         background-attachment: fixed;
         background-size: cover;
         background-position: center;
-        font-family: var(--font-sans), var(--emoji-font);
-        font-variant-emoji: normal;
+        font-family: 'Nunito', sans-serif, var(--emoji-font);
+        font-variant-emoji: emoji;
         height: 100dvh;
         overflow-x: hidden;
         touch-action: manipulation;
@@ -294,7 +288,7 @@
     }
 
     .f-pop {
-        font-family: var(--font-sans);
+        font-family: 'Poppins', sans-serif, var(--emoji-font);
     }
 
     .pink-bold {
@@ -303,12 +297,11 @@
     }
 
     .f-cur {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-style: italic;
+        font-family: 'Dancing Script', cursive, var(--emoji-font);
     }
 
     .f-nun {
-        font-family: var(--font-sans);
+        font-family: 'Nunito', sans-serif, var(--emoji-font);
     }
 
     .f-pix {
@@ -316,11 +309,11 @@
     }
 
     .f-qs, .font-quicksand {
-        font-family: var(--font-sans);
+        font-family: 'Quicksand', sans-serif, var(--emoji-font);
     }
 
     .f-ms {
-        font-family: var(--font-sans);
+        font-family: 'Montserrat', sans-serif, var(--emoji-font);
     }
 
     .f-amiri {
@@ -328,15 +321,15 @@
     }
 
     .f-lb {
-        font-family: var(--font-sans);
+        font-family: 'Libre Baskerville', serif, var(--emoji-font);
     }
 
     .f-cairo {
-        font-family: var(--font-sans);
+        font-family: 'Cairo', sans-serif, var(--emoji-font);
     }
 
     button, input, textarea, select {
-        font-variant-emoji: normal;
+        font-variant-emoji: emoji;
     }
 
     /* Structural Classes */
@@ -3287,73 +3280,6 @@
         transform: translateY(5px);
     }
 
-    /* Stored messages: the page sets font-variant-emoji: emoji on body, so digits (and # and *)
-       are drawn as emoji keycaps. Franco-Arabic words like "3arf" or "ba7bk" then render as
-       wide separated fragments on a phone. Keep digits as normal text here and let long runs wrap. */
-    #ui-msg,
-    #ui-dm,
-    #welcome-msg-input,
-    #story-b-input {
-        font-variant-emoji: normal;
-    }
-    #ui-msg {
-        overflow-wrap: break-word;
-        word-break: normal;
-    }
-
-    /* Small always-visible chat entry point (the long-press shortcut still works) */
-    .zk-chat-fab-wrap {
-        position: fixed;
-        left: 14px;
-        bottom: 20px;
-        z-index: 900;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        transition: opacity 0.25s ease;
-    }
-    .zk-chat-fab {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        min-height: 36px;
-        border-radius: 999px;
-        background: rgba(255, 253, 249, 0.92);
-        border: 1px solid rgba(182, 134, 148, 0.24);
-        color: #d46a8c;
-        font-family: 'Quicksand', sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        box-shadow: 0 3px 10px rgba(92, 74, 61, 0.08);
-        cursor: pointer;
-        transition: transform 0.18s ease, background 0.18s ease;
-    }
-    .zk-chat-fab:active {
-        transform: scale(0.95);
-        background: #fff;
-    }
-    .zk-chat-fab i {
-        font-size: 14px;
-    }
-    .zk-chat-fab-hint {
-        font-family: 'Quicksand', sans-serif;
-        font-size: 9px;
-        font-weight: 600;
-        color: rgba(212, 106, 140, 0.7);
-    }
-    body.chat-open .zk-chat-fab-wrap,
-    body.scroll-locked .zk-chat-fab-wrap {
-        opacity: 0;
-        pointer-events: none;
-    }
-    /* Keep the end of the page clear of the floating chat button */
-    #app-v,
-    #sec-ftr {
-        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    }
-
     /* Calm refined shadows instead of heavy blurred shadows */
     #app-v .g-card,
     #app-v .g-pink,
@@ -5359,48 +5285,20 @@
         });
     }
 </script>
-<style>
-    /* Loading gate: covers the page from first paint until the vault state has loaded and rendered */
-    #vault-load-gate {
-        position: fixed;
-        inset: 0;
-        z-index: 99990;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--bg, #FCE4EC);
-        transition: opacity 0.4s ease;
-    }
-    #vault-load-gate .vlg-ring {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        border: 3px solid rgba(180, 67, 47, 0.18);
-        border-top-color: var(--accent, #B4432F);
-        animation: vlg-spin 0.9s linear infinite;
-    }
-    @keyframes vlg-spin { to { transform: rotate(360deg); } }
-</style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="type.css?v=1">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
-    <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <div id="bg-cvs" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
     <!-- DUAL ACCOUNT LOGIN OVERLAY -->
     <div id="login-screen" class="locked-full-overlay" style="display: none;">
         <!-- Zekra Logo -->
-        <div class="w-32 h-32 bg-black rounded-full flex items-center justify-center shadow-lg mb-4">
-            <span class="brand-wordmark text-pink-400"></span>
+        <div class="w-32 h-32 bg-black rounded-full flex flex-col items-center justify-center shadow-lg mb-4">
+            <span class="text-pink-400 font-bold f-cur text-2xl tracking-widest">zekra</span>
+            <span class="text-pink-400 font-bold f-cur text-xl tracking-widest leading-none">zekra</span>
         </div>
-        <h1 class="brand-wordmark brand-wordmark--lg text-pink-500 mb-2"></h1>
-        <p class="text-gray-400 font-medium f-cur text-xl mb-10">Our little secret world</p>
+        <h1 class="text-pink-500 font-black text-4xl mb-2 drop-shadow-sm f-nun tracking-wide">zekra</h1>
+        <p class="text-gray-400 font-medium f-cur text-xl mb-10">Our little secret world 💕🌸</p>
 
         <form action="#" method="POST" onsubmit="event.preventDefault(); document.getElementById('loginBtn').click();"
             class="w-full max-w-xs flex flex-col gap-5">
@@ -6180,6 +6078,7 @@
 
 
     <div id="sync-i" class="c-icon">☁️✔️</div>
+    <div id="v2-watermark">V2</div>
 
     <!-- VAULT LOCKED OVERLAY -->
     <div id="vault-locked-overlay"
@@ -6546,7 +6445,15 @@
     <!-- 1. Header Section: Small Top-Left Logo -->
     <div id="zekra-logo" class="fixed top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
-        <span class="brand-wordmark brand-wordmark--sm"></span>
+        <img id="nav-logo-img" src="assets/logo.svg?v=4.4.0" loading="lazy"
+            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmNGQ2ZCI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUwIDguNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+';"
+            class="w-10 h-10 rounded-full shadow-sm object-contain hidden">
+        <div id="nav-logo-icon"
+            class="w-8 h-8 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
+            <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
+        </div>
+        <span class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase"
+            style="color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -6569,7 +6476,7 @@
             <h1 id="ui-n" onclick="editTopContent('n')"
                 class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[0.9] master-editable">Zekra Vault</h1>
             <p id="ui-story-text" onclick="editTopContent('w')"
-                class="f-cur text-[48px] text-pink-400 mt-3 leading-none relative z-10 master-editable">Our Story</p>
+                class="f-cur text-[48px] text-pink-400 mt-3 leading-none relative z-10 master-editable">story!</p>
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
@@ -6578,12 +6485,12 @@
                 <button type="button" id="btn-story-switch" data-zk="toggleStorySide" title="Switch story"
                     class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 hover:bg-pink-50 border border-pink-200/60 text-pink-500 text-[11px] font-bold font-quicksand active:scale-95 transition-all"
                     style="min-height: 28px; min-width: 28px;">
-                    <i class="ri-arrow-left-right-line" aria-hidden="true"></i>
+                    <span id="story-switch-emoji" class="text-sm leading-none pointer-events-none">💞</span>
                     <span id="story-owner-name" class="pointer-events-none">...</span>
                 </button>
             </div>
             <p id="ui-msg" class="f-pop text-[15px] font-medium leading-[1.8] text-[#8F8F8F] master-editable">
-                Write your first big message here
+                Write your first big message here... ✨
             </p>
         </section>
 
@@ -6593,21 +6500,116 @@
             <!-- Zekra Notes moved to Sketchbook Drawer per Request -->
             <style>
                 #ai-note {
-                    font-family: var(--font-sans) !important;
+                    font-family: 'Indie Flower', cursive !important;
                 }
 
-            /* The calmer-theme block that used to sit here set --bg to paper but
-               never won: the couple's saved colour was painted straight onto
-               body by script, so the block only ever recoloured the page a
-               second time. It is gone. The surface now lives in
-               vault-surface.css, the last thing the page loads. */
+                @media (min-width: 769px) {
+                    body::before {
+                        content: "";
+                        position: fixed;
+                        inset: 0;
+                        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><path d='M2,6 L2,8 L0,8 L0,12 L2,12 L2,14 L4,14 L4,16 L6,16 L6,18 L10,18 L10,16 L12,16 L12,14 L14,14 L14,12 L16,12 L16,8 L14,8 L14,6 L12,6 L12,4 L10,4 L10,2 L6,2 L6,4 L4,4 L4,6 Z' fill='%23ffb6c1' opacity='0.08'/></svg>");
+                        background-size: 80px;
+                        z-index: -5;
+                        pointer-events: none;
+                    }
+                }
+            /* ============================================================
+   Zekra - calmer theme pass
+   Paste this at the very END of vault.css, then commit.
+   CSS only. No HTML or JS touched.
+   ============================================================ */
+:root{
+  --bg:#FBF7F2;
+  --cd:#FFFDFA;
+  --surface:#FFFDFA;
+  --ink:#2A211C;
+  --muted:#7A6E66;
+  --accent:#B4432F;
+  --accent-soft:#F2D9D2;
+  --line:#EAE2D8;
+  --rad:16px;
+  --blur:0px;
+  --shadow:0 2px 8px rgba(42,33,28,.06);
+}
+
+body,html{
+  background-color:var(--bg);
+  color:var(--ink);
+  font-family:'Cairo','Nunito',sans-serif;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+/* soft light instead of tiled pixel hearts */
+body::before{
+  background-image:none !important;
+  background:radial-gradient(120% 80% at 50% 0%,#F7EDE6 0%,var(--bg) 55%) !important;
+}
+
+/* no glass anywhere */
+*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+
+/* cards: solid surface, hairline border, tight shadow */
+.g-card,.g-pink{
+  background-color:var(--surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--rad) !important;
+  box-shadow:var(--shadow) !important;
+}
+.g-pink{background-color:var(--accent-soft) !important;box-shadow:none !important;}
+
+/* big radii down to 16 */
+.scard,.scard img,.scard video,
+.spot-style-1,.spot-vibrant,.spot-retro,
+.capsule-content,#love-radar-map,.chat-container,
+.soul-settings-pane,.pen-kit,.m-login-card,.t-btn,.pin-pad,.media-placeholder{
+  border-radius:16px !important;
+}
+.adm-content,#shop-container{border-radius:16px 16px 0 0 !important;}
+
+/* panels and overlays */
+.locked-full-overlay{background-color:var(--bg) !important;}
+#master-hq-admin.locked-full-overlay{background-color:#0D0B10 !important;}
+#admin-panel,.soul-settings-pane,#shop-overlay,.chat-container{background:var(--bg) !important;}
+.drawer{background-color:var(--bg) !important;}
+
+/* one accent, on small surfaces only */
+.pink-bold{color:var(--accent) !important;}
+.nav-link{color:var(--muted);}
+.nav-link.active{color:var(--accent);}
+.nav-link.active i{filter:none;transform:none;}
+.mood-emoji.active{background:rgba(180,67,47,.10) !important;}
+.t-act,.pin-btn{background:var(--surface) !important;}
+.adm-tab-icon.t-act{box-shadow:var(--shadow) !important;}
+.pin-pad,#shop-trigger{box-shadow:var(--shadow) !important;}
+.zk-companion-mini,.zk-dir-pill,.zk-reply-bubble{background:var(--surface) !important;}
+
+/* map */
+.leaflet-container{background:var(--bg) !important;}
+.map-marker-y{border-color:#5B7B8C !important;}
+.map-marker-m{border-color:var(--accent) !important;}
+.map-marker-y,.map-marker-m{box-shadow:var(--shadow) !important;}
+#love-radar-map{border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;}
+
+/* kill neon, strobe, vibration and the heart trail */
+.neon-b{border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;animation:none !important;}
+.vibrate-pink,.intense-scale,.pulse,.hug-pulse{animation:none !important;}
+.strobe-active::after{display:none !important;}
+.heart-particle{display:none !important;}
+
+/* two typefaces only */
+.f-ser{font-family:'Amiri','Playfair Display',serif;}
+.f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
+.f-cur{font-family:'Amiri',serif;font-style:italic;}
+.f-pix{font-family:'Cairo',monospace;}
             </style>
 
             <!-- 3. MUSIC PLAYER: Dynamic Spotify Embed Player -->
             <section class="s-box" data-k="msc" id="sec-msc">
                 <span
                     class="text-[10px] text-center font-black text-pink-400 uppercase tracking-widest block mb-4 relative z-10 w-full">Our
-                    Song</span>
+                    Song 🎵</span>
                 <div id="smart-player-container"
                     class="w-full relative z-10 p-6 bg-white/30 backdrop-blur-sm md:backdrop-blur-md rounded-[30px] border border-white/60 shadow-xl overflow-hidden min-h-[160px]">
                     <div id="spotify-container" class="hidden w-full"></div>
@@ -6663,7 +6665,7 @@
                             class="f-nun text-[9px] font-black text-pink-400 uppercase tracking-widest block mb-2 opacity-80">Daily
                             Msg</span>
                         <p id="ui-dm" class="text-[15px] font-bold text-gray-800 leading-snug f-cur">You make my heart
-                            smile perfectly</p>
+                            smile perfectly ❤️</p>
                     </div>
                     <!-- Right: Days Counter (Calculated Live) -->
                     <div class="g-card p-5 flex flex-col items-center justify-center text-center">
@@ -6676,15 +6678,6 @@
                         <div id="days-next-milestone"
                             class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/90 border border-rose-200/60 text-[10px] font-bold text-rose-600 f-qs">
                             Next milestone soon
-                        </div>
-                        <!-- Shown instead of the number until a real first date is set -->
-                        <div id="days-empty-state" style="display: none;"
-                            class="mt-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-95 transition-transform"
-                            onclick="if (typeof window.openFirstDateEditor === 'function') window.openFirstDateEditor()"
-                            role="button" tabindex="0" title="Set your first date">
-                            <i class="ri-heart-add-line text-[22px] text-rose-300"></i>
-                            <span class="text-[10px] font-bold text-rose-400 f-qs leading-tight">Set your first date</span>
-                            <span class="text-[9px] text-gray-400 f-qs">and we start counting</span>
                         </div>
                     </div>
                 </div>
@@ -6714,8 +6707,8 @@
                     <div
                         class="g-card w-full pt-10 pb-14 px-6 flex flex-col items-center justify-center -mt-8 relative z-10">
                         <span class="f-cur text-pink-300 text-[16px] mb-2 font-bold">forever</span>
-                        <h3 class="f-cur text-[34px] text-[#c2185b] font-bold leading-none">I'll never stop
-                            loving<br>you</h3>
+                        <h3 class="f-cur text-[34px] text-[#c2185b] font-bold leading-none">remember i'm never stop
+                            loving<br>YOUU</h3>
                     </div>
 
                     <!-- Divider 2 -->
@@ -6730,7 +6723,7 @@
                         <span class="f-cur text-pink-300 text-[18px] mb-6 font-bold">eternally</span>
                         <h3 class="f-pix text-[14px] text-[#900020] uppercase text-center leading-[2] tracking-wide"
                             style="text-shadow: 0 0 10px rgba(255, 105, 180, 0.8), 0 0 20px rgba(255, 105, 180, 0.4);">
-                            I'M YOURS,<br>YOU'RE MINE
+                            I'M YOURS,<br>YOU IS MINE
                         </h3>
                     </div>
                 </div>
@@ -6747,7 +6740,7 @@
                         </div>
                         <button type="button" id="btn-gender-toggle" data-zk="toggleGenderRole"
                             class="relative z-20 cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 active:scale-95 f-qs">
-                            <span id="gender-role-label">Me (Him)</span>
+                            <span id="gender-role-label">👦 Me (Him)</span>
                             <i class="ri-refresh-line text-[11px]"></i>
                         </button>
                     </div>
@@ -6793,7 +6786,7 @@
                 <div class="relative z-20 flex items-center justify-center gap-1.5 mb-3 w-full flex-wrap" id="note-filter-row">
                     <button type="button" data-zk="setNoteFilter" data-arg="A" id="nf-a" title="Partner A's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
+                        <span class="text-[11px]">👦</span><span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
@@ -6801,7 +6794,7 @@
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
+                        <span class="text-[11px]">👧</span><span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
 
@@ -6908,7 +6901,7 @@
 
                     <div class="relative z-10 mb-2 mt-11">
                         <h4 class="font-bold text-[#2b2427] text-[20px] mb-1 f-ser">Our First Date</h4>
-                        <p class="f-cur text-gray-500 text-[18px]">Set your first date ♡</p>
+                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024 ♡</p>
                     </div>
 
                     <!-- Optional Free Text OR Photo inside First Date Card -->
@@ -6972,7 +6965,7 @@
             we fight, we fix, we stay
         </p>
         <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/20 text-pink-600 font-bold text-[10px] tracking-widest uppercase">
-            <span>Zekra Official NFC Keepsake</span>
+            <span>Zekra Official NFC Keepsake</span> 🔒
         </div>
     </div>
 
@@ -8064,7 +8057,7 @@
                         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
                     <div class="flex flex-col">
                         <div id="msg-name" class="msg-partner-name">...</div>
-                        <div class="msg-status" id="partner-status-ind"></div>
+                        <div class="msg-status" id="partner-status-ind">Last seen: --:--</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 text-gray-500">
@@ -8293,17 +8286,15 @@
                 n: "", w: "Our Story", m: "Welcome to our sanctuary...",
                 s: "Lovesong", a: "https://open.spotify.com/track/7s25THrKz86PI223H",
                 c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
-                ig: "#", tk: "#", sp: "#", color: "#B4432F", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FDFCF0", dim: false, pixel: true,
-                c1t: "Our First Date", c1s: "", c1b: "", c1f: "'Montserrat'",
+                ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
+                c1t: "Our First Date", c1s: "October 10, 2024 ♡", c1b: "", c1f: "'Montserrat'",
                 c2t: "Admin Card 2", c2s: "Coming soon... 🌸", c2b: "",
-                userNameFont: "Inter", longMessage: "", bigFont: "Inter",
+                userNameFont: "'Nunito'", longMessage: "", bigFont: "'Poppins'",
                 moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "De7ketek | Lama bet5a_fy 3alya", moodFont: "'Indie Flower'",
                 lyrics: "I love you forever...", title: "Memory Song", artist: "Artist", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
                 spotifyStyle: "spot-style-1",
-                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly", sd: "",
-                // A brand-new vault starts empty: no placeholder memories and no start date,
-                // so the days-together counter stays hidden until the couple sets a real date.
-                g: [],
+                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly ❤️", sd: "2024-10-10",
+                g: [{ url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+1", cap: "Best day ever💕" }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+2", cap: "Memories..." }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+3", cap: "Infinity ♾️" }],
                 o: { "msc": 1, "gal": 2, "stt": 3, "qts": 4, "map": 5, "emg": 6, "wal": 7 },
                 sectionOrder: ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'],
                 y_nick: "Little Prince",
@@ -8337,7 +8328,6 @@
             try {
                 const localData = JSON.parse(localStorage.getItem(DB_ID));
                 vaultState = Object.assign({}, DEF, localData || {});
-                if (vaultState.g === DEF.g) vaultState.g = [];
                 // (Merge logic moved to buildUI for Firebase stability)
                 if (vaultState.ownedItems === undefined) vaultState.ownedItems = {};
                 // ECONOMY FONTS vaultState
@@ -8356,7 +8346,7 @@
                     { id: 'font_whyYouMad', name: 'Why You Mad Font', icon: '😡', cost: 25, type: 'font', cat: 'Fonts' }
                 ];
                 vaultState.products = vaultState.products.filter(p => p.cat !== 'Fonts').concat(fontProducts);
-            } catch (e) { vaultState = Object.assign({}, DEF, { g: [] }); }
+            } catch (e) { vaultState = Object.assign({}, DEF); }
             window.vaultState = vaultState;
 
             // Zokra Sanctuary Engine - Session Integration & Persistent Auth
@@ -8605,7 +8595,6 @@
                                 try {
                                     // Source of Truth: Merge Cloud data into Local State in-place to preserve Proxy & window.vaultState
                                     const merged = Object.assign({}, DEF, data);
-                                    if (merged.g === DEF.g) merged.g = [];
                                     const target = (window.vaultState && typeof window.vaultState === 'object') ? window.vaultState : vaultState;
                                     Object.keys(target).forEach(k => { if (!(k in merged)) delete target[k]; });
                                     Object.assign(target, merged);
@@ -8697,18 +8686,7 @@
 
                 const isSpotify = url.includes('spotify.com') && (url.includes('/track/') || url.includes('/playlist/') || url.includes('/album/') || url.includes('/artist/') || url.includes('/embed/'));
 
-                // A Spotify id is 22 base62 characters. Anything else is a placeholder,
-                // and Spotify answers it with its own "Something went wrong" panel, so
-                // fall back to the vinyl player instead of shipping a broken black box.
-                const spotifyId = (url.match(/\/(?:track|album|playlist|artist)\/([A-Za-z0-9]+)/) || [])[1] || '';
-                const spotifyIdOk = /^[A-Za-z0-9]{22}$/.test(spotifyId);
-                if (isSpotify && !spotifyIdOk) {
-                    spr.classList.add('hidden'); vpl.classList.remove('hidden');
-                    const vT = document.getElementById('v-title');
-                    const vA = document.getElementById('v-artist');
-                    if (vT) vT.innerText = vaultState.title || "Memory Song";
-                    if (vA) vA.innerText = vaultState.artist || "Our Track";
-                } else if (isSpotify) {
+                if (isSpotify) {
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -8845,7 +8823,7 @@
 
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
-                        uiMsg.innerHTML = vaultState.w || "Our Story";
+                        uiMsg.innerHTML = vaultState.w || "story!";
                         uiMsg.style.fontFamily = "'Dancing Script', cursive";
                     }
 
@@ -8948,17 +8926,12 @@
                     }
 
                     // Live Branding Style
-                    // The control is labelled "Logo Color": it paints the wordmark.
-                    // It used to also repaint every pink label on the page, which is
-                    // why a couple who never touched it still ended up with a page
-                    // in the old pink accent.
                     const colorBox = document.getElementById('vaultState-color-p');
                     if (colorBox) colorBox.style.background = vaultState.color;
-                    const brandColor = zkBrandColor(vaultState.color);
-                    if (!window.ZEKRA_IS_MOBILE || brandColor !== window._lastBrandingColor) {
-                        document.querySelectorAll('#zekra-logo .brand-wordmark, #sec-ftr .brand-wordmark')
-                            .forEach(e => { e.style.color = brandColor || 'var(--accent)'; });
-                        window._lastBrandingColor = brandColor;
+                    if (!window.ZEKRA_IS_MOBILE || vaultState.color !== window._lastBrandingColor) {
+                        document.querySelectorAll('.text-pink-600, .text-pink-500, .text-pink-400').forEach(e => e.style.color = vaultState.color);
+                        document.querySelectorAll('.bg-pink-400, .bg-pink-500').forEach(e => e.style.background = vaultState.color);
+                        window._lastBrandingColor = vaultState.color;
                     }
 
                     // Live Design Overlay
@@ -8968,13 +8941,9 @@
                             bWrap.style.backgroundImage = `url(${vaultState.bg})`;
                             bWrap.style.backgroundColor = 'transparent';
                         } else {
-                            // A colour is the couple's tint on the paper surface, not
-                            // a repaint of it: the page stays paper and their hue
-                            // warms the top of it. vault-surface.css paints the wash.
-                            bWrap.style.backgroundImage = '';
-                            bWrap.style.backgroundColor = '';
-                            bWrap.style.background = '';
-                            document.documentElement.style.setProperty('--vault-tint', zkVaultTint(vaultState.bg));
+                            bWrap.style.backgroundImage = 'none';
+                            bWrap.style.backgroundColor = vaultState.bg;
+                            bWrap.style.background = vaultState.bg;
                         }
                         bWrap.style.backgroundSize = 'cover';
                         bWrap.style.backgroundAttachment = _bgAttach();
@@ -9002,18 +8971,7 @@
                         const titleEl = walC1.querySelector('h4');
                         if (titleEl && vaultState.c1t) titleEl.innerText = vaultState.c1t;
                         const subEl = walC1.querySelector('p');
-                        if (subEl) {
-                            if (vaultState.c1s) {
-                                subEl.innerText = vaultState.c1s;
-                            } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(vaultState.sd || '').trim())) {
-                                const sdObj = new Date(String(vaultState.sd).trim() + 'T00:00:00');
-                                subEl.innerText = isNaN(sdObj.getTime())
-                                    ? window.ZK_FD_HINT
-                                    : sdObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
-                            } else {
-                                subEl.innerText = window.ZK_FD_HINT || 'Set your first date ♡';
-                            }
-                        }
+                        if (subEl && vaultState.c1s) subEl.innerText = vaultState.c1s;
                         if (typeof window.renderFirstDateExtra === 'function') {
                             window.renderFirstDateExtra();
                         }
@@ -9095,8 +9053,8 @@
                             if (items.length === 0) {
                                 const placeholder = document.createElement('div');
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
-                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Your first memory goes here</p><p class="text-[10px] opacity-70 mt-1 f-qs">Add a photo or video from Settings</p>`;
-                                placeholder.onclick = () => { if (typeof window.openGallerySettings === 'function') window.openGallerySettings(); };
+                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
+                                placeholder.onclick = () => openAdmin('gal');
                                 sc.appendChild(placeholder);
                             } else {
                                 const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -9161,44 +9119,6 @@
                     console.error("Extended buildUI encountered an issue, but core UI should be intact.", e);
                 }
             }
-
-            /* ---------------------------------------------------------------
-               Legacy defaults.
-               Accounts created before the type and surface change still carry the
-               old default values as their saved data: the pastel pink surface, the
-               pink accent, Nunito for the names, Poppins for the message. Those are
-               defaults, not choices, so they read as unset and the page comes up in
-               the shared system. Anything a couple actually chose - another colour,
-               another face - is left alone, and a couple who bought fonts keeps
-               every face they paid for.
-               --------------------------------------------------------------- */
-            const ZK_LEGACY_BG = ['#FCE4EC'];
-            const ZK_LEGACY_ACCENT = ['#FF7096', '#F9A8D4'];
-            const ZK_LEGACY_FONT = ["'Nunito'", "'Poppins'", "'Dancing Script'", "'Quicksand'", "'Cairo'"];
-            function zkIsLegacy(list, value) {
-                return list.indexOf(String(value || '').trim().toUpperCase()) !== -1;
-            }
-            function zkVaultTint(value) {
-                const v = String(value || '').trim();
-                if (!v || zkIsLegacy(ZK_LEGACY_BG, v)) return '#F6ECE3';
-                return v;
-            }
-            function zkBrandColor(value) {
-                const v = String(value || '').trim();
-                if (!v || zkIsLegacy(ZK_LEGACY_ACCENT, v)) return '';
-                return v;
-            }
-            function zkCoupleFont(value, fallback) {
-                const v = String(value || '').trim();
-                if (!v) return fallback;
-                const legacy = ZK_LEGACY_FONT.some(f => f.toLowerCase() === v.toLowerCase());
-                const bought = vaultState && vaultState.purchasedFonts &&
-                    (Object.keys(vaultState.purchasedFonts.marium || {}).length ||
-                     Object.keys(vaultState.purchasedFonts.yossif || {}).length);
-                if (legacy && !bought) return fallback;
-                return v;
-            }
-            window.zkCoupleFont = zkCoupleFont;
 
             function buildUI(immediate) {
                 if (immediate) {
@@ -9296,20 +9216,7 @@
                     </div>`;
                 });
             }
-            function delPhoto(i) {
-                const item = (vaultState.g || [])[i];
-                if (!item) return;
-                const label = item.cap ? `"${item.cap}"` : 'This photo';
-                const ask = (typeof window.zkConfirm === 'function')
-                    ? window.zkConfirm({ title: 'Delete this photo?', message: `${label} will be removed from the gallery for both of you.` })
-                    : Promise.resolve(true);
-                ask.then(ok => {
-                    if (!ok) return;
-                    vaultState.g.splice(i, 1);
-                    svDB();
-                    renderAdminGallery();
-                });
-            }
+            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); }
 
             // GLOBAL LOADING HELPER
             function triggerGlobalLoading(show) {
@@ -11021,28 +10928,17 @@
 
             window.updateDaysTogetherCounter = function (sdStr) {
                 const vs = window.vaultState || vaultState || {};
-                const targetSd = String(sdStr || vs.sd || '').trim();
-                const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(targetSd) && !isNaN(new Date(targetSd + 'T00:00:00').getTime());
-                const days = hasDate ? window.calcDaysTogether(targetSd) : 0;
+                const targetSd = sdStr || vs.sd || '';
+                const days = window.calcDaysTogether(targetSd);
                 const uiDay = document.getElementById('ui-day');
+                if (uiDay) uiDay.innerText = days;
                 const uiDayVal = document.getElementById('ui-day-val');
-                const milestoneEl = document.getElementById('days-next-milestone');
-                const emptyEl = document.getElementById('days-empty-state');
-                if (uiDay) {
-                    uiDay.innerText = days;
-                    uiDay.style.display = hasDate ? '' : 'none';
-                }
                 if (uiDayVal) uiDayVal.innerText = days;
+                const milestoneEl = document.getElementById('days-next-milestone');
                 if (milestoneEl) {
-                    if (hasDate) {
-                        milestoneEl.style.display = '';
-                        milestoneEl.innerText = window.getNextMilestoneLabel(targetSd, vs.d);
-                    } else {
-                        milestoneEl.style.display = 'none';
-                    }
+                    milestoneEl.innerText = window.getNextMilestoneLabel(targetSd, vs.d);
                 }
-                if (emptyEl) emptyEl.style.display = hasDate ? 'none' : 'flex';
-                window.previewAdminStartDate(hasDate ? targetSd : '');
+                window.previewAdminStartDate(targetSd);
                 return days;
             };
 
@@ -11098,16 +10994,6 @@
                         }
                     }, 900);
                 }
-            };
-
-            // Opens Settings on the Gallery tab (used by the empty gallery invite)
-            window.openGallerySettings = function () {
-                if (typeof openAdminSheet !== 'function') return;
-                openAdminSheet();
-                setTimeout(() => {
-                    const galTab = document.querySelector('.adm-tab-icon[data-t="4"]');
-                    if (galTab) galTab.click();
-                }, 80);
             };
 
             async function openAdminSheet() {
@@ -11341,26 +11227,25 @@
                 const noteTitleEl = document.getElementById('ui-note-title');
                 const emgTitleEl = document.querySelector('#o-emg h2');
 
-                const sharedSans = getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'Inter, sans-serif';
-                const sharedSerif = "'Playfair Display', Georgia, serif";
                 if (nameEl) {
-                    nameEl.style.fontFamily = zkCoupleFont(vaultState.userNameFont, sharedSans);
+                    nameEl.style.fontFamily = vaultState.userNameFont || "'Nunito', sans-serif";
                 }
                 if (storyEl) {
-                    // The subtitle is the page's own line, not the couple's lettering.
-                    storyEl.style.fontFamily = sharedSerif;
+                    // Always preserve the original cursive Dancing Script style for the header subtitle ("story!")
+                    storyEl.style.fontFamily = "'Dancing Script', cursive";
                 }
                 if (msgEl) {
-                    msgEl.style.fontFamily = zkCoupleFont(vaultState.bigFont, sharedSans);
+                    const useCustomMsgFont = vaultState.bigFont && (vaultState.bigFontCustom || vaultState.bigFont !== "'Nunito'");
+                    msgEl.style.fontFamily = useCustomMsgFont ? vaultState.bigFont : "'Poppins', sans-serif";
                 }
                 if (noteTitleEl) {
-                    noteTitleEl.style.fontFamily = sharedSerif;
+                    noteTitleEl.style.fontFamily = "'Dancing Script', cursive";
                 }
                 if (emgTitleEl) {
-                    emgTitleEl.style.fontFamily = sharedSans;
+                    emgTitleEl.style.fontFamily = "'Montserrat', sans-serif";
                 }
                 document.querySelectorAll('.jn-txt, .greeting-msg').forEach(el => {
-                    el.style.fontFamily = sharedSerif;
+                    el.style.fontFamily = "'Indie Flower', cursive";
                 });
             }
 
@@ -11378,19 +11263,8 @@
                     if (u === 'master') {
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
-                        // Dynamically pull partner names directly. Two lines, with the
-                        // ampersand leading the second name so it never glues to the first.
-                        if (vaultState.n) {
-                            const _parts = String(vaultState.n).split(/\s*&\s*/);
-                            if (_parts.length === 2 && _parts[0] && _parts[1]) {
-                                const _esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                                headerN.innerHTML = `${_esc(_parts[0])}<br><span class="zk-amp">&amp;</span> ${_esc(_parts[1])}`;
-                            } else {
-                                headerN.innerHTML = String(vaultState.n);
-                            }
-                        } else {
-                            headerN.innerHTML = "Our<br>Sanctuary";
-                        }
+                        // Dynamically pull partner names directly
+                        headerN.innerHTML = vaultState.n ? vaultState.n.replace(" & ", "&<br>") : "Our<br>Sanctuary";
                     }
                 }
 
@@ -11451,7 +11325,7 @@
                     if (typeof window.renderDualStory === 'function') {
                         window.renderDualStory();
                     } else if (!msg || msg.trim() === "") {
-                        uiBigMsg.innerHTML = '<span class="opacity-40 italic cursor-pointer" onclick="openAdminSheet()">Write your first big message here</span>';
+                        uiBigMsg.innerHTML = '<span class="opacity-40 italic cursor-pointer" onclick="openAdminSheet()">Write your first big message here... ✨</span>';
                     } else {
                         uiBigMsg.innerHTML = window.parseStoryText(msg);
                         uiBigMsg.style.cursor = 'pointer';
@@ -14510,21 +14384,6 @@
         </div>
     </div>
 
-    <!-- MODAL: Confirm a destructive action -->
-    <div id="modal-zk-confirm" style="display: none;" onclick="if(event.target===this) zkConfirmResolve(false)" class="zekra-feature-modal hidden fixed inset-0 z-[100070] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="zekra-feature-modal-card bg-white rounded-[35px] p-6 w-full max-w-sm shadow-2xl border border-pink-100 text-center animate-in zoom-in-95 duration-200">
-            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 text-xl">
-                <i class="ri-delete-bin-6-line"></i>
-            </div>
-            <h3 id="zk-confirm-title" class="text-base font-black text-gray-800 font-playfair mb-1">Delete this?</h3>
-            <p id="zk-confirm-msg" class="text-[11px] text-gray-500 f-qs mb-5 leading-relaxed">This cannot be undone.</p>
-            <div class="flex gap-2">
-                <button type="button" onclick="zkConfirmResolve(false)" class="flex-1 bg-gray-100 text-gray-600 font-bold py-3 rounded-2xl text-xs f-qs active:scale-95 transition-all cursor-pointer">Keep it</button>
-                <button type="button" id="zk-confirm-ok" onclick="zkConfirmResolve(true)" class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold py-3 rounded-2xl text-xs f-qs shadow-md active:scale-95 transition-all cursor-pointer">Delete</button>
-            </div>
-        </div>
-    </div>
-
     <!-- MODAL: Add New Love Note -->
     <div id="modal-new-note" style="display: none;" onclick="if(event.target===this) toggleNewNoteModal(false)" class="zekra-feature-modal hidden fixed inset-0 z-[100050] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="zekra-feature-modal-card bg-white rounded-[35px] p-6 w-full max-w-sm shadow-2xl border border-pink-100 text-left animate-in zoom-in-95 duration-200">
@@ -14578,7 +14437,7 @@
 
             <div class="mb-3">
                 <label for="first-date-sub-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Subtitle / Romantic Note:</label>
-                <input type="text" id="first-date-sub-input" placeholder="The day it all started ♡" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input type="text" id="first-date-sub-input" placeholder="October 10, 2024 ♡ The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <!-- Content Switcher: Free Text OR Photo -->
@@ -14967,7 +14826,7 @@
             const activeAuthorName = activeStorySide === 'A' ? a : b;
             const partnerTargetName = activeStorySide === 'A' ? b : a;
 
-            if (switchEmojiEl) switchEmojiEl.innerText = '';
+            if (switchEmojiEl) switchEmojiEl.innerText = activeStorySide === 'A' ? '👦' : '👧';
             if (ownerNameEl) ownerNameEl.innerText = activeAuthorName;
             if (switchBtn) {
                 switchBtn.setAttribute('title', `Switch to ${partnerTargetName}`);
@@ -14981,7 +14840,7 @@
                 msgEl.removeAttribute('title');
 
                 if (!shownText || !shownText.trim()) {
-                    const emptyHint = `${activeAuthorName} hasn't written their story yet`;
+                    const emptyHint = `${activeAuthorName} hasn't written their story yet ✨`;
                     msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
@@ -15072,7 +14931,7 @@
             const lbl = document.getElementById('gender-role-label');
             if (lbl) {
                 const { a, b } = getStoryPartnerNames();
-                lbl.innerText = currentGender === 'male' ? `${a}` : `${b}`;
+                lbl.innerText = currentGender === 'male' ? `👦 ${a}` : `👧 ${b}`;
             }
         }
 
@@ -15234,7 +15093,7 @@
             if (titleEl && data.by) titleEl.innerText = `${data.by}'s Vibe:`;
             if (timeEl && data.timestamp) {
                 const diffMin = Math.floor((Date.now() - data.timestamp) / 60000);
-                if (diffMin < 1) timeEl.innerText = 'Just now';
+                if (diffMin < 1) timeEl.innerText = 'Just now 🟢';
                 else if (diffMin < 60) timeEl.innerText = `${diffMin}m ago`;
                 else timeEl.innerText = new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             }
@@ -15255,32 +15114,6 @@
             m.style.pointerEvents = 'none';
             m.classList.add('hidden');
         }
-
-        // --- SHARED DELETE CONFIRMATION ---
-        // Resolves true only when the couple taps Delete. Used before any destructive
-        // action in the vault (love notes, plans, photos).
-        window.zkConfirm = function (opts) {
-            const o = opts || {};
-            return new Promise(resolve => {
-                const m = document.getElementById('modal-zk-confirm');
-                if (!m) { resolve(true); return; }
-                const titleEl = document.getElementById('zk-confirm-title');
-                const msgEl = document.getElementById('zk-confirm-msg');
-                const okEl = document.getElementById('zk-confirm-ok');
-                if (titleEl) titleEl.innerText = o.title || 'Delete this?';
-                if (msgEl) msgEl.innerText = o.message || 'This cannot be undone.';
-                if (okEl) okEl.innerText = o.confirmLabel || 'Delete';
-                window.__zkConfirmResolve = resolve;
-                showFeatureModal(m);
-            });
-        };
-        window.zkConfirmResolve = function (ok) {
-            const m = document.getElementById('modal-zk-confirm');
-            if (m) hideFeatureModal(m);
-            const resolve = window.__zkConfirmResolve;
-            window.__zkConfirmResolve = null;
-            if (resolve) resolve(!!ok);
-        };
 
         window.openCustomMoodModal = function() {
             showFeatureModal(document.getElementById('modal-custom-mood'));
@@ -15454,14 +15287,6 @@
             if (!list.length) return;
             const note = list[currentNoteIndex];
             if (!note) return;
-
-            const ok = (typeof window.zkConfirm === 'function')
-                ? await window.zkConfirm({
-                    title: 'Delete this love note?',
-                    message: (note.author ? `${note.author}'s note` : 'This note') + ' will be gone for both of you.'
-                })
-                : true;
-            if (!ok) return;
 
             const cardId = getFeatureCardId();
             loveNotesList = loveNotesList.filter(n => n !== note && n.id !== note.id);
@@ -15760,8 +15585,6 @@
             }
         }
 
-        window.ZK_FD_HINT = 'Set your first date ♡';
-
         window.openFirstDateEditor = function() {
             const m = document.getElementById('modal-first-date');
             if (!m) return;
@@ -15775,7 +15598,7 @@
             const lbl = document.getElementById('first-date-file-label');
             const walC1 = document.getElementById('wal-c1');
             const curTitle = (window.vaultState && window.vaultState.c1t) || (walC1 && walC1.querySelector('h4')?.innerText) || 'Our First Date';
-            const curSub = (window.vaultState && window.vaultState.c1s) || '';
+            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024 ♡';
             const { mode, freeText, imageUrl } = getFirstDateData();
 
             if (titleInp) titleInp.value = curTitle;
@@ -15816,7 +15639,7 @@
                     finalSub = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
                 }
             }
-            if (!finalSub) finalSub = '';
+            if (!finalSub) finalSub = 'October 10, 2024 ♡';
 
             if (mode === 'image' && !imageUrl) {
                 alert('⚠️ اختر صورة أو ضع رابط صورة أولاً، أو بدّل إلى خيار النص الحر.');
@@ -15843,7 +15666,7 @@
                 const titleEl = walC1.querySelector('h4');
                 if (titleEl) titleEl.innerText = title;
                 const subEl = walC1.querySelector('p');
-                if (subEl) subEl.innerText = finalSub || window.ZK_FD_HINT || 'Set your first date ♡';
+                if (subEl) subEl.innerText = finalSub;
             }
             window.renderFirstDateExtra();
 
@@ -15985,13 +15808,6 @@
 
         window.deletePlan = async function(planObj) {
             if (!planObj) return;
-            const ok = (typeof window.zkConfirm === 'function')
-                ? await window.zkConfirm({
-                    title: 'Delete this plan?',
-                    message: `"${planObj.text || 'This plan'}" will be removed for both of you.`
-                })
-                : true;
-            if (!ok) return;
             const cardId = getFeatureCardId();
             futurePlansList = futurePlansList.filter(p => p !== planObj && p.id !== planObj.id);
             renderPlansList();
@@ -16090,7 +15906,7 @@
 
         // --- 🔀 SECTION ORDER & LAYOUT ENGINE ---
         const SECTION_DEFS = {
-            'msc': { name: 'Our Song', desc: 'مشغل الأغنية والموسيقى', icon: 'ri-music-2-line' },
+            'msc': { name: 'Our Song 🎵', desc: 'مشغل الأغنية والموسيقى', icon: 'ri-music-2-line' },
             'gal': { name: 'Our Moments 📸', desc: 'كروت الصور والذكريات', icon: 'ri-gallery-line' },
             'stt': { name: 'Daily Msg & Days ⏳', desc: 'الرسالة اليومية وعداد الأيام', icon: 'ri-calendar-line' },
             'qts': { name: 'What We Feel 💬', desc: 'كلماتنا وعبارات المشاعر', icon: 'ri-chat-quote-line' },
@@ -16351,180 +16167,7 @@
     })();
     </script>
 
-    <!-- Small chat entry point: the long-press shortcut still works, this just makes the chat discoverable -->
-    <div id="zk-chat-fab-wrap" class="zk-chat-fab-wrap">
-        <button type="button" id="zk-chat-fab" class="zk-chat-fab"
-            onclick="if (typeof window.openSoulChat === 'function') window.openSoulChat()"
-            aria-label="Open our chat" title="Open our chat">
-            <i class="ri-chat-smile-2-line"></i>
-            <span>Our Chat</span>
-        </button>
-        <span class="zk-chat-fab-hint">tap to open</span>
-    </div>
-
-    <!-- ============================================================
-         Mobile pass, 390x844: floating chrome, contrast, tap targets.
-         CSS only. Nothing is removed; the gallery and the flip are untouched.
-         ============================================================ -->
-    <style id="zk-mobile-pass">
-        /* 1. The wordmark sat fixed over every heading on the page
-              ("What We Feel" and "OUR MEMORIES" were cut in half). It now
-              scrolls with the page, at the top of the vault. */
-        #zekra-logo {
-            position: static !important;
-            z-index: auto !important;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 14px 20px 0;
-        }
-        #zekra-logo .tracking-wider { letter-spacing: 0.02em !important; }
-        #app-v {
-            padding-top: 8px !important;
-            padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
-        }
-
-        /* 2. Contrast. The pastel pinks and greys sat at 1.5-2.5:1 on the pink
-              page. Same hues, dark enough to read. */
-        .text-pink-300 { color: #A85B48 !important; }
-        .text-pink-400 { color: #B4432F !important; }
-        .text-pink-500 { color: #9C3A28 !important; }
-        .text-pink-600 { color: #9C3A28 !important; }
-        .text-gray-400 { color: #6E635B !important; }
-        .text-gray-500 { color: #5C524B !important; }
-        .text-rose-500 { color: #9C3A28 !important; }
-        .text-rose-400 { color: #A85B48 !important; }
-        .text-rose-600 { color: #9C3A28 !important; }
-        /* two hard-coded eyebrow/label colours in the markup */
-        .text-\[\#d46a8c\] { color: #9C3A28 !important; }
-        /* the big pink call-to-action buttons: white on #e65c87 was 3.4:1 */
-        .bg-\[\#e65c87\] { background-color: #B4432F !important; }
-        .text-amber-500 { color: #8A5A0B !important; }
-        #ui-msg { color: #5C524B !important; }
-        #sec-ftr p { color: #6E635B !important; opacity: 1 !important; }
-        .msg-partner-name { color: #2A211C !important; letter-spacing: 0; }
-        .msg-status { letter-spacing: 0.04em; opacity: 1; color: #6E635B; }
-
-        /* 3. Tap targets under 44px: the story switch was 28px tall, the chat
-              settings gear 24x36, the chat entry point 39. */
-        #btn-story-switch {
-            min-height: 44px !important;
-            min-width: 44px !important;
-            padding: 0 14px !important;
-        }
-        #btn-msg-set {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            margin-right: -8px;
-        }
-        #sk-h { right: 0 !important; }
-
-        /* 4. The couple chat: one small row, 44px, with the hint beside it. */
-        .zk-chat-fab-wrap {
-            left: 12px;
-            bottom: 14px;
-            flex-direction: row;
-            align-items: center;
-            gap: 6px;
-        }
-        .zk-chat-fab {
-            min-height: 44px;
-            padding: 0 15px;
-            font-size: 12px;
-            color: #B4432F;
-            background: rgba(255, 253, 250, 0.96);
-            border-color: rgba(180, 67, 47, 0.18);
-            box-shadow: 0 4px 14px rgba(92, 74, 61, 0.14);
-        }
-        .zk-chat-fab i { font-size: 16px; }
-        .zk-chat-fab-hint {
-            font-size: 10px;
-            font-weight: 600;
-            color: #6E635B;
-            background: rgba(255, 253, 250, 0.92);
-            border-radius: 999px;
-            padding: 4px 9px;
-            white-space: nowrap;
-        }
-
-        /* 5. The memory plant was 98px tall and sat on the cards. Smaller, and
-              it keeps clear of the chat row. */
-        .zk-floating-pet { right: 12px !important; bottom: 14px !important; }
-        .zk-floating-pet .zk-pet-orb {
-            width: 54px !important;
-            height: 54px !important;
-            border-width: 2px !important;
-        }
-        .zk-floating-pet .zk-pet-emoji { font-size: 24px !important; }
-        .zk-floating-pet .zk-pet-name-tag {
-            font-size: 9px !important;
-            letter-spacing: 0.01em !important;
-            padding: 3px 7px !important;
-        }
-
-        /* 6. Gallery empty state: the dashed box read as a broken image. */
-        .media-placeholder {
-            border: 1px dashed rgba(180, 67, 47, 0.32) !important;
-            background: rgba(255, 253, 250, 0.6) !important;
-            color: #8C2C4B !important;
-            border-radius: 16px !important;
-        }
-
-        /* 7. Empty chat: a white void with a placeholder status line. */
-        #soul-chat-msgs:empty::before {
-            content: "No messages yet. Only the two of you can read this.";
-            display: block;
-            padding: 56px 28px;
-            text-align: center;
-            color: #6E635B;
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        /* 9. Couple title: the ampersand leads the second name. */
-        #ui-n .zk-amp {
-            font-size: 0.5em;
-            color: #B4432F;
-            letter-spacing: 0;
-            vertical-align: 0.12em;
-        }
-    </style>
-
     <script src="zekra-companion.js"></script>
-
-    <!-- Loading gate: removed only once the vault state has loaded and rendered -->
-    <script>
-        (function () {
-            var gate = document.getElementById('vault-load-gate');
-            if (!gate) return;
-            var closed = false;
-            function closeGate() {
-                if (closed) return;
-                closed = true;
-                gate.style.opacity = '0';
-                gate.style.pointerEvents = 'none';
-                setTimeout(function () {
-                    if (gate.parentNode) gate.parentNode.removeChild(gate);
-                }, 450);
-            }
-            var se = window.SanctuaryEngine;
-            if (se && typeof se.listenToVault === 'function') {
-                var origListen = se.listenToVault;
-                se.listenToVault = function (uid, callback) {
-                    return origListen.call(this, uid, function (data) {
-                        try { callback(data); } finally { setTimeout(closeGate, 350); }
-                    });
-                };
-            }
-            setTimeout(closeGate, 5000);
-            window.addEventListener('error', closeGate);
-            window.addEventListener('unhandledrejection', closeGate);
-        })();
-    </script>
-    <link rel="stylesheet" href="vault-surface.css?v=1">
 </body>
 
 </html>
