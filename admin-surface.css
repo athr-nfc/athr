@@ -44,7 +44,7 @@
 }
 
 #admin-panel .adm-title {
-    font-family: 'Amiri', 'Playfair Display', serif !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif !important;
     font-size: 26px;
     line-height: 1.1;
     font-weight: 700;
@@ -78,6 +78,7 @@
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    white-space: nowrap !important;
     cursor: pointer;
 }
 
