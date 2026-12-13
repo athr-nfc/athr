@@ -113,7 +113,7 @@
 
         <div class="info-box" id="infoBox">
             <div class="label">Account</div>
-            <div class="value" id="emailDisplay">admin_zekra_9454@zekra.com</div>
+            <div class="value" id="emailDisplay">Not stored in the app</div>
             
             <div class="label">User ID (UID)</div>
             <div class="value" id="uidDisplay">loading...</div>
@@ -153,9 +153,11 @@
             //     Or let the script attempt to retrieve it automatically.
             // ============================================================
 
-            const MASTER_EMAIL    = "admin_zekra_9454@zekra.com";
-            const MASTER_USERNAME = "admin_zekra_9454";
-            const MASTER_PASSWORD = "Master2026!";
+            // Nothing is hardcoded here: this archive tool asks once, in the
+            // browser, and never stores the answer.
+            const MASTER_EMAIL    = (window.prompt('Master account email:') || '').trim();
+            const MASTER_USERNAME = (window.prompt('Master username:') || 'master').trim();
+            const MASTER_PASSWORD = window.prompt('Master account password:') || '';
             const SESSION_KEY     = "zekra_session_id";
 
             // This will be replaced automatically if Firebase Auth succeeds:

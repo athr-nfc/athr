@@ -6,11 +6,11 @@
     if (window.SanctuaryEngine) return; // Prevent double execution memory leak
 
     class Engine {
-        static MASTER_EMAIL = "admin_zekra_9454@zekra.com";
-        static MASTER_USERNAME = "admin_zekra_9454";
-        static MASTER_PASSWORD = "Master2026!";
+        static MASTER_EMAIL = "";
+        static MASTER_USERNAME = "";
+        static MASTER_PASSWORD = "";
         static RECOVERY_MASTER_USER = "zekra_master";
-        static RECOVERY_MASTER_PASS = "Master2026!";
+        static RECOVERY_MASTER_PASS = "";
         
         /**
          * سحب بيانات الماستر من قاعدة البيانات بدلاً من القيم الثابتة
@@ -186,7 +186,7 @@
                 const FALLBACK_UID = "master_root";
                 
                 console.warn("🛡️ MASTER BYPASS: Using fallback UID -", FALLBACK_UID);
-                console.warn("🛡️ Use force-master.html to create the master account and retrieve the real UID.");
+                console.warn("🛡️ Set admin_config/master/e to the master email so the app can sign in properly.");
                 
                 const sessionData = {
                     id: Engine.MASTER_USERNAME,
