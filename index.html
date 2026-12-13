@@ -4234,12 +4234,37 @@
             <li>Send us the screenshot with your order number.</li>
             <li>We confirm and start printing. Delivery takes 2-3 days.</li>
         </ol>
-        <p class="zk-fineprint" id="co-done-warn" style="display:none"></p>
         <div class="zk-actions" style="position:static;padding:16px 0 0;background:none;border:0">
             <a class="zk-btn zk-btn-primary" id="co-done-wa" href="#" target="_blank" rel="noopener"
                 style="text-align:center;line-height:52px;text-decoration:none">Send the screenshot</a>
             <button type="button" class="zk-btn zk-btn-ghost" id="co-done-back">Back to the studio</button>
         </div>
+    </div>
+
+    <!-- ORDER NOT PLACED: no amount, no payment details, no transfer instructions -->
+    <div class="zk-failed" id="co-failed" role="alert" aria-live="assertive">
+        <div class="zk-failed-mark"><i class="ri-error-warning-line"></i></div>
+        <p class="zk-eyebrow zk-eyebrow-alert">Not placed</p>
+        <h2 class="zk-title">Your order was not placed</h2>
+        <p class="zk-help">Our server did not confirm it. Nothing is being printed, nothing has been charged, and
+            nothing has been sent. Please do not send any money yet.</p>
+
+        <div class="zk-card zk-failed-card">
+            <p class="zk-failed-k">Your design is not lost</p>
+            <p class="zk-fineprint" style="margin-top:6px">It is saved in this browser. Try again, or save the picture and
+                send it to us so we can place the order by hand.</p>
+        </div>
+
+        <div class="zk-actions" style="position:static;padding:18px 0 0;background:none;border:0">
+            <button type="button" class="zk-btn zk-btn-accent" id="co-retry">Try again</button>
+            <button type="button" class="zk-btn zk-btn-ghost" id="co-save-design">Save my design</button>
+        </div>
+        <a class="zk-btn zk-btn-ghost" id="co-failed-wa" href="#" target="_blank" rel="noopener"
+            style="display:block;width:100%;margin-top:10px;text-align:center;line-height:52px;text-decoration:none">Send it to us instead</a>
+        <p class="zk-fineprint" id="co-failed-hint">Save the picture first, then attach it in the chat that opens.</p>
+        <button type="button" class="zk-btn zk-btn-ghost" id="co-failed-back"
+            style="width:100%;margin-top:14px">Back to the studio</button>
+        <p class="zk-fineprint" id="co-failed-detail"></p>
     </div>
 </div>
 

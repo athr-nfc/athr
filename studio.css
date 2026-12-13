@@ -1205,3 +1205,54 @@ select.zk-co-input {
     flex: 0 0 auto;
     margin-top: 8px;
 }
+
+/* ---------- order not placed ----------
+   A failed write gets its own screen. It must never carry an amount to
+   send, a number to send it to, or anything that reads as success. */
+
+.zk-failed {
+    display: none;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: var(--zk-s3) 16px var(--zk-s5);
+}
+
+.zk-failed.is-on {
+    display: block;
+}
+
+.zk-failed-mark {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #F7E4DF;
+    color: #A3241B;
+    font-size: 28px;
+    margin-bottom: var(--zk-s3);
+}
+
+.zk-eyebrow-alert {
+    color: #A3241B;
+}
+
+.zk-failed-card {
+    border-color: #E9C9C1;
+    background: #FDF6F4;
+}
+
+.zk-failed-k {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #A3241B;
+}
+
+.zk-checkout.is-failed>.zk-grid,
+.zk-checkout.is-failed>.zk-actions {
+    display: none;
+}

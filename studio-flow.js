@@ -406,8 +406,11 @@
     function backToStudio() {
         var done = $('co-done');
         if (done) done.classList.remove('is-on');
+        var failed = $('co-failed');
+        if (failed) failed.classList.remove('is-on');
         var view = $('checkout-view');
-        if (view) view.classList.remove('is-done');
+        if (view) { view.classList.remove('is-done'); view.classList.remove('is-failed'); }
+        order.pending = null;
         closeCheckout();
     }
 
@@ -477,16 +480,45 @@
             channel: 'Zekra studio (web)',
             designConfig: design,
             createdAt: (typeof firebase !== 'undefined' && firebase.database) ? firebase.database.ServerValue.TIMESTAMP : Date.now(),
-            status: 'awaiting_payment'
+            status: 'pending',
+            paymentStatus: 'awaiting_transfer'
         };
     }
 
-    function showDone(payload, synced) {
-        var view = $('checkout-view');
-        if (view) view.classList.add('is-done');
+    var WRITE_TIMEOUT_MS = 12000;
 
+    function setView(state) {
+        var view = $('checkout-view');
+        if (!view) return;
+        view.classList.toggle('is-done', state === 'confirmed');
+        view.classList.toggle('is-failed', state === 'failed');
         var done = $('co-done');
-        if (done) done.classList.add('is-on');
+        if (done) done.classList.toggle('is-on', state === 'confirmed');
+        var failed = $('co-failed');
+        if (failed) failed.classList.toggle('is-on', state === 'failed');
+        view.scrollTop = 0;
+    }
+
+    function waLink(payload, forHelp) {
+        var lines = [
+            forHelp
+                ? 'Hello Zekra. The site could not save my order (' + payload.orderNumber + '). Can you place it for me?'
+                : 'Hello Zekra. Order ' + payload.orderNumber + '.',
+            '',
+            'Card: ' + payload.itemName,
+            'Name on the card: ' + (val('studio-name') || '—'),
+            'Total: ' + money(payload.total) + (deliveryFee() === null ? ' + delivery' : ''),
+            'Name: ' + payload.customerName,
+            'Phone: ' + payload.customerPhone,
+            'Address: ' + payload.customerCity + ', ' + payload.customerArea + ', ' + payload.customerAddress
+        ];
+        if (payload.customerNotes) lines.push('Notes: ' + payload.customerNotes);
+        if (forHelp) lines.push('', 'I will attach the picture of my design.');
+        return 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    function showConfirmed(payload) {
+        setView('confirmed');
 
         var num = $('co-done-number');
         if (num) num.textContent = payload.orderNumber;
@@ -502,73 +534,141 @@
                 : 'Transfer to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.';
         }
 
-        var warn = $('co-done-warn');
-        if (warn) {
-            warn.style.display = synced ? 'none' : 'block';
-            warn.textContent = synced ? '' : 'We could not reach our server just now. Send the details below so the order is not lost.';
-        }
-
         var wa = $('co-done-wa');
-        if (wa) {
-            var text = 'Order ' + payload.orderNumber + ' · ' + payload.itemName + ' · ' + money(payload.total) +
-                ' · ' + payload.customerName + ' · ' + payload.customerPhone + ' · ' +
-                payload.customerCity + ', ' + payload.customerArea + ', ' + payload.customerAddress;
-            wa.href = 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent(text);
-        }
-
-        if (view) view.scrollTop = 0;
+        if (wa) wa.href = waLink(payload, false);
     }
 
-    function placeOrder() {
-        if (!validate()) {
-            var bad = document.querySelector('#co-form [aria-invalid="true"]');
-            if (bad) bad.focus({ preventScroll: false });
-            return;
-        }
+    /* Nothing here may look like a placed order: no amount to send, no number
+       to send it to, no instructions to pay. */
+    function showFailed(payload, detail) {
+        setView('failed');
+        order.pending = payload;
 
-        var btn = $('co-submit');
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Placing order…';
-        }
+        var wa = $('co-failed-wa');
+        if (wa) wa.href = waLink(payload, true);
 
-        var payload = buildOrderPayload();
-        order.payload = payload;
-        order.number = payload.orderNumber;
+        var d = $('co-failed-detail');
+        if (d) d.textContent = detail ? 'If you message us, mention this: ' + detail : '';
 
-        function finish(synced) {
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Place order · ' + money(totalNow());
+        // make sure the design really is kept for the next open
+        try { if (typeof triggerAutoSave === 'function') triggerAutoSave(); } catch (e) { }
+    }
+
+    /* Resolves true only when the server confirmed the write. A timeout, a
+       rejection, a missing SDK or any doubt counts as not placed. */
+    function attemptWrite(payload) {
+        return new Promise(function (resolve) {
+            if (typeof firebase === 'undefined' || !firebase.database) {
+                resolve({ ok: false, detail: 'offline' });
+                return;
             }
-            showDone(payload, synced);
-        }
 
-        if (typeof firebase === 'undefined' || !firebase.database) {
-            finish(false);
-            return;
-        }
+            var settled = false;
+            var timer = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                resolve({ ok: false, detail: 'no answer from the server' });
+            }, WRITE_TIMEOUT_MS);
 
-        var write = function () {
+            function settle(ok, detail) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve({ ok: ok, detail: detail || '' });
+            }
+
+            var write = function () {
+                try {
+                    firebase.database().ref('orders_database').push(payload)
+                        .then(function () { settle(true); })
+                        .catch(function (e) {
+                            console.warn('Order write failed', e && e.code ? e.code : e);
+                            settle(false, (e && e.code) ? e.code : 'write refused');
+                        });
+                } catch (e) {
+                    settle(false, 'write refused');
+                }
+            };
+
             try {
-                firebase.database().ref('orders_database').push(payload)
-                    .then(function () { finish(true); })
-                    .catch(function (e) { console.warn('Order write failed', e); finish(false); });
+                if (firebase.auth && !firebase.auth().currentUser) {
+                    firebase.auth().signInAnonymously().then(write).catch(write);
+                } else {
+                    write();
+                }
             } catch (e) {
-                console.warn('Order write failed', e);
-                finish(false);
-            }
-        };
-
-        try {
-            if (firebase.auth && !firebase.auth().currentUser) {
-                firebase.auth().signInAnonymously().then(write).catch(write);
-            } else {
                 write();
             }
-        } catch (e) {
-            write();
+        });
+    }
+
+    function busy(on) {
+        var btn = $('co-submit');
+        if (btn) {
+            btn.disabled = !!on;
+            btn.textContent = on ? 'Placing order…' : 'Place order · ' + money(totalNow());
         }
+        var retry = $('co-retry');
+        if (retry) {
+            retry.disabled = !!on;
+            retry.textContent = on ? 'Trying again…' : 'Try again';
+        }
+    }
+
+    function placeOrder(payload) {
+        var data = payload || buildOrderPayload();
+        order.payload = data;
+        order.number = data.orderNumber;
+
+        busy(true);
+        return attemptWrite(data).then(function (result) {
+            busy(false);
+            if (result.ok) {
+                showConfirmed(data);
+            } else {
+                showFailed(data, result.detail);
+            }
+            return result.ok;
+        });
+    }
+
+    function retryOrder() {
+        if (!order.pending) return;
+        var again = order.pending;
+        // a fresh record key each attempt, so a retry can never be refused
+        // for the order already existing
+        placeOrder(again);
+    }
+
+    function saveDesign(payload) {
+        var card = $('card-container');
+        if (!card || typeof html2canvas !== 'function') {
+            var hint = $('co-failed-hint');
+            if (hint) hint.textContent = 'Saving the picture is not available in this browser. Take a screenshot of the card instead.';
+            return;
+        }
+        var btn = $('co-save-design');
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+
+        var prev = card.style.transform;
+        card.style.transform = 'none';
+
+        html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(function (canvas) {
+            card.style.transform = prev;
+            var a = document.createElement('a');
+            a.download = 'zekra-design-' + (payload && payload.orderNumber ? payload.orderNumber : 'card') + '.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+            if (btn) { btn.disabled = false; btn.textContent = 'Save my design'; }
+            var hint = $('co-failed-hint');
+            if (hint) hint.textContent = 'Saved. Now send it to us and attach the picture.';
+        }).catch(function (e) {
+            card.style.transform = prev;
+            console.warn('Design capture failed', e);
+            if (btn) { btn.disabled = false; btn.textContent = 'Save my design'; }
+            var hint = $('co-failed-hint');
+            if (hint) hint.textContent = 'We could not save the picture. Take a screenshot of the card instead.';
+        });
     }
 
     function copyText(text) {
@@ -636,7 +736,23 @@
         var coClose = $('co-close');
         if (coClose) coClose.onclick = backToStudio;
         var submit = $('co-submit');
-        if (submit) submit.onclick = placeOrder;
+        if (submit) submit.onclick = function () {
+            if (!validate()) {
+                var bad = document.querySelector('#co-form [aria-invalid="true"]');
+                if (bad) bad.focus({ preventScroll: false });
+                return;
+            }
+            placeOrder();
+        };
+
+        var retry = $('co-retry');
+        if (retry) retry.onclick = retryOrder;
+
+        var save = $('co-save-design');
+        if (save) save.onclick = function () { saveDesign(order.pending || order.payload); };
+
+        var failedBack = $('co-failed-back');
+        if (failedBack) failedBack.onclick = backToStudio;
 
         var doneBack = $('co-done-back');
         if (doneBack) doneBack.onclick = function () {
@@ -699,9 +815,11 @@
         new MutationObserver(function () {
             if (overlay.style.display === 'flex') {
                 var co = $('checkout-view');
-                if (co) { co.classList.remove('is-open'); co.classList.remove('is-done'); }
+                if (co) { co.classList.remove('is-open'); co.classList.remove('is-done'); co.classList.remove('is-failed'); }
                 var done = $('co-done');
                 if (done) done.classList.remove('is-on');
+                var failed = $('co-failed');
+                if (failed) failed.classList.remove('is-on');
                 current = 0;
                 render();
             }
