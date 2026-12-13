@@ -137,6 +137,8 @@
         .invite { margin-top: 14px; }
         .invite .lbl, .join .lbl { margin-left: 0; }
         .invite .i { margin-bottom: 8px; }
+        .newhere { font-size: 12px; font-weight: 700; color: #9a8f88; margin: 0 0 10px; line-height: 1.5; }
+        .s-help { display: block; margin-top: 10px; font-size: 12px; font-weight: 800; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
         .join .lbl { margin-left: 0; }
         .join .i { margin-bottom: 8px; }
         .joinbtn {
@@ -160,6 +162,7 @@
         <h1 class="brand-wordmark brand-wordmark--lg"></h1>
     </div>
     <p class="sub">Our little secret world</p>
+    <p class="newhere" id="newhere-line">New here? Your page is made the first time you sign in with Google.</p>
     <button type="button" id="google-btn" class="gbtn">
         <svg viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.7 9.5 24 9.5z"/>
@@ -191,6 +194,8 @@
         <button type="submit" id="b" class="btn">Enter our world</button>
     </form>
     <div id="s" class="st"></div>
+    <a id="s-help" class="s-help" href="https://wa.me/201090672847" target="_blank" rel="noopener"
+        style="display:none;">Message us on WhatsApp and we will sort it out</a>
     <div class="join" id="join-block" style="display:none;">
         <span class="lbl">YOUR PARTNER'S VAULT CODE</span>
         <input type="text" id="join-code" class="i" placeholder="the code they sent you">
@@ -206,14 +211,24 @@ function setButton(on){
 }
 function showError(msg){
     s.textContent=msg; s.style.color='var(--color-accent)';
+    var help=document.getElementById('s-help');
+    if(help) help.style.display='block';
     c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     setTimeout(function(){c.classList.remove('shake')},500);
 }
 function friendlyError(err){
     var m=(err&&err.message)?String(err.message):'';
-    if(/invalid password|wrong-password|invalid-credential|user-not-found|no user record|auth\/invalid|auth\/wrong/i.test(m)){
+    // Firebase answers a wrong name or password with INVALID_LOGIN_CREDENTIALS
+    // inside a JSON payload. Match the code, then make sure no customer ever
+    // sees the payload itself.
+    if(/invalid_login_credentials|invalid-credential|invalid password|wrong-password|user-not-found|no user record|email_not_found|auth\/invalid|auth\/wrong/i.test(m)){
         return 'That name or password didn\'t work. Check it and try again.';
     }
+    if(/^\s*[{\[]/.test(m) || /\{"?error"?\s*:/.test(m) || /INVALID_|TOO_MANY_ATTEMPTS/.test(m)){
+        return 'Sign-in failed. Check the name and password, or make your page with Google above.';
+    }
+    if(/auth\/network-request-failed/i.test(m)) return 'No connection. Check your internet and try again.';
+    if(/^Firebase:\s*Error \(auth\//i.test(m)) return 'Sign-in failed. Please try again, or message us on WhatsApp.';
     m=m.replace(/^[❌\s]+/,'').trim();
     return m?m.slice(0,140):'Sign-in failed. Please try again.';
 }
@@ -223,7 +238,7 @@ window.addEventListener('load',function(){
     if(t){
         b.disabled=true; b.textContent='Signing in...';
         SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'}).catch(function(e){
-            b.disabled=false; b.textContent='Enter our world'; s.textContent=e.message;
+            b.disabled=false; b.textContent='Enter our world'; showError(friendlyError(e));
         });
     }
 });

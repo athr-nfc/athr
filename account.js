@@ -233,11 +233,21 @@
                 await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
             } catch (e) { /* older browsers: keep the default */ }
             try {
-                var cred = await a.signInWithPopup(provider);
+                // A popup that never resolves leaves the customer staring at a
+                // blank window with no way back, which is exactly what a phone
+                // browser does when it blocks the popup quietly. If it has not
+                // answered in nine seconds, take the redirect route instead.
+                var cred = await Promise.race([
+                    a.signInWithPopup(provider),
+                    new Promise(function (_, reject) {
+                        setTimeout(function () { reject({ code: 'auth/popup-hung' }); }, 9000);
+                    })
+                ]);
                 return await adopt(cred.user);
             } catch (err) {
                 var code = (err && err.code) || '';
                 var retryWithRedirect = code === 'auth/popup-blocked' ||
+                    code === 'auth/popup-hung' ||
                     code === 'auth/operation-not-supported-in-this-environment' ||
                     code === 'auth/web-storage-unsupported';
                 if (!retryWithRedirect) throw new Error(friendlyError(err));
