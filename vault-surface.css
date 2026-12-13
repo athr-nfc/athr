@@ -1,0 +1,385 @@
+/* ==========================================================================
+   Zekra - vault surface
+   The vault is the page a couple keeps, so the warmth in it comes from the
+   photographs, the card and their own words. The frame around those things is
+   the same frame as the rest of the site: cream paper, one terracotta accent,
+   Inter for Latin and IBM Plex Sans Arabic for Arabic, one radius, one shadow.
+
+   Loaded last so it settles the legacy declarations instead of fighting them
+   rule by rule. Nothing here changes behaviour: the gallery, the flip, the
+   card, the chat, the player and the story switch keep their own mechanics.
+   ========================================================================== */
+
+:root {
+    --paper: #FDFCF0;
+    --surface: #FFFDFA;
+    --ink: #2A211C;
+    --muted: #6B625B;
+    --line: #EAE2D8;
+    --accent: #B4432F;
+    --accent-soft: #F2D9D2;
+    --rad: 16px;
+    --vault-bar: 64px;
+    --shadow-card: 0 1px 2px rgba(42, 33, 28, 0.04), 0 10px 28px rgba(42, 33, 28, 0.05);
+}
+
+/* --- 1. The surface ------------------------------------------------------ */
+
+html,
+body#b-wrap {
+    background-color: var(--paper) !important;
+    color: var(--ink);
+}
+
+body#b-wrap {
+    /* The couple's own colour still shows, as a warm wash off the top of the
+       page rather than a full pastel repaint. --vault-tint is set from their
+       saved background; a background image they chose is left untouched. */
+    background-image:
+        radial-gradient(115% 62% at 50% -8%,
+            color-mix(in srgb, var(--vault-tint, #F6ECE3) 38%, var(--paper)) 0%,
+            var(--paper) 62%) !important;
+    background-attachment: fixed !important;
+    background-size: cover !important;
+    background-position: center !important;
+    font-family: var(--font-sans) !important;
+}
+
+/* the tiled pixel hearts that used to sit behind everything */
+body#b-wrap::before { background-image: none !important; background: none !important; display: none !important; }
+
+/* --- 2. Type ------------------------------------------------------------- */
+
+html body h1, html body h2, html body h3, html body h4, html body h5, html body h6 {
+    font-family: var(--font-sans);
+    letter-spacing: var(--tracking-tight);
+}
+
+html body button, html body input, html body select, html body textarea {
+    font-family: var(--font-sans);
+    letter-spacing: var(--tracking-normal);
+}
+
+/* The old UI faces. Cairo, Nunito, Quicksand, Montserrat and Libre Baskerville
+   were the page's interface type; the interface now speaks in the site's two
+   faces. The keepsake faces below stay: they are lettering the couple picks for
+   their own card and notes. */
+html body .f-nun,
+html body .f-qs,
+html body .font-quicksand,
+html body .f-pop,
+html body .f-ms,
+html body .f-lb,
+html body .f-cairo {
+    font-family: var(--font-sans) !important;
+}
+
+html body .f-ser,
+html body .font-playfair {
+    font-family: 'Playfair Display', Georgia, serif !important;
+}
+
+html body .f-cur {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-style: italic;
+}
+
+/* --- 3. The top of the page --------------------------------------------- */
+
+#zekra-logo {
+    padding: 18px 20px 0 !important;
+    gap: 10px !important;
+}
+
+#zekra-logo .brand-wordmark {
+    color: var(--accent);
+    letter-spacing: var(--tracking-tight);
+}
+
+#ui-n {
+    font-size: clamp(34px, 9.2vw, 44px) !important;
+    font-weight: var(--weight-semibold) !important;
+    letter-spacing: var(--tracking-tight) !important;
+    line-height: 1.04 !important;
+    color: var(--ink) !important;
+    text-wrap: balance;
+}
+
+#ui-n .zk-amp {
+    color: var(--accent) !important;
+    font-size: 0.52em !important;
+    vertical-align: 0.1em !important;
+    letter-spacing: 0 !important;
+}
+
+#ui-story-text {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-style: italic;
+    font-size: 19px !important;
+    font-weight: var(--weight-regular) !important;
+    line-height: 1.45 !important;
+    letter-spacing: 0 !important;
+    color: var(--muted) !important;
+    margin-top: 12px !important;
+}
+
+#app-v > header { margin-bottom: 26px !important; margin-top: 22px !important; }
+
+/* --- 4. Cards, panels, surfaces ----------------------------------------- */
+
+html body .g-card,
+html body .g-pink,
+html body .doodle-box,
+html body .zk-card,
+html body .media-placeholder {
+    background-color: var(--surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html body .g-pink { background-color: var(--accent-soft) !important; }
+
+/* the section rhythm: one gap, everywhere */
+#d-zone { gap: 40px !important; }
+html body .s-box { margin-bottom: 0 !important; }
+
+/* the card in the gallery */
+html body .scard-face,
+html body .scard-back {
+    background: var(--surface) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+html body .deck .scard-face { box-shadow: var(--shadow-card) !important; }
+
+/* small round buttons that were white-on-glass */
+html body .pin-display,
+html body .t-act,
+html body .pin-btn,
+html body .zk-dir-pill,
+html body .zk-reply-bubble,
+html body .zk-companion-mini {
+    background: var(--surface) !important;
+    border-color: var(--line) !important;
+}
+
+/* --- 5. Accents --------------------------------------------------------- */
+
+/* pink and rose utilities are remapped to terracotta in the Tailwind config;
+   these catch the two gradients that were doing the work of a brand colour. */
+html body [class*="from-pink"],
+html body [class*="from-rose"],
+html body [class*="to-pink"],
+html body [class*="to-rose"],
+html body [class*="via-pink"],
+html body [class*="via-rose"] {
+    background-image: none !important;
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+
+html body .pink-bold { color: var(--accent) !important; }
+
+/* --- 6. Buttons --------------------------------------------------------- */
+
+html body .btn-3d,
+html body .m-btn-lg {
+    border-radius: var(--radius-md) !important;
+    box-shadow: none !important;
+    font-weight: var(--weight-semibold) !important;
+    letter-spacing: var(--tracking-normal) !important;
+}
+
+/* --- 7. Floating chrome -------------------------------------------------
+   The chat entry used to be a pill floating over the page, which put it on
+   top of "Our Favorite Moments" on a phone. It is now part of a quiet bottom
+   bar: the page ends above it, and nothing is ever hidden behind it.
+   ----------------------------------------------------------------------- */
+
+.zk-chat-fab-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -1px 0 rgba(42, 33, 28, 0.02);
+}
+
+.zk-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    box-shadow: none;
+}
+
+.zk-chat-fab i { font-size: 17px; }
+
+.zk-chat-fab-hint {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-normal);
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    white-space: nowrap;
+}
+
+#app-v {
+    padding-top: 10px !important;
+    padding-bottom: calc(var(--vault-bar) + 44px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* the memory plant sits above the bar, never on a card */
+.zk-floating-pet { right: 16px !important; bottom: calc(var(--vault-bar) + 18px) !important; }
+.zk-floating-pet .zk-pet-orb {
+    width: 54px !important;
+    height: 54px !important;
+    border-width: 1px !important;
+    border-color: var(--line) !important;
+    background: var(--surface) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+.zk-floating-pet .zk-pet-name-tag {
+    font-family: var(--font-sans) !important;
+    font-size: 9px !important;
+    letter-spacing: var(--tracking-normal) !important;
+    color: var(--muted) !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+}
+
+/* the sketchbook handle */
+#sk-h {
+    right: 0 !important;
+    width: 44px !important;
+    height: 56px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-right: 0 !important;
+    border-radius: 12px 0 0 12px !important;
+}
+#sk-h i { color: var(--accent) !important; margin-left: 4px !important; }
+
+/* On a wide screen the column is 420px wide, so the chat entry moves into the
+   gutter beside it and stops sitting on the page at all. */
+@media (min-width: 900px) {
+    .zk-chat-fab-wrap {
+        left: auto;
+        right: 32px;
+        bottom: 28px;
+        width: auto;
+        padding: 0;
+        background: transparent;
+        border-top: 0;
+        box-shadow: none;
+    }
+    #app-v { padding-bottom: 72px !important; }
+    .zk-floating-pet { bottom: 96px !important; }
+}
+
+/* --- 8. The chat -------------------------------------------------------- */
+
+html body .chat-container,
+html body .soul-card,
+html body .msg-body,
+html body .msg-header,
+html body .msg-footer,
+html body .soul-settings-pane,
+html body #admin-panel {
+    background: var(--paper) !important;
+}
+
+html body .msg-header {
+    border-bottom: 1px solid var(--line) !important;
+    padding: 14px 18px !important;
+}
+
+html body .msg-body { padding: 18px 16px 20px !important; gap: 10px !important; }
+
+html body .msg-partner-name {
+    font-family: var(--font-sans) !important;
+    font-size: 15px !important;
+    font-weight: var(--weight-semibold) !important;
+    color: var(--ink) !important;
+    letter-spacing: var(--tracking-normal) !important;
+}
+
+html body .msg-status {
+    font-size: 11px !important;
+    color: var(--muted) !important;
+    letter-spacing: var(--tracking-normal) !important;
+}
+
+html body .msg-input-wrap,
+html body .msg-input {
+    font-family: var(--font-sans) !important;
+}
+
+html body .msg-footer {
+    border-top: 1px solid var(--line) !important;
+    background: var(--paper) !important;
+}
+
+/* --- 9. Footer ---------------------------------------------------------- */
+
+#sec-ftr { padding: 34px 0 8px !important; }
+#sec-ftr p {
+    font-family: var(--font-sans) !important;
+    color: var(--muted) !important;
+    font-size: 12px !important;
+    letter-spacing: var(--tracking-normal) !important;
+    opacity: 1 !important;
+}
+
+/* --- 10. Small print and focus ------------------------------------------ */
+
+html body :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* --- 11. Hit areas ------------------------------------------------------ */
+
+/* "Our Story" is editable in place, so it needs a full tap target even though
+   the line itself is short. */
+#ui-story-text {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* On a phone the plant sits inside the bottom bar rather than over a card. */
+@media (max-width: 899px) {
+    .zk-floating-pet { bottom: 5px !important; right: 14px !important; }
+    .zk-floating-pet .zk-pet-name-tag { display: none !important; }
+}
