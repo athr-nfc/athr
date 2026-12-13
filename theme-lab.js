@@ -18,7 +18,7 @@
         night: 'Night',
         clay: 'Clay & Olive'
     };
-    var OFFERED = ['', 'paper'];
+    var OFFERED = ['', 'paper', 'clay'];
 
     function stored() {
         try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; }
