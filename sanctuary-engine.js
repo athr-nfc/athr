@@ -1349,7 +1349,13 @@
                         addOwner(rec.authEmail);
                     }
                     const slots = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i'];
+                    // Slots this backfill owns are rewritten; any other key already on the
+                    // node (a Google sign-in slot, a future one) is carried over untouched.
+                    const existingAuthEmails = (data.settings && data.settings.authEmails) || {};
                     const authEmails = {};
+                    Object.keys(existingAuthEmails).forEach((key) => {
+                        if (slots.indexOf(key) === -1) authEmails[key] = existingAuthEmails[key];
+                    });
                     Array.from(owners).slice(0, slots.length).forEach((value, i) => {
                         authEmails[slots[i]] = value;
                     });
