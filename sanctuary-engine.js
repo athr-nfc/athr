@@ -6,11 +6,15 @@
     if (window.SanctuaryEngine) return; // Prevent double execution memory leak
 
     class Engine {
-        static MASTER_EMAIL = "admin_zekra_9454@zekra.com";
-        static MASTER_USERNAME = "admin_zekra_9454";
-        static MASTER_PASSWORD = "Master2026!";
-        static RECOVERY_MASTER_USER = "zekra_master";
-        static RECOVERY_MASTER_PASS = "Master2026!";
+        // ★ No credentials live in this file any more. The master identity comes from
+        //   admin_config/master ({ u: username, e: email }). The password is only ever
+        //   the one the master types, and it stays in memory for this tab.
+        static MASTER_EMAIL = "";
+        static MASTER_USERNAME = "";
+        static MASTER_PASSWORD = "";        // legacy field of admin_config/master, if still present
+        static RECOVERY_MASTER_USER = "";
+        static RECOVERY_MASTER_PASS = "";
+        static _sessionMasterPass = null;   // memory only, never persisted
         
         /**
          * سحب بيانات الماستر من قاعدة البيانات بدلاً من القيم الثابتة
@@ -20,15 +24,19 @@
             try {
                 const snap = await firebase.database().ref('admin_config/master').once('value');
                 const m = snap.val();
-                if (m && m.u && m.p) {
-                    Engine.MASTER_USERNAME = m.u;
-                    Engine.MASTER_PASSWORD = m.p;
-                    Engine.RECOVERY_MASTER_USER = m.u;
-                    Engine.RECOVERY_MASTER_PASS = m.p;
-                    console.log("🛡️ Master config loaded from DB:", m.u);
+                if (m) {
+                    if (m.u) Engine.MASTER_USERNAME = m.u;
+                    if (m.e) Engine.MASTER_EMAIL = m.e;
+                    // Legacy plaintext password from older databases. Honoured until the
+                    // master sets admin_config/master/e and signs in once; that sign-in
+                    // deletes this field.
+                    Engine.MASTER_PASSWORD = m.p || "";
+                    Engine.RECOVERY_MASTER_USER = "";
+                    Engine.RECOVERY_MASTER_PASS = "";
+                    console.log("🛡️ Master config loaded from DB:", m.u || "(no username)");
                 }
             } catch (e) {
-                console.debug("🛡️ Using default master config (DB not available)");
+                console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
         }
         static EMERGENCY_RESET = false;
@@ -43,7 +51,7 @@
                     return local.role === 'master' || local.id === Engine.MASTER_USERNAME.toLowerCase();
                 }
                 const user = firebase.auth().currentUser;
-                if (user && user.email === Engine.MASTER_EMAIL) return true;
+                if (user && user.email && Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL) return true;
                 return false;
             } catch (e) { return false; }
         }
@@ -86,6 +94,65 @@
                 .replace(/\]/g, '%5D')
                 .replace(/#/g, '%23')
                 .replace(/\//g, '%2F');
+        }
+
+        /**
+         * Password verifiers for admin_recovery/partner_lookup.
+         * The record keeps a PBKDF2-SHA256 verifier instead of the password, so a
+         * leaked lookup entry cannot be used to sign in anywhere.
+         */
+        static _b64(bytes) {
+            let s = '';
+            for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+            return btoa(s);
+        }
+
+        static _unb64(str) {
+            const s = atob(str);
+            const out = new Uint8Array(s.length);
+            for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+            return out;
+        }
+
+        static _subtle() {
+            return (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
+        }
+
+        static async hashSecret(plain) {
+            const subtle = Engine._subtle();
+            if (!subtle) return null;
+            try {
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const key = await subtle.importKey('raw', new TextEncoder().encode(String(plain == null ? '' : plain)), 'PBKDF2', false, ['deriveBits']);
+                const bits = await subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 120000, hash: 'SHA-256' }, key, 256);
+                return 'pbkdf2$120000$' + Engine._b64(salt) + '$' + Engine._b64(new Uint8Array(bits));
+            } catch (e) {
+                console.warn("hashSecret unavailable:", e && e.message);
+                return null;
+            }
+        }
+
+        static async verifySecret(plain, stored) {
+            if (!stored || typeof stored !== 'string' || stored.indexOf('pbkdf2$') !== 0) return false;
+            const subtle = Engine._subtle();
+            if (!subtle) return false;
+            try {
+                const parts = stored.split('$');
+                if (parts.length !== 4) return false;
+                const iterations = parseInt(parts[1], 10);
+                if (!iterations) return false;
+                const salt = Engine._unb64(parts[2]);
+                const expected = Engine._unb64(parts[3]);
+                const key = await subtle.importKey('raw', new TextEncoder().encode(String(plain == null ? '' : plain)), 'PBKDF2', false, ['deriveBits']);
+                const bits = await subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iterations, hash: 'SHA-256' }, key, expected.length * 8);
+                const got = new Uint8Array(bits);
+                if (got.length !== expected.length) return false;
+                let diff = 0;
+                for (let i = 0; i < got.length; i++) diff |= got[i] ^ expected[i];
+                return diff === 0;
+            } catch (e) {
+                return false;
+            }
         }
 
         /**
@@ -179,11 +246,16 @@
                         const anon = await firebase.auth().signInAnonymously();
                         if (anon && anon.user) return anon.user;
                     } catch (e) {}
-                    // 4. Only use Master account fallback when the active session IS master
+                    // 4. A master session signs in only with a password this tab already
+                    //    holds (typed at login). Nothing is read from the page.
                     if (session && session.role === 'master') {
                         try {
-                            const masterCred = await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, Engine.MASTER_PASSWORD);
-                            if (masterCred && masterCred.user) return masterCred.user;
+                            if (firebase.auth().currentUser) return firebase.auth().currentUser;
+                            const pw = Engine._sessionMasterPass;
+                            if (Engine.MASTER_EMAIL && pw) {
+                                const masterCred = await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, pw);
+                                if (masterCred && masterCred.user) return masterCred.user;
+                            }
                         } catch (e) {}
                     }
                 } catch (err) {
@@ -221,142 +293,162 @@
          * 
          * This bypasses the normal login flow and hardcodes the master session.
          */
-        static async bypassMasterLogin() {
-            // Load latest config from DB first
+        static async bypassMasterLogin(typedPassword) {
+            // ★ No credentials live in this file any more. The master is either already
+            //   signed in to Firebase Auth, or signs in here with the password they just
+            //   typed (kept in memory for this tab only, never written anywhere).
             await Engine.loadMasterConfig();
             const masterEmail = Engine.MASTER_EMAIL;
-            const masterPassword = Engine.MASTER_PASSWORD;
-            
-            try {
-                // Step 1: Sign in with Firebase Auth to get the real UID
-                const cred = await firebase.auth().signInWithEmailAndPassword(masterEmail, masterPassword);
-                const user = cred.user;
-                const realUID = user.uid;
-                
-                console.log("🛡️ MASTER BYPASS: Authenticated as", masterEmail, "UID:", realUID);
-                
-                // Step 2: Store the master session in localStorage with the REAL UID
+            const masterPassword = typedPassword || Engine._sessionMasterPass || null;
+
+            const storeSession = (uid) => {
                 const sessionData = {
-                    id: Engine.MASTER_USERNAME,
-                    uid: realUID,
+                    id: Engine.MASTER_USERNAME || 'master',
+                    uid: uid,
                     role: 'master',
-                    email: masterEmail,
+                    email: masterEmail || null,
                     lastLogin: Date.now()
                 };
-                
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                
-                // Step 3: Also store in sessionStorage for override
                 sessionStorage.setItem('zekra_admin_override', 'true');
-                
-                console.log("🛡️ MASTER BYPASS: Session stored with UID:", realUID);
-                
-                return { 
-                    success: true, 
-                    user: Engine.MASTER_USERNAME, 
-                    role: 'master',
-                    uid: realUID,
-                    email: masterEmail
-                };
-            } catch (authError) {
-                // Distinguish between "account doesn't exist" and other errors
-                const code = authError.code || '';
-                const isAccountMissing = code === 'auth/user-not-found' || 
-                                         code === 'auth/invalid-credential' ||
-                                         authError.message.includes('400');
-                
-                console.error("🛡️ MASTER BYPASS: Auth failed -", authError.message);
-                
-                if (isAccountMissing) {
-                    console.warn("🛡️ MASTER BYPASS: Master account does not exist in Firebase Auth yet.");
-                    console.warn("🛡️ MASTER BYPASS: Creating the master account now...");
-                    
-                    try {
-                        // Try to create the master account on-the-fly
-                        const secondary = firebase.initializeApp(firebaseConfig, "MasterProvision_" + Date.now());
+            };
+
+            try {
+                // Step 1: reuse an existing Firebase Auth session when there is one.
+                let user = firebase.auth().currentUser;
+                let usedPassword = null;
+
+                // Step 2: otherwise sign in with the password typed at the login screen,
+                // or ask for it once for this tab.
+                if (!user && masterEmail) {
+                    let pw = masterPassword;
+                    if (!pw && typeof window !== 'undefined' && typeof window.prompt === 'function') {
+                        pw = window.prompt('Master account password (asked once per session, never stored):');
+                    }
+                    if (pw) {
                         try {
-                            const cred = await secondary.auth().createUserWithEmailAndPassword(masterEmail, masterPassword);
-                            const realUID = cred.user.uid;
-                            console.log("🛡️ MASTER BYPASS: Master account CREATED with UID:", realUID);
-                            
-                            const sessionData = {
-                                id: Engine.MASTER_USERNAME,
-                                uid: realUID,
-                                role: 'master',
-                                email: masterEmail,
-                                lastLogin: Date.now()
-                            };
-                            localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                            sessionStorage.setItem('zekra_admin_override', 'true');
-                            
-                            return { 
-                                success: true, 
-                                user: Engine.MASTER_USERNAME, 
-                                role: 'master',
-                                uid: realUID,
-                                email: masterEmail,
-                                note: "Master account was auto-created."
-                            };
-                        } finally {
-                            await secondary.delete();
+                            const cred = await firebase.auth().signInWithEmailAndPassword(masterEmail, pw);
+                            user = cred.user;
+                            usedPassword = pw;
+                        } catch (authError) {
+                            const code = authError && authError.code ? authError.code : '';
+                            const isAccountMissing = code === 'auth/user-not-found' || code === 'auth/invalid-credential';
+                            console.warn("🛡️ MASTER BYPASS: sign-in failed -", authError && authError.message);
+                            if (isAccountMissing) {
+                                try {
+                                    const secondary = firebase.initializeApp(firebaseConfig, "MasterProvision_" + Date.now());
+                                    try {
+                                        const created = await secondary.auth().createUserWithEmailAndPassword(masterEmail, pw);
+                                        user = created.user;
+                                        usedPassword = pw;
+                                        console.log("🛡️ MASTER BYPASS: master auth account created");
+                                    } finally {
+                                        await secondary.delete();
+                                    }
+                                } catch (creationError) {
+                                    console.warn("🛡️ MASTER BYPASS: auto-creation failed:", creationError && creationError.message);
+                                }
+                            }
                         }
-                    } catch (creationError) {
-                        console.error("🛡️ MASTER BYPASS: Auto-creation also failed:", creationError.message);
-                        console.warn("🛡️ MASTER BYPASS: This might mean the account already exists with a different password,");
-                        console.warn("   or the Firebase project has email/password auth disabled.");
                     }
                 }
-                
-                // Final fallback: Use master_root placeholder
-                const FALLBACK_UID = "master_root";
-                
-                console.warn("🛡️ MASTER BYPASS: Using fallback UID -", FALLBACK_UID);
-                console.warn("🛡️ Use force-master.html to create the master account and retrieve the real UID.");
-                
-                const sessionData = {
-                    id: Engine.MASTER_USERNAME,
-                    uid: FALLBACK_UID,
-                    role: 'master',
-                    email: masterEmail,
-                    lastLogin: Date.now()
-                };
-                
-                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                sessionStorage.setItem('zekra_admin_override', 'true');
-                
-                return { 
-                    success: true, 
-                    user: Engine.MASTER_USERNAME, 
-                    role: 'master',
-                    uid: FALLBACK_UID,
-                    email: masterEmail,
-                    note: "Fallback UID used. Real UID needs to be set up via Firebase Console."
-                };
+
+                if (usedPassword) Engine._sessionMasterPass = usedPassword;
+
+                if (user) {
+                    storeSession(user.uid);
+                    console.log("🛡️ MASTER BYPASS: authenticated, UID:", user.uid);
+                    // Once the master signs in with their real Firebase Auth account the
+                    // legacy plaintext password in admin_config/master is not needed.
+                    try {
+                        const cfgSnap = await firebase.database().ref('admin_config/master').once('value');
+                        const cfg = cfgSnap.val() || {};
+                        if (cfg.p) {
+                            await firebase.database().ref('admin_config/master/p').remove();
+                            Engine.MASTER_PASSWORD = "";
+                            console.log("🛡️ MASTER BYPASS: removed the legacy plaintext password from admin_config/master");
+                        }
+                    } catch (cleanupError) { /* non-critical */ }
+                    return {
+                        success: true,
+                        user: Engine.MASTER_USERNAME || 'master',
+                        role: 'master',
+                        uid: user.uid,
+                        email: masterEmail || null
+                    };
+                }
+            } catch (authError) {
+                console.error("🛡️ MASTER BYPASS: Auth failed -", authError && authError.message);
             }
+
+            // Final fallback: a local master session with the placeholder UID, exactly as
+            // before. Database reads may be refused until the master signs in for real.
+            const FALLBACK_UID = "master_root";
+            console.warn("🛡️ MASTER BYPASS: using fallback UID -", FALLBACK_UID);
+            storeSession(FALLBACK_UID);
+            return {
+                success: true,
+                user: Engine.MASTER_USERNAME || 'master',
+                role: 'master',
+                uid: FALLBACK_UID,
+                email: masterEmail || null,
+                note: "Fallback UID used. Set admin_config/master/e to the master email so the app can sign in properly."
+            };
         }
 
         static async login(username, password) {
             const lowerUser = username.toLowerCase();
             const safePass = password.padEnd(6, '0');
 
-            // ★ INSTANT MASTER FALLBACK: If credentials match master, bypass Firebase Auth entirely
-            if ((lowerUser === Engine.MASTER_USERNAME.toLowerCase() || lowerUser === Engine.MASTER_EMAIL.toLowerCase()) && 
+            // ★ MASTER LOGIN: no credentials live in this file any more.
+            //   1) Firebase Auth with the master email + the password just typed.
+            //   2) Legacy fallback: the password still stored in admin_config/master.
+            await Engine.loadMasterConfig();
+            const typedEmail = lowerUser.includes('@') ? lowerUser : '';
+            const masterEmail = Engine.MASTER_EMAIL || typedEmail;
+            const isMasterIdentity = !!((Engine.MASTER_USERNAME && lowerUser === Engine.MASTER_USERNAME.toLowerCase()) ||
+                                        (masterEmail && lowerUser === masterEmail.toLowerCase()));
+
+            if (isMasterIdentity && masterEmail) {
+                try {
+                    const masterCred = await firebase.auth().signInWithEmailAndPassword(masterEmail, password);
+                    if (masterCred && masterCred.user) {
+                        Engine._sessionMasterPass = password;
+                        const sessionData = {
+                            id: Engine.MASTER_USERNAME || 'master',
+                            uid: masterCred.user.uid,
+                            role: 'master',
+                            email: masterEmail,
+                            lastLogin: Date.now()
+                        };
+                        localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
+                        sessionStorage.setItem('zekra_admin_override', 'true');
+                        localStorage.setItem('userRole', 'master');
+                        console.log("🛡️ MASTER LOGIN: signed in through Firebase Auth");
+                        return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: masterCred.user.uid };
+                    }
+                } catch (masterAuthErr) {
+                    console.warn("🛡️ MASTER LOGIN: Firebase Auth sign-in failed -", masterAuthErr && masterAuthErr.message);
+                }
+            }
+
+            if (isMasterIdentity && Engine.MASTER_PASSWORD &&
                 (password === Engine.MASTER_PASSWORD || safePass === Engine.MASTER_PASSWORD)) {
-                console.log("🛡️ Master login detected — using instant local fallback (bypasses Firebase Auth)");
+                console.log("🛡️ MASTER LOGIN: legacy stored password matched");
                 const sessionData = {
-                    id: Engine.MASTER_USERNAME,
+                    id: Engine.MASTER_USERNAME || 'master',
                     uid: 'master_root',
                     role: 'master',
-                    email: Engine.MASTER_EMAIL,
+                    email: masterEmail || null,
                     lastLogin: Date.now()
                 };
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                 sessionStorage.setItem('zekra_admin_override', 'true');
                 localStorage.setItem('userRole', 'master');
-                
-                Engine.bypassMasterLogin().catch(() => {});
-                
-                return { success: true, user: Engine.MASTER_USERNAME, role: 'master', uid: 'master_root' };
+
+                Engine.bypassMasterLogin(password).catch(() => {});
+
+                return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: 'master_root' };
             }
 
             // 1. Check for Dynamic Master Override (admin_config)
@@ -364,19 +456,16 @@
                 const masterSnap = await firebase.database().ref('admin_config/master').once('value');
                 const m = masterSnap.val();
                 const isConfiguredMaster = m && m.u && m.p && (m.u.toLowerCase() === lowerUser && m.p === password);
-                const isRecoveryMaster = lowerUser === Engine.RECOVERY_MASTER_USER && password === Engine.RECOVERY_MASTER_PASS;
+                const isRecoveryMaster = !!Engine.RECOVERY_MASTER_USER &&
+                    lowerUser === Engine.RECOVERY_MASTER_USER && password === Engine.RECOVERY_MASTER_PASS;
 
                 if (isConfiguredMaster || isRecoveryMaster) {
                     localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
                         id: username, uid: 'master_root', role: 'master', lastLogin: Date.now()
                     }));
-                    try {
-                        await firebase.database().ref('admin_config/master').set({
-                            u: Engine.RECOVERY_MASTER_USER,
-                            p: Engine.RECOVERY_MASTER_PASS,
-                            updatedAt: firebase.database.ServerValue.TIMESTAMP
-                        });
-                    } catch (e) { /* non-critical */ }
+                    // The old code re-wrote the master credentials into admin_config/master
+                    // on every login. It no longer does: nothing is stored here.
+                    Engine.bypassMasterLogin(password).catch(() => {});
                     return { success: true, user: username, role: 'master' };
                 }
             } catch (e) { /* non-critical */ }
@@ -414,7 +503,12 @@
                     try {
                         if (!firebase.auth().currentUser) {
                             try {
-                                await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, Engine.MASTER_PASSWORD);
+                                const masterPw = Engine._sessionMasterPass;
+                                if (Engine.MASTER_EMAIL && masterPw) {
+                                    await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, masterPw);
+                                } else {
+                                    await firebase.auth().signInAnonymously().catch(() => {});
+                                }
                             } catch (e) {
                                 await firebase.auth().signInAnonymously().catch(() => {});
                             }
@@ -433,30 +527,40 @@
                             if (fKey === cleanU || (pA && pA.toLowerCase() === cleanU) || (pB && pB.toLowerCase() === cleanU)) {
                                 const isSideA = (pA && pA.toLowerCase() === cleanU) || (fKey === cleanU);
                                 const isSideB = (pB && pB.toLowerCase() === cleanU);
-                                const passA = auth.a_p || '000000';
+                                const passA = auth.a_p || '';
                                 const passB = auth.b_p || passA;
                                 const fAuthEmail = Engine.toSafeAuthEmail(fName);
-                                
+                                // Verifiers, never the passwords themselves.
+                                const pvA = passA ? await Engine.hashSecret(String(passA)) : null;
+                                const pvB = passB ? await Engine.hashSecret(String(passB)) : null;
+                                const sidePass = isSideB ? passB : passA;
+                                const otherPass = isSideB ? passA : passB;
+                                const sidePv = isSideB ? pvB : pvA;
+                                const otherPv = isSideB ? pvA : pvB;
+
                                 rec = {
                                     folder: fName,
                                     side: isSideB ? 'B' : 'A',
-                                    pass: isSideB ? passB : passA,
-                                    altPass: isSideB ? passA : passB,
                                     name: isSideB ? pB : (isSideA && pA ? pA : username),
-                                    authEmail: fAuthEmail,
-                                    authPass: passA.padEnd(6, '0')
+                                    authEmail: fAuthEmail
                                 };
-                                
+                                if (sidePv) rec.pv = sidePv; else if (sidePass) rec.pass = sidePass;
+                                if (otherPv) rec.altPv = otherPv; else if (otherPass) rec.altPass = otherPass;
+
                                 // Auto-index to partner_lookup so future logins are instant
                                 try {
                                     const lKey = Engine.toLookupKey(username);
                                     await firebase.database().ref(`admin_recovery/partner_lookup/${lKey}`).set(rec);
-                                    if (pA) await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pA)}`).set({
-                                        folder: fName, side: 'A', pass: passA, name: pA, authEmail: fAuthEmail, authPass: passA.padEnd(6, '0')
-                                    });
-                                    if (pB) await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pB)}`).set({
-                                        folder: fName, side: 'B', pass: passB, name: pB, authEmail: fAuthEmail, authPass: passA.padEnd(6, '0')
-                                    });
+                                    if (pA) {
+                                        const recA = { folder: fName, side: 'A', name: pA, authEmail: fAuthEmail };
+                                        if (pvA) recA.pv = pvA; else if (passA) recA.pass = passA;
+                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pA)}`).set(recA);
+                                    }
+                                    if (pB) {
+                                        const recB = { folder: fName, side: 'B', name: pB, authEmail: fAuthEmail };
+                                        if (pvB) recB.pv = pvB; else if (passB) recB.pass = passB;
+                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pB)}`).set(recB);
+                                    }
                                 } catch (idxErr) {}
                                 break;
                             }
@@ -474,12 +578,25 @@
                     folderAuthPass = (rec.authPass || rec.pass || safePass).padEnd(6, '0');
                     partnerDisplayName = rec.name || username;
 
-                    // Verify password
+                    // Verify password: stored verifier first, legacy plaintext only for
+                    // records that have not been migrated yet.
                     const inputPass = password.trim();
-                    const passMatches = (inputPass === rec.pass) || 
-                                        (rec.altPass && inputPass === rec.altPass) ||
-                                        (inputPass.padEnd(6, '0') === (rec.pass || '').padEnd(6, '0'));
-                    
+                    const inputPadded = inputPass.padEnd(6, '0');
+                    let passMatches = false;
+                    let usedLegacy = false;
+
+                    if (rec.pv) passMatches = await Engine.verifySecret(inputPass, rec.pv);
+                    if (!passMatches && rec.altPv) passMatches = await Engine.verifySecret(inputPass, rec.altPv);
+
+                    if (!passMatches && (rec.pass != null || rec.altPass != null)) {
+                        const legacyPass = rec.pass == null ? null : String(rec.pass);
+                        const legacyAlt = rec.altPass == null ? null : String(rec.altPass);
+                        passMatches =
+                            (legacyPass !== null && (inputPass === legacyPass || inputPadded === legacyPass.padEnd(6, '0'))) ||
+                            (legacyAlt !== null && (inputPass === legacyAlt || inputPadded === legacyAlt.padEnd(6, '0')));
+                        usedLegacy = passMatches;
+                    }
+
                     if (!passMatches) {
                         throw new Error("❌ Invalid Password for " + username + " 🔒 / كلمة المرور غير صحيحة");
                     }
@@ -564,6 +681,27 @@
                     localStorage.setItem('zekra_partner_side', side);
                     localStorage.setItem('zekra_partner_name', partnerDisplayName);
                     localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
+
+                    // One-time migration: replace any plaintext password in this lookup
+                    // record with a verifier that cannot be used to sign in.
+                    try {
+                        if (usedLegacy && (rec.pass != null || rec.altPass != null)) {
+                            const patch = { pass: null, altPass: null, authPass: null };
+                            let migrated = false;
+                            if (rec.pass != null) {
+                                const pv = await Engine.hashSecret(String(rec.pass));
+                                if (pv) { patch.pv = pv; migrated = true; }
+                            }
+                            if (rec.altPass != null) {
+                                const altPv = await Engine.hashSecret(String(rec.altPass));
+                                if (altPv) { patch.altPv = altPv; migrated = true; }
+                            }
+                            if (migrated) {
+                                await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(username)}`).update(patch);
+                                console.log("🔐 Lookup record migrated to a password verifier");
+                            }
+                        }
+                    } catch (migrateErr) { /* non-critical */ }
 
                     return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
                 }
@@ -865,13 +1003,13 @@
             }
         }
 
-        static async updateMasterConfig(u, p) {
+        static async updateMasterConfig(u, e) {
+            // Only the public identity is stored. The master password lives in Firebase
+            // Authentication and is changed there (or with currentUser.updatePassword).
             if (!Engine.isMaster()) throw new Error("Permission Denied");
-            await firebase.database().ref('admin_config/master').set({
-                u: u,
-                p: p,
-                updatedAt: firebase.database.ServerValue.TIMESTAMP
-            });
+            const payload = { u: u, updatedAt: firebase.database.ServerValue.TIMESTAMP };
+            if (e && String(e).includes('@')) payload.e = String(e).trim();
+            await firebase.database().ref('admin_config/master').update(payload);
             return true;
         }
 
@@ -963,6 +1101,13 @@
                     },
                     settings: {
                         locked: false,
+                        // Which Firebase Auth accounts own this folder (used by the
+                        // database rules to keep every vault private).
+                        authEmails: {
+                            a: Engine.toSafeAuthEmail(username),
+                            c: Engine.toSafeAuthEmail(username + '_' + lowerUser),
+                            f: email
+                        },
                         dualAuth: {
                             a_u: username,
                             a_p: password,
@@ -975,14 +1120,17 @@
                 try {
                     const keyUser = Engine.toLookupKey(username);
                     if (keyUser) {
-                        await firebase.database().ref(`admin_recovery/partner_lookup/${keyUser}`).set({
+                        const rec = {
                             folder: lowerUser,
                             side: 'A',
-                            pass: password,
                             name: username,
-                            authEmail: email,
-                            authPass: password.padEnd(6, '0')
-                        });
+                            authEmail: email
+                        };
+                        const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
+                        if (ownerEmail) rec.owner = ownerEmail;
+                        const pv = await Engine.hashSecret(password);
+                        if (pv) rec.pv = pv; else rec.pass = password;   // no crypto available: stay usable
+                        await firebase.database().ref(`admin_recovery/partner_lookup/${keyUser}`).set(rec);
                     }
                 } catch(e) {
                     console.warn("Could not index partner lookup:", e.message);
@@ -1048,6 +1196,15 @@
                         locked: false,
                         partnerA: userA,
                         partnerB: userB,
+                        // Which Firebase Auth accounts own this folder. The database rules
+                        // use this list to give each couple access to their own folder only.
+                        authEmails: {
+                            a: Engine.toSafeAuthEmail(userA || folderName),
+                            b: userB ? Engine.toSafeAuthEmail(userB) : null,
+                            c: Engine.toSafeAuthEmail((userA || folderName) + '_' + lowerFolder),
+                            d: userB ? Engine.toSafeAuthEmail(userB + '_' + lowerFolder) : null,
+                            f: email
+                        },
                         dualAuth: {
                             a_u: userA,
                             a_p: passA,
@@ -1064,20 +1221,26 @@
                     const keyB = Engine.toLookupKey(userB);
                     const keyFolder = Engine.toLookupKey(folderName);
 
+                    const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
+                    const pvA = passA ? await Engine.hashSecret(passA) : null;
+                    const pvB = passB ? await Engine.hashSecret(passB) : null;
+                    const base = { folder: lowerFolder, authEmail: folderAuthMail };
+                    if (ownerEmail) base.owner = ownerEmail;
+
                     if (keyA) {
-                        lookupUpdates[keyA] = {
-                            folder: lowerFolder, side: 'A', pass: passA, name: userA, authEmail: Engine.toSafeAuthEmail(userA), authPass: safePassA
-                        };
+                        lookupUpdates[keyA] = Object.assign({}, base, {
+                            side: 'A', name: userA, authEmail: Engine.toSafeAuthEmail(userA)
+                        }, pvA ? { pv: pvA } : (passA ? { pass: passA } : {}));
                     }
                     if (keyB) {
-                        lookupUpdates[keyB] = {
-                            folder: lowerFolder, side: 'B', pass: passB, name: userB, authEmail: Engine.toSafeAuthEmail(userB), authPass: safePassB
-                        };
+                        lookupUpdates[keyB] = Object.assign({}, base, {
+                            side: 'B', name: userB, authEmail: Engine.toSafeAuthEmail(userB)
+                        }, pvB ? { pv: pvB } : (passB ? { pass: passB } : {}));
                     }
                     if (keyFolder) {
-                        lookupUpdates[keyFolder] = {
-                            folder: lowerFolder, side: 'A', pass: passA, altPass: passB, name: folderName, authEmail: folderAuthMail, authPass: safePassA
-                        };
+                        lookupUpdates[keyFolder] = Object.assign({}, base, {
+                            side: 'A', name: folderName
+                        }, pvA ? { pv: pvA } : (passA ? { pass: passA } : {}), pvB ? { altPv: pvB } : (passB ? { altPass: passB } : {}));
                     }
                     await firebase.database().ref('admin_recovery/partner_lookup').update(lookupUpdates);
                     console.log("✅ Partner lookup indexed for:", userA, "&", userB);
@@ -1101,35 +1264,115 @@
             try {
                 const snap = await firebase.database().ref('users').once('value');
                 const users = snap.val() || {};
+
+                // Read the current index first so an entry that already carries a verifier
+                // is left alone instead of being re-hashed on every master login.
+                let existingLookup = {};
+                try {
+                    const lookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                    existingLookup = lookupSnap.val() || {};
+                } catch (lookupErr) { /* index not readable: build fresh */ }
+
                 const updates = {};
+                const emailUpdates = {};
+                const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
+
+                const buildRecord = async (key, fields, plaintext, altPlaintext) => {
+                    const prev = existingLookup[key] || {};
+                    const rec = Object.assign({}, fields);
+                    const owner = ownerEmail || prev.owner || null;
+                    if (owner) rec.owner = owner;
+
+                    let pv = prev.pv || null;
+                    if (!pv && plaintext) pv = await Engine.hashSecret(String(plaintext));
+                    if (pv) rec.pv = pv;
+                    else if (prev.pass != null) rec.pass = prev.pass;   // keep whatever already works
+
+                    if (altPlaintext || prev.altPv || prev.altPass != null) {
+                        let altPv = prev.altPv || null;
+                        if (!altPv && altPlaintext) altPv = await Engine.hashSecret(String(altPlaintext));
+                        if (altPv) rec.altPv = altPv;
+                        else if (prev.altPass != null) rec.altPass = prev.altPass;
+                    }
+                    return rec;
+                };
+
                 for (const [folderName, data] of Object.entries(users)) {
                     if (folderName === 'master' || !data) continue;
                     const auth = data?.settings?.dualAuth || {};
                     const identity = data?.identity || {};
                     const userA = identity.parentA || auth.a_u || data?.data?.parentA_name || '';
                     const userB = identity.parentB || auth.b_u || data?.data?.parentB_name || '';
-                    const passA = auth.a_p || '00000000';
+                    const passA = auth.a_p || '';
                     const passB = auth.b_p || passA;
-                    const safePassA = String(passA).padEnd(6, '0');
                     const email = Engine.toSafeAuthEmail(folderName);
 
-                    if (userA) {
-                        updates[Engine.toLookupKey(userA)] = {
-                            folder: folderName, side: 'A', pass: passA, name: userA, authEmail: email, authPass: safePassA
-                        };
+                    const keyA = userA ? Engine.toLookupKey(userA) : '';
+                    const keyB = userB ? Engine.toLookupKey(userB) : '';
+                    const keyFolder = Engine.toLookupKey(folderName);
+
+                    if (keyA) {
+                        updates[keyA] = await buildRecord(keyA, {
+                            folder: folderName, side: 'A', name: userA, authEmail: Engine.toSafeAuthEmail(userA)
+                        }, passA, null);
                     }
-                    if (userB) {
-                        updates[Engine.toLookupKey(userB)] = {
-                            folder: folderName, side: 'B', pass: passB, name: userB, authEmail: email, authPass: safePassA
-                        };
+                    if (keyB) {
+                        updates[keyB] = await buildRecord(keyB, {
+                            folder: folderName, side: 'B', name: userB, authEmail: Engine.toSafeAuthEmail(userB)
+                        }, passB, null);
                     }
-                    updates[Engine.toLookupKey(folderName)] = {
-                        folder: folderName, side: 'A', pass: passA, altPass: passB, name: folderName, authEmail: email, authPass: safePassA
+                    if (keyFolder) {
+                        updates[keyFolder] = await buildRecord(keyFolder, {
+                            folder: folderName, side: 'A', name: folderName, authEmail: email
+                        }, passA, passB);
+                    }
+
+                    // Backfill which Firebase Auth accounts may read this folder, so the
+                    // database rules can hand each couple their own vault only. Every
+                    // address the login screen may sign in with is listed, so nobody
+                    // gets locked out when the rules go live.
+                    const owners = new Set();
+                    const addOwner = (value) => {
+                        if (!value) return;
+                        const clean = String(value).trim();
+                        if (clean) owners.add(Engine.toSafeAuthEmail(clean));
                     };
+                    addOwner(userA || folderName);
+                    addOwner(userB);
+                    addOwner((userA || folderName) + '_' + folderName);
+                    if (userB) addOwner(userB + '_' + folderName);
+                    addOwner(folderName);
+                    for (const rec of Object.values(existingLookup)) {
+                        if (!rec || rec.folder !== folderName) continue;
+                        addOwner(rec.name);
+                        if (rec.name) addOwner(rec.name + '_' + folderName);
+                        addOwner(rec.authEmail);
+                    }
+                    const slots = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i'];
+                    // Slots this backfill owns are rewritten; any other key already on the
+                    // node (a Google sign-in slot, a future one) is carried over untouched.
+                    const existingAuthEmails = (data.settings && data.settings.authEmails) || {};
+                    const authEmails = {};
+                    Object.keys(existingAuthEmails).forEach((key) => {
+                        if (slots.indexOf(key) === -1) authEmails[key] = existingAuthEmails[key];
+                    });
+                    Array.from(owners).slice(0, slots.length).forEach((value, i) => {
+                        authEmails[slots[i]] = value;
+                    });
+                    emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
                 }
+
                 if (Object.keys(updates).length > 0) {
                     await firebase.database().ref('admin_recovery/partner_lookup').update(updates);
-                    console.log('âœ… Partner lookup synchronized successfully for', Object.keys(updates).length, 'keys');
+                    console.log('🔁 Partner lookup synced:', Object.keys(updates).length, 'keys');
+                }
+                if (Object.keys(emailUpdates).length > 0) {
+                    try {
+                        await firebase.database().ref().update(emailUpdates);
+                        console.log('🔁 Folder ownership backfilled:', Object.keys(emailUpdates).length, 'folders');
+                    } catch (ownerErr) {
+                        console.warn('authEmails backfill skipped:', ownerErr && ownerErr.message);
+                    }
                 }
             } catch (e) {
                 console.warn('syncAllVaultsToLookup skipped:', e.message);
