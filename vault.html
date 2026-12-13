@@ -8223,10 +8223,24 @@ body::before{
                 html = html.replace(/weight:\s*normal;">/gi, '')
                            .replace(/style="">/gi, '');
 
-                // 1. Stash all existing HTML tags to protect them from regex matching
+                // 1. Stash all existing HTML tags to protect them from regex matching.
+                //    Pasted markup (WhatsApp, Notes, Word) carries font wrappers and
+                //    inline colours that must not land on the page: keep the words,
+                //    keep bold/italic/underline, drop the colour.
                 const tags = [];
                 html = html.replace(/<[^>]+>/g, (m) => {
-                    tags.push(m);
+                    const raw = String(m);
+                    if (/^<\/?font\b/i.test(raw)) return '';
+                    let clean = raw
+                        .replace(/\s(?:color|bgcolor|background|face)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+                        .replace(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi, (mm, q, dq, sq) => {
+                            const inner = (dq !== undefined ? dq : sq) || '';
+                            const kept = inner.split(';')
+                                .filter((d) => d && !/^\s*(color|background|background-color|font-family)\s*:/i.test(d))
+                                .join(';');
+                            return kept ? ` style="${kept}"` : '';
+                        });
+                    tags.push(clean);
                     return `___ZKTAG_${tags.length - 1}___`;
                 });
 
