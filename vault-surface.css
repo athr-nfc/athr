@@ -383,3 +383,26 @@ html body :focus-visible {
     .zk-floating-pet { bottom: 5px !important; right: 14px !important; }
     .zk-floating-pet .zk-pet-name-tag { display: none !important; }
 }
+
+/* Photo captions on the gallery cards: white on 45% black measured 3.3:1.
+   Darker plate, same weight. */
+.scard-front span[class*="bg-black"] { background: rgba(22, 18, 15, 0.84) !important; }
+
+/* The plant and the sketchbook handle join the bottom bar on a phone, so
+   neither of them floats over a card. */
+@media (max-width: 899px) {
+    .zk-floating-pet { z-index: 950 !important; }
+    #sk-h {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 10px !important;
+        right: 78px !important;
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--line) !important;
+        background: var(--surface) !important;
+    }
+}
+/* the plant layer must clear the bottom bar */
+@media (max-width: 899px) { .zk-floating-pet-layer { z-index: 950 !important; } }
