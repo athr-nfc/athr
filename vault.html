@@ -6160,13 +6160,13 @@
     </div>
 
 
-    <div id="sync-i" class="c-icon">☁️✔️</div>
+    <div id="sync-i" class="c-icon">●</div>
     <div id="v2-watermark">V2</div>
 
     <!-- VAULT LOCKED OVERLAY -->
     <div id="vault-locked-overlay"
         class="locked-full-overlay hidden z-[99999] bg-black/95 backdrop-blur-sm md:backdrop-blur-xl flex-col items-center justify-center pt-20 pb-10">
-        <div class="text-[80px] drop-shadow-lg mb-4">🔒</div>
+        <div class="text-[80px] drop-shadow-lg mb-4"><i class="ri-lock-2-line text-white/80"></i></div>
         <h1 class="f-nun font-black text-white text-3xl mb-2 tracking-widest uppercase">Vault Locked</h1>
         <p class="text-gray-400 f-pop text-center max-w-xs px-5">Your access to this sanctuary has been temporarily
             suspended by the Master.</p>
@@ -6536,7 +6536,7 @@
             <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
         </div>
         <span class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase"
-            style="color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
+            style="color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2</span>
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -6546,7 +6546,7 @@
             <div id="global-broadcast-banner" style="display:none;"></div>
 
 <div id="sk-h"
-        class="fixed top-[40%] -right-2 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
+        class="fixed top-[40%] right-0 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
         <i class="ri-pencil-ruler-2-fill text-pink-400 ml-1"></i>
     </div>
 
@@ -6568,12 +6568,12 @@
                 <button type="button" id="btn-story-switch" data-zk="toggleStorySide" title="Switch story"
                     class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 hover:bg-pink-50 border border-pink-200/60 text-pink-500 text-[11px] font-bold font-quicksand active:scale-95 transition-all"
                     style="min-height: 28px; min-width: 28px;">
-                    <span id="story-switch-emoji" class="text-sm leading-none pointer-events-none">💞</span>
+                    <span id="story-switch-emoji" class="hidden" aria-hidden="true"></span>
                     <span id="story-owner-name" class="pointer-events-none">...</span>
                 </button>
             </div>
             <p id="ui-msg" class="f-pop text-[15px] font-medium leading-[1.8] text-[#8F8F8F] master-editable">
-                Write your first big message here... ✨
+                Write your first big message here...
             </p>
         </section>
 
@@ -6692,7 +6692,7 @@ body::before{
             <section class="s-box" data-k="msc" id="sec-msc">
                 <span
                     class="text-[10px] text-center font-black text-pink-400 uppercase tracking-widest block mb-4 relative z-10 w-full">Our
-                    Song 🎵</span>
+                    Song</span>
                 <div id="smart-player-container"
                     class="w-full relative z-10 p-6 bg-white/30 backdrop-blur-sm md:backdrop-blur-md rounded-[30px] border border-white/60 shadow-xl overflow-hidden min-h-[160px]">
                     <div id="spotify-container" class="hidden w-full"></div>
@@ -6748,7 +6748,7 @@ body::before{
                             class="f-nun text-[9px] font-black text-pink-400 uppercase tracking-widest block mb-2 opacity-80">Daily
                             Msg</span>
                         <p id="ui-dm" class="text-[15px] font-bold text-gray-800 leading-snug f-cur">You make my heart
-                            smile perfectly ❤️</p>
+                            smile perfectly</p>
                     </div>
                     <!-- Right: Days Counter (Calculated Live) -->
                     <div class="g-card p-5 flex flex-col items-center justify-center text-center">
@@ -6823,7 +6823,7 @@ body::before{
                         </div>
                         <button type="button" id="btn-gender-toggle" data-zk="toggleGenderRole"
                             class="relative z-20 cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 active:scale-95 f-qs">
-                            <span id="gender-role-label">👦 Me (Him)</span>
+                            <span id="gender-role-label">Me (Him)</span>
                             <i class="ri-refresh-line text-[11px]"></i>
                         </button>
                     </div>
@@ -6832,7 +6832,7 @@ body::before{
                     <div class="bg-white/75 border border-rose-100/80 rounded-[22px] p-4 mb-5 text-left flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-full bg-rose-50 flex items-center justify-center text-xl border border-rose-100 shrink-0">
-                                <span id="partner-vibe-emoji">❤️</span>
+                                <span id="partner-vibe-emoji"></span>
                             </div>
                             <div class="text-left">
                                 <span class="text-[10px] font-bold text-[#d46a8c] block f-qs" id="partner-vibe-title">Partner's Vibe</span>
@@ -6869,7 +6869,7 @@ body::before{
                 <div class="relative z-20 flex items-center justify-center gap-1.5 mb-3 w-full flex-wrap" id="note-filter-row">
                     <button type="button" data-zk="setNoteFilter" data-arg="A" id="nf-a" title="Partner A's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👦</span><span id="nf-a-name" class="max-w-[64px] truncate">A</span>
+                        <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
@@ -6877,7 +6877,7 @@ body::before{
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👧</span><span id="nf-b-name" class="max-w-[64px] truncate">B</span>
+                        <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
 
@@ -6984,7 +6984,7 @@ body::before{
 
                     <div class="relative z-10 mb-2 mt-11">
                         <h4 class="font-bold text-[#2b2427] text-[20px] mb-1 f-ser">Our First Date</h4>
-                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024 ♡</p>
+                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024</p>
                     </div>
 
                     <!-- Optional Free Text OR Photo inside First Date Card -->
@@ -7048,7 +7048,7 @@ body::before{
             we fight, we fix, we stay
         </p>
         <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/20 text-pink-600 font-bold text-[10px] tracking-widest uppercase">
-            <span>Zekra Official NFC Keepsake</span> 🔒
+            <span>Zekra Official NFC Keepsake</span>
         </div>
     </div>
 
@@ -7087,7 +7087,7 @@ body::before{
             </div>
             <textarea id="my-mood-reason"
                 class="w-full bg-blue-50 border-none rounded-[30px] p-4 text-sm font-bold text-blue-600 outline-none focus:bg-blue-100 placeholder-blue-300 mb-4 transition-all"
-                placeholder="What's in your heart? ♡" rows="2"></textarea>
+                placeholder="What's in your heart?" rows="2"></textarea>
 
             <div class="w-full flex gap-2 mb-2">
                 <div class="text-[10px] uppercase font-black text-pink-400 ml-4 tracking-widest"
@@ -7099,7 +7099,7 @@ body::before{
 
             <button id="b-hug"
                 class="w-full bg-gradient-to-r from-pink-400 to-rose-500 text-white py-5 rounded-[45px] font-black uppercase text-xs tracking-widest active:scale-95 shadow-xl shadow-pink-500/30 transition-all mb-8">Solve
-                it with a Hug 🫂❤️</button>
+                it with a Hug</button>
 
             <!-- SHARED RECONCILIATION MESSAGE BOARD -->
             <div class="w-full border-t border-gray-100 pt-6 mt-2">
@@ -7132,7 +7132,7 @@ body::before{
                 <div class="flex items-center gap-2">
                     <button onclick="mTab('sk'); document.getElementById('jn-d').classList.remove('open-l');"
                         class="bg-white px-4 py-2 rounded-full shadow-sm text-[10px] font-black text-pink-400 uppercase tracking-widest border border-pink-50 active:scale-95 transition-all">
-                        Open Notes 📓
+                        Open Notes
                     </button>
                     <i class="ri-close-large-line text-2xl text-gray-600 p-3 cursor-pointer bg-white rounded-full shadow-sm"
                         id="c-jn"></i>
@@ -7145,8 +7145,8 @@ body::before{
                 <span class="text-[10px] font-black text-pink-400 uppercase tracking-widest block mb-1">Secret
                     Message</span>
                 <p class="font-bold text-gray-700 text-[13px] leading-relaxed f-cur">To my soulmate: this is our hidden
-                    vault. Our time together is precious, and every memory is safely kept here forever. ❤️</p>
-                <div class="absolute top-4 right-4 text-pink-300">🔓</div>
+                    vault. Our time together is precious, and every memory is safely kept here forever.</p>
+                
             </div>
 
             <!-- XP Dashboard -->
@@ -7191,8 +7191,8 @@ body::before{
             <div class="journal-container draw-mode" id="journal-main">
                 <!-- Bookmark Tabs -->
                 <div class="journal-tabs">
-                    <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw 🎨</div>
-                    <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type ✍️</div>
+                    <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw</div>
+                    <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type</div>
                 </div>
 
                 <!-- Floating Paging Arrows -->
@@ -8093,7 +8093,7 @@ body::before{
                 </div>
                 <div class="flex items-center gap-4 text-gray-500">
                     <span id="hdr-coins"
-                        class="text-[12px] font-black text-amber-500 bg-amber-50 px-3 py-1 rounded-full border border-amber-100 flex items-center gap-1">🪙
+                        class="text-[12px] font-black text-amber-500 bg-amber-50 px-3 py-1 rounded-full border border-amber-100 flex items-center gap-1">
                         0</span>
                     <i class="ri-settings-4-fill msg-gear cursor-pointer" id="btn-msg-set" role="button" aria-label="Chat settings" style="font-size: 24px;"></i>
                 </div>
@@ -8318,13 +8318,13 @@ body::before{
                 s: "Lovesong", a: "https://open.spotify.com/track/7s25THrKz86PI223H",
                 c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
                 ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
-                c1t: "Our First Date", c1s: "October 10, 2024 ♡", c1b: "", c1f: "'Montserrat'",
+                c1t: "Our First Date", c1s: "October 10, 2024", c1b: "", c1f: "'Montserrat'",
                 c2t: "Admin Card 2", c2s: "Coming soon... 🌸", c2b: "",
                 userNameFont: "'Nunito'", longMessage: "", bigFont: "'Poppins'",
                 moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "De7ketek | Lama bet5a_fy 3alya", moodFont: "'Indie Flower'",
                 lyrics: "I love you forever...", title: "Memory Song", artist: "Artist", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
                 spotifyStyle: "spot-style-1",
-                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly ❤️", sd: "2024-10-10",
+                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly", sd: "2024-10-10",
                 g: [{ url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+1", cap: "Best day ever💕" }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+2", cap: "Memories..." }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+3", cap: "Infinity ♾️" }],
                 o: { "msc": 1, "gal": 2, "stt": 3, "qts": 4, "map": 5, "emg": 6, "wal": 7 },
                 sectionOrder: ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'],
@@ -11363,7 +11363,7 @@ body::before{
                     if (typeof window.renderDualStory === 'function') {
                         window.renderDualStory();
                     } else if (!msg || msg.trim() === "") {
-                        uiBigMsg.innerHTML = '<span class="opacity-40 italic cursor-pointer" onclick="openAdminSheet()">Write your first big message here... ✨</span>';
+                        uiBigMsg.innerHTML = '<span class="opacity-40 italic cursor-pointer" onclick="openAdminSheet()">Write your first big message here...</span>';
                     } else {
                         uiBigMsg.innerHTML = window.parseStoryText(msg);
                         uiBigMsg.style.cursor = 'pointer';
@@ -14475,7 +14475,7 @@ body::before{
 
             <div class="mb-3">
                 <label for="first-date-sub-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Subtitle / Romantic Note:</label>
-                <input type="text" id="first-date-sub-input" placeholder="October 10, 2024 ♡ The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input type="text" id="first-date-sub-input" placeholder="October 10, 2024 The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <!-- Content Switcher: Free Text OR Photo -->
@@ -14877,7 +14877,6 @@ body::before{
             const activeAuthorName = activeStorySide === 'A' ? a : b;
             const partnerTargetName = activeStorySide === 'A' ? b : a;
 
-            if (switchEmojiEl) switchEmojiEl.innerText = activeStorySide === 'A' ? '👦' : '👧';
             if (ownerNameEl) ownerNameEl.innerText = activeAuthorName;
             if (switchBtn) {
                 switchBtn.setAttribute('title', `Switch to ${partnerTargetName}`);
@@ -14891,7 +14890,7 @@ body::before{
                 msgEl.removeAttribute('title');
 
                 if (!shownText || !shownText.trim()) {
-                    const emptyHint = `${activeAuthorName} hasn't written their story yet ✨`;
+                    const emptyHint = `${activeAuthorName} hasn't written their story yet`;
                     msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
@@ -14982,7 +14981,7 @@ body::before{
             const lbl = document.getElementById('gender-role-label');
             if (lbl) {
                 const { a, b } = getStoryPartnerNames();
-                lbl.innerText = currentGender === 'male' ? `👦 ${a}` : `👧 ${b}`;
+                lbl.innerText = currentGender === 'male' ? a : b;
             }
         }
 
@@ -15139,7 +15138,7 @@ body::before{
             const timeEl = document.getElementById('partner-vibe-time');
             const titleEl = document.getElementById('partner-vibe-title');
 
-            if (emojiEl) emojiEl.innerText = data.emoji || '❤️';
+            if (emojiEl) emojiEl.innerText = data.emoji || '';
             if (textEl) textEl.innerText = data.text || 'Waiting for update...';
             if (titleEl && data.by) titleEl.innerText = `${data.by}'s Vibe:`;
             if (timeEl && data.timestamp) {
@@ -15649,7 +15648,7 @@ body::before{
             const lbl = document.getElementById('first-date-file-label');
             const walC1 = document.getElementById('wal-c1');
             const curTitle = (window.vaultState && window.vaultState.c1t) || (walC1 && walC1.querySelector('h4')?.innerText) || 'Our First Date';
-            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024 ♡';
+            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024';
             const { mode, freeText, imageUrl } = getFirstDateData();
 
             if (titleInp) titleInp.value = curTitle;
@@ -15690,7 +15689,7 @@ body::before{
                     finalSub = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
                 }
             }
-            if (!finalSub) finalSub = 'October 10, 2024 ♡';
+            if (!finalSub) finalSub = 'October 10, 2024';
 
             if (mode === 'image' && !imageUrl) {
                 alert('⚠️ اختر صورة أو ضع رابط صورة أولاً، أو بدّل إلى خيار النص الحر.');
@@ -15957,7 +15956,7 @@ body::before{
 
         // --- 🔀 SECTION ORDER & LAYOUT ENGINE ---
         const SECTION_DEFS = {
-            'msc': { name: 'Our Song 🎵', desc: 'مشغل الأغنية والموسيقى', icon: 'ri-music-2-line' },
+            'msc': { name: 'Our Song', desc: 'مشغل الأغنية والموسيقى', icon: 'ri-music-2-line' },
             'gal': { name: 'Our Moments 📸', desc: 'كروت الصور والذكريات', icon: 'ri-gallery-line' },
             'stt': { name: 'Daily Msg & Days ⏳', desc: 'الرسالة اليومية وعداد الأيام', icon: 'ri-calendar-line' },
             'qts': { name: 'What We Feel 💬', desc: 'كلماتنا وعبارات المشاعر', icon: 'ri-chat-quote-line' },

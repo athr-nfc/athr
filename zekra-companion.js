@@ -1394,11 +1394,18 @@
         });
 
         let scrollTimer = null;
-        window.addEventListener('scroll', () => {
+        const onScroll = () => {
             petEl.classList.add('is-scrolling');
             clearTimeout(scrollTimer);
             scrollTimer = setTimeout(() => petEl.classList.remove('is-scrolling'), 360);
-        }, { passive: true });
+        };
+        // The vault scrolls inside its own panel (#b-wrap), not the window, so a
+        // window listener never fired and the plant stayed fully opaque on top
+        // of the letter while you read. Listen where the scrolling happens.
+        window.addEventListener('scroll', onScroll, { passive: true });
+        document.querySelectorAll('#b-wrap, .vault-scroll, #app-v').forEach((el) => {
+            el.addEventListener('scroll', onScroll, { passive: true, capture: true });
+        });
     }
 
     async function patPet(targetOther = false) {
