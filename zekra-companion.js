@@ -34,17 +34,17 @@
     };
 
     const PLANT_STAGES = [
-        { level: 1, key: 'seed', short: 'Seed', title: 'Sleepy Seed', min: 0, next: 4, emoji: '🌰' },
-        { level: 2, key: 'sprout', short: 'Sprout', title: 'Calm Sprout', min: 4, next: 9, emoji: '🌱' },
-        { level: 3, key: 'heartleaf', short: 'Heartleaf', title: 'Heartleaf Plant', min: 9, next: 15, emoji: '🌿' },
-        { level: 4, key: 'blooming', short: 'Blooming', title: 'Blooming Plant', min: 15, next: 22, emoji: '🌷' },
-        { level: 5, key: 'keepsake', short: 'Full Bloom', title: 'Starlit Keepsake', min: 22, next: null, emoji: '🌸' }
+        { level: 1, key: 'seed', short: 'Seed', title: 'Seed', min: 0, next: 4, emoji: '🌰' },
+        { level: 2, key: 'sprout', short: 'Sprout', title: 'Sprout', min: 4, next: 9, emoji: '🌱' },
+        { level: 3, key: 'heartleaf', short: 'Leafy', title: 'Leafy', min: 9, next: 15, emoji: '🌿' },
+        { level: 4, key: 'blooming', short: 'Budding', title: 'Budding', min: 15, next: 22, emoji: '🌷' },
+        { level: 5, key: 'keepsake', short: 'In bloom', title: 'In bloom', min: 22, next: null, emoji: '🌸' }
     ];
 
     const TIME_MODES = [
         { id: 'morning', label: 'Morning', emoji: '🌤️', className: '' },
         { id: 'evening', label: 'Evening', emoji: '🌇', className: 'mode-evening' },
-        { id: 'night', label: 'Cozy Night', emoji: '🌙', className: 'mode-night' }
+        { id: 'night', label: 'Night', emoji: '🌙', className: 'mode-night' }
     ];
 
     function getTodayKey() {
@@ -88,7 +88,7 @@
 
     function defaultPet(name) {
         return {
-            name: name === 'Mochi' ? 'Our Olive' : (name === 'Biscuit' ? 'Our Blossom' : name),
+            name: name === 'Mochi' ? 'Our Rose' : (name === 'Biscuit' ? 'Our Blossom' : name),
             touch: 'none',
             ring: 'blush',
             mood: 'cozy',
@@ -99,9 +99,9 @@
 
     const localState = {
         companions: {
-            A: defaultPet('Our Olive'),
+            A: defaultPet('Our Rose'),
             B: { ...defaultPet('Our Blossom'), ring: 'sage' },
-            sharedName: 'Our Olive',
+            sharedName: 'Our Rose',
             timeIndex: 0,
             bestScore: 0,
             lightLedger: {}
@@ -125,7 +125,7 @@
 
     const MOMENT_TONE_META = {
         warmth: {
-            label: 'Sunny Moments',
+            label: 'Sweet notes',
             badge: 'Sunny Moment',
             subtitle: 'Sweet things you noticed and loved.',
             placeholder: 'Share something lovely from today...',
@@ -133,7 +133,7 @@
             emptyText: 'No sunny moments yet — add the first one above.'
         },
         tender: {
-            label: 'Things to Talk About',
+            label: 'To talk about',
             badge: 'Talk Gently',
             subtitle: 'Things that bothered you, shared gently to talk through together.',
             placeholder: 'Share clearly and calmly what felt bothering or off...',
@@ -167,7 +167,7 @@
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed.companions) {
-                    localState.companions.A = { ...defaultPet('Our Olive'), ...(parsed.companions.A || {}) };
+                    localState.companions.A = { ...defaultPet('Our Rose'), ...(parsed.companions.A || {}) };
                     localState.companions.B = { ...defaultPet('Our Blossom'), ring: 'sage', ...(parsed.companions.B || {}) };
                     if (typeof parsed.companions.sharedName === 'string' && parsed.companions.sharedName.trim()) {
                         localState.companions.sharedName = parsed.companions.sharedName.trim();
@@ -269,7 +269,7 @@
         if (direct) return direct;
         const aName = (localState.companions.A && localState.companions.A.name || '').trim();
         if (aName && aName !== 'Mochi') return aName;
-        return 'Our Olive';
+        return 'Our Rose';
     }
 
     function getLedgerTotal() {
@@ -420,12 +420,12 @@
 
         const branchTwigsSvg = !compact
             ? `
-                <g data-zk-branch="warmth" role="button" tabindex="0" aria-label="Open Sunny Moments">
+                <g data-zk-branch="warmth" role="button" tabindex="0" aria-label="Open sweet notes">
                     <path d="M58 102 Q36 96 22 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
                     <circle cx="20" cy="84" r="7.5" fill="#FFF3D4" stroke="#E2B36C" stroke-width="1.4"/>
                     <circle cx="20" cy="84" r="3.4" fill="#F2B95E"/>
                 </g>
-                <g data-zk-branch="tender" role="button" tabindex="0" aria-label="Open Things to Talk About">
+                <g data-zk-branch="tender" role="button" tabindex="0" aria-label="Open to talk about">
                     <path d="M102 102 Q124 96 138 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
                     <circle cx="140" cy="84" r="7.5" fill="#F2EFF7" stroke="#A496B8" stroke-width="1.4"/>
                     <circle cx="140" cy="84" r="3.4" fill="#9A89B4"/>
@@ -605,7 +605,7 @@
     function renderFloatingPet() {
         const side = getActiveSide();
         const otherSide = side === 'A' ? 'B' : 'A';
-        const pet = localState.companions[side] || defaultPet('Our Olive');
+        const pet = localState.companions[side] || defaultPet('Our Rose');
         const stage = getPetStageInfo();
         const ring = getRingSpec(pet.ring);
         const touchEmoji = getTouchEmoji(pet.touch, stage.level);
@@ -651,7 +651,8 @@
         if (emojiEl) emojiEl.innerHTML = miniSvg;
         if (headEmoji) headEmoji.textContent = stage.emoji;
         if (tabPetIcon) tabPetIcon.textContent = stage.emoji;
-        if (headTitle) headTitle.textContent = getSharedPlantName();
+        // The header carries the room's own name now; the plant's name sits under it
+        // in #zk-room-plant-name, so the two never repeat each other.
         if (touchEl) {
             if (touchEmoji) {
                 touchEl.textContent = touchEmoji;
@@ -685,7 +686,7 @@
     function renderSpaceBoard() {
         const names = getPartnerNames();
         const side = getActiveSide();
-        const activePet = localState.companions[side] || defaultPet('Our Olive');
+        const activePet = localState.companions[side] || defaultPet('Our Rose');
         const ring = getRingSpec(activePet.ring);
         const stage = getPetStageInfo();
         const { memories, plans } = getVaultCounts();
@@ -730,8 +731,8 @@
 
         const plantLine = document.getElementById('zk-space-plant-line');
         const plansLine = document.getElementById('zk-space-plans-line');
-        if (plantLine) plantLine.textContent = `${memories} memory ${memories === 1 ? 'leaf' : 'leaves'}`;
-        if (plansLine) plansLine.textContent = `${plans} plan ${plans === 1 ? 'bloom' : 'blooms'}`;
+        if (plantLine) plantLine.textContent = `${memories} ${memories === 1 ? 'leaf' : 'leaves'}`;
+        if (plansLine) plansLine.textContent = `${plans} ${plans === 1 ? 'bloom' : 'blooms'}`;
 
         const sunnyCount = localState.moments.filter(m => m.tone === 'warmth').length;
         const talkCount = localState.moments.filter(m => m.tone === 'tender').length;
@@ -1054,7 +1055,7 @@
         localState.moments = [entry, ...localState.moments];
         renderAll();
         renderBranchPopover();
-        showPetSpeech(entry.tone === 'tender' ? 'held gently between you 🤍' : 'added to Sunny Moments ☀️');
+        showPetSpeech(entry.tone === 'tender' ? 'held gently between you' : 'added to sweet notes');
         const key = await writeNode('moments_log', entry, 'push');
         if (key) entry.id = key;
         await reconcileLightLedger(true);
@@ -1513,7 +1514,7 @@
                 renderSpaceBoard();
                 clearTimeout(nameSaveTimer);
                 nameSaveTimer = setTimeout(async () => {
-                    const cleanName = val.trim() || 'Our Olive';
+                    const cleanName = val.trim() || 'Our Rose';
                     localState.companions.sharedName = cleanName;
                     localState.companions.A.name = cleanName;
                     await writeNode('companions/sharedName', cleanName);

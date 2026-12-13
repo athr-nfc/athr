@@ -83,11 +83,11 @@ html[data-zk-theme="paper"] body::before {
     gap: 72px;
 }
 
-/* type: Fraunces for feeling, Inter for everything that is read */
+/* type: Quicksand for the headings, Inter for everything that is read */
 [data-zk-theme="paper"] #ui-n,
 [data-zk-theme="paper"] .f-ser,
 [data-zk-theme="paper"] #ui-story-text {
-    font-family: 'Fraunces', 'Playfair Display', serif !important;
+    font-family: 'Quicksand', 'Nunito', sans-serif !important;
     font-weight: 600 !important;
     letter-spacing: -.02em !important;
 }
@@ -222,9 +222,9 @@ html[data-zk-theme="night"] body::before {
 }
 
 [data-zk-theme="night"] #ui-story-text {
-    font-family: 'Fraunces', serif !important;
-    font-style: italic !important;
-    font-weight: 400 !important;
+    font-family: 'Quicksand', 'Nunito', sans-serif !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
     color: var(--n-accent) !important;
     font-size: 38px !important;
 }
