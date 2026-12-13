@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Zekra vault: the details the audit left, and the two things he named.
+
+   The vault keeps its own colours and its own type. Everything in this file is
+   drawn from the couple's saved palette (--zk-accent, set from vaultState.color
+   at build time) and the page's own surface variables, so a page still looks
+   like theirs and not like another product's.
+
+   Nothing here changes behaviour: the gallery, the flip, the card, the chat
+   mechanics, the player and the story switch are untouched.
+   ========================================================================== */
+
+/* --- 1. Tap targets ----------------------------------------------------- */
+
+/* "Our Story" is editable in place, so the line needs a full 44px target. */
+#ui-story-text {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- 2. Gallery captions ------------------------------------------------ */
+
+/* White on 45% black measured 3.3:1 over a photograph. Same plate, darker. */
+.scard-front span[class*="bg-black"] {
+    background: rgba(22, 18, 15, 0.84) !important;
+}
+
+/* --- 3. The bottom strip ------------------------------------------------
+   The chat entry, the memory plant and the sketchbook handle were three
+   separate floating widgets; on a phone each of them landed on a card and the
+   chat pill sat on "Our Favorite Moments". They now share one strip at the
+   bottom of the page, painted in the couple's own page colour, with the page
+   ending above it. On a wide screen the column is narrow, so they sit in the
+   gutter beside it instead.
+   ----------------------------------------------------------------------- */
+
+.zk-chat-fab-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg, #FCE4EC);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 -8px 20px rgba(120, 90, 90, 0.06);
+}
+
+.zk-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: var(--cd, #FAF3E0);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    color: var(--zk-accent, #d46a8c);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(92, 74, 61, 0.10);
+}
+
+.zk-chat-fab i { font-size: 16px; }
+
+.zk-chat-fab-hint {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(60, 40, 45, 0.62);
+    background: transparent;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+}
+
+#app-v {
+    padding-bottom: calc(64px + 44px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.zk-floating-pet { right: 14px !important; bottom: 5px !important; z-index: 950 !important; }
+.zk-floating-pet .zk-pet-name-tag { display: none !important; }
+
+#sk-h {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 10px !important;
+    right: 76px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    background: var(--cd, #FAF3E0) !important;
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+@media (min-width: 900px) {
+    .zk-chat-fab-wrap {
+        left: auto;
+        right: 32px;
+        bottom: 28px;
+        width: auto;
+        padding: 0;
+        background: transparent;
+        border-top: 0;
+        box-shadow: none;
+    }
+    .zk-chat-fab { background: var(--cd, #FAF3E0); }
+    .zk-floating-pet { bottom: 92px !important; }
+    .zk-floating-pet .zk-pet-name-tag { display: inline-block !important; }
+    #sk-h { top: 40% !important; bottom: auto !important; right: 0 !important; }
+    #app-v { padding-bottom: 72px !important; }
+}
+
+/* --- 4. The chat: two people talking, not a help desk --------------------
+   The partner's face and name are at the top where a person expects them, the
+   bubbles are in the couple's own colour, and the empty state speaks the way
+   the two of them would.
+   ----------------------------------------------------------------------- */
+
+.msg-header {
+    background: color-mix(in srgb, var(--zk-accent, #FF7096) 8%, #ffffff) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.msg-partner-name {
+    color: #3a2b30 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+}
+
+.msg-status {
+    color: rgba(60, 40, 45, 0.55) !important;
+    font-weight: 600 !important;
+}
+
+#partner-status-ind:empty { display: none; }
+
+#soul-chat-msgs,
+.msg-body {
+    background: color-mix(in srgb, var(--zk-accent, #FF7096) 6%, #ffffff) !important;
+}
+
+#soul-chat-msgs:empty::before {
+    content: "Nothing said yet. Whatever you write here is only yours.";
+    display: block;
+    padding: 52px 30px;
+    text-align: center;
+    color: rgba(60, 40, 45, 0.5);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.msg-bubble {
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 10px 14px;
+    max-width: 76%;
+    box-shadow: 0 1px 2px rgba(80, 50, 60, 0.06);
+}
+
+.msg-me {
+    background: color-mix(in srgb, var(--zk-accent, #FF7096) 30%, #ffffff) !important;
+    color: #2b1e22 !important;
+    border-radius: 18px 18px 5px 18px !important;
+    align-self: flex-end;
+}
+
+.msg-them {
+    background: #ffffff !important;
+    color: #2b1e22 !important;
+    border: 1px solid color-mix(in srgb, var(--zk-accent, #FF7096) 18%, #ffffff) !important;
+    border-radius: 18px 18px 18px 5px !important;
+    align-self: flex-start;
+}
+
+.msg-time {
+    color: inherit !important;
+    opacity: 0.45;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.msg-footer {
+    background: #ffffff !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.msg-input-wrap,
+.msg-input,
+#soul-chat-input {
+    background: #ffffff !important;
+    border: 1px solid color-mix(in srgb, var(--zk-accent, #FF7096) 22%, #ffffff) !important;
+    border-radius: 999px !important;
+    color: #2b1e22 !important;
+}
+
+.msg-input::placeholder { color: rgba(60, 40, 45, 0.4) !important; }
+
+/* --- 5. The notes: a page you would write in ----------------------------- */
+
+#sec-love-notes .g-card {
+    background-color: #FFFDF6 !important;
+    background-image:
+        linear-gradient(90deg,
+            transparent 0 26px,
+            color-mix(in srgb, var(--zk-accent, #FF7096) 38%, #ffffff) 26px 27px,
+            transparent 27px),
+        repeating-linear-gradient(180deg,
+            transparent 0 27px,
+            rgba(90, 70, 70, 0.10) 27px 28px) !important;
+    border: 1px solid rgba(120, 90, 90, 0.16) !important;
+    border-radius: 6px 14px 14px 6px !important;
+    box-shadow: 0 12px 26px rgba(120, 80, 80, 0.10), inset 0 0 0 1px #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding-left: 42px !important;
+}
+
+#note-display-text {
+    font-family: 'Amiri', 'Playfair Display', Georgia, serif !important;
+    font-size: 18px !important;
+    line-height: 28px !important;
+    color: #3b2d2b !important;
+    text-align: left !important;
+    font-weight: 400 !important;
+}
+
+#sec-love-notes .g-card > div:has(#note-display-text) {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+/* the page furniture stays quiet */
+#sec-love-notes #note-author-badge,
+#sec-love-notes #note-date-badge,
+#sec-love-notes #note-counter {
+    background: transparent !important;
+    border: 0 !important;
+    padding-left: 0 !important;
+}

@@ -1,0 +1,378 @@
+/* ==========================================================================
+   Zekra themes.
+
+   One theme at a time, applied to the whole site: the homepage, the studio and
+   the vault read the same tokens, so a customer who picks a theme on the phone
+   sees the same page everywhere. The theme is stored in localStorage under
+   zk_theme and applied by theme.js in <head>, before anything paints, so there
+   is no flash of the wrong theme.
+
+   Every theme carries its own surface, its own accent and its own type
+   pairing, and its own readable text colours: a theme that cannot hold 4.5:1
+   is fixed here rather than shipped.
+   ========================================================================== */
+
+/* --- the tokens every theme fills in ------------------------------------ */
+:root {
+    --zk-surface: #FDFCF0;
+    --zk-surface-2: #FFFDFA;
+    --zk-ink: #2A211C;
+    --zk-muted: #6B625B;
+    --zk-line: rgba(42, 33, 28, 0.10);
+    --zk-accent: #B4432F;
+    --zk-accent-soft: #F2D9D2;
+    --zk-accent-text: #B4432F;
+    --zk-display: 'Inter';
+    --zk-body: 'Inter';
+    --zk-script: 'Playfair Display';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 22px;
+    --zk-pattern: none;
+    --zk-shadow: 0 10px 28px rgba(42, 33, 28, 0.06);
+}
+
+/* --- 1. Zekra Rose: the pink and rose the vault always had -------------- */
+[data-theme="rose"] {
+    --zk-accent-strong: #C42E60;
+    --zk-surface: #FCE4EC;
+    --zk-surface-2: #FFF3F7;
+    --zk-ink: #1E293B;
+    --zk-muted: #6B5563;
+    --zk-line: rgba(30, 41, 59, 0.10);
+    --zk-accent: #E8467C;
+    --zk-accent-soft: #FFD6E4;
+    --zk-accent-text: #A03A5E;
+    --zk-display: 'Poppins';
+    --zk-body: 'Nunito';
+    --zk-script: 'Dancing Script';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 26px;
+    --zk-pattern: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><path d='M2,6 L2,8 L0,8 L0,12 L2,12 L2,14 L4,14 L4,16 L6,16 L6,18 L10,18 L10,16 L12,16 L12,14 L14,14 L14,12 L16,12 L16,8 L14,8 L14,6 L12,6 L12,4 L10,4 L10,2 L6,2 L6,4 L4,4 L4,6 Z' fill='%23ffb6c1' opacity='0.10'/></svg>");
+    --zk-shadow: 0 6px 20px rgba(180, 75, 110, 0.10);
+}
+
+/* --- 2. Paper and terracotta: the cream the site uses now --------------- */
+[data-theme="paper"] {
+    --zk-accent-strong: #B4432F;
+    --zk-surface: #FDFCF0;
+    --zk-surface-2: #FFFDFA;
+    --zk-ink: #2A211C;
+    --zk-muted: #6B625B;
+    --zk-line: #EAE2D8;
+    --zk-accent: #B4432F;
+    --zk-accent-soft: #F2D9D2;
+    --zk-accent-text: #B4432F;
+    --zk-display: 'Inter';
+    --zk-body: 'Inter';
+    --zk-script: 'Playfair Display';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 22px;
+    --zk-pattern: none;
+    --zk-shadow: 0 1px 2px rgba(42, 33, 28, 0.04), 0 10px 28px rgba(42, 33, 28, 0.06);
+}
+
+/* --- 3. Cream and ink: the shop's own look, bold and playful ------------ */
+[data-theme="cream"] {
+    --zk-accent-strong: #C22A4B;
+    --zk-surface: #FBF1DF;
+    --zk-surface-2: #FFF9EC;
+    --zk-ink: #1A1714;
+    --zk-muted: #6A5F53;
+    --zk-line: rgba(26, 23, 20, 0.14);
+    --zk-accent: #E23A5E;
+    --zk-accent-soft: #FFD9E1;
+    --zk-accent-text: #C22A4B;
+    --zk-display: 'Montserrat';
+    --zk-body: 'Nunito';
+    --zk-script: 'Dancing Script';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 18px;
+    --zk-pattern: none;
+    --zk-shadow: 0 10px 24px rgba(26, 23, 20, 0.10);
+}
+
+/* --- 4. Midnight: the dark one ----------------------------------------- */
+[data-theme="midnight"] {
+    --zk-accent-strong: #E0A03C;
+    --zk-surface: #14100F;
+    --zk-surface-2: #1E1815;
+    --zk-ink: #F5EDE3;
+    --zk-muted: #C8BDB1;
+    --zk-line: rgba(245, 237, 227, 0.14);
+    --zk-accent: #E0A03C;
+    --zk-accent-soft: #3A2C18;
+    --zk-accent-text: #E8B45C;
+    --zk-display: 'Montserrat';
+    --zk-body: 'Inter';
+    --zk-script: 'Dancing Script';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 18px;
+    --zk-pattern: none;
+    --zk-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+/* --- 5. Sage and stone: the quiet one ---------------------------------- */
+[data-theme="sage"] {
+    --zk-accent-strong: #46583E;
+    --zk-surface: #F2F0E9;
+    --zk-surface-2: #FAF9F3;
+    --zk-ink: #2C2A26;
+    --zk-muted: #5F5B52;
+    --zk-line: rgba(44, 42, 38, 0.14);
+    --zk-accent: #4F6246;
+    --zk-accent-soft: #DDE5D6;
+    --zk-accent-text: #46583E;
+    --zk-display: 'Playfair Display';
+    --zk-body: 'Libre Baskerville';
+    --zk-script: 'Amiri';
+    --zk-serif: 'Playfair Display';
+    --zk-radius: 14px;
+    --zk-pattern: none;
+    --zk-shadow: 0 1px 0 rgba(44, 42, 38, 0.06);
+}
+
+/* --- the site's own variable names, pointed at the theme ---------------- */
+/* Loaded after type.css, so these win: the homepage, the studio and the vault
+   all read --paper, --ink and --color-accent. */
+[data-theme] {
+    --paper: var(--zk-surface);
+    --ink: var(--zk-ink);
+    --color-paper: var(--zk-surface);
+    --color-surface: var(--zk-surface-2);
+    --color-ink: var(--zk-ink);
+    --color-ink-muted: var(--zk-muted);
+    --color-line: var(--zk-line);
+    --color-accent: var(--zk-accent);
+    --color-accent-soft: var(--zk-accent-soft);
+    --color-on-accent: #ffffff;
+    --accent: var(--zk-accent);
+    --accent-soft: var(--zk-accent-soft);
+    --heart: var(--zk-accent);
+    --bg: var(--zk-surface);
+    --surface: var(--zk-surface-2);
+    --muted: var(--zk-muted);
+    --line: var(--zk-line);
+    --rad: var(--zk-radius);
+    --font-latin: var(--zk-display), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+    --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma;
+    --font-sans: var(--zk-body), var(--zk-display), 'IBM Plex Sans Arabic', sans-serif;
+    --shadow-soft: var(--zk-shadow);
+}
+
+/* the site's own surfaces */
+[data-theme] body {
+    background-color: var(--zk-surface);
+    color: var(--zk-ink);
+}
+
+/* --- the vault, in the theme's type ------------------------------------ */
+/* Interface type follows the theme; the keepsake faces a couple picks for
+   their own card and notes keep their inline font, and their saved colour
+   keeps winning on the labels it already paints. */
+[data-theme] body#b-wrap {
+    background-color: var(--zk-surface) !important;
+    background-image: var(--zk-pattern) !important;
+    color: var(--zk-ink);
+}
+
+[data-theme] #b-wrap .f-nun,
+[data-theme] #b-wrap .f-qs,
+[data-theme] #b-wrap .f-pop,
+[data-theme] #b-wrap .f-ms,
+[data-theme] #b-wrap .f-lb,
+[data-theme] #b-wrap .f-cairo,
+[data-theme] #b-wrap .font-quicksand {
+    font-family: var(--zk-body), sans-serif !important;
+}
+
+[data-theme] #b-wrap .f-ser,
+[data-theme] #b-wrap .font-playfair {
+    font-family: var(--zk-serif), serif !important;
+}
+
+[data-theme] #b-wrap .f-cur {
+    font-family: var(--zk-script), cursive !important;
+}
+
+/* --- readable text, per theme ------------------------------------------ */
+/* These are the same slots the audit darkened for the pink page; each theme
+   states its own readable values instead of inheriting another theme's. */
+[data-theme="rose"] .text-pink-300 { color: #A6466A !important; }
+[data-theme="rose"] .text-pink-400 { color: #A03A5E !important; }
+[data-theme="rose"] .text-pink-500,
+[data-theme="rose"] .text-pink-600 { color: #8C2C4B !important; }
+[data-theme="rose"] .text-rose-400 { color: #9C3A50 !important; }
+[data-theme="rose"] .text-rose-500,
+[data-theme="rose"] .text-rose-600 { color: #A02C46 !important; }
+[data-theme="rose"] .text-gray-400 { color: #6E635B !important; }
+[data-theme="rose"] .text-gray-500 { color: #5C524B !important; }
+
+[data-theme="paper"] .text-pink-300 { color: #A85B48 !important; }
+[data-theme="paper"] .text-pink-400 { color: #B4432F !important; }
+[data-theme="paper"] .text-pink-500,
+[data-theme="paper"] .text-pink-600 { color: #9C3A28 !important; }
+[data-theme="paper"] .text-rose-400 { color: #A85B48 !important; }
+[data-theme="paper"] .text-rose-500,
+[data-theme="paper"] .text-rose-600 { color: #9C3A28 !important; }
+
+[data-theme="cream"] .text-pink-300 { color: #A32B45 !important; }
+[data-theme="cream"] .text-pink-400 { color: #C22A4B !important; }
+[data-theme="cream"] .text-pink-500,
+[data-theme="cream"] .text-pink-600 { color: #A32241 !important; }
+[data-theme="cream"] .text-rose-400 { color: #B02B49 !important; }
+[data-theme="cream"] .text-rose-500,
+[data-theme="cream"] .text-rose-600 { color: #A32241 !important; }
+[data-theme="cream"] .text-gray-400 { color: #6A5F53 !important; }
+[data-theme="cream"] .text-gray-500 { color: #574D43 !important; }
+
+[data-theme="midnight"] .text-pink-300 { color: #F3B9C9 !important; }
+[data-theme="midnight"] .text-pink-400 { color: #F3B9C9 !important; }
+[data-theme="midnight"] .text-pink-500,
+[data-theme="midnight"] .text-pink-600 { color: #F6C9D5 !important; }
+[data-theme="midnight"] .text-rose-400 { color: #F3B9C9 !important; }
+[data-theme="midnight"] .text-rose-500,
+[data-theme="midnight"] .text-rose-600 { color: #F6C9D5 !important; }
+[data-theme="midnight"] .text-gray-400 { color: #C8BDB1 !important; }
+[data-theme="midnight"] .text-gray-500 { color: #D6CCC1 !important; }
+[data-theme="midnight"] .text-gray-800,
+[data-theme="midnight"] .text-gray-700 { color: #F5EDE3 !important; }
+
+[data-theme="sage"] .text-pink-300 { color: #5B6B4F !important; }
+[data-theme="sage"] .text-pink-400 { color: #4F6246 !important; }
+[data-theme="sage"] .text-pink-500,
+[data-theme="sage"] .text-pink-600 { color: #46583E !important; }
+[data-theme="sage"] .text-rose-400 { color: #55684A !important; }
+[data-theme="sage"] .text-rose-500,
+[data-theme="sage"] .text-rose-600 { color: #46583E !important; }
+[data-theme="sage"] .text-gray-400 { color: #5F5B52 !important; }
+[data-theme="sage"] .text-gray-500 { color: #514D45 !important; }
+
+/* --- the theme switcher in the admin settings -------------------------- */
+.zk-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 6px 0 18px;
+}
+
+.zk-theme-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    font: 600 12px/1.2 'Inter', sans-serif;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zk-theme-btn[aria-pressed="true"] {
+    border-color: var(--zk-accent);
+    background: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 0 0 1px var(--zk-accent) inset;
+}
+
+.zk-theme-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.zk-theme-swatch i {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin: 0 3px 3px 0;
+}
+
+.zk-theme-name { display: block; font-size: 12px; font-weight: 700; }
+.zk-theme-sub { display: block; font-size: 10px; opacity: 0.6; margin-top: 2px; }
+
+/* --- hardcoded inks and accents, read from the theme ------------------- */
+[data-theme] #ui-n,
+[data-theme] .text-\[\#1e293b\],
+[data-theme] .text-\[\#2b2427\],
+[data-theme] .text-\[\#5c4a3d\] {
+    color: var(--zk-ink) !important;
+}
+[data-theme] .text-gray-400,
+[data-theme] .text-gray-300,
+[data-theme] .text-gray-500 {
+    color: var(--zk-muted) !important;
+}
+[data-theme] .text-blue-400,
+[data-theme] .text-blue-500,
+[data-theme] .text-blue-600 {
+    color: var(--zk-accent-text) !important;
+}
+
+/* solid buttons: the accent that holds white text */
+[data-theme] .btn-3d {
+    background-color: var(--zk-accent-strong, var(--zk-accent)) !important;
+    color: #fff !important;
+    border-color: var(--zk-accent-strong, var(--zk-accent)) !important;
+}
+[data-theme] .text-\[var\(--color-accent\)\] {
+    color: var(--zk-accent-text) !important;
+}
+
+/* the vault card back and the note page keep their own paper */
+[data-theme] #b-wrap .scard-back,
+[data-theme] #b-wrap .g-card {
+    color: var(--zk-ink);
+}
+
+/* --- the dark theme: light cards become dark ones ---------------------- */
+[data-theme="midnight"] #b-wrap .g-card,
+[data-theme="midnight"] #b-wrap .g-pink,
+[data-theme="midnight"] #b-wrap .scard-back,
+[data-theme="midnight"] #b-wrap .scard-front,
+[data-theme="midnight"] #b-wrap .media-placeholder,
+[data-theme="midnight"] #b-wrap [class*="bg-white"],
+[data-theme="midnight"] .bg-white {
+    background-color: var(--zk-surface-2) !important;
+}
+[data-theme="midnight"] #b-wrap [class*="text-gray-800"],
+[data-theme="midnight"] #b-wrap [class*="text-gray-900"],
+[data-theme="midnight"] #b-wrap [class*="text-gray-700"],
+[data-theme="midnight"] .text-gray-800,
+[data-theme="midnight"] .text-gray-900 {
+    color: var(--zk-ink) !important;
+}
+[data-theme="midnight"] #b-wrap .zk-amp { color: var(--zk-accent) !important; }
+[data-theme="midnight"] .btn-minimal { color: var(--zk-ink) !important; }
+
+/* dark theme: every light surface goes dark, every hardcoded ink goes light */
+[data-theme="midnight"] [class*="bg-white"],
+[data-theme="midnight"] .bg-white,
+[data-theme="midnight"] [class*="bg-gray-50"],
+[data-theme="midnight"] [class*="bg-gray-100"] {
+    background-color: var(--zk-surface-2) !important;
+}
+
+[data-theme="midnight"] [class*="text-[#"],
+[data-theme="midnight"] .opacity-60,
+[data-theme="midnight"] #ui-msg {
+    color: var(--zk-muted) !important;
+    opacity: 1 !important;
+}
+
+[data-theme="midnight"] .btn-3d {
+    background-color: var(--zk-accent) !important;
+    color: #14100F !important;
+    border-color: var(--zk-accent) !important;
+}
+
+[data-theme="midnight"] .text-white,
+[data-theme="midnight"] [class*="text-white"] { color: #14100F !important; }
