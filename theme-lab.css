@@ -714,3 +714,17 @@ html[data-zk-theme="clay"] body::before {
 [data-zk-theme="night"] #app-v [class*="bg-[#e65c87]"] {
     box-shadow: 0 0 40px rgba(224, 160, 60, .14) !important;
 }
+
+/* --- the fixed plant needs the end of the document kept clear -------------
+   #zk-floating-pet is position:fixed, so it hovers over whatever is under it.
+   At the end of the scroll that is the footer, where the plant's name tag sits
+   on top of the NFC chip. Reserving the plant's own height at the end of the
+   page is the fix; moving the plant would only move the collision. --------- */
+html[data-zk-theme] #sec-ftr {
+    padding-bottom: 132px !important;
+}
+
+/* only the themes the picker offers are shown */
+.zk-theme-pick button[hidden] {
+    display: none !important;
+}
