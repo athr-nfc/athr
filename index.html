@@ -3866,7 +3866,10 @@
                 const activeTheme = isTemplateMode ? "Zekra Pairs Edition" : "Custom Design";
                 const activeVersionLabel = activeVersion === 'bf' ? 'Boyfriend' : 'Girlfriend';
                 const dateStr = new Date().toLocaleDateString('en-GB');
-                const price = isTemplateMode ? "250 EGP" : "150 EGP";
+                // One price, from shop-config.js. Never hardcode it here again.
+                const shopCfg = window.ZEKRA_SHOP || {};
+                const price = (typeof shopCfg.price === 'number' ? shopCfg.price : 200)
+                    + ' ' + (shopCfg.currency || 'EGP');
 
                 // 2. Prepare Summary Render
                 document.getElementById('sum-name').innerText = userName;
@@ -4288,7 +4291,7 @@
             </div>
             <div>
                 <p class="text-sm font-black text-gray-400 uppercase">Item Description</p>
-                <p id="sum-desc" class="text-3xl font-bold text-pink-600">Zekra Magic Card</p>
+                <p id="sum-desc" class="text-3xl font-bold text-pink-600">Zekra card</p>
             </div>
         </div>
     </div>
@@ -4299,7 +4302,7 @@
             <p class="text-sm opacity-60">Includes Production, Printing & Activation</p>
         </div>
         <div class="text-right">
-            <p id="sum-price" class="text-6xl font-black tracking-tight">150 EGP</p>
+            <p id="sum-price" class="text-6xl font-black tracking-tight">200 EGP</p>
         </div>
     </div>
 
@@ -4307,6 +4310,17 @@
         <p class="text-sm font-black uppercase tracking-[0.5em]">Magic Sealed • Authenticity Guaranteed</p>
     </div>
 </div>
+
+<script>
+    // The printable receipt reads the same price the checkout charges.
+    document.addEventListener('DOMContentLoaded', function () {
+        var shop = window.ZEKRA_SHOP || {};
+        var el = document.getElementById('sum-price');
+        if (el && typeof shop.price === 'number') {
+            el.textContent = shop.price + ' ' + (shop.currency || 'EGP');
+        }
+    });
+</script>
 
 <!-- ORDER SUCCESS MODAL -->
 <div id="order-success-modal"

@@ -3,9 +3,9 @@
    Everything the studio and the checkout need to quote a price
    lives here, in one file. Edit the values, not the code.
 
-   Prices are the ones the studio already used:
-     custom design  -> 150 EGP
-     pairs edition  -> 250 EGP
+   price: the price of one card. The review screen, the checkout,
+   the saved order and the receipt all read this one number, so
+   there is nothing else to keep in step.
 
    delivery.fee: leave it null until the delivery price is set.
    While it is null the checkout shows the item total and says
@@ -19,9 +19,12 @@
 window.ZEKRA_SHOP = {
     currency: 'EGP',
 
+    // The price of one card, in the currency above.
+    price: 200,
+
     items: {
-        custom: { label: 'Zekra card, custom design', price: 150 },
-        pairs: { label: 'Zekra Pairs edition', price: 250 }
+        custom: { label: 'Zekra card, custom design' },
+        pairs: { label: 'Zekra Pairs edition' }
     },
 
     delivery: {
