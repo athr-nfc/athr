@@ -406,3 +406,15 @@ html body :focus-visible {
 }
 /* the plant layer must clear the bottom bar */
 @media (max-width: 899px) { .zk-floating-pet-layer { z-index: 950 !important; } }
+
+/* the composer: paper, not a lilac field */
+html body .msg-input-wrap,
+html body .msg-input,
+html body #soul-chat-input {
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    color: var(--ink) !important;
+    border-radius: 999px !important;
+}
+html body .msg-input::placeholder { color: var(--muted) !important; }
+html body .msg-input:focus-visible { outline-offset: 1px; }
