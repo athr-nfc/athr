@@ -82,17 +82,9 @@
     display: none !important;
 }
 
-/* the stage bar, the light meter, the hint and the points rule */
-#zk-corner-modal .zk-room-growth {
-    display: none !important;
-}
-
-/* the action row and the style studio */
-#zk-corner-modal .zk-action-row,
-#zk-corner-modal #zk-companion-studio {
-    display: none !important;
-}
-
+/* The stage bar, the light meter, the action row and the style studio are
+   kept. They were hidden here without anyone asking for it, and a silent
+   feature removal is not ours to make. */
 /* no sway */
 #zk-corner-modal .zk-plant-svg,
 #zk-corner-modal .zk-plant-drawing {
