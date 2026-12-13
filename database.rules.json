@@ -24,6 +24,13 @@
         ".write": "((auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email)))"
       }
     },
+    "orders_database": {
+      ".read": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()",
+      ".write": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()",
+      "$orderId": {
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('customerName').val().length <= 120 && newData.child('channel').isString() && newData.child('channel').val().length > 0 && newData.child('channel').val().length <= 60 && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber()"
+      }
+    },
     "presence": {
       ".read": "auth != null",
       ".write": "auth != null"

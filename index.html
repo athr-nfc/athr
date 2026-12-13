@@ -4101,19 +4101,29 @@
                 if (typeof firebase !== 'undefined') {
                     const orderId = "ORD-" + Math.random().toString(36).substr(2, 6).toUpperCase();
                     const state = captureState();
-
-                    firebase.database().ref('orders_database').push({
-                        id: orderId,
-                        customerName: userName,
-                        customerPhone: "010XXXXXXXX",
-                        customerAddress: "Web Submission",
-                        paymentMethod: "Pre-Auth",
-                        channel: "Zekra Studio",
-                        designConfig: state,
-                        createdAt: firebase.database.ServerValue.TIMESTAMP,
-                        status: 'pending'
-                    });
-                    console.log("Unified Order Pipeline: Order synced to Master HQ", orderId);
+                    try {
+                        // The order is placed before the customer has an account, so the
+                        // write needs a session. Anonymous sign-in gives it one, and the
+                        // database rules only accept a create from a signed-in session.
+                        if (firebase.auth && !firebase.auth().currentUser) {
+                            await firebase.auth().signInAnonymously();
+                        }
+                        await firebase.database().ref('orders_database').push({
+                            id: orderId,
+                            customerName: userName,
+                            customerPhone: "010XXXXXXXX",
+                            customerAddress: "Web Submission",
+                            paymentMethod: "Pre-Auth",
+                            channel: "Zekra Studio",
+                            designConfig: state,
+                            createdAt: firebase.database.ServerValue.TIMESTAMP,
+                            status: 'pending'
+                        });
+                        console.log("Unified Order Pipeline: Order synced to Master HQ", orderId);
+                    } catch (orderErr) {
+                        // Never block the customer's download because the log write failed.
+                        console.warn("Order log failed:", orderErr && orderErr.message);
+                    }
                 }
 
                 // 5. Setup Action Buttons
