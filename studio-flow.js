@@ -68,7 +68,9 @@
         if (!box) return;
         var designW = 520;
         var avail = box.clientWidth || (window.innerWidth - 32);
-        var target = (window.innerWidth < 900) ? Math.min(avail, 300) : avail;
+        var target = (window.innerWidth < 900)
+            ? Math.min(avail, (window.innerHeight < 700 ? 220 : 300))
+            : avail;
         var s = Math.min(1, target / designW);
         box.style.setProperty('--zk-card-s', s.toFixed(4));
         box.style.setProperty('--zk-card-h', Math.round((designW / 1.5) * s) + 'px');
@@ -795,9 +797,28 @@
     window.zkCloseCheckout = backToStudio;
     window.zkRenderReview = renderReview;
 
+    /* the shop tiles are the whole tap target: on a phone the button inside
+       them was only revealed on hover, which never happens on touch */
+    function wireTiles() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-open-studio]'), function (el) {
+            /* the tap itself is handled by the inline onclick on the tile, so it
+               still works if this file fails to load; this adds the keyboard */
+            var open = function () {
+                if (typeof toggleStudio === 'function') toggleStudio(true, el.getAttribute('data-open-studio'));
+            };
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault();
+                    open();
+                }
+            });
+        });
+    }
+
     function boot() {
         if (!document.querySelector('#studio-overlay .zk-step')) return;
         wire();
+        wireTiles();
         goTo(0);
         fitPreview();
         window.addEventListener('resize', fitPreview);

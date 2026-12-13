@@ -27,6 +27,9 @@
     --zk-s4: 26px;
     --zk-s5: 40px;
     --zk-shadow: 0 1px 2px rgba(42, 33, 28, .05), 0 14px 34px rgba(42, 33, 28, .05);
+    /* the sticky bar's own height, so the track and the card preview can sit
+       exactly under it instead of guessing a pixel value */
+    --zk-bar-h: 65px;
     color: var(--zk-ink);
     background: var(--zk-bg);
 }
@@ -46,6 +49,7 @@
 }
 
 .zk-bar {
+    flex: 0 0 auto;
     position: sticky;
     top: 0;
     z-index: 60;
@@ -106,8 +110,9 @@
 }
 
 .zk-track {
+    flex: 0 0 auto;
     position: sticky;
-    top: 59px;
+    top: calc(var(--zk-bar-h) + env(safe-area-inset-top, 0px));
     z-index: 59;
     height: 3px;
     background: var(--zk-line);
@@ -135,7 +140,7 @@
 
 .zk-preview {
     position: sticky;
-    top: 63px;
+    top: calc(var(--zk-bar-h) + env(safe-area-inset-top, 0px) + 3px);
     z-index: 40;
     display: flex;
     flex-direction: column;
@@ -809,6 +814,11 @@ select.zk-co-input {
 /* ---------- desktop ---------- */
 
 @media (min-width: 900px) {
+    .zk-flow,
+    .zk-checkout {
+        --zk-bar-h: 73px;
+    }
+
     .zk-grid {
         grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
         gap: 56px;
@@ -817,7 +827,7 @@ select.zk-co-input {
     }
 
     .zk-preview {
-        top: 84px;
+        top: calc(var(--zk-bar-h) + 4px);
         padding: 0;
         background: none;
     }
@@ -838,7 +848,7 @@ select.zk-co-input {
     }
 
     .zk-track {
-        top: 66px;
+        top: var(--zk-bar-h);
     }
 
     .zk-actions {
@@ -1255,4 +1265,52 @@ select.zk-co-input {
 .zk-checkout.is-failed>.zk-grid,
 .zk-checkout.is-failed>.zk-actions {
     display: none;
+}
+
+/* ---------- phone targets ----------
+   Every control a finger has to hit is at least 44px tall. The studio's
+   smaller pills and icon buttons were 20-38px, which is a miss on a phone. */
+
+.zk-flow .zk-copy,
+.zk-flow .zk-iconbtn,
+.zk-flow .zk-flip,
+.zk-flow .zk-toggle,
+.zk-checkout .zk-copy,
+.zk-checkout .zk-iconbtn {
+    min-height: 44px;
+}
+
+.zk-flow .zk-iconbtn,
+.zk-checkout .zk-iconbtn {
+    width: 44px;
+    height: 44px;
+}
+
+.zk-flow .zk-flip {
+    padding: 0 18px;
+}
+
+.zk-flow .zk-toggle {
+    min-width: 44px;
+}
+
+.zk-row .zk-edit {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    margin: -12px 0;
+}
+
+.zk-flow .zk-brushrow {
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+
+.zk-flow .zk-brushrow button {
+    min-height: 44px;
+}
+
+/* the last control on a screen must clear the sticky action bar */
+.zk-panel {
+    padding-bottom: 96px;
 }
