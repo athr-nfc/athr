@@ -5285,9 +5285,32 @@
         });
     }
 </script>
+<style>
+    /* Loading gate: covers the page from first paint until the vault state has loaded and rendered */
+    #vault-load-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 99990;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg, #FCE4EC);
+        transition: opacity 0.4s ease;
+    }
+    #vault-load-gate .vlg-ring {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 3px solid rgba(180, 67, 47, 0.18);
+        border-top-color: var(--accent, #B4432F);
+        animation: vlg-spin 0.9s linear infinite;
+    }
+    @keyframes vlg-spin { to { transform: rotate(360deg); } }
+</style>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
+    <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <div id="bg-cvs" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
     <!-- DUAL ACCOUNT LOGIN OVERLAY -->
@@ -16077,6 +16100,36 @@ body::before{
     </script>
 
     <script src="zekra-companion.js"></script>
+
+    <!-- Loading gate: removed only once the vault state has loaded and rendered -->
+    <script>
+        (function () {
+            var gate = document.getElementById('vault-load-gate');
+            if (!gate) return;
+            var closed = false;
+            function closeGate() {
+                if (closed) return;
+                closed = true;
+                gate.style.opacity = '0';
+                gate.style.pointerEvents = 'none';
+                setTimeout(function () {
+                    if (gate.parentNode) gate.parentNode.removeChild(gate);
+                }, 450);
+            }
+            var se = window.SanctuaryEngine;
+            if (se && typeof se.listenToVault === 'function') {
+                var origListen = se.listenToVault;
+                se.listenToVault = function (uid, callback) {
+                    return origListen.call(this, uid, function (data) {
+                        try { callback(data); } finally { setTimeout(closeGate, 350); }
+                    });
+                };
+            }
+            setTimeout(closeGate, 5000);
+            window.addEventListener('error', closeGate);
+            window.addEventListener('unhandledrejection', closeGate);
+        })();
+    </script>
 </body>
 
 </html>
