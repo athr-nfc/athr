@@ -5288,9 +5288,88 @@
     }
 </script>
 <link rel="stylesheet" href="admin-surface.css?v=1">
+<style>
+    /* Loading gate: covers the page from the first paint until the vault state
+       has loaded and rendered, so the empty headings and the default card never
+       flash before the couple's own data arrives. It lifts by itself after five
+       seconds if loading fails, so nobody is ever stuck behind it. The ground
+       follows the chosen theme; with no theme chosen it is the page's own. */
+    #vault-load-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 99990;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg, #FCE4EC);
+        transition: opacity 0.4s ease;
+    }
+    #vault-load-gate .vlg-ring {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 3px solid rgba(180, 67, 47, 0.18);
+        border-top-color: var(--accent, #B4432F);
+        animation: vlg-spin 0.9s linear infinite;
+    }
+    @keyframes vlg-spin { to { transform: rotate(360deg); } }
+
+    /* the same three grounds the themes paint, so nobody sees the wrong colour
+       under the cover while their own page opens */
+    html[data-zk-theme="paper"] #vault-load-gate {
+        background-color: #F7F3EC;
+        background-image: radial-gradient(120% 70% at 50% 0%, #FBF8F2 0%, #F7F3EC 60%);
+    }
+    html[data-zk-theme="paper"] #vault-load-gate .vlg-ring {
+        border-color: rgba(140, 58, 42, 0.18);
+        border-top-color: #8C3A2A;
+    }
+    html[data-zk-theme="night"] #vault-load-gate {
+        background-color: #12100E;
+        background-image: radial-gradient(120% 70% at 50% 0%, #1D1814 0%, #12100E 60%);
+    }
+    html[data-zk-theme="night"] #vault-load-gate .vlg-ring {
+        border-color: rgba(224, 160, 60, 0.18);
+        border-top-color: #E0A03C;
+    }
+    html[data-zk-theme="clay"] #vault-load-gate {
+        background-color: #E9DFD0;
+        background-image: linear-gradient(180deg, #EFE6D8 0%, #E9DFD0 55%, #E2D5C1 100%);
+    }
+    html[data-zk-theme="clay"] #vault-load-gate .vlg-ring {
+        border-color: rgba(180, 85, 47, 0.18);
+        border-top-color: #B4552F;
+    }
+</style>
+<script>
+    /* Note the moment the vault state arrives, so the cover can lift as soon as
+       there is real data on the page instead of always waiting for the
+       five-second backstop. This runs in the head, before the page's own code
+       subscribes. */
+    (function () {
+        function hook() {
+            var se = window.SanctuaryEngine;
+            if (!se || typeof se.listenToVault !== 'function' || se.__zkGateHooked) return;
+            se.__zkGateHooked = true;
+            var orig = se.listenToVault;
+            se.listenToVault = function (uid, cb) {
+                return orig.call(this, uid, function (data) {
+                    try { cb(data); }
+                    finally {
+                        window.__zkVaultReady = true;
+                        try { document.dispatchEvent(new Event('zk:vault-ready')); } catch (e) { }
+                    }
+                });
+            };
+        }
+        hook();
+        document.addEventListener('DOMContentLoaded', hook);
+    })();
+</script>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
+    <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <div id="bg-cvs" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
     <!-- DUAL ACCOUNT LOGIN OVERLAY -->
@@ -16139,6 +16218,38 @@ body::before{
     </script>
 
     <script src="zekra-companion.js"></script>
+
+    <!-- Loading gate: lifts once the vault state has rendered, or after five
+         seconds if loading fails. -->
+    <script>
+        (function () {
+            var gate = document.getElementById('vault-load-gate');
+            if (!gate) return;
+            var closed = false;
+            var tick = null;
+            function closeGate() {
+                if (closed) return;
+                closed = true;
+                if (tick) clearInterval(tick);
+                gate.style.opacity = '0';
+                gate.style.pointerEvents = 'none';
+                setTimeout(function () {
+                    if (gate.parentNode) gate.parentNode.removeChild(gate);
+                }, 450);
+            }
+            function stateReady() {
+                if (window.__zkVaultReady) return true;
+                var login = document.getElementById('login-screen');
+                if (login && getComputedStyle(login).display !== 'none') return true;
+                return false;
+            }
+            tick = setInterval(function () { if (stateReady()) closeGate(); }, 120);
+            document.addEventListener('zk:vault-ready', closeGate);
+            setTimeout(closeGate, 5000);
+            window.addEventListener('error', closeGate);
+            window.addEventListener('unhandledrejection', closeGate);
+        })();
+    </script>
 </body>
 
 </html>
