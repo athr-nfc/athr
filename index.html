@@ -31,6 +31,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
     <script src="firebase-config.js"></script>
     <script src="sanctuary-engine.js"></script>
+    <script src="account.js"></script>
     <style>
         :root {
             --paper: #fdfcf0;
@@ -2579,6 +2580,11 @@
             try {
                 const state = serializeProject();
                 localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(state));
+                // Signed-in customers also get the draft saved to their account,
+                // so it follows them to another device.
+                if (window.ZekraAccount && window.ZekraAccount.saveDraft) {
+                    window.ZekraAccount.saveDraft(state);
+                }
                 console.log("Session Auto-Save Success");
             } catch (e) { console.warn("Auto-save failed:", e); }
         }
@@ -2597,7 +2603,29 @@
             }
         }
 
+        // Signed-in customers: if this device has no local draft, pull the one
+        // saved to their account so they can carry on where they left off.
+        async function loadAccountDraft() {
+            if (!window.ZekraAccount || !window.ZekraAccount.loadDraft) return;
+            if (localStorage.getItem(AUTO_SAVE_KEY)) return;
+            try {
+                const draft = await window.ZekraAccount.loadDraft();
+                if (!draft) return;
+                const set = (id, value) => {
+                    const el = document.getElementById(id);
+                    if (el && value) el.value = value;
+                };
+                set('studio-name', draft.sideA && draft.sideA.name);
+                set('studio-date', draft.sideA && draft.sideA.date);
+                set('studio-message-b', draft.sideB && draft.sideB.message);
+                set('studio-spotify-url', draft.sideB && draft.sideB.spotify && draft.sideB.spotify.link);
+                set('studio-qr-url', draft.sideB && draft.sideB.qr && draft.sideB.qr.link);
+                console.log("Restored account draft.");
+            } catch (e) { console.warn("Account draft restore skipped:", e); }
+        }
+
         window.addEventListener('load', loadSessionDraft);
+        window.addEventListener('load', loadAccountDraft);
 
         // --- GLOBAL STATE ---
         // - [x] Dual Card "Mirror Effect" System
@@ -4179,7 +4207,7 @@
                     const orderId = "ORD-" + Math.random().toString(36).substr(2, 6).toUpperCase();
                     const state = captureState();
 
-                    firebase.database().ref('orders_database').push({
+                    const orderPayload = {
                         id: orderId,
                         customerName: userName,
                         customerPhone: "010XXXXXXXX",
@@ -4189,7 +4217,24 @@
                         designConfig: state,
                         createdAt: firebase.database.ServerValue.TIMESTAMP,
                         status: 'pending'
-                    });
+                    };
+                    // The order carries the signed-in account, so the customer can
+                    // find it again on another device. Anonymous orders are unchanged.
+                    const zkAccount = (window.ZekraAccount && window.ZekraAccount.current) ? window.ZekraAccount.current() : null;
+                    if (zkAccount) {
+                        orderPayload.uid = zkAccount.uid;
+                        orderPayload.accountEmail = zkAccount.email;
+                    }
+                    firebase.database().ref('orders_database').push(orderPayload);
+                    if (zkAccount) {
+                        // Account copy without the inline drawings: they are large, and
+                        // orders_database keeps the full design for the master view.
+                        const accountCopy = Object.assign({}, orderPayload);
+                        if (accountCopy.designConfig && accountCopy.designConfig.drawings) {
+                            accountCopy.designConfig = Object.assign({}, accountCopy.designConfig, { drawings: { sideA: '', sideB: '' } });
+                        }
+                        window.ZekraAccount.saveOrder(orderId, accountCopy);
+                    }
                     console.log("Unified Order Pipeline: Order synced to Master HQ", orderId);
                 }
 
