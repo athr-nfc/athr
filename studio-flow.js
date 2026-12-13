@@ -214,7 +214,7 @@
 
         var side = activeSide() === 'gf' ? 'Girlfriend card' : 'Boyfriend card';
 
-        host.appendChild(row('Set', 'His & hers pair · 2 cards', 0));
+        host.appendChild(row('Set', isPairs() ? 'His & hers pair · 2 cards' : 'One card, custom design', 0));
         host.appendChild(row('Designing', side, 0));
         host.appendChild(row('Photo', photoReady() ? 'Added' : 'No photo yet', 1));
         host.appendChild(row('Name', val('studio-name') || 'Not set', 2));
@@ -316,6 +316,10 @@
         if (!note) return;
         var m = chosenMethod();
         var p = SHOP.payment || {};
+        if (!m) {
+            note.textContent = 'We will agree how to pay with you before the card goes to print.';
+            return;
+        }
         if (m === 'fawry') {
             note.innerHTML = 'Use code <strong>' + p.fawryCode + '</strong> at any Fawry outlet, then send us the receipt.';
         } else {
@@ -431,6 +435,9 @@
         var digits = String(raw || '').replace(/[^\d]/g, '');
         if (digits.indexOf('0020') === 0) digits = digits.slice(4);
         else if (digits.indexOf('20') === 0 && digits.length > 10) digits = digits.slice(2);
+        /* after dropping the country code the local number lost its leading 0,
+           so 201090672847 became 1090672847 and failed the 01xxxxxxxxx check */
+        if (digits.length === 10 && digits.charAt(0) === '1') digits = '0' + digits;
         return digits;
     }
 
@@ -634,12 +641,38 @@
         });
     }
 
+    /* An attempt can time out after the server already stored the order. Ask
+       first: if that order number is already in the database it landed, and a
+       retry must not push a second copy of it. */
+    function findPlacedOrder(number) {
+        return new Promise(function (resolve) {
+            try {
+                if (typeof firebase === 'undefined' || !firebase.database) { resolve(null); return; }
+                firebase.database().ref('orders_database')
+                    .orderByChild('orderNumber').equalTo(number).once('value')
+                    .then(function (snap) {
+                        var found = null;
+                        snap.forEach(function (child) { if (!found) found = child.val(); });
+                        resolve(found);
+                    })
+                    .catch(function () { resolve(null); });
+            } catch (e) { resolve(null); }
+        });
+    }
+
     function retryOrder() {
         if (!order.pending) return;
         var again = order.pending;
-        // a fresh record key each attempt, so a retry can never be refused
-        // for the order already existing
-        placeOrder(again);
+        busy(true);
+        findPlacedOrder(again.orderNumber).then(function (existing) {
+            busy(false);
+            if (existing) {
+                order.payload = again;
+                showConfirmed(again);
+                return;
+            }
+            placeOrder(again);
+        });
     }
 
     function saveDesign(payload) {
@@ -771,7 +804,7 @@
         };
 
         var clearErr = function (e) {
-            if (e.target && e.target.id && $('#' + e.target.id)) {
+            if (e.target && e.target.id && $(e.target.id)) {
                 var err = $(e.target.id + '-err');
                 if (err && err.classList.contains('is-on')) setError(e.target.id, '');
             }
