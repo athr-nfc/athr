@@ -20,7 +20,8 @@
     <pre id="log">Ready.</pre>
     <script>
         const MASTER_USER = 'zekra_master';
-        const MASTER_PASS = 'Master2026!';
+        // Asked once in the browser; never stored in this file.
+        const MASTER_PASS = window.prompt('Master password:') || '';
         const logEl = document.getElementById('log');
         const log = (m) => { logEl.textContent += '\n' + m; console.log(m); };
 

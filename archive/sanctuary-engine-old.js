@@ -6,11 +6,11 @@
     if (window.SanctuaryEngine) return; // Prevent double execution memory leak
 
     class Engine {
-        static MASTER_EMAIL = "admin_zekra_9454@zekra.com";
+        static MASTER_EMAIL = "«master-email-removed»";
         static MASTER_USERNAME = "admin_zekra_9454";
-        static MASTER_PASSWORD = "Master2026!";
+        static MASTER_PASSWORD = "«removed-from-archive»";
         static RECOVERY_MASTER_USER = "zekra_master";
-        static RECOVERY_MASTER_PASS = "Master2026!";
+        static RECOVERY_MASTER_PASS = "«removed-from-archive»";
         
         /**
          * سحب بيانات الماستر من قاعدة البيانات بدلاً من القيم الثابتة

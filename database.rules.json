@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admin_config": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()"
+    },
+    "admin_recovery": {
+      ".read": false,
+      ".write": false,
+      "partner_lookup": {
+        ".read": true,
+        "$key": {
+          ".write": "auth != null && auth.token.email != null && ((data.exists() && data.child('owner').val() === auth.token.email) || (data.exists() && data.child('authEmail').val() === auth.token.email) || (!data.exists() && newData.child('owner').val() === auth.token.email) || (auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()))"
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()",
+      ".write": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()",
+      "$folder": {
+        ".read": "((auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email)))",
+        ".write": "((auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email)))"
+      }
+    },
+    "presence": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "master_logs": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "zekra_orders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

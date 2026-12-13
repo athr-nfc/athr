@@ -35,7 +35,7 @@
     <div class="warn">
         <strong>⚠️ هيتشاف كل حاجة:</strong><br>
         • 22 عقدة من Realtime Database<br>
-        • حساب Firebase Auth (admin_zekra_9454@zekra.com)<br>
+        • حساب Firebase Auth للماستر<br>
         • localStorage + sessionStorage<br><br>
         <strong>وشكل الموقع مش هيتغير.</strong>
     </div>
@@ -52,8 +52,9 @@
 <script>
 var DB_URL = "https://zekra-9454-default-rtdb.europe-west1.firebasedatabase.app";
 var API_KEY = "AIzaSyCIFqGpG3OgQPG9xWMqk0fY9pqwaoe7jk8";
-var MASTER_EMAIL = "admin_zekra_9454@zekra.com";
-var MASTER_PASS = "Master2026!";
+// Asked once in the browser; never stored in this file.
+var MASTER_EMAIL = (window.prompt('Master account email:') || '').trim();
+var MASTER_PASS = window.prompt('Master account password:') || '';
 
 var config = {
     apiKey: API_KEY,

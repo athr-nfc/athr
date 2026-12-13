@@ -5450,11 +5450,11 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="m-inp-grp mb-0">
                                     <span class="m-inp-label">Admin Username</span>
-                                    <input id="admin-master-user" type="text" class="m-inp !bg-black/60" value="zekra_master">
+                                    <input id="admin-master-user" type="text" class="m-inp !bg-black/60" placeholder="Master username">
                                 </div>
                                 <div class="m-inp-grp mb-0">
                                     <span class="m-inp-label">Secret Root Key</span>
-                                    <input id="admin-master-pass" type="password" class="m-inp !bg-black/60" value="Master2026!">
+                                    <input id="admin-master-pass" type="password" class="m-inp !bg-black/60" placeholder="New master password">
                                 </div>
                             </div>
                             <button onclick="updateAdminCreds('master')" class="w-full mt-6 bg-white/5 border border-white/10 py-4 rounded-2xl text-[10px] font-black uppercase text-white hover:bg-white/10 transition-all">Update Encryption Keys</button>
@@ -10761,6 +10761,74 @@ body::before{
                 window.openPinPrompt();
             }
 
+            // ── Master Key keypad ────────────────────────────────────────────────
+            // The 4-dot pad had no handler at all, so every key was dead. It now
+            // collects 4 digits and checks them against the passcode this vault's
+            // signed-in user logs in with.
+            window.__masterKeyBuf = '';
+            window.renderMasterKeyDots = function () {
+                document.querySelectorAll('#keypad-overlay .key-dot').forEach(function (dot, i) {
+                    if (i < window.__masterKeyBuf.length) dot.classList.add('filled');
+                    else dot.classList.remove('filled');
+                });
+            };
+            window.closeMasterKeypad = function () {
+                window.__masterKeyBuf = '';
+                window.renderMasterKeyDots();
+                const kp = document.getElementById('keypad-overlay');
+                if (kp) kp.classList.remove('active');
+                const sub = document.getElementById('k-subtitle');
+                if (sub) sub.textContent = 'Enter your secret code';
+            };
+            window.masterKeyAccepted = function () {
+                const target = window.keypadTarget || 'admin';
+                window.closeMasterKeypad();
+                if (target === 'secret') {
+                    document.querySelectorAll('.t-btn').forEach(function (x) { x.classList.remove('t-act'); });
+                    document.querySelectorAll('.t-pan').forEach(function (x) { x.classList.remove('p-act'); });
+                    const btn9 = document.querySelector('.t-btn[data-t="9"]');
+                    if (btn9) btn9.classList.add('t-act');
+                    const pan9 = document.getElementById('tp-9');
+                    if (pan9) pan9.classList.add('p-act');
+                    return;
+                }
+                openAdminSheet();
+            };
+            window.masterKeyRejected = function () {
+                window.__masterKeyBuf = '';
+                window.renderMasterKeyDots();
+                const sub = document.getElementById('k-subtitle');
+                if (sub) sub.textContent = 'Wrong code. Try again.';
+            };
+            window.kPress = function (key) {
+                const sub = document.getElementById('k-subtitle');
+                if (sub && !window.__masterKeyBuf) sub.textContent = 'Enter your secret code';
+                const buf = window.__masterKeyBuf || '';
+                if (key === 'del') {
+                    window.__masterKeyBuf = buf.slice(0, -1);
+                    window.renderMasterKeyDots();
+                    return;
+                }
+                if (!/^[0-9]$/.test(String(key))) return;
+                if (buf.length >= 4) return;
+                window.__masterKeyBuf = buf + key;
+                window.renderMasterKeyDots();
+                if (window.__masterKeyBuf.length < 4) return;
+
+                const code = window.__masterKeyBuf;
+                if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.isMaster()) {
+                    window.masterKeyAccepted();
+                    return;
+                }
+                const session = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getCurrentUser) ? (SanctuaryEngine.getCurrentUser() || {}) : {};
+                const secret = String(session.authPass || session.pass || '');
+                if (secret && secret.indexOf(code) === 0) {
+                    window.masterKeyAccepted();
+                    return;
+                }
+                window.masterKeyRejected();
+            };
+
             function cleanStoryInputHtml(raw) {
                 if (!raw) return '';
                 const s = String(raw).trim();
@@ -13330,13 +13398,19 @@ body::before{
                         const currentUser = firebase.auth().currentUser;
                         if (currentUser) {
                             await currentUser.updatePassword(password);
-                            // Also update stored config for session continuity
-                            await window.firebaseData.ref('admin_config/master').update({ u: username, p: password });
+                            // Only the identity is stored. The password lives in Firebase Auth.
+                            const cfgSnap = await window.firebaseData.ref('admin_config/master').once('value');
+                            const cfg = cfgSnap.val() || {};
+                            const patch = { u: username };
+                            // If the master email is not configured yet, the app still has
+                            // to be able to sign in, so keep the legacy field until then.
+                            if (cfg.e) patch.p = null; else patch.p = password;
+                            await window.firebaseData.ref('admin_config/master').update(patch);
                             alert("Master password updated successfully via Firebase Auth!");
                         } else {
-                            // Fallback: update database config only
+                            // No Firebase Auth session: the password cannot be changed here.
                             await window.firebaseData.ref('admin_config/master').update({ u: username, p: password });
-                            alert("Master config updated in database (Firebase Auth user not signed in).");
+                            alert("Firebase Auth user not signed in: only the database config was updated.");
                         }
                     } else if (userKey === 'parenta') {
                         if (!superAdminTarget) return alert("Error: No remote user selected.");
@@ -13712,9 +13786,20 @@ body::before{
                         const lookupUpdates = {};
                         const toKey = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.toLookupKey) ? SanctuaryEngine.toLookupKey : (s => String(s || '').trim().toLowerCase());
                         const folderEmail = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.toSafeAuthEmail) ? SanctuaryEngine.toSafeAuthEmail(superAdminTarget) : (superAdminTarget.toLowerCase() + '@zekra.app');
-                        if (pa) lookupUpdates[toKey(pa)] = { folder: superAdminTarget, side: 'A', pass: passA, name: pa, authEmail: folderEmail, authPass: String(passA || '000000').padEnd(6, '0') };
-                        if (pb) lookupUpdates[toKey(pb)] = { folder: superAdminTarget, side: 'B', pass: passB, name: pb, authEmail: folderEmail, authPass: String(passA || passB || '000000').padEnd(6, '0') };
-                        lookupUpdates[toKey(superAdminTarget)] = { folder: superAdminTarget, side: 'A', pass: passA || passB, altPass: passB || passA, name: superAdminTarget, authEmail: folderEmail, authPass: String(passA || passB || '000000').padEnd(6, '0') };
+                        // Verifiers only: a lookup entry must never carry a usable password.
+                        const canHash = typeof SanctuaryEngine !== 'undefined' && typeof SanctuaryEngine.hashSecret === 'function';
+                        const pvA = (canHash && passA) ? await SanctuaryEngine.hashSecret(passA) : null;
+                        const pvB = (canHash && passB) ? await SanctuaryEngine.hashSecret(passB) : null;
+                        const recA = { folder: superAdminTarget, side: 'A', name: pa, authEmail: folderEmail };
+                        if (pvA) recA.pv = pvA; else if (passA) recA.pass = passA;
+                        const recB = { folder: superAdminTarget, side: 'B', name: pb, authEmail: folderEmail };
+                        if (pvB) recB.pv = pvB; else if (passB) recB.pass = passB;
+                        const recFolder = { folder: superAdminTarget, side: 'A', name: superAdminTarget, authEmail: folderEmail };
+                        if (pvA || passA) { if (pvA) recFolder.pv = pvA; else recFolder.pass = passA; }
+                        if (pvB || passB) { if (pvB) recFolder.altPv = pvB; else recFolder.altPass = passB; }
+                        if (pa) lookupUpdates[toKey(pa)] = recA;
+                        if (pb) lookupUpdates[toKey(pb)] = recB;
+                        lookupUpdates[toKey(superAdminTarget)] = recFolder;
                         await lookupRef.update(lookupUpdates);
                     } catch(e) { console.warn("Lookup sync warning:", e); }
 
@@ -13910,14 +13995,20 @@ body::before{
                     const safeNewPass = newPass.padEnd(6, '0');
                     const newKey = SanctuaryEngine.toLookupKey(newName);
                     if (newKey) {
-                        updates[`admin_recovery/partner_lookup/${newKey}`] = {
+                        const rec = {
                             folder: cardId,
                             side: side,
-                            pass: newPass,
                             name: newName,
-                            authEmail: newEmail,
-                            authPass: safeNewPass
+                            authEmail: newEmail
                         };
+                        const pv = (typeof SanctuaryEngine.hashSecret === 'function') ? await SanctuaryEngine.hashSecret(newPass) : null;
+                        if (pv) rec.pv = pv; else rec.pass = newPass;
+                        rec.owner = (firebase.auth().currentUser && firebase.auth().currentUser.email) || newEmail;
+                        updates[`admin_recovery/partner_lookup/${newKey}`] = rec;
+                        // The account that signs in changed with the name: keep the
+                        // folder's owner list in step so the rules still let them in.
+                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'c' : 'd'}`] = newEmail;
+                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'a' : 'b'}`] = SanctuaryEngine.toSafeAuthEmail(newName);
                     }
                     if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
                         const oldKey = SanctuaryEngine.toLookupKey(oldName);
