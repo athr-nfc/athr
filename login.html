@@ -30,14 +30,18 @@
         .logo {
             width: 100px;
             height: 100px;
-            background: #000;
+            background: #fff;
+            border: 2px solid rgba(233,30,99,0.25);
             border-radius: 50%;
             margin: 0 auto 20px;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
         .logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .logo.logo-fallback { background: linear-gradient(135deg, #F06292, #E91E63); border-color: transparent; }
+        .logo.logo-fallback span { color: #fff; font-weight: 900; font-size: 52px; letter-spacing: -2px; line-height: 1; }
         h1 { color: #E91E63; font-size: 36px; font-weight: 900; letter-spacing: -1px; }
         .sub { font-family: 'Dancing Script', cursive; color: #999; font-size: 18px; margin-bottom: 25px; }
         .lbl { display: block; text-align: left; font-size: 10px; font-weight: 900; color: #ff85a1; margin-left: 12px; margin-bottom: 4px; letter-spacing: 1px; }
@@ -79,7 +83,8 @@
 </head>
 <body>
 <div class="c">
-    <div class="logo"><img src="assets/logo.svg" alt="logo"></div>
+    <div class="logo" id="login-logo"><img src="assets/logo.svg" alt="Zekra"
+            onerror="this.style.display='none';this.parentNode.classList.add('logo-fallback');this.parentNode.innerHTML='<span>Z</span>';"></div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
         <h1>zekra</h1>
         <span style="font-size: 11px; background: rgba(233,30,99,0.12); color: #E91E63; border: 1px solid rgba(233,30,99,0.3); border-radius: 9999px; padding: 2px 8px; font-weight: 800; letter-spacing: 1px;">v2 ⚡</span>
@@ -94,6 +99,24 @@
 </div>
 <script>
 var f=document.getElementById('f'),s=document.getElementById('s'),c=document.querySelector('.c'),b=document.getElementById('b');
+var busy=false,slowTimer=null;
+function setButton(on){
+    b.disabled=on;
+    b.textContent=on?'⏳ Authenticating...':'Enter Our World 💖';
+}
+function showError(msg){
+    s.textContent=msg; s.style.color='#E91E63';
+    c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    setTimeout(function(){c.classList.remove('shake')},500);
+}
+function friendlyError(err){
+    var m=(err&&err.message)?String(err.message):'';
+    if(/invalid password|wrong-password|invalid-credential|user-not-found|no user record|auth\/invalid|auth\/wrong/i.test(m)){
+        return 'That name or password didn\'t work. Check it and try again.';
+    }
+    m=m.replace(/^[❌\s]+/,'').trim();
+    return m?m.slice(0,140):'Sign-in failed. Please try again.';
+}
 window.addEventListener('load',function(){
     localStorage.removeItem('zekra_lock_status');
     var t=new URLSearchParams(window.location.search).get('t');
@@ -106,17 +129,32 @@ window.addEventListener('load',function(){
 });
 f.addEventListener('submit',function(e){
     e.preventDefault();
+    if(busy)return;
     var u=document.getElementById('u').value.trim(),pw=document.getElementById('p').value.trim();
-    if(!u||!pw)return;
-    b.disabled=true; b.textContent='⏳ Authenticating...'; s.textContent='';
+    if(!u||!pw){
+        showError(!u&&!pw?'Enter your name and password to continue.':(!u?'Enter your name to continue.':'Enter your password to continue.'));
+        return;
+    }
+    busy=true; setButton(true); s.textContent=''; s.style.color='#E91E63';
+    var settled=false;
+    function done(){ settled=true; busy=false; setButton(false); if(slowTimer){clearTimeout(slowTimer); slowTimer=null;} }
+    // Never leave the button spinning: if the sign-in call never settles, say so.
+    slowTimer=setTimeout(function(){
+        if(settled)return;
+        done();
+        showError('Sign-in is taking too long. Check your connection and try again.');
+    },15000);
     SanctuaryEngine.login(u,pw).then(function(result){
+        if(settled)return;
+        done();
         s.textContent='Welcome back ✨'; s.style.color='#4caf50';
         var target = 'vault.html';
         if (result && result.role === 'master') target = 'vault.html#hq';
         setTimeout(function(){window.location.replace(target)},300);
     }).catch(function(err){
-        b.disabled=false; b.textContent='Enter Our World 💖'; s.textContent=err.message; s.style.color='#E91E63';
-        c.classList.add('shake'); setTimeout(function(){c.classList.remove('shake')},500);
+        if(settled)return;
+        done();
+        showError(friendlyError(err));
     });
 });
 </script>
