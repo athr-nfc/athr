@@ -1,0 +1,317 @@
+/* ==========================================================================
+   The plant, stripped to the idea.
+
+   A streak: every day together is a day, and the living branch grows a leaf
+   for it. The dead branch stays bare. The room keeps the two branches, the
+   day count and English labels, and loses the rest of the chrome.
+
+   Everything here is scoped to the floating plant and Our Quiet Room. Nothing
+   outside them is touched.
+   ========================================================================== */
+
+/* --- the floating plant ------------------------------------------------ */
+
+/* the speech bubble, the touch badge, the sleep badge and the unread dot */
+.zk-pet-speech,
+.zk-pet-touch-badge,
+.zk-pet-sleep-badge,
+.zk-pet-dot {
+    display: none !important;
+}
+
+/* nothing is written beside the orb: the streak is on the pot, inside the
+   plant, so the tag that used to sit under it goes */
+.zk-pet-name-tag {
+    display: none !important;
+}
+
+/* no drifting: it moved only to move */
+.zk-pet-drift-wrap {
+    animation: none !important;
+}
+
+/* the drawing, drawn, in place of the emoji */
+.zk-pet-orb .zk-pet-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 0;
+}
+
+.zk-pet-orb .zk-pet-emoji .zk-plant-drawing {
+    width: 58px;
+    height: 58px;
+    display: block;
+}
+
+/* the orb is 76px from 760px up, so the drawing grows with it */
+@media (min-width: 760px) {
+    .zk-pet-orb .zk-pet-emoji .zk-plant-drawing {
+        width: 64px;
+        height: 64px;
+    }
+}
+
+/* --- Our Quiet Room ---------------------------------------------------- */
+
+/* the second copy of the plant in the header, and the eyebrow that repeated
+   the room's name above its title */
+#zk-modal-head-orb,
+.zk-modal-brand .zk-eyebrow {
+    display: none !important;
+}
+
+/* tab icons and the rituals / moments counters */
+#zk-corner-modal .zk-tab-btn > span:first-child,
+#zk-corner-modal .zk-tab-count {
+    display: none !important;
+}
+
+/* the room's own linework: the window shape and the falling light */
+#zk-corner-modal .zk-room-window,
+#zk-corner-modal .zk-room-light-dots {
+    display: none !important;
+}
+
+/* the two footer links (memory leaves, plan blooms) and the time-of-day pill */
+#zk-corner-modal .zk-room-footer-row,
+#zk-corner-modal #zk-btn-time-cycle,
+#zk-corner-modal #zk-room-duo-line {
+    display: none !important;
+}
+
+/* the stage bar, the light meter, the hint and the points rule */
+#zk-corner-modal .zk-room-growth {
+    display: none !important;
+}
+
+/* the action row and the style studio */
+#zk-corner-modal .zk-action-row,
+#zk-corner-modal #zk-companion-studio {
+    display: none !important;
+}
+
+/* no sway */
+#zk-corner-modal .zk-plant-svg,
+#zk-corner-modal .zk-plant-drawing {
+    animation: none !important;
+}
+
+/* the room is as tall as what is in it: with the plant stripped back, a fixed
+   88vh sheet is mostly empty */
+#zk-corner-modal .zk-corner-sheet {
+    height: auto;
+}
+
+/* the room itself: one soft ground, no horizon and no window */
+#zk-corner-modal .zk-room-stage {
+    background: rgba(255, 253, 249, 0.62) !important;
+    padding: 18px 14px 14px;
+    min-height: 0;
+}
+
+/* the room's plant, at the size the room gives it */
+#zk-corner-modal .zk-plant-host {
+    width: auto;
+    height: auto;
+    min-height: 0;
+}
+
+/* the drawing is as tall as its stage, so a seed is a small card and a full
+   bush is a tall one. The pot keeps its width and its foot keeps its place. */
+#zk-corner-modal .zk-plant-drawing {
+    width: 200px;
+    height: var(--boxh, 220px);
+    display: block;
+    transition: height 0.46s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+/* the two branches: a word each, no emoji, no count, no pill */
+#zk-corner-modal .zk-branch-pill {
+    background: transparent !important;
+    border: none !important;
+    min-height: 30px;
+    padding: 4px 2px;
+    gap: 0;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    box-shadow: none;
+}
+
+#zk-corner-modal .zk-branch-pill > span:first-child,
+#zk-corner-modal .zk-branch-count {
+    display: none !important;
+}
+
+#zk-corner-modal .zk-branch-pill.is-sunny {
+    color: #4E7C4A;
+}
+
+#zk-corner-modal .zk-branch-pill.is-talk {
+    color: #8B7A6B;
+}
+
+#zk-corner-modal .zk-branch-pill:hover {
+    transform: none;
+    opacity: 0.75;
+}
+
+/* the line under the moments composer told you which branch you had picked,
+   right next to the branch you had picked */
+#zk-moment-tone-hint {
+    display: none !important;
+}
+
+/* the branch popover keeps the branch, its notes and the way in; the rest of
+   the copy goes */
+#zk-corner-modal + #zk-branch-popover #zk-branch-pop-eyebrow,
+#zk-branch-popover #zk-branch-pop-eyebrow,
+#zk-branch-popover #zk-branch-pop-sub,
+#zk-branch-popover #zk-branch-pop-count,
+#zk-branch-popover .zk-branch-pop-foot {
+    display: none !important;
+}
+
+/* feedback stays, but the tab panels do not fade in */
+#zk-corner-modal .zk-tab-panel.is-active {
+    animation: none !important;
+}
+
+/* the avatar in every moment card was a plant stage emoji; the card keeps its
+   name and its words, and loses the glyph */
+#zk-corner-modal .zk-moment-who > span:first-child,
+#zk-branch-popover .zk-moment-who > span:first-child {
+    display: none !important;
+}
+
+/* --- the two layers ---------------------------------------------------- */
+
+/* the plant is two pictures: the stage it has reached, and the dead branch
+   laid over it while a problem is still unanswered */
+.zk-plant-drawing {
+    position: relative;
+    overflow: visible;
+}
+
+.zk-plant-layers {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.zk-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--w);
+    height: var(--h);
+    transform: translate(var(--dx), var(--dy));
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+.zk-layer img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* the living plant breathes, a per cent or two, slowly */
+.zk-layer-plant {
+    z-index: 2;
+    animation: zk-breathe 7.5s ease-in-out infinite;
+}
+
+/* the dead branch is a shoot of its own, from the soil, so the pot and the
+   living leaves keep their edges and the branch shows where it clears them */
+.zk-layer-dead {
+    z-index: 1;
+}
+
+@keyframes zk-breathe {
+    0%, 100% { transform: translate(var(--dx), var(--dy)) scale(1); }
+    50%      { transform: translate(var(--dx), var(--dy)) scale(1.015); }
+}
+
+/* a stage it has just reached fades in from slightly below and settles */
+.zk-layer-plant.is-new-stage img {
+    animation: zk-settle 0.46s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes zk-settle {
+    from { opacity: 0; transform: translateY(7px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* the stage that was there a moment ago fades out under the new one */
+.zk-layer.is-ghost {
+    animation: zk-ghost 0.46s ease-out both;
+    pointer-events: none;
+}
+
+@keyframes zk-ghost {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+/* the dead branch hangs from its cut end, which is in the soil */
+.zk-layer-dead img {
+    transform-origin: var(--ox) var(--oy);
+    transform: rotate(var(--sag));
+}
+
+/* a problem arrives: the branch swings down into place and stays */
+.zk-layer-dead.is-droop img {
+    animation: zk-dead-droop 0.52s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes zk-dead-droop {
+    from { opacity: 0.45; transform: rotate(calc(var(--sag) - 9deg)); }
+    60%  { opacity: 1; }
+    to   { opacity: 1; transform: rotate(var(--sag)); }
+}
+
+/* a problem is answered: it lifts a little */
+.zk-layer-dead.is-lift img {
+    animation: zk-dead-lift 0.5s ease-out both;
+}
+
+@keyframes zk-dead-lift {
+    from { transform: rotate(var(--sag)); }
+    to   { transform: rotate(calc(var(--sag) - 4deg)); }
+}
+
+/* the last problem is answered: it lifts and fades out of the room */
+.zk-layer-dead.is-retract img {
+    animation: zk-dead-retract 0.5s ease-in both;
+}
+
+@keyframes zk-dead-retract {
+    from { opacity: 1; transform: rotate(var(--sag)) scale(1); }
+    to   { opacity: 0; transform: rotate(-7deg) scale(0.9); }
+}
+
+/* with reduced motion the plant simply is what it is */
+@media (prefers-reduced-motion: reduce) {
+    .zk-layer,
+    .zk-layer img {
+        animation: none !important;
+    }
+    .zk-layer-plant {
+        transform: translate(var(--dx), var(--dy));
+    }
+    .zk-layer-dead img {
+        transform: rotate(var(--sag));
+    }
+    .zk-layer.is-ghost {
+        display: none;
+    }
+    #zk-corner-modal .zk-plant-drawing {
+        transition: none;
+    }
+}
