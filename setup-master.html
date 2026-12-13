@@ -130,9 +130,9 @@
 
         <div class="card">
             <div class="label">Account Email</div>
-            <div class="value" id="emailDisplay">admin_zekra_9454@zekra.com</div>
+            <div class="value" id="emailDisplay">&nbsp;</div>
             <div class="label">Password</div>
-            <div class="value" id="passDisplay">Master2026!</div>
+            <div class="value" id="passDisplay">&nbsp;</div>
             <div class="label">Status</div>
             <div class="value" id="statusDisplay">⏳ Not started</div>
         </div>
@@ -167,9 +167,11 @@
 
     <script>
         (function() {
-            const MASTER_EMAIL    = "admin_zekra_9454@zekra.com";
-            const MASTER_USERNAME = "admin_zekra_9454";
-            const MASTER_PASSWORD = "Master2026!";
+            // Nothing is hardcoded here any more: this tool asks for the master
+            // account once, in the browser, and never stores it.
+            const MASTER_EMAIL    = (window.prompt('Master account email:') || '').trim();
+            const MASTER_USERNAME = (window.prompt('Master username:') || 'master').trim();
+            const MASTER_PASSWORD = window.prompt('Master account password:') || '';
             const SESSION_KEY     = "zekra_session_id";
 
             const createBtn  = document.getElementById('createBtn');
