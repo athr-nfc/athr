@@ -3280,6 +3280,73 @@
         transform: translateY(5px);
     }
 
+    /* Stored messages: the page sets font-variant-emoji: emoji on body, so digits (and # and *)
+       are drawn as emoji keycaps. Franco-Arabic words like "3arf" or "ba7bk" then render as
+       wide separated fragments on a phone. Keep digits as normal text here and let long runs wrap. */
+    #ui-msg,
+    #ui-dm,
+    #welcome-msg-input,
+    #story-b-input {
+        font-variant-emoji: normal;
+    }
+    #ui-msg {
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+    /* Small always-visible chat entry point (the long-press shortcut still works) */
+    .zk-chat-fab-wrap {
+        position: fixed;
+        left: 14px;
+        bottom: 20px;
+        z-index: 900;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        transition: opacity 0.25s ease;
+    }
+    .zk-chat-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        min-height: 36px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.92);
+        border: 1px solid rgba(182, 134, 148, 0.24);
+        color: #d46a8c;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(92, 74, 61, 0.08);
+        cursor: pointer;
+        transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .zk-chat-fab:active {
+        transform: scale(0.95);
+        background: #fff;
+    }
+    .zk-chat-fab i {
+        font-size: 14px;
+    }
+    .zk-chat-fab-hint {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 9px;
+        font-weight: 600;
+        color: rgba(212, 106, 140, 0.7);
+    }
+    body.chat-open .zk-chat-fab-wrap,
+    body.scroll-locked .zk-chat-fab-wrap {
+        opacity: 0;
+        pointer-events: none;
+    }
+    /* Keep the end of the page clear of the floating chat button */
+    #app-v,
+    #sec-ftr {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
     /* Calm refined shadows instead of heavy blurred shadows */
     #app-v .g-card,
     #app-v .g-pink,
@@ -6702,6 +6769,15 @@ body::before{
                             class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/90 border border-rose-200/60 text-[10px] font-bold text-rose-600 f-qs">
                             Next milestone soon
                         </div>
+                        <!-- Shown instead of the number until a real first date is set -->
+                        <div id="days-empty-state" style="display: none;"
+                            class="mt-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-95 transition-transform"
+                            onclick="if (typeof window.openFirstDateEditor === 'function') window.openFirstDateEditor()"
+                            role="button" tabindex="0" title="Set your first date">
+                            <i class="ri-heart-add-line text-[22px] text-rose-300"></i>
+                            <span class="text-[10px] font-bold text-rose-400 f-qs leading-tight">Set your first date</span>
+                            <span class="text-[9px] text-gray-400 f-qs">and we start counting</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -6924,7 +7000,7 @@ body::before{
 
                     <div class="relative z-10 mb-2 mt-11">
                         <h4 class="font-bold text-[#2b2427] text-[20px] mb-1 f-ser">Our First Date</h4>
-                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024 ♡</p>
+                        <p class="f-cur text-gray-500 text-[18px]">Set your first date ♡</p>
                     </div>
 
                     <!-- Optional Free Text OR Photo inside First Date Card -->
@@ -8310,14 +8386,16 @@ body::before{
                 s: "Lovesong", a: "https://open.spotify.com/track/7s25THrKz86PI223H",
                 c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
                 ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
-                c1t: "Our First Date", c1s: "October 10, 2024 ♡", c1b: "", c1f: "'Montserrat'",
+                c1t: "Our First Date", c1s: "", c1b: "", c1f: "'Montserrat'",
                 c2t: "Admin Card 2", c2s: "Coming soon... 🌸", c2b: "",
                 userNameFont: "'Nunito'", longMessage: "", bigFont: "'Poppins'",
                 moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "De7ketek | Lama bet5a_fy 3alya", moodFont: "'Indie Flower'",
                 lyrics: "I love you forever...", title: "Memory Song", artist: "Artist", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
                 spotifyStyle: "spot-style-1",
-                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly ❤️", sd: "2024-10-10",
-                g: [{ url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+1", cap: "Best day ever💕" }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+2", cap: "Memories..." }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+3", cap: "Infinity ♾️" }],
+                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly ❤️", sd: "",
+                // A brand-new vault starts empty: no placeholder memories and no start date,
+                // so the days-together counter stays hidden until the couple sets a real date.
+                g: [],
                 o: { "msc": 1, "gal": 2, "stt": 3, "qts": 4, "map": 5, "emg": 6, "wal": 7 },
                 sectionOrder: ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'],
                 y_nick: "Little Prince",
@@ -8351,6 +8429,7 @@ body::before{
             try {
                 const localData = JSON.parse(localStorage.getItem(DB_ID));
                 vaultState = Object.assign({}, DEF, localData || {});
+                if (vaultState.g === DEF.g) vaultState.g = [];
                 // (Merge logic moved to buildUI for Firebase stability)
                 if (vaultState.ownedItems === undefined) vaultState.ownedItems = {};
                 // ECONOMY FONTS vaultState
@@ -8369,7 +8448,7 @@ body::before{
                     { id: 'font_whyYouMad', name: 'Why You Mad Font', icon: '😡', cost: 25, type: 'font', cat: 'Fonts' }
                 ];
                 vaultState.products = vaultState.products.filter(p => p.cat !== 'Fonts').concat(fontProducts);
-            } catch (e) { vaultState = Object.assign({}, DEF); }
+            } catch (e) { vaultState = Object.assign({}, DEF, { g: [] }); }
             window.vaultState = vaultState;
 
             // Zokra Sanctuary Engine - Session Integration & Persistent Auth
@@ -8618,6 +8697,7 @@ body::before{
                                 try {
                                     // Source of Truth: Merge Cloud data into Local State in-place to preserve Proxy & window.vaultState
                                     const merged = Object.assign({}, DEF, data);
+                                    if (merged.g === DEF.g) merged.g = [];
                                     const target = (window.vaultState && typeof window.vaultState === 'object') ? window.vaultState : vaultState;
                                     Object.keys(target).forEach(k => { if (!(k in merged)) delete target[k]; });
                                     Object.assign(target, merged);
@@ -8994,7 +9074,18 @@ body::before{
                         const titleEl = walC1.querySelector('h4');
                         if (titleEl && vaultState.c1t) titleEl.innerText = vaultState.c1t;
                         const subEl = walC1.querySelector('p');
-                        if (subEl && vaultState.c1s) subEl.innerText = vaultState.c1s;
+                        if (subEl) {
+                            if (vaultState.c1s) {
+                                subEl.innerText = vaultState.c1s;
+                            } else if (/^\d{4}-\d{2}-\d{2}$/.test(String(vaultState.sd || '').trim())) {
+                                const sdObj = new Date(String(vaultState.sd).trim() + 'T00:00:00');
+                                subEl.innerText = isNaN(sdObj.getTime())
+                                    ? window.ZK_FD_HINT
+                                    : sdObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
+                            } else {
+                                subEl.innerText = window.ZK_FD_HINT || 'Set your first date ♡';
+                            }
+                        }
                         if (typeof window.renderFirstDateExtra === 'function') {
                             window.renderFirstDateExtra();
                         }
@@ -9076,8 +9167,8 @@ body::before{
                             if (items.length === 0) {
                                 const placeholder = document.createElement('div');
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
-                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
-                                placeholder.onclick = () => openAdmin('gal');
+                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Your first memory goes here</p><p class="text-[10px] opacity-70 mt-1 f-qs">Add a photo or video from Settings</p>`;
+                                placeholder.onclick = () => { if (typeof window.openGallerySettings === 'function') window.openGallerySettings(); };
                                 sc.appendChild(placeholder);
                             } else {
                                 const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -9239,7 +9330,20 @@ body::before{
                     </div>`;
                 });
             }
-            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); }
+            function delPhoto(i) {
+                const item = (vaultState.g || [])[i];
+                if (!item) return;
+                const label = item.cap ? `"${item.cap}"` : 'This photo';
+                const ask = (typeof window.zkConfirm === 'function')
+                    ? window.zkConfirm({ title: 'Delete this photo?', message: `${label} will be removed from the gallery for both of you.` })
+                    : Promise.resolve(true);
+                ask.then(ok => {
+                    if (!ok) return;
+                    vaultState.g.splice(i, 1);
+                    svDB();
+                    renderAdminGallery();
+                });
+            }
 
             // GLOBAL LOADING HELPER
             function triggerGlobalLoading(show) {
@@ -10883,17 +10987,28 @@ body::before{
 
             window.updateDaysTogetherCounter = function (sdStr) {
                 const vs = window.vaultState || vaultState || {};
-                const targetSd = sdStr || vs.sd || '';
-                const days = window.calcDaysTogether(targetSd);
+                const targetSd = String(sdStr || vs.sd || '').trim();
+                const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(targetSd) && !isNaN(new Date(targetSd + 'T00:00:00').getTime());
+                const days = hasDate ? window.calcDaysTogether(targetSd) : 0;
                 const uiDay = document.getElementById('ui-day');
-                if (uiDay) uiDay.innerText = days;
                 const uiDayVal = document.getElementById('ui-day-val');
-                if (uiDayVal) uiDayVal.innerText = days;
                 const milestoneEl = document.getElementById('days-next-milestone');
-                if (milestoneEl) {
-                    milestoneEl.innerText = window.getNextMilestoneLabel(targetSd, vs.d);
+                const emptyEl = document.getElementById('days-empty-state');
+                if (uiDay) {
+                    uiDay.innerText = days;
+                    uiDay.style.display = hasDate ? '' : 'none';
                 }
-                window.previewAdminStartDate(targetSd);
+                if (uiDayVal) uiDayVal.innerText = days;
+                if (milestoneEl) {
+                    if (hasDate) {
+                        milestoneEl.style.display = '';
+                        milestoneEl.innerText = window.getNextMilestoneLabel(targetSd, vs.d);
+                    } else {
+                        milestoneEl.style.display = 'none';
+                    }
+                }
+                if (emptyEl) emptyEl.style.display = hasDate ? 'none' : 'flex';
+                window.previewAdminStartDate(hasDate ? targetSd : '');
                 return days;
             };
 
@@ -10949,6 +11064,16 @@ body::before{
                         }
                     }, 900);
                 }
+            };
+
+            // Opens Settings on the Gallery tab (used by the empty gallery invite)
+            window.openGallerySettings = function () {
+                if (typeof openAdminSheet !== 'function') return;
+                openAdminSheet();
+                setTimeout(() => {
+                    const galTab = document.querySelector('.adm-tab-icon[data-t="4"]');
+                    if (galTab) galTab.click();
+                }, 80);
             };
 
             async function openAdminSheet() {
@@ -14316,6 +14441,21 @@ body::before{
         </div>
     </div>
 
+    <!-- MODAL: Confirm a destructive action -->
+    <div id="modal-zk-confirm" style="display: none;" onclick="if(event.target===this) zkConfirmResolve(false)" class="zekra-feature-modal hidden fixed inset-0 z-[100070] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="zekra-feature-modal-card bg-white rounded-[35px] p-6 w-full max-w-sm shadow-2xl border border-pink-100 text-center animate-in zoom-in-95 duration-200">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 text-xl">
+                <i class="ri-delete-bin-6-line"></i>
+            </div>
+            <h3 id="zk-confirm-title" class="text-base font-black text-gray-800 font-playfair mb-1">Delete this?</h3>
+            <p id="zk-confirm-msg" class="text-[11px] text-gray-500 f-qs mb-5 leading-relaxed">This cannot be undone.</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="zkConfirmResolve(false)" class="flex-1 bg-gray-100 text-gray-600 font-bold py-3 rounded-2xl text-xs f-qs active:scale-95 transition-all cursor-pointer">Keep it</button>
+                <button type="button" id="zk-confirm-ok" onclick="zkConfirmResolve(true)" class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold py-3 rounded-2xl text-xs f-qs shadow-md active:scale-95 transition-all cursor-pointer">Delete</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: Add New Love Note -->
     <div id="modal-new-note" style="display: none;" onclick="if(event.target===this) toggleNewNoteModal(false)" class="zekra-feature-modal hidden fixed inset-0 z-[100050] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="zekra-feature-modal-card bg-white rounded-[35px] p-6 w-full max-w-sm shadow-2xl border border-pink-100 text-left animate-in zoom-in-95 duration-200">
@@ -14369,7 +14509,7 @@ body::before{
 
             <div class="mb-3">
                 <label for="first-date-sub-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Subtitle / Romantic Note:</label>
-                <input type="text" id="first-date-sub-input" placeholder="October 10, 2024 ♡ The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input type="text" id="first-date-sub-input" placeholder="The day it all started ♡" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <!-- Content Switcher: Free Text OR Photo -->
@@ -15047,6 +15187,32 @@ body::before{
             m.classList.add('hidden');
         }
 
+        // --- SHARED DELETE CONFIRMATION ---
+        // Resolves true only when the couple taps Delete. Used before any destructive
+        // action in the vault (love notes, plans, photos).
+        window.zkConfirm = function (opts) {
+            const o = opts || {};
+            return new Promise(resolve => {
+                const m = document.getElementById('modal-zk-confirm');
+                if (!m) { resolve(true); return; }
+                const titleEl = document.getElementById('zk-confirm-title');
+                const msgEl = document.getElementById('zk-confirm-msg');
+                const okEl = document.getElementById('zk-confirm-ok');
+                if (titleEl) titleEl.innerText = o.title || 'Delete this?';
+                if (msgEl) msgEl.innerText = o.message || 'This cannot be undone.';
+                if (okEl) okEl.innerText = o.confirmLabel || 'Delete';
+                window.__zkConfirmResolve = resolve;
+                showFeatureModal(m);
+            });
+        };
+        window.zkConfirmResolve = function (ok) {
+            const m = document.getElementById('modal-zk-confirm');
+            if (m) hideFeatureModal(m);
+            const resolve = window.__zkConfirmResolve;
+            window.__zkConfirmResolve = null;
+            if (resolve) resolve(!!ok);
+        };
+
         window.openCustomMoodModal = function() {
             showFeatureModal(document.getElementById('modal-custom-mood'));
         };
@@ -15219,6 +15385,14 @@ body::before{
             if (!list.length) return;
             const note = list[currentNoteIndex];
             if (!note) return;
+
+            const ok = (typeof window.zkConfirm === 'function')
+                ? await window.zkConfirm({
+                    title: 'Delete this love note?',
+                    message: (note.author ? `${note.author}'s note` : 'This note') + ' will be gone for both of you.'
+                })
+                : true;
+            if (!ok) return;
 
             const cardId = getFeatureCardId();
             loveNotesList = loveNotesList.filter(n => n !== note && n.id !== note.id);
@@ -15517,6 +15691,8 @@ body::before{
             }
         }
 
+        window.ZK_FD_HINT = 'Set your first date ♡';
+
         window.openFirstDateEditor = function() {
             const m = document.getElementById('modal-first-date');
             if (!m) return;
@@ -15530,7 +15706,7 @@ body::before{
             const lbl = document.getElementById('first-date-file-label');
             const walC1 = document.getElementById('wal-c1');
             const curTitle = (window.vaultState && window.vaultState.c1t) || (walC1 && walC1.querySelector('h4')?.innerText) || 'Our First Date';
-            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024 ♡';
+            const curSub = (window.vaultState && window.vaultState.c1s) || '';
             const { mode, freeText, imageUrl } = getFirstDateData();
 
             if (titleInp) titleInp.value = curTitle;
@@ -15571,7 +15747,7 @@ body::before{
                     finalSub = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
                 }
             }
-            if (!finalSub) finalSub = 'October 10, 2024 ♡';
+            if (!finalSub) finalSub = '';
 
             if (mode === 'image' && !imageUrl) {
                 alert('⚠️ اختر صورة أو ضع رابط صورة أولاً، أو بدّل إلى خيار النص الحر.');
@@ -15598,7 +15774,7 @@ body::before{
                 const titleEl = walC1.querySelector('h4');
                 if (titleEl) titleEl.innerText = title;
                 const subEl = walC1.querySelector('p');
-                if (subEl) subEl.innerText = finalSub;
+                if (subEl) subEl.innerText = finalSub || window.ZK_FD_HINT || 'Set your first date ♡';
             }
             window.renderFirstDateExtra();
 
@@ -15740,6 +15916,13 @@ body::before{
 
         window.deletePlan = async function(planObj) {
             if (!planObj) return;
+            const ok = (typeof window.zkConfirm === 'function')
+                ? await window.zkConfirm({
+                    title: 'Delete this plan?',
+                    message: `"${planObj.text || 'This plan'}" will be removed for both of you.`
+                })
+                : true;
+            if (!ok) return;
             const cardId = getFeatureCardId();
             futurePlansList = futurePlansList.filter(p => p !== planObj && p.id !== planObj.id);
             renderPlansList();
@@ -16098,6 +16281,17 @@ body::before{
         }
     })();
     </script>
+
+    <!-- Small chat entry point: the long-press shortcut still works, this just makes the chat discoverable -->
+    <div id="zk-chat-fab-wrap" class="zk-chat-fab-wrap">
+        <button type="button" id="zk-chat-fab" class="zk-chat-fab"
+            onclick="if (typeof window.openSoulChat === 'function') window.openSoulChat()"
+            aria-label="Open our chat" title="Open our chat">
+            <i class="ri-chat-smile-2-line"></i>
+            <span>Our Chat</span>
+        </button>
+        <span class="zk-chat-fab-hint">tap to open</span>
+    </div>
 
     <script src="zekra-companion.js"></script>
 
