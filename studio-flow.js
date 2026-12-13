@@ -431,6 +431,10 @@
         var digits = String(raw || '').replace(/[^\d]/g, '');
         if (digits.indexOf('0020') === 0) digits = digits.slice(4);
         else if (digits.indexOf('20') === 0 && digits.length > 10) digits = digits.slice(2);
+        // "+20 109 067 2847" arrives here as 201090672847 and loses its trunk 0
+        // with the country code, so the 01 check then rejects a perfectly good
+        // number. A local mobile always starts with 0, so put it back.
+        if (digits.length === 10 && /^1[0125]/.test(digits)) digits = '0' + digits;
         return digits;
     }
 
