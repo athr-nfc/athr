@@ -1170,7 +1170,7 @@
     <link rel="stylesheet" href="type.css?v=1">
 </head>
 
-<body class="selection:bg-[var(--color-accent-soft)]" style="touch-action: pan-y; -webkit-user-select: none; user-select: none;">
+<body class="zk-shop selection:bg-[var(--color-accent-soft)]" style="touch-action: pan-y; -webkit-user-select: none; user-select: none;">
 
     <!-- GLOBAL STICKY HEADER -->
     <header id="global-header">
@@ -1229,10 +1229,10 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
                     <!-- Slot 1: Zekra Pairs Edition (Fixed Template) -->
-                    <div
-                        class="group relative doodle-box overflow-hidden hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,1)] transition-all duration-300 bg-white border-gray-200 flex flex-col">
+                    <div data-open-studio="soulmate_fixed" role="button" tabindex="0" onclick="toggleStudio(true, 'soulmate_fixed')"
+                        class="group relative doodle-box overflow-hidden cursor-pointer transition-all duration-300 bg-[var(--color-surface)] border-[var(--color-line)] flex flex-col">
                         <div
-                            class="w-full h-48 md:h-64 object-cover flex items-center justify-center bg-gradient-to-br from-blue-50 to-[var(--color-accent-soft)] relative group-hover:scale-105 transition-transform duration-500">
+                            class="w-full h-48 md:h-64 object-cover flex items-center justify-center bg-gradient-to-br from-[var(--bg)] to-[var(--color-accent-soft)] relative">
                             <div class="card-placeholder absolute top-[12%] h-[70%] aspect-[3/4] left-4 -rotate-8 z-10">
                                 <span class="brand-wordmark"></span>
                                 <span class="card-placeholder-rule"></span>
@@ -1250,34 +1250,31 @@
                                 <p class="text-[var(--color-accent)] font-black text-sm mt-1 uppercase tracking-widest">Fixed
                                     Template Mode</p>
                             </div>
-                            <div
-                                class="flex gap-2 mt-4 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                                <button onclick="toggleStudio(true, 'soulmate_fixed')"
-                                    class="flex-1 py-3 rounded-xl text-sm font-black text-white bg-gradient-to-r from-blue-400 to-[var(--color-accent-soft)]0 shadow-[0_4px_0_#8f3524] active:shadow-none active:translate-y-[4px] transition-all">
+                            <div class="flex gap-2 mt-4">
+                                <button type="button"
+                                    class="flex-1 min-h-[44px] py-3 rounded-xl text-sm font-bold text-[var(--color-on-accent)] bg-[var(--color-accent)]">
                                     <i class="ri-magic-line"></i> DESIGN EDITION</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Slot 2: Custom Design (Blank Canvas) -->
-                    <div
-                        class="group relative doodle-box overflow-hidden hover:scale-105 hover:shadow-[0_0_30px_rgba(15,23,42,0.3)] transition-all duration-300 bg-slate-900 border-slate-700 flex flex-col">
+                    <div data-open-studio="clear-pro" role="button" tabindex="0" onclick="toggleStudio(true, 'clear-pro')"
+                        class="group relative doodle-box overflow-hidden cursor-pointer transition-all duration-300 bg-[var(--color-surface)] border-[var(--color-line)] flex flex-col">
                         <div
-                            class="w-full h-48 md:h-64 flex items-center justify-center bg-slate-800 relative overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                            <i class="ri-brush-3-line text-8xl text-slate-700 absolute -bottom-4 -right-4"></i>
-                            <i
-                                class="ri-paint-fill text-6xl text-slate-400 group-hover:text-white transition-colors duration-300 relative z-10"></i>
+                            class="w-full h-48 md:h-64 flex items-center justify-center bg-gradient-to-br from-[var(--bg)] to-[var(--color-accent-soft)] relative overflow-hidden">
+                            <i class="ri-brush-3-line text-8xl text-[var(--color-accent-soft)] absolute -bottom-4 -right-4"></i>
+                            <i class="ri-paint-fill text-6xl text-[var(--color-accent)] relative z-10"></i>
                         </div>
-                        <div class="p-4 bg-slate-900 flex-1 flex flex-col justify-between border-t border-slate-700">
+                        <div class="p-4 flex-1 flex flex-col justify-between border-t border-[var(--color-line)]">
                             <div>
-                                <h3 class="text-2xl md:text-3xl text-slate-200">Custom Design </h3>
-                                <p class="text-slate-400 font-black text-sm mt-1 uppercase tracking-widest">Free Style
+                                <h3 class="text-2xl md:text-3xl text-[var(--color-ink)]">Custom Design </h3>
+                                <p class="text-[var(--color-accent)] font-black text-sm mt-1 uppercase tracking-widest">Free Style
                                     Mode</p>
                             </div>
-                            <div
-                                class="flex gap-2 mt-4 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                                <button onclick="toggleStudio(true, 'clear-pro')"
-                                    class="flex-1 py-3 rounded-xl text-sm font-black text-slate-900 bg-white shadow-[0_4px_0_#94a3b8] active:shadow-none active:translate-y-[4px] transition-all">
+                            <div class="flex gap-2 mt-4">
+                                <button type="button"
+                                    class="flex-1 min-h-[44px] py-3 rounded-xl text-sm font-bold text-[var(--color-surface)] bg-[var(--color-ink)]">
                                     <i class="ri-brush-line"></i> START BLANK</button>
                             </div>
                         </div>
@@ -1285,19 +1282,19 @@
 
                     <!-- Slot 3: Coming Soon -->
                     <div
-                        class="group relative doodle-box overflow-hidden bg-gray-50 border-gray-200 flex flex-col opacity-80 grayscale transition-all duration-300">
-                        <div class="w-full h-48 md:h-64 flex items-center justify-center bg-gray-200 relative">
-                            <i class="ri-lock-2-fill text-6xl text-gray-400"></i>
+                        class="group relative doodle-box overflow-hidden bg-[var(--bg)] border-[var(--color-line)] flex flex-col">
+                        <div class="w-full h-48 md:h-64 flex items-center justify-center bg-[var(--color-surface)] relative">
+                            <i class="ri-lock-2-line text-6xl text-[var(--muted)]"></i>
                         </div>
-                        <div class="p-4 bg-gray-50 flex-1 flex flex-col justify-between border-t border-gray-200">
+                        <div class="p-4 flex-1 flex flex-col justify-between border-t border-[var(--color-line)]">
                             <div>
-                                <h3 class="text-2xl md:text-3xl text-gray-600">Coming Soon</h3>
-                                <p class="text-gray-500 font-black text-sm mt-1 uppercase tracking-widest">New
+                                <h3 class="text-2xl md:text-3xl text-[var(--muted)]">Coming Soon</h3>
+                                <p class="text-[var(--muted)] font-black text-sm mt-1 uppercase tracking-widest">New
                                     Experience</p>
                             </div>
                             <div class="flex gap-2 mt-4">
                                 <button disabled
-                                    class="flex-1 py-3 rounded-xl text-sm font-black text-gray-400 bg-gray-200 cursor-not-allowed border-2 border-gray-300">
+                                    class="flex-1 min-h-[44px] py-3 rounded-xl text-sm font-bold text-[var(--muted)] bg-transparent border border-[var(--color-line)] cursor-not-allowed">
                                     <i class="ri-time-line"></i> LOCKED</button>
                             </div>
                         </div>
@@ -1313,7 +1310,7 @@
         <section class="py-32 px-8 bg-white relative z-10">
             <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-20">
                 <div class="flex-1 space-y-10">
-                    <h2 class="text-7xl">What's inside <br> <span class="text-blue-400">The Zekra Box</span>?</h2>
+                    <h2 class="text-7xl">What's inside <br> <span class="text-[var(--color-accent)]">The Zekra Box</span>?</h2>
                     <div class="space-y-6">
                         <div class="flex items-start gap-6">
                             <div

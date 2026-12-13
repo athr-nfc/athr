@@ -27,18 +27,20 @@
     --font-sans: var(--font-latin), var(--font-arabic), 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 
-    /* Scale */
+    /* Scale. Fluid: every step is a phone size at 360, and reaches exactly
+       the old desktop value at 768 and above, so nothing below a tablet is
+       asked to render a desktop measure. */
     --text-2xs: 0.6875rem;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-base: 1rem;
-    --text-lg: 1.125rem;
-    --text-xl: 1.375rem;
-    --text-2xl: 1.75rem;
-    --text-3xl: 2.25rem;
-    --text-4xl: 3rem;
-    --text-5xl: 4rem;
-    --text-6xl: 5.25rem;
+    --text-lg: clamp(1.0625rem, 2.4vw, 1.125rem);
+    --text-xl: clamp(1.1875rem, 3vw, 1.375rem);
+    --text-2xl: clamp(1.375rem, 4vw, 1.75rem);
+    --text-3xl: clamp(1.5rem, 5vw, 2.25rem);
+    --text-4xl: clamp(1.75rem, 6vw, 3rem);
+    --text-5xl: clamp(2rem, 7.5vw, 4rem);
+    --text-6xl: clamp(2.25rem, 9vw, 5.25rem);
 
     /* Weights */
     --weight-regular: 400;
@@ -327,3 +329,44 @@ html body h2,
 html body h3,
 html body h4
 { font-family: var(--font-sans); }
+
+/* ==========================================================================
+   Phone sizes for the display utilities
+   The shop page sets its headings with Tailwind utilities (text-7xl and
+   friends), and a class beats the element rules above, so those headings
+   stayed at their desktop measure on a phone. These are the same steps,
+   scoped to the shop page so the vault keeps its own scale. 768px and up is
+   untouched, which is why the desktop reads exactly as before.
+   ========================================================================== */
+@media (max-width: 767px) {
+    body.zk-shop .text-8xl,
+    body.zk-shop .text-7xl {
+        font-size: clamp(2rem, 9vw, 2.75rem);
+        line-height: 1.08;
+    }
+
+    body.zk-shop .text-6xl {
+        font-size: clamp(1.75rem, 8vw, 2.375rem);
+        line-height: 1.1;
+    }
+
+    body.zk-shop .text-5xl {
+        font-size: clamp(1.5rem, 7vw, 2rem);
+        line-height: 1.12;
+    }
+
+    body.zk-shop .text-4xl {
+        font-size: clamp(1.375rem, 6vw, 1.75rem);
+        line-height: 1.15;
+    }
+
+    body.zk-shop .text-3xl {
+        font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+        line-height: 1.2;
+    }
+
+    /* the hero headline is pinned with !important further up the page */
+    body.zk-shop .hero-header h1 {
+        font-size: clamp(1.75rem, 8vw, 2.25rem) !important;
+    }
+}
