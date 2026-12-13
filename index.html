@@ -416,6 +416,39 @@
             padding-bottom: env(safe-area-inset-bottom);
         }
 
+        /* DRAWING LAYER: match the card face, so strokes line up and the 800px
+           canvas cannot push the studio wider than the screen */
+        #drawing-layer,
+        #drawing-layer-back {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* SOULMATE TEMPLATE FALLBACK CARD
+           The template art (assets/bf_front.png and friends) is not in the repo.
+           When it is missing, draw the card in CSS instead of leaving a
+           transparent face with white text, which reads as a blank white card. */
+        .is-template-mode #live-canvas.template-fallback,
+        .is-template-mode #live-canvas-back.template-fallback {
+            background-color: #ffffff !important;
+            background-image:
+                repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 14px, rgba(255, 255, 255, 0) 14px 28px),
+                linear-gradient(135deg, #1e3a8a 0%, #3b82f6 55%, #db2777 100%) !important;
+            background-size: auto, 100% 100% !important;
+            background-repeat: repeat, no-repeat !important;
+            border: 4px solid #0f172a !important;
+            border-radius: 18px;
+        }
+
+        /* STUDIO TAB STRIP: wrap instead of scrolling with hidden scrollbars */
+        #studio-tabs {
+            flex-wrap: wrap;
+        }
+
+        #studio-tabs .tab-btn {
+            white-space: nowrap;
+        }
+
         /* MOBILE OPTIMIZATIONS */
         @media (max-width: 640px) {
             #card-container {
@@ -432,6 +465,26 @@
             #canvas-header h2 {
                 font-size: 1.2rem !important;
                 padding: 4px 12px !important;
+            }
+
+            /* Design studio must fit a 360px phone with no sideways scroll */
+            #studio-overlay {
+                overflow-x: hidden;
+            }
+
+            #studio-tabs .tab-btn {
+                flex: 1 1 auto;
+                min-height: 44px;
+                padding: 0.45rem 0.5rem;
+                font-size: 0.8rem;
+                line-height: 1.15;
+            }
+
+            /* Keep the studio's big doodle buttons inside the curved edge */
+            #studio-overlay .btn-3d {
+                font-size: 1.5rem;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
         }
 
@@ -1027,8 +1080,8 @@
         }
 
         .social-link {
-            width: 36px;
-            height: 36px;
+            width: 44px;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1122,12 +1175,6 @@
             <div class="flex items-center gap-2 md:gap-3">
                 <a href="https://wa.me/201090672847" target="_blank" class="social-link wa" title="WhatsApp Support">
                     <i class="ri-whatsapp-line"></i>
-                </a>
-                <a href="#" target="_blank" class="social-link ig" title="Instagram">
-                    <i class="ri-instagram-line"></i>
-                </a>
-                <a href="#" target="_blank" class="social-link snap" title="Snapchat">
-                    <i class="ri-snapchat-line"></i>
                 </a>
             </div>
 
@@ -1476,7 +1523,8 @@
                     </div>
 
                     <!-- Tabs Header -->
-                    <div class="flex border-b-4 border-[var(--ink)] mb-6 gap-2 no-scrollbar overflow-x-auto">
+                    <div id="studio-tabs"
+                        class="flex border-b-4 border-[var(--ink)] mb-6 gap-2 no-scrollbar overflow-x-auto">
                         <button onclick="switchTab('brush')" id="tab-brush"
                             class="tab-btn active px-3 py-2 text-sm font-black uppercase">🖌️ Brush</button>
                         <button onclick="switchTab('media')" id="tab-media"
@@ -2470,6 +2518,9 @@
                     <button onclick="submitDesign()"
                         class="w-full btn-3d bg-pink-500 text-white text-3xl py-6 jitter shadow-[0_10px_0_#9d174d]">Secure
                         Your Zekra Card 💌</button>
+                    <p id="publish-hint"
+                        class="hidden text-sm font-bold text-gray-500 text-center leading-relaxed">Your design is saved
+                        in this browser. Sign in to finish and order.</p>
                 </div>
 
                 <div class="doodle-box p-6 bg-blue-50/50 space-y-4 shadow-[4px_4px_0_var(--ink)]">
@@ -3886,6 +3937,19 @@
             }
         };
 
+        const templateImageStatus = {};
+        function templateImageAvailable(src) {
+            if (!templateImageStatus[src]) {
+                templateImageStatus[src] = new Promise(resolve => {
+                    const probe = new Image();
+                    probe.onload = () => resolve(true);
+                    probe.onerror = () => resolve(false);
+                    probe.src = src;
+                });
+            }
+            return templateImageStatus[src];
+        }
+
         function refreshTemplateUI() {
             if (!isTemplateMode) return;
             const front = document.getElementById('live-canvas');
@@ -3902,15 +3966,24 @@
                 backImg = 'assets/gf_back.png';
             }
 
-            // Set both backgrounds for a smooth flip
-            front.style.setProperty('background-image', `url('${frontImg}')`, 'important');
-            front.style.setProperty('background-color', 'transparent', 'important');
-
-            if (back) {
-                back.style.setProperty('background-image', `url('${backImg}')`, 'important');
-                back.style.setProperty('background-color', 'transparent', 'important');
-                back.style.backgroundSize = '100% 100%';
-            }
+            // Set both backgrounds for a smooth flip. If the template art is
+            // missing, switch that face to the CSS fallback card so the preview
+            // never renders as an empty white card.
+            [[front, frontImg], [back, backImg]].forEach(([face, src]) => {
+                if (!face || !src) return;
+                templateImageAvailable(src).then(ok => {
+                    if (ok) {
+                        face.classList.remove('template-fallback');
+                        face.style.setProperty('background-image', `url('${src}')`, 'important');
+                        face.style.setProperty('background-color', 'transparent', 'important');
+                        face.style.backgroundSize = '100% 100%';
+                    } else {
+                        face.classList.add('template-fallback');
+                        face.style.removeProperty('background-image');
+                        face.style.removeProperty('background-color');
+                    }
+                });
+            });
 
             // --- Toggle Elements based on Flip State ---
             const isFront = !isFlipped;
@@ -4007,7 +4080,11 @@
         async function submitDesign() {
             const user = SanctuaryEngine.getCurrentUser();
             if (!user) {
-                window.location.href = "login.html";
+                // Keep the work on this device, and say why we are leaving the studio
+                triggerAutoSave();
+                const hint = document.getElementById('publish-hint');
+                if (hint) hint.classList.remove('hidden');
+                setTimeout(() => { window.location.href = "login.html"; }, 1800);
                 return;
             }
 
