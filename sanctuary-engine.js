@@ -9,8 +9,16 @@
         // ★ No credentials live in this file any more. The master identity comes from
         //   admin_config/master ({ u: username, e: email }). The password is only ever
         //   the one the master types, and it stays in memory for this tab.
-        static MASTER_EMAIL = "";
-        static MASTER_USERNAME = "";
+        //
+        //   The two constants below are the fallback for when that node is empty. They
+        //   are the same literal the database rules carry (database.rules.json, the
+        //   admin_config master expression), so the app and the rules cannot disagree.
+        //   If the master's Firebase Auth email ever changes, change it in two places:
+        //   here and in database.rules.json.
+        static MASTER_EMAIL_FALLBACK = "admin_zekra_9454@zekra.com";
+        static MASTER_USERNAME_FALLBACK = "admin_zekra_9454";
+        static MASTER_EMAIL = Engine.MASTER_EMAIL_FALLBACK;
+        static MASTER_USERNAME = Engine.MASTER_USERNAME_FALLBACK;
         static MASTER_PASSWORD = "";        // legacy field of admin_config/master, if still present
         static RECOVERY_MASTER_USER = "";
         static RECOVERY_MASTER_PASS = "";
@@ -21,6 +29,10 @@
          * عشان لو غيرت الباسورد من إعدادات الماستر يضبط
          */
         static async loadMasterConfig() {
+            // Start from the constant every time, so an empty admin_config/master
+            // leaves the username form and the email form both working.
+            Engine.MASTER_EMAIL = Engine.MASTER_EMAIL_FALLBACK;
+            Engine.MASTER_USERNAME = Engine.MASTER_USERNAME_FALLBACK;
             try {
                 const snap = await firebase.database().ref('admin_config/master').once('value');
                 const m = snap.val();
