@@ -151,7 +151,7 @@
         background-size: cover;
         background-position: center;
         font-family: 'Nunito', sans-serif, var(--emoji-font);
-        font-variant-emoji: emoji;
+        font-variant-emoji: normal;
         height: 100dvh;
         overflow-x: hidden;
         touch-action: manipulation;
@@ -328,7 +328,7 @@
     }
 
     button, input, textarea, select {
-        font-variant-emoji: emoji;
+        font-variant-emoji: normal;
     }
 
     /* Structural Classes */
@@ -6563,7 +6563,7 @@
             <h1 id="ui-n" onclick="editTopContent('n')"
                 class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[0.9] master-editable">Zekra Vault</h1>
             <p id="ui-story-text" onclick="editTopContent('w')"
-                class="f-cur text-[48px] text-pink-400 mt-3 leading-none relative z-10 master-editable">story!</p>
+                class="f-cur text-[48px] text-pink-400 mt-3 leading-none relative z-10 master-editable">Our Story</p>
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
@@ -6803,8 +6803,8 @@ body::before{
                     <div
                         class="g-card w-full pt-10 pb-14 px-6 flex flex-col items-center justify-center -mt-8 relative z-10">
                         <span class="f-cur text-pink-300 text-[16px] mb-2 font-bold">forever</span>
-                        <h3 class="f-cur text-[34px] text-[#c2185b] font-bold leading-none">remember i'm never stop
-                            loving<br>YOUU</h3>
+                        <h3 class="f-cur text-[34px] text-[#c2185b] font-bold leading-none">I'll never stop
+                            loving<br>you</h3>
                     </div>
 
                     <!-- Divider 2 -->
@@ -6819,7 +6819,7 @@ body::before{
                         <span class="f-cur text-pink-300 text-[18px] mb-6 font-bold">eternally</span>
                         <h3 class="f-pix text-[14px] text-[#900020] uppercase text-center leading-[2] tracking-wide"
                             style="text-shadow: 0 0 10px rgba(255, 105, 180, 0.8), 0 0 20px rgba(255, 105, 180, 0.4);">
-                            I'M YOURS,<br>YOU IS MINE
+                            I'M YOURS,<br>YOU'RE MINE
                         </h3>
                     </div>
                 </div>
@@ -8153,7 +8153,7 @@ body::before{
                         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
                     <div class="flex flex-col">
                         <div id="msg-name" class="msg-partner-name">...</div>
-                        <div class="msg-status" id="partner-status-ind">Last seen: --:--</div>
+                        <div class="msg-status" id="partner-status-ind"></div>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 text-gray-500">
@@ -8786,7 +8786,18 @@ body::before{
 
                 const isSpotify = url.includes('spotify.com') && (url.includes('/track/') || url.includes('/playlist/') || url.includes('/album/') || url.includes('/artist/') || url.includes('/embed/'));
 
-                if (isSpotify) {
+                // A Spotify id is 22 base62 characters. Anything else is a placeholder,
+                // and Spotify answers it with its own "Something went wrong" panel, so
+                // fall back to the vinyl player instead of shipping a broken black box.
+                const spotifyId = (url.match(/\/(?:track|album|playlist|artist)\/([A-Za-z0-9]+)/) || [])[1] || '';
+                const spotifyIdOk = /^[A-Za-z0-9]{22}$/.test(spotifyId);
+                if (isSpotify && !spotifyIdOk) {
+                    spr.classList.add('hidden'); vpl.classList.remove('hidden');
+                    const vT = document.getElementById('v-title');
+                    const vA = document.getElementById('v-artist');
+                    if (vT) vT.innerText = vaultState.title || "Memory Song";
+                    if (vA) vA.innerText = vaultState.artist || "Our Track";
+                } else if (isSpotify) {
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -8923,7 +8934,7 @@ body::before{
 
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
-                        uiMsg.innerHTML = vaultState.w || "story!";
+                        uiMsg.innerHTML = vaultState.w || "Our Story";
                         uiMsg.style.fontFamily = "'Dancing Script', cursive";
                     }
 
@@ -11408,8 +11419,19 @@ body::before{
                     if (u === 'master') {
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
-                        // Dynamically pull partner names directly
-                        headerN.innerHTML = vaultState.n ? vaultState.n.replace(" & ", "&<br>") : "Our<br>Sanctuary";
+                        // Dynamically pull partner names directly. Two lines, with the
+                        // ampersand leading the second name so it never glues to the first.
+                        if (vaultState.n) {
+                            const _parts = String(vaultState.n).split(/\s*&\s*/);
+                            if (_parts.length === 2 && _parts[0] && _parts[1]) {
+                                const _esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                                headerN.innerHTML = `${_esc(_parts[0])}<br><span class="zk-amp">&amp;</span> ${_esc(_parts[1])}`;
+                            } else {
+                                headerN.innerHTML = String(vaultState.n);
+                            }
+                        } else {
+                            headerN.innerHTML = "Our<br>Sanctuary";
+                        }
                     }
                 }
 
@@ -16380,6 +16402,141 @@ body::before{
         </button>
         <span class="zk-chat-fab-hint">tap to open</span>
     </div>
+
+    <!-- ============================================================
+         Mobile pass, 390x844: floating chrome, contrast, tap targets.
+         CSS only. Nothing is removed; the gallery and the flip are untouched.
+         ============================================================ -->
+    <style id="zk-mobile-pass">
+        /* 1. The wordmark sat fixed over every heading on the page
+              ("What We Feel" and "OUR MEMORIES" were cut in half). It now
+              scrolls with the page, at the top of the vault. */
+        #zekra-logo {
+            position: static !important;
+            z-index: auto !important;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 20px 0;
+        }
+        #zekra-logo .tracking-wider { letter-spacing: 0.02em !important; }
+        #app-v {
+            padding-top: 8px !important;
+            padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+        }
+
+        /* 2. Contrast. The pastel pinks and greys sat at 1.5-2.5:1 on the pink
+              page. Same hues, dark enough to read. */
+        .text-pink-300 { color: #A6466A !important; }
+        .text-pink-400 { color: #A03A5E !important; }
+        .text-pink-500 { color: #8C2C4B !important; }
+        .text-pink-600 { color: #8C2C4B !important; }
+        .text-gray-400 { color: #6E635B !important; }
+        .text-gray-500 { color: #5C524B !important; }
+        .text-rose-500 { color: #A02C46 !important; }
+        .text-rose-400 { color: #9C3A50 !important; }
+        .text-rose-600 { color: #A02C46 !important; }
+        /* two hard-coded eyebrow/label colours in the markup */
+        .text-\[\#d46a8c\] { color: #9A3355 !important; }
+        /* the big pink call-to-action buttons: white on #e65c87 was 3.4:1 */
+        .bg-\[\#e65c87\] { background-color: #A93A5E !important; }
+        .text-amber-500 { color: #8A5A0B !important; }
+        #ui-msg { color: #5C524B !important; }
+        #sec-ftr p { color: #6E635B !important; opacity: 1 !important; }
+        .msg-partner-name { color: #8C2C4B !important; letter-spacing: 0.02em; }
+        .msg-status { letter-spacing: 0.04em; opacity: 1; color: #6E635B; }
+
+        /* 3. Tap targets under 44px: the story switch was 28px tall, the chat
+              settings gear 24x36, the chat entry point 39. */
+        #btn-story-switch {
+            min-height: 44px !important;
+            min-width: 44px !important;
+            padding: 0 14px !important;
+        }
+        #btn-msg-set {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            margin-right: -8px;
+        }
+        #sk-h { right: 0 !important; }
+
+        /* 4. The couple chat: one small row, 44px, with the hint beside it. */
+        .zk-chat-fab-wrap {
+            left: 12px;
+            bottom: 14px;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+        .zk-chat-fab {
+            min-height: 44px;
+            padding: 0 15px;
+            font-size: 12px;
+            color: #8C2C4B;
+            background: rgba(255, 253, 250, 0.96);
+            border-color: rgba(140, 44, 75, 0.18);
+            box-shadow: 0 4px 14px rgba(92, 74, 61, 0.14);
+        }
+        .zk-chat-fab i { font-size: 16px; }
+        .zk-chat-fab-hint {
+            font-size: 10px;
+            font-weight: 600;
+            color: #6E635B;
+            background: rgba(255, 253, 250, 0.92);
+            border-radius: 999px;
+            padding: 4px 9px;
+            white-space: nowrap;
+        }
+
+        /* 5. The memory plant was 98px tall and sat on the cards. Smaller, and
+              it keeps clear of the chat row. */
+        .zk-floating-pet { right: 12px !important; bottom: 14px !important; }
+        .zk-floating-pet .zk-pet-orb {
+            width: 54px !important;
+            height: 54px !important;
+            border-width: 2px !important;
+        }
+        .zk-floating-pet .zk-pet-emoji { font-size: 24px !important; }
+        .zk-floating-pet .zk-pet-name-tag {
+            font-size: 9px !important;
+            letter-spacing: 0.01em !important;
+            padding: 3px 7px !important;
+        }
+
+        /* 6. Gallery empty state: the dashed box read as a broken image. */
+        .media-placeholder {
+            border: 1px dashed rgba(140, 44, 75, 0.32) !important;
+            background: rgba(255, 253, 250, 0.6) !important;
+            color: #8C2C4B !important;
+            border-radius: 16px !important;
+        }
+
+        /* 7. Empty chat: a white void with a placeholder status line. */
+        #soul-chat-msgs:empty::before {
+            content: "No messages yet. Only the two of you can read this.";
+            display: block;
+            padding: 56px 28px;
+            text-align: center;
+            color: #6E635B;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* 8. The faint "v2" watermark sat on the chat composer's mic icon. */
+        body.chat-open #v2-watermark,
+        body.scroll-locked #v2-watermark { display: none !important; }
+
+        /* 9. Couple title: the ampersand leads the second name. */
+        #ui-n .zk-amp {
+            font-size: 0.5em;
+            color: #A03A5E;
+            letter-spacing: 0;
+            vertical-align: 0.12em;
+        }
+    </style>
 
     <script src="zekra-companion.js"></script>
 
