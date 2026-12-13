@@ -47,8 +47,12 @@
 
     function itemEntry() {
         var items = SHOP.items || {};
-        return isPairs() ? (items.pairs || { label: 'Zekra Pairs edition', price: 250 })
-            : (items.custom || { label: 'Zekra card, custom design', price: 150 });
+        var entry = isPairs() ? (items.pairs || { label: 'Zekra Pairs edition' })
+            : (items.custom || { label: 'Zekra card, custom design' });
+        // One price for every card, read from shop-config.js. The literal is a
+        // last resort so a missing config can never print "undefined".
+        var price = (typeof SHOP.price === 'number') ? SHOP.price : 200;
+        return { label: entry.label, price: price };
     }
 
     function deliveryFee() {
