@@ -4217,5 +4217,93 @@
     color: #3A2D28;
     outline: none;
 }
+/* ============================================================
+   Zekra - calmer theme pass
+   Paste this at the very END of vault.css, then commit.
+   CSS only. No HTML or JS touched.
+   ============================================================ */
+:root{
+  --bg:#FBF7F2;
+  --cd:#FFFDFA;
+  --surface:#FFFDFA;
+  --ink:#2A211C;
+  --muted:#7A6E66;
+  --accent:#B4432F;
+  --accent-soft:#F2D9D2;
+  --line:#EAE2D8;
+  --rad:16px;
+  --blur:0px;
+  --shadow:0 2px 8px rgba(42,33,28,.06);
+}
 
+body,html{
+  background-color:var(--bg);
+  color:var(--ink);
+  font-family:'Cairo','Nunito',sans-serif;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+/* soft light instead of tiled pixel hearts */
+body::before{
+  background-image:none !important;
+  background:radial-gradient(120% 80% at 50% 0%,#F7EDE6 0%,var(--bg) 55%) !important;
+}
+
+/* no glass anywhere */
+*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+
+/* cards: solid surface, hairline border, tight shadow */
+.g-card,.g-pink{
+  background-color:var(--surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--rad) !important;
+  box-shadow:var(--shadow) !important;
+}
+.g-pink{background-color:var(--accent-soft) !important;box-shadow:none !important;}
+
+/* big radii down to 16 */
+.scard,.scard img,.scard video,
+.spot-style-1,.spot-vibrant,.spot-retro,
+.capsule-content,#love-radar-map,.chat-container,
+.soul-settings-pane,.pen-kit,.m-login-card,.t-btn,.pin-pad,.media-placeholder{
+  border-radius:16px !important;
+}
+.adm-content,#shop-container{border-radius:16px 16px 0 0 !important;}
+
+/* panels and overlays */
+.locked-full-overlay{background-color:var(--bg) !important;}
+#master-hq-admin.locked-full-overlay{background-color:#0D0B10 !important;}
+#admin-panel,.soul-settings-pane,#shop-overlay,.chat-container{background:var(--bg) !important;}
+.drawer{background-color:var(--bg) !important;}
+
+/* one accent, on small surfaces only */
+.pink-bold{color:var(--accent) !important;}
+.nav-link{color:var(--muted);}
+.nav-link.active{color:var(--accent);}
+.nav-link.active i{filter:none;transform:none;}
+.mood-emoji.active{background:rgba(180,67,47,.10) !important;}
+.t-act,.pin-btn{background:var(--surface) !important;}
+.adm-tab-icon.t-act{box-shadow:var(--shadow) !important;}
+.pin-pad,#shop-trigger{box-shadow:var(--shadow) !important;}
+.zk-companion-mini,.zk-dir-pill,.zk-reply-bubble{background:var(--surface) !important;}
+
+/* map */
+.leaflet-container{background:var(--bg) !important;}
+.map-marker-y{border-color:#5B7B8C !important;}
+.map-marker-m{border-color:var(--accent) !important;}
+.map-marker-y,.map-marker-m{box-shadow:var(--shadow) !important;}
+#love-radar-map{border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;}
+
+/* kill neon, strobe, vibration and the heart trail */
+.neon-b{border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;animation:none !important;}
+.vibrate-pink,.intense-scale,.pulse,.hug-pulse{animation:none !important;}
+.strobe-active::after{display:none !important;}
+.heart-particle{display:none !important;}
+
+/* two typefaces only */
+.f-ser{font-family:'Amiri','Playfair Display',serif;}
+.f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
+.f-cur{font-family:'Amiri',serif;font-style:italic;}
+.f-pix{font-family:'Cairo',monospace;}
             
