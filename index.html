@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self' https: 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Zekra | Magic Design Studio 💌</title>
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=4.4.0">
+    <title>Zekra · Design Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A211C'/%3E%3Ctext x='32' y='46' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23FBF7F2'%3EZ%3C/text%3E%3C/svg%3E">
     <script>
         // Suppress Tailwind warning
         const originalWarn = console.warn;
@@ -19,7 +19,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Gochi+Hand&family=Gaegu:wght@400;700&family=Dancing+Script:wght@700&family=Anton&family=Press+Start+2P&family=VT323&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Dancing+Script:wght@700&family=VT323&family=Anton&family=Press+Start+2P&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
         rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1159,6 +1164,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="type.css?v=1">
 </head>
 
 <body class="selection:bg-pink-200" style="touch-action: pan-y; -webkit-user-select: none; user-select: none;">
@@ -1167,9 +1173,7 @@
     <header id="global-header">
         <div class="flex items-center gap-4 cursor-pointer" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
             ontouchstart="startAdminHold()" ontouchend="endAdminHold()" onclick="handleLogoClick()">
-            <img src="assets/logo.svg?v=4.4.0" alt="Zekra Logo" loading="lazy"
-                onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmNGQ2ZCI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUwIDguNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+';"
-                class="brand-logo-img object-contain w-12 h-12" style="border-radius: 50%;">
+            <span class="brand-wordmark"></span>
         </div>
 
         <div class="flex items-center gap-6">
@@ -1189,23 +1193,6 @@
 
     <!-- PERSISTENT BACKGROUND SHAPES -->
     <div class="fixed inset-0 pointer-events-none z-0">
-        <div class="bg-shape bg-mint w-[600px] h-[600px]" style="top: -100px; left: -100px;"></div>
-        <div class="bg-shape bg-lavender w-[500px] h-[500px]" style="bottom: -100px; right: -100px;"></div>
-        <div class="bg-shape bg-blue w-[700px] h-[700px]" style="top: 40%; left: -200px;"></div>
-
-        <!-- INCREASED DENSITY DOODLES -->
-        <i class="ri-heart-fill sticker-bg float text-pink-300 text-6xl" style="top:5%; left:10%;"></i>
-        <i class="ri-star-fill sticker-bg float text-yellow-300 text-5xl"
-            style="top:15%; right:15%; animation-delay: 1s;"></i>
-        <i class="ri-music-fill sticker-bg float text-blue-300 text-7xl"
-            style="top:60%; left:8%; animation-delay: 2s;"></i>
-        <i class="ri-sparkling-fill sticker-bg float text-lavender text-4xl" style="top:80%; left:85%;"></i>
-        <i class="ri-pencil-fill sticker-bg float text-green-200 text-4xl" style="top:45%; left:3%;"></i>
-        <i class="ri-sun-fill sticker-bg float text-yellow-100 text-6xl" style="top:35%; left:45%; opacity:0.1;"></i>
-        <i class="ri-bubble-chart-fill sticker-bg float text-pink-100 text-5xl"
-            style="top:75%; left:5%; opacity:0.1;"></i>
-        <i class="ri-ghost-smile-fill sticker-bg float text-purple-100 text-5xl"
-            style="top:55%; left:25%; opacity:0.1;"></i>
     </div>
 
     <!-- NAVIGATION REMOVED FOR CLEANER LAYOUT -->
@@ -1214,15 +1201,13 @@
     <div id="home-view">
         <!-- HERO SECTION -->
         <header class="max-w-7xl mx-auto text-center py-48 px-8 relative z-10 hero-header">
-            <h1 class="text-7xl md:text-[8rem] mb-12 leading-[1.1] tracking-tighter"
-                style="font-family: 'Gaegu', cursive; font-weight: 700; background: -webkit-linear-gradient(45deg, #FF1493, #FF69B4, #9370DB); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                Craft Your Personal Love Story in Minutes </h1>
+            <h1 class="hero-title text-7xl md:text-[8rem] mb-12">
+                Craft your personal love story in minutes </h1>
             <p class="text-3xl text-gray-400 mb-16 max-w-3xl mx-auto font-medium">Create your own interactive love card
                 and
                 share your most precious memories with a single tap.</p>
 
-            <button onclick="toggleStudio(true, 'soulmate_fixed')" class="btn-3d text-4xl py-8 px-20">Design Your Card
-                ✨</button>
+            <button onclick="toggleStudio(true, 'soulmate_fixed')" class="btn-3d text-4xl py-8 px-20">Design your card</button>
         </header>
 
         <div class="blob-divider">
@@ -1245,12 +1230,16 @@
                         class="group relative doodle-box overflow-hidden hover:scale-105 hover:shadow-[0_0_30px_rgba(255,255,255,1)] transition-all duration-300 bg-white border-gray-200 flex flex-col">
                         <div
                             class="w-full h-48 md:h-64 object-cover flex items-center justify-center bg-gradient-to-br from-blue-50 to-pink-50 relative group-hover:scale-105 transition-transform duration-500">
-                            <img src="assets/bf_front.png"
-                                class="absolute w-3/4 h-auto -left-4 -rotate-12 shadow-2xl z-10 border-2 border-white rounded-lg"
-                                alt="Boyfriend ID">
-                            <img src="assets/gf_front.png"
-                                class="absolute w-3/4 h-auto -right-4 rotate-12 shadow-2xl z-20 border-2 border-white rounded-lg"
-                                alt="Girlfriend ID">
+                            <div class="card-placeholder absolute top-[12%] h-[70%] aspect-[3/4] left-4 -rotate-8 z-10">
+                                <span class="brand-wordmark"></span>
+                                <span class="card-placeholder-rule"></span>
+                                <span class="card-placeholder-label">His</span>
+                            </div>
+                            <div class="card-placeholder absolute top-[12%] h-[70%] aspect-[3/4] right-4 rotate-8 z-20">
+                                <span class="brand-wordmark"></span>
+                                <span class="card-placeholder-rule"></span>
+                                <span class="card-placeholder-label">Hers</span>
+                            </div>
                         </div>
                         <div class="p-4 bg-white border-t border-gray-100 flex-1 flex flex-col justify-between">
                             <div>
@@ -1299,7 +1288,7 @@
                         </div>
                         <div class="p-4 bg-gray-50 flex-1 flex flex-col justify-between border-t border-gray-200">
                             <div>
-                                <h3 class="text-2xl md:text-3xl text-gray-600">Coming Soon ⏳</h3>
+                                <h3 class="text-2xl md:text-3xl text-gray-600">Coming Soon</h3>
                                 <p class="text-gray-500 font-black text-sm mt-1 uppercase tracking-widest">New
                                     Experience</p>
                             </div>
@@ -1422,21 +1411,21 @@
                     <div class="flex flex-col items-center">
                         <div
                             class="w-32 h-32 bg-white doodle-box flex items-center justify-center text-6xl mb-6 shadow-lg hover:-translate-y-2 transition-transform">
-                            🧲</div>
+                            <i class="ri-magnet-line text-pink-400" aria-hidden="true"></i></div>
                         <h3 class="text-3xl mb-4 italic">Irresistible Connection</h3>
                         <p class="text-xl text-gray-500">Bringing you closer together.</p>
                     </div>
                     <div class="flex flex-col items-center">
                         <div
                             class="w-32 h-32 bg-white doodle-box flex items-center justify-center text-6xl mb-6 shadow-lg hover:-translate-y-2 transition-transform delay-100">
-                            💎</div>
+                            <i class="ri-vip-diamond-line text-blue-400" aria-hidden="true"></i></div>
                         <h3 class="text-3xl mb-4 italic">Premium Craftsmanship</h3>
                         <p class="text-xl text-gray-500">Art you can feel.</p>
                     </div>
                     <div class="flex flex-col items-center">
                         <div
                             class="w-32 h-32 bg-white doodle-box flex items-center justify-center text-6xl mb-6 shadow-lg hover:-translate-y-2 transition-transform delay-200">
-                            🚀</div>
+                            <i class="ri-rocket-2-line text-purple-400" aria-hidden="true"></i></div>
                         <h3 class="text-3xl mb-4 italic">Instant Magic</h3>
                         <p class="text-xl text-gray-500">Setup in seconds.</p>
                     </div>
@@ -2542,10 +2531,9 @@
     <footer class="py-20 px-8 bg-white border-t-8 border-[var(--ink)] relative z-10">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 text-center">
             <div class="flex items-center gap-4">
-                <i class="ri-heart-pulse-fill text-pink-500 text-5xl"></i>
-                <span class="text-4xl font-black tracking-tighter">Zekra.</span>
+                <a class="brand-wordmark brand-wordmark--lg" href="index.html" aria-label="Zekra home"></a>
             </div>
-            <p class="text-xl font-bold opacity-30">© 2024 Zekra Studios.</p>
+            <p class="text-xl font-bold opacity-30">© 2026 Zekra Studios.</p>
             <div class="flex gap-8 text-3xl opacity-60">
                 <i class="ri-instagram-line hover:text-pink-500 cursor-pointer"></i>
                 <i class="ri-twitter-x-line hover:text-pink-500 cursor-pointer"></i>
@@ -4161,7 +4149,7 @@
                         <i class="ri-loader-4-line animate-spin text-6xl text-green-500"></i>
                     </div>
                     <h3 class="text-5xl font-black mb-4">Securing Order...</h3>
-                    <p class="text-2xl text-gray-400 mb-8">Redirecting to checkout 💌</p>
+                    <p class="text-2xl text-gray-400 mb-8">Redirecting to checkout</p>
                 `;
 
                 setTimeout(() => {

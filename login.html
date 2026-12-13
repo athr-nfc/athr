@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zekra</title>
-    <link rel="icon" href="assets/logo.svg">
+    <title>Zekra · Sign in</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A211C'/%3E%3Ctext x='32' y='46' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23FBF7F2'%3EZ%3C/text%3E%3C/svg%3E">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="firebase-config.js"></script>
     <script src="sanctuary-engine.js"></script>
     <script src="account.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&family=Cairo:wght@600;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
+        rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -148,12 +152,13 @@
         }
         .c { animation: fi 0.6s ease-out; }
     </style>
+    <link rel="stylesheet" href="type.css?v=1">
 </head>
 <body>
 <div class="c">
-    <div class="logo" id="login-logo"><img src="assets/logo.svg" alt="Zekra"
-            onerror="this.style.display='none';this.parentNode.classList.add('logo-fallback');this.parentNode.innerHTML='<span>Z</span>';"></div>
-    <h1>zekra</h1>
+    <div class="brandline">
+        <h1 class="brand-wordmark brand-wordmark--lg"></h1>
+    </div>
     <p class="sub">Our little secret world</p>
     <button type="button" id="google-btn" class="gbtn">
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -181,9 +186,9 @@
     <div class="ordivider">or your name and password</div>
 
     <form id="f">
-        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="who are you?" class="i"></div>
-        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="our secret..." class="i"></div>
-        <button type="submit" id="b" class="btn">Enter Our World</button>
+        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i"></div>
+        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="your password" class="i"></div>
+        <button type="submit" id="b" class="btn">Enter our world</button>
     </form>
     <div id="s" class="st"></div>
     <div class="join" id="join-block" style="display:none;">
@@ -197,7 +202,7 @@ var f=document.getElementById('f'),s=document.getElementById('s'),c=document.que
 var busy=false,slowTimer=null;
 function setButton(on){
     b.disabled=on;
-    b.textContent=on?'Signing in...':'Enter Our World';
+    b.textContent=on?'Signing in...':'Enter our world';
 }
 function showError(msg){
     s.textContent=msg; s.style.color='#E91E63';
@@ -218,7 +223,7 @@ window.addEventListener('load',function(){
     if(t){
         b.disabled=true; b.textContent='Signing in...';
         SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'}).catch(function(e){
-            b.disabled=false; b.textContent='Enter Our World'; s.textContent=e.message;
+            b.disabled=false; b.textContent='Enter our world'; s.textContent=e.message;
         });
     }
 });

@@ -8,15 +8,14 @@
 <meta charset="UTF-8">
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Zekra v2 ⚡ | My Vault 🔐</title>
-<link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=4.4.0">
+<title>Zekra · Vault</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232A211C'/%3E%3Ctext x='32' y='46' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23FBF7F2'%3EZ%3C/text%3E%3C/svg%3E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zekra">
 <meta name="theme-color" content="#fff0f5">
 
-<!-- Blank Favicon to prevent browser loop requests -->
-<link rel="icon" href="data:;base64,iVBORw0KGgo=">
+
 
 <!-- Premium Fonts per Request (Serif, Script, Sans, Pixel) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5374,6 +5373,12 @@
     }
     @keyframes vlg-spin { to { transform: rotate(360deg); } }
 </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="type.css?v=1">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -5383,12 +5388,11 @@
     <!-- DUAL ACCOUNT LOGIN OVERLAY -->
     <div id="login-screen" class="locked-full-overlay" style="display: none;">
         <!-- Zekra Logo -->
-        <div class="w-32 h-32 bg-black rounded-full flex flex-col items-center justify-center shadow-lg mb-4">
-            <span class="text-pink-400 font-bold f-cur text-2xl tracking-widest">zekra</span>
-            <span class="text-pink-400 font-bold f-cur text-xl tracking-widest leading-none">zekra</span>
+        <div class="w-32 h-32 bg-black rounded-full flex items-center justify-center shadow-lg mb-4">
+            <span class="brand-wordmark text-pink-400"></span>
         </div>
-        <h1 class="text-pink-500 font-black text-4xl mb-2 drop-shadow-sm f-nun tracking-wide">zekra</h1>
-        <p class="text-gray-400 font-medium f-cur text-xl mb-10">Our little secret world 💕🌸</p>
+        <h1 class="brand-wordmark brand-wordmark--lg text-pink-500 mb-2"></h1>
+        <p class="text-gray-400 font-medium f-cur text-xl mb-10">Our little secret world</p>
 
         <form action="#" method="POST" onsubmit="event.preventDefault(); document.getElementById('loginBtn').click();"
             class="w-full max-w-xs flex flex-col gap-5">
@@ -6535,15 +6539,8 @@
     <!-- 1. Header Section: Small Top-Left Logo -->
     <div id="zekra-logo" class="fixed top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
-        <img id="nav-logo-img" src="assets/logo.svg?v=4.4.0" loading="lazy"
-            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmNGQ2ZCI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUwIDguNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+';"
-            class="w-10 h-10 rounded-full shadow-sm object-contain hidden">
-        <div id="nav-logo-icon"
-            class="w-8 h-8 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
-            <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
-        </div>
-        <span class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase"
-            style="color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
+        <span class="brand-wordmark brand-wordmark--sm" style="color: var(--soul-accent, #2A211C);"></span>
+        <span class="bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2</span>
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -6590,7 +6587,7 @@
             <!-- Zekra Notes moved to Sketchbook Drawer per Request -->
             <style>
                 #ai-note {
-                    font-family: 'Indie Flower', cursive !important;
+                    font-family: var(--font-sans) !important;
                 }
 
                 @media (min-width: 769px) {
