@@ -485,16 +485,22 @@
                 const lookupSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value');
                 let rec = lookupSnap.val();
                 
-                // If direct key not found, search the lookup table
+                // If direct key not found, search the lookup table. Reading the whole
+                // node is master-only now, so a denial here must not stop the login:
+                // the exact-key read above is the path every normal sign-in takes.
                 if (!rec) {
-                    const allLookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
-                    const allRecs = allLookupSnap.val() || {};
-                    const cleanU = username.trim().toLowerCase();
-                    for (const [k, v] of Object.entries(allRecs)) {
-                        if (k.toLowerCase() === cleanU || (v.name && v.name.toLowerCase() === cleanU) || (v.folder && v.folder.toLowerCase() === cleanU)) {
-                            rec = v;
-                            break;
+                    try {
+                        const allLookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                        const allRecs = allLookupSnap.val() || {};
+                        const cleanU = username.trim().toLowerCase();
+                        for (const [k, v] of Object.entries(allRecs)) {
+                            if (k.toLowerCase() === cleanU || (v.name && v.name.toLowerCase() === cleanU) || (v.folder && v.folder.toLowerCase() === cleanU)) {
+                                rec = v;
+                                break;
+                            }
                         }
+                    } catch (scanErr) {
+                        console.debug("Lookup scan skipped:", scanErr && scanErr.message);
                     }
                 }
 
@@ -1362,9 +1368,33 @@
                     emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
                 }
 
+                // Purge plaintext passwords from every lookup record, including ones the
+                // folder walk above does not touch. A record that still carries pass /
+                // altPass / authPass is a usable credential for anyone who can read it,
+                // so it becomes a verifier and the plaintext fields are deleted.
+                let purged = 0;
+                for (const [key, rec] of Object.entries(existingLookup)) {
+                    if (!rec || typeof rec !== 'object') continue;
+                    if (rec.pass == null && rec.altPass == null && rec.authPass == null) continue;
+                    const merged = Object.assign({}, rec, updates[key] || {});
+                    if (!merged.pv && rec.pass != null) {
+                        const hashed = await Engine.hashSecret(String(rec.pass));
+                        if (hashed) merged.pv = hashed;
+                    }
+                    if (!merged.altPv && rec.altPass != null) {
+                        const hashedAlt = await Engine.hashSecret(String(rec.altPass));
+                        if (hashedAlt) merged.altPv = hashedAlt;
+                    }
+                    merged.pass = null;
+                    merged.altPass = null;
+                    merged.authPass = null;
+                    updates[key] = merged;
+                    purged += 1;
+                }
+
                 if (Object.keys(updates).length > 0) {
                     await firebase.database().ref('admin_recovery/partner_lookup').update(updates);
-                    console.log('🔁 Partner lookup synced:', Object.keys(updates).length, 'keys');
+                    console.log('🔁 Partner lookup synced:', Object.keys(updates).length, 'keys', purged ? '(' + purged + ' plaintext records purged)' : '');
                 }
                 if (Object.keys(emailUpdates).length > 0) {
                     try {

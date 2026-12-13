@@ -10,8 +10,9 @@
       ".read": false,
       ".write": false,
       "partner_lookup": {
-        ".read": true,
+        ".read": "auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()",
         "$key": {
+          ".read": true,
           ".write": "auth != null && auth.token.email != null && ((data.exists() && data.child('owner').val() === auth.token.email) || (data.exists() && data.child('authEmail').val() === auth.token.email) || (!data.exists() && newData.child('owner').val() === auth.token.email) || (auth != null && auth.token.email != null && root.child('admin_config').child('master').child('e').val() != null && auth.token.email === root.child('admin_config').child('master').child('e').val()))"
         }
       }
