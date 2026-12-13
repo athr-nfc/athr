@@ -1164,6 +1164,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="studio.css">
+    <script src="shop-config.js" defer></script>
+    <script src="studio-flow.js" defer></script>
     <link rel="stylesheet" href="type.css?v=1">
 </head>
 
@@ -1454,1076 +1457,770 @@
     <!-- FULL SCREEN STUDIO OVERLAY (LIVE PREVIEW ENGINE) -->
     <div id="studio-overlay"
         class="hidden no-scrollbar p-6 md:p-12 relative overflow-y-auto items-center justify-center bg-[var(--paper)] pt-24 md:pt-32 min-h-screen">
-        <!-- Close Button -->
-        <button onclick="toggleStudio(false)"
-            class="absolute top-6 right-6 md:top-8 md:right-8 w-14 h-14 bg-white doodle-box flex items-center justify-center text-4xl z-50 float"><i
-                class="ri-close-line"></i></button>
+<div id="zk-flow" class="zk-flow">
 
-        <div class="w-full flex-1 max-w-7xl mx-auto flex flex-col pt-8 space-y-12 h-full">
-            <!-- Header Text -->
-            <div class="text-center">
-                <h2 class="text-5xl md:text-6xl font-black mb-2"><i
-                        class="ri-magic-fill text-pink-500 jitter inline-block"></i> Live Customizer</h2>
-                <div class="flex items-center justify-center gap-3 mb-4">
-                    <span class="text-blue-500 text-2xl font-black">♂️</span>
-                    <h3 class="text-xl font-black uppercase tracking-[0.2em] text-gray-400">Soulmate Anniversary Set
-                    </h3>
-                    <span class="text-pink-500 text-2xl font-black">♀️</span>
-                </div>
-                <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
-                    rel="stylesheet">
-                <p class="text-4xl text-gray-500 tracking-wide mt-3" style="font-family: 'Dancing Script', cursive;">See
-                    it. Own it.</p>
+    <!-- flow bar -->
+    <div class="zk-bar">
+        <button type="button" class="zk-iconbtn" onclick="toggleStudio(false)" aria-label="Close the studio">
+            <i class="ri-close-line"></i>
+        </button>
+        <div class="zk-bar-mid">
+            <span class="zk-count"><span id="zk-step-now">01</span> <span id="zk-step-total">/ 08</span></span>
+            <span class="zk-bar-title" id="zk-bar-title">Who it's for</span>
+        </div>
+    </div>
+    <div class="zk-track"><div class="zk-track-fill" id="zk-track-fill"></div></div>
+
+    <div class="zk-grid">
+
+        <!-- live card -->
+        <div class="zk-preview">
+            <div class="zk-cardbox" id="zk-cardbox">
+            <div id="card-container">
+            <div id="card-flipper">
+            <!-- FRONT FACE -->
+            <div id="live-canvas" class="card-face card-front theme-clear-pro font-dancing"
+            style="touch-action: none; will-change: transform;">
+
+            <canvas id="drawing-layer" width="800" height="533"
+            class="absolute inset-0 z-10 cursor-crosshair touch-none"
+            style="pointer-events: none;"></canvas>
+
+            <div id="sticker-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+            <div id="canvas-frame" class="canvas-frame"></div>
+
+            <!-- Header -->
+            <div id="canvas-header" class="draggable-item absolute z-40 cursor-move"
+            style="top: 8%; left: 50%; transform: translate3d(-50%, 0, 0); text-align: center;">
+            <h2 id="canvas-header-render"
+            class="text-xl sm:text-2xl font-black tracking-widest font-anton uppercase border-b-4 border-blue-500/30 inline-block px-6 py-1 bg-white/40 backdrop-blur-md rounded-lg pointer-events-none data-render">
+            BOYFRIEND'S LICENCE</h2>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
             </div>
 
-            <!-- DUAL VERSION TOGGLE -->
-            <div id="version-toggle-container" class="flex justify-center gap-6 pb-2">
-                <button id="btn-version-bf" onclick="switchVersion('bf')"
-                    class="version-btn active flex items-center gap-3 px-8 py-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[6px_6px_0_var(--ink)] transition-all active:translate-y-1 active:shadow-none font-black text-xl">
-                    <span
-                        class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs bf-check hidden"><i
-                            class="ri-check-line"></i></span>
-                    ♂️ Boyfriend Version
-                </button>
-                <button id="btn-version-gf" onclick="switchVersion('gf')"
-                    class="version-btn flex items-center gap-3 px-8 py-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[6px_6px_0_var(--ink)] transition-all active:translate-y-1 active:shadow-none font-black text-xl opacity-60">
-                    <span
-                        class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs gf-check hidden"><i
-                            class="ri-check-line"></i></span>
-                    ♀️ Girlfriend Version
-                </button>
+            <!-- Decoration -->
+            <div class="absolute inset-0 z-5 pointer-events-none opacity-20 zekra-decoration">
+            <i class="ri-heart-pulse-fill text-blue-400 text-6xl absolute top-10 right-10"></i>
+            <i class="ri-cloud-fill text-white text-9xl absolute bottom-0 left-[-20px]"></i>
             </div>
 
+            <!-- Avatar -->
+            <div id="canvas-avatar-container"
+            style="width: 30%; height: 60%; top: 25%; left: 7.5%; transform: translate3d(0,0,0);"
+            class="draggable-item absolute z-[60] cursor-move group">
+
+            <!-- Clipping Wrapper -->
             <div
-                class="flex flex-col lg:flex-row gap-8 pb-32 justify-center items-center max-w-[1400px] mx-auto w-full px-4">
+            class="absolute inset-0 overflow-hidden border-4 border-blue-400 bg-white/60 rounded-xl shadow-lg pointer-events-none">
+            <img id="canvas-img" src=""
+            class="max-w-[none] max-h-[none] object-cover opacity-0 transition-opacity absolute z-20 cursor-move internal-drag"
+            style="width: 100%; height: 100%; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: auto;">
+            <div id="canvas-doodle-avatar"
+            class="absolute inset-0 flex flex-col items-center justify-center opacity-30 text-blue-500">
+            <i class="ri-user-smile-line text-5xl"></i>
+            <span class="text-[10px] font-black uppercase">Your Photo</span>
+            </div>
+            </div>
 
-                <!-- Left Details: Control Panel (Tabs) -->
-                <div class="w-full lg:w-1/3 max-h-none lg:max-h-[800px] flex flex-col order-2 lg:order-1 px-4">
-                    <!-- INTERACTION MODE TOGGLE -->
-                    <div
-                        class="flex border-4 border-[var(--ink)] mb-1 bg-white rounded-xl overflow-hidden shadow-[4px_4px_0_var(--ink)] mb-6">
-                        <button onclick="setInteractionMode('drag')" id="mode-btn-drag"
-                            class="flex-1 py-3 text-xs font-black uppercase transition-all bg-blue-500 text-white border-r-4 border-[var(--ink)]">
-                            <i class="ri-cursor-fill mr-1"></i> Mode: Select
-                        </button>
-                        <button onclick="setInteractionMode('draw')" id="mode-btn-draw"
-                            class="flex-1 py-3 text-xs font-black uppercase transition-all hover:bg-pink-50 text-slate-400">
-                            <i class="ri-pencil-fill mr-1"></i> Mode: Draw
-                        </button>
+            <div id="canvas-avatar-hint"
+            class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity z-30">
+            <div
+            class="bg-black/50 text-white text-[8px] px-2 py-1 rounded-full flex items-center gap-1 shadow-lg backdrop-blur-sm">
+            <i class="ri-drag-move-2-line"></i> Adjust Mode
+            </div>
+            </div>
+
+            <div class="box-move-handle"><i class="ri-drag-move-fill text-blue-500"></i></div>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+
+            <!-- Data Lines -->
+            <div class="data-lines-container absolute inset-0 px-8 py-4 z-40 pointer-events-none" style="left: 35%;">
+            <div class="flex flex-col h-full justify-center space-y-4">
+            <div id="canvas-line-name"
+            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
+            style="transform: translate3d(0,0,0);">
+            <span class="text-[10px] uppercase font-black opacity-30">Full Name</span>
+            <span id="canvas-name-render"
+            class="text-2xl font-black text-blue-800 tracking-tight font-handdrawn data-render">Your
+            Name</span>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+            <div id="canvas-line-date"
+            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
+            style="transform: translate3d(0,0,0);">
+            <span class="text-[10px] uppercase font-black opacity-30">Date Issued</span>
+            <span id="canvas-date-render"
+            class="text-lg font-black text-blue-800 tracking-tight font-handdrawn data-render">22
+            / 05 /
+            2024</span>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+            <div id="canvas-line-addr"
+            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
+            style="transform: translate3d(0,0,0);">
+            <span class="text-[10px] uppercase font-black opacity-30">Location</span>
+            <span id="canvas-addr-render"
+            class="text-lg font-black text-blue-800 tracking-tight font-handdrawn data-render">Magic
+            City, ZC</span>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+            </div>
+            </div>
+
+            <!-- Front Zekra Watermark -->
+            <div
+            class="absolute bottom-2 right-4 z-40 opacity-40 pointer-events-none font-bold text-lg select-none zekra-decoration">
+            Zekra
+            </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div id="live-canvas-back"
+            class="card-face card-back theme-bg-white font-dancing relative overflow-hidden"
+            style="touch-action: none; will-change: transform;">
+            <!-- Dedicated Back Drawing Canvas -->
+            <canvas id="drawing-layer-back" width="800" height="533"
+            class="absolute inset-0 z-10 cursor-crosshair touch-none"
+            style="pointer-events: none;"></canvas>
+
+            <div id="sticker-layer-back" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+            <!-- Back Zekra Watermark -->
+            <div
+            class="absolute bottom-2 left-4 z-40 opacity-30 pointer-events-none flex items-center gap-1 select-none zekra-decoration">
+            <i class="ri-heart-pulse-fill text-pink-500"></i>
+            <span class="font-bold text-lg">Zekra</span>
+            </div>
+
+            <div id="canvas-header-back" class="absolute z-30"
+            style="top: 8%; left: 50%; transform: translate(-50%, 0); text-align: center; width: 100%;">
+            <h2
+            class="text-xl sm:text-2xl font-black tracking-widest font-anton uppercase border-b-4 border-blue-500/30 inline-block px-6 py-1 bg-white/40 backdrop-blur-md rounded-lg">
+            SIDE B IDENTITY</h2>
+            </div>
+
+            <!-- Special Date Area -->
+            <div id="canvas-date-line"
+            class="draggable-item absolute z-40 cursor-move border-l-4 border-blue-400 pl-4 py-2 bg-white/30 backdrop-blur-sm rounded-r-lg"
+            style="top: 15%; right: 8%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
+            <span class="block text-[10px] font-black opacity-40 uppercase">Special Date</span>
+            <span id="canvas-date-b-render"
+            class="text-xl font-anton tracking-widest text-blue-900 whitespace-nowrap data-render">2024-05-22</span>
+            <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+
+            <!-- Custom Message Area -->
+            <div id="canvas-message-box"
+            class="draggable-item absolute z-40 cursor-move max-w-[60%] p-4 bg-yellow-50/50 border-2 border-dashed border-yellow-200 rounded-2xl"
+            style="top: 40%; left: 8%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
+            <p id="canvas-message-render"
+            class="text-lg leading-snug font-handdrawn italic text-gray-700 data-render">
+            Your secret
+            message appears here...</p>
+            <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+
+            <!-- QR CODE CONTAINER -->
+            <div id="canvas-qr-container"
+            class="draggable-item absolute z-40 cursor-move w-24 h-24 bg-white border-4 border-black p-2 shadow-xl flex items-center justify-center media-placeholder"
+            style="bottom: 15%; right: 25%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
+            <svg viewBox="0 0 100 100"
+            class="max-w-full max-h-full fill-black transition-colors media-svg"
+            id="svg-qr-placeholder">
+            <path
+            d="M0,0h40v40h-40z M10,10v20h20v-20z M15,15h10v10h-10z M60,0h40v40h-40z M70,10v20h20v-20z M75,15h10v10h-10z M0,60h40v40h-40z M10,70v20h20v-20z M15,75h10v10h-10z M60,60h10v10h-10z M80,60h10v10h-10z M70,70h10v10h-10z M90,70h10v10h-10z M60,80h10v10h-10z M80,80h10v10h-10z M70,90h10v10h-10z M90,90h10v10h-10z" />
+            </svg>
+            <div class="absolute -top-6 left-0 text-[10px] font-black opacity-30">SCAN TO VIEW
+            </div>
+            <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+
+            <!-- SPOTIFY BARCODE CONTAINER -->
+            <div id="canvas-spotify-container"
+            class="draggable-item absolute z-40 cursor-move flex items-center justify-center group media-placeholder"
+            style="width: 300px; height: 80px; bottom: 12%; left: 10%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
+            <div
+            class="flex items-center justify-start gap-[4%] bg-white/5 p-[4%] rounded-full border-2 border-transparent group-hover:border-green-500/30 transition-all h-full w-full overflow-hidden">
+            <svg viewBox="0 0 168 168"
+            class="h-[85%] w-auto fill-black flex-shrink-0 media-svg"
+            id="svg-spotify-logo" style="transform: rotateY(0deg);"
+            shape-rendering="geometricPrecision">
+            <path
+            d="M83.996.277C37.747.277 0 38.023 0 84.271c0 46.249 37.747 83.995 83.996 83.995 46.25 0 83.996-37.746 83.996-83.995C167.992 38.023 130.246.277 83.996.277zm38.403 121.252c-1.517 2.483-4.73 3.251-7.214 1.734-19.901-12.158-44.938-14.921-74.455-8.172-2.813.643-5.617-1.127-6.26-3.94-.643-2.813 1.127-5.617 3.94-6.26 32.327-7.391 60.106-4.148 82.255 9.398 2.484 1.517 3.251 4.73 1.734 7.24zm10.302-22.846c-1.9 3.104-5.918 4.093-9.022 2.193-22.753-13.987-57.447-18.067-84.343-9.9-3.488 1.056-7.149-.915-8.205-4.403-1.056-3.488.915-7.149 4.403-8.205 30.73-9.314 69.213-4.664 95.006 11.21 3.104 1.9 4.093 5.918 2.161 8.972l.033.333zm.882-23.834c-27.248-16.196-72.197-17.704-98.118-9.845-4.183 1.267-8.625-1.096-9.892-5.279-1.267-4.183 1.096-8.625 5.279-9.892 29.847-9.055 79.467-7.26 111.026 11.493 3.763 2.235 5.011 7.126 2.776 10.889-2.235 3.763-7.126 5.011-10.889 2.776l.01.232z" />
+            </svg>
+            <svg viewBox="0 0 640 120" class="h-[75%] w-full fill-black media-svg flex-1"
+            id="svg-spotify-bars" preserveAspectRatio="xMinYMid meet"
+            style="transform: rotateY(0deg);" shape-rendering="geometricPrecision">
+            <!-- DYNAMIC WAVES GENERATED BY JS -->
+            </svg>
+            </div>
+            <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
+            <div class="lock-handle" onclick="toggleLock(event)"><i
+            class="ri-lock-unlock-line"></i></div>
+            <div class="resize-handle handle-tl"></div>
+            <div class="resize-handle handle-tr"></div>
+            <div class="resize-handle handle-bl"></div>
+            <div class="resize-handle handle-br"></div>
+            <div class="resize-handle handle-t"></div>
+            <div class="resize-handle handle-b"></div>
+            <div class="resize-handle handle-l"></div>
+            <div class="resize-handle handle-r"></div>
+            </div>
+
+            <!-- Back Decoration -->
+            <div class="absolute inset-0 z-5 pointer-events-none opacity-10">
+            <i
+            class="ri-sparkling-2-line text-blue-300 text-[12rem] absolute -bottom-10 -right-10"></i>
+            </div>
+            </div>
+            </div>
+            </div>
+            </div>
+            <button type="button" class="zk-flip" onclick="zkFlip()">
+                <i class="ri-refresh-line"></i> Flip to <span id="flip-side-label">BACK</span>
+            </button>
+        </div>
+
+        <!-- the decisions -->
+        <div class="zk-panel">
+
+            <!-- 1. who it's for -->
+            <section class="zk-step" data-step="1" aria-hidden="false">
+                <p class="zk-eyebrow">Step 1 of 8</p>
+                <h2 class="zk-title">Who is this card for?</h2>
+                <p class="zk-help">A set is two cards, one for each of you, in one box. Design one, then
+                    switch and design the other. Both keep the same look.</p>
+                <div class="zk-choices" id="version-toggle-container" style="display:flex;flex-direction:column">
+                    <button type="button" id="btn-version-bf" class="zk-choice version-btn" onclick="switchVersion('bf')"
+                        aria-pressed="true">
+                        <span class="zk-dot"><i class="ri-check-line"></i></span>
+                        <span><span>Boyfriend card</span><span class="zk-choice-sub">His name, his photo</span></span>
+                        <span class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs bf-check hidden ml-auto"><i class="ri-check-line"></i></span>
+                    </button>
+                    <button type="button" id="btn-version-gf" class="zk-choice version-btn" onclick="switchVersion('gf')"
+                        aria-pressed="false">
+                        <span class="zk-dot"><i class="ri-check-line"></i></span>
+                        <span><span>Girlfriend card</span><span class="zk-choice-sub">Her name, her photo</span></span>
+                        <span class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs gf-check hidden ml-auto"><i class="ri-check-line"></i></span>
+                    </button>
+                </div>
+                <p class="zk-hintline" id="zk-set-note">You are designing the boyfriend card.</p>
+            </section>
+
+            <!-- 2. photo -->
+            <section class="zk-step" data-step="2" aria-hidden="true">
+                <p class="zk-eyebrow">Step 2 of 8</p>
+                <h2 class="zk-title">Their photo</h2>
+                <p class="zk-help">A square photo works best. It sits in the frame on the left of the card, and you
+                    can zoom and turn it here.</p>
+                <div class="zk-card">
+                    <div class="zk-field">
+                        <span class="zk-label">Photo</span>
+                        <div class="zk-photorow">
+                            <div id="zk-photo-thumb" class="zk-thumb" aria-hidden="true"></div>
+                            <input type="file" id="real-photo-input" onchange="uploadLocalImage(event)" accept="image/*" class="hidden">
+                            <button type="button" class="zk-btn zk-btn-primary" style="flex:1 1 auto"
+                                onclick="document.getElementById('real-photo-input').click()">
+                                <i class="ri-image-add-line"></i> Choose a photo
+                            </button>
+                            <button type="button" class="zk-iconbtn" onclick="toggleElement('canvas-avatar-container', this)"
+                                aria-label="Show or hide the photo"><i class="ri-eye-line"></i></button>
+                        </div>
+                        <p class="zk-hintline">JPG or PNG. Large photos are shrunk before they upload.</p>
                     </div>
 
-                    <!-- Tabs Header -->
-                    <div id="studio-tabs"
-                        class="flex border-b-4 border-[var(--ink)] mb-6 gap-2 no-scrollbar overflow-x-auto">
-                        <button onclick="switchTab('brush')" id="tab-brush"
-                            class="tab-btn active px-3 py-2 text-sm font-black uppercase">🖌️ Brush</button>
-                        <button onclick="switchTab('media')" id="tab-media"
-                            class="tab-btn px-4 py-2 text-lg font-black uppercase text-slate-400">🖼️ Media</button>
-                        <button onclick="switchTab('elements')" id="tab-elements"
-                            class="tab-btn px-4 py-2 text-lg font-black uppercase text-slate-400">📝 Text</button>
-                        <button onclick="switchTab('presets')" id="tab-presets"
-                            class="tab-btn px-4 py-2 text-lg font-black uppercase text-slate-400">🎨 Styles</button>
-                        <button onclick="switchTab('media-b')" id="tab-media-b"
-                            class="tab-btn px-4 py-2 text-lg font-black uppercase text-slate-400">🧩 Side B</button>
-                        <button onclick="switchTab('layers')" id="tab-layers"
-                            class="tab-btn px-4 py-2 text-lg font-black uppercase text-slate-400">💎 Layers</button>
+                    <div class="zk-field">
+                        <span class="zk-label">Frame size</span>
+                        <div class="zk-slider">
+                            <i class="ri-arrow-left-right-line"></i>
+                            <input type="range" min="10" max="80" value="30" oninput="updateAvatarSize(this.value, 'width')" aria-label="Frame width">
+                            <span id="avatar-w-val" class="zk-slider-val">30%</span>
+                        </div>
+                        <div class="zk-slider">
+                            <i class="ri-arrow-up-down-line"></i>
+                            <input type="range" min="10" max="90" value="50" oninput="updateAvatarSize(this.value, 'height')" aria-label="Frame height">
+                            <span id="avatar-h-val" class="zk-slider-val">50%</span>
+                        </div>
+                        <button type="button" class="zk-copy" id="btn-avatar-ratio" onclick="toggleAvatarRatio()">Square mode</button>
                     </div>
 
-                    <div class="flex-1 overflow-y-auto no-scrollbar pb-10">
-                        <!-- Tab: Brush -->
-                        <div id="content-brush" class="tab-content active space-y-8">
-                            <div class="bg-white doodle-box p-6 space-y-6 shadow-[8px_8px_0_var(--ink)]">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="text-2xl font-black">Brush Master</h4>
-                                    <div class="flex gap-2">
-                                        <button onclick="setBrushMode('draw')" id="btn-mode-draw"
-                                            class="w-12 h-12 bg-pink-500 text-white rounded-xl border-4 border-[var(--ink)] flex items-center justify-center text-xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none"><i
-                                                class="ri-brush-fill"></i></button>
-                                        <button onclick="setBrushMode('erase')" id="btn-mode-erase"
-                                            class="w-12 h-12 bg-white text-[var(--ink)] rounded-xl border-4 border-[var(--ink)] flex items-center justify-center text-xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none"><i
-                                                class="ri-eraser-fill"></i></button>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-4">
-                                    <label class="block text-sm font-black uppercase opacity-60">Color Palette</label>
-                                    <div class="flex items-center gap-3">
-                                        <input type="color" id="brush-color-picker" onchange="setBrush(this.value)"
-                                            class="w-14 h-14 cursor-pointer bg-white border-4 border-[var(--ink)] rounded-xl outline-none">
-                                        <div class="grid grid-cols-4 gap-2 flex-1">
-                                            <button onclick="setBrush('#000000')"
-                                                class="w-8 h-8 bg-black rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#ffffff')"
-                                                class="w-8 h-8 bg-white rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#ff0000')"
-                                                class="w-8 h-8 bg-red-600 rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#00ff00')"
-                                                class="w-8 h-8 bg-green-500 rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#0000ff')"
-                                                class="w-8 h-8 bg-blue-600 rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#ffff00')"
-                                                class="w-8 h-8 bg-yellow-400 rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#ff00ff')"
-                                                class="w-8 h-8 bg-pink-500 rounded-lg border-2 border-gray-200"></button>
-                                            <button onclick="setBrush('#ff8800')"
-                                                class="w-8 h-8 bg-orange-500 rounded-lg border-2 border-gray-200"></button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-6">
-                                    <div>
-                                        <div class="flex justify-between mb-2">
-                                            <label class="text-sm font-black uppercase opacity-60">Thickness</label>
-                                            <span id="brush-size-val" class="font-bold">4px</span>
-                                        </div>
-                                        <input type="range" id="brush-size" min="1" max="50" value="4"
-                                            oninput="updateBrushSettings()"
-                                            class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-pink-500 border-2 border-[var(--ink)]">
-                                    </div>
-                                    <div>
-                                        <div class="flex justify-between mb-2">
-                                            <label class="text-sm font-black uppercase opacity-60">Opacity</label>
-                                            <span id="brush-opacity-val" class="font-bold">100%</span>
-                                        </div>
-                                        <input type="range" id="brush-opacity" min="1" max="100" value="100"
-                                            oninput="updateBrushSettings()"
-                                            class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-pink-500 border-2 border-[var(--ink)]">
-                                    </div>
-                                </div>
-
-                                <button onclick="clearCanvas()"
-                                    class="w-full py-4 bg-gray-100 hover:bg-red-50 text-red-500 font-black rounded-2xl border-4 border-dashed border-red-200 transition-colors uppercase tracking-widest">
-                                    <i class="ri-delete-bin-7-line mr-2"></i> Wipe Canvas
-                                </button>
-                            </div>
+                    <div class="zk-field">
+                        <span class="zk-label">Photo inside the frame</span>
+                        <div class="zk-slider">
+                            <i class="ri-zoom-in-line"></i>
+                            <input type="range" min="100" max="300" value="100" oninput="updatePhotoZoom(this.value)" aria-label="Photo zoom">
+                            <span id="photo-zoom-val" class="zk-slider-val">100%</span>
                         </div>
-
-                        <!-- Tab: Media -->
-                        <div id="content-media" class="tab-content space-y-8">
-                            <div class="space-y-4">
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">Media & Scaling
-                                </h4>
-
-                                <!-- Card Color Selection (Spectral Grid) -->
-                                <div
-                                    class="bg-white doodle-box p-4 border-4 border-[var(--ink)] shadow-[4px_4px_0_var(--ink)] flex flex-col gap-4">
-                                    <div class="flex items-center justify-between">
-                                        <label class="text-xs font-black uppercase opacity-60">Infinity Color
-                                            Palette</label>
-                                        <div class="flex items-center gap-2">
-                                            <i class="ri-magic-line text-pink-500 jitter"></i>
-                                            <input type="color" onchange="applyCustomColor(this.value)"
-                                                class="w-8 h-8 cursor-pointer rounded-lg border-2 border-[var(--ink)] outline-none bg-transparent"
-                                                title="Magic Color Picker">
-                                        </div>
-                                    </div>
-                                    <div class="grid grid-cols-6 gap-3">
-                                        <!-- Row 1 -->
-                                        <button onclick="applyCustomColor('#FFCDD2')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#FFCDD2] hover:scale-110 transition-transform"
-                                            title="Rose"></button>
-                                        <button onclick="applyCustomColor('#F8BBD0')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#F8BBD0] hover:scale-110 transition-transform"
-                                            title="Pink"></button>
-                                        <button onclick="applyCustomColor('#E1BEE7')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#E1BEE7] hover:scale-110 transition-transform"
-                                            title="Lavender"></button>
-                                        <button onclick="applyCustomColor('#D1C4E9')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#D1C4E9] hover:scale-110 transition-transform"
-                                            title="Purple"></button>
-                                        <button onclick="applyCustomColor('#C5CAE9')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#C5CAE9] hover:scale-110 transition-transform"
-                                            title="Indigo"></button>
-                                        <button onclick="applyCustomColor('#BBDEFB')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#BBDEFB] hover:scale-110 transition-transform"
-                                            title="Blue"></button>
-                                        <!-- Row 2 -->
-                                        <button onclick="applyCustomColor('#B3E5FC')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#B3E5FC] hover:scale-110 transition-transform"
-                                            title="Sky"></button>
-                                        <button onclick="applyCustomColor('#B2EBF2')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#B2EBF2] hover:scale-110 transition-transform"
-                                            title="Cyan"></button>
-                                        <button onclick="applyCustomColor('#B2DFDB')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#B2DFDB] hover:scale-110 transition-transform"
-                                            title="Teal"></button>
-                                        <button onclick="applyCustomColor('#C8E6C9')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#C8E6C9] hover:scale-110 transition-transform"
-                                            title="Mint"></button>
-                                        <button onclick="applyCustomColor('#DCEDC8')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#DCEDC8] hover:scale-110 transition-transform"
-                                            title="Sage"></button>
-                                        <button onclick="applyCustomColor('#F0F4C3')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#F0F4C3] hover:scale-110 transition-transform"
-                                            title="Lime"></button>
-                                        <!-- Row 3 -->
-                                        <button onclick="applyCustomColor('#FFF9C4')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#FFF9C4] hover:scale-110 transition-transform"
-                                            title="Yellow"></button>
-                                        <button onclick="applyCustomColor('#FFE0B2')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#FFE0B2] hover:scale-110 transition-transform"
-                                            title="Peach"></button>
-                                        <button onclick="applyCustomColor('#FFCCBC')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#FFCCBC] hover:scale-110 transition-transform"
-                                            title="Coral"></button>
-                                        <button onclick="applyCustomColor('#FFFFFF')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#FFFFFF] hover:scale-110 transition-transform"
-                                            title="White"></button>
-                                        <button onclick="applyCustomColor('#F5F5F5')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#F5F5F5] hover:scale-110 transition-transform"
-                                            title="Ivory"></button>
-                                        <button onclick="applyCustomColor('#E0E0E0')"
-                                            class="w-8 h-8 rounded-full border-2 border-[var(--ink)] bg-[#E0E0E0] hover:scale-110 transition-transform"
-                                            title="Gray"></button>
-                                    </div>
-                                </div>
-
-                                <!-- Photo & BG Controls -->
-                                <div class="grid grid-cols-1 gap-4">
-                                    <!-- Photo Button -->
-                                    <div class="relative flex gap-2">
-                                        <div class="relative flex-1">
-                                            <input type="file" id="real-photo-input" onchange="uploadLocalImage(event)"
-                                                class="hidden">
-                                            <button onclick="document.getElementById('real-photo-input').click()"
-                                                class="w-full doodle-box p-4 bg-white text-center text-sm font-black hover:bg-gray-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                                <i class="ri-image-add-fill text-3xl mb-1 block"></i> Upload Photo
-                                            </button>
-                                        </div>
-                                        <button onclick="toggleElement('canvas-avatar-container', this)"
-                                            class="w-14 bg-white text-green-500 border-4 border-[var(--ink)] rounded-xl flex items-center justify-center text-2xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none hover:bg-red-50"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                        <button onclick="togglePhotoMove()" id="btn-toggle-photo-move"
-                                            class="w-14 bg-white text-orange-500 border-4 border-[var(--ink)] rounded-xl flex items-center justify-center text-2xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none hover:bg-orange-50"
-                                            title="Adjust Photo">
-                                            <i class="ri-drag-move-2-line"></i>
-                                        </button>
-                                    </div>
-
-                                    <!-- BG Button -->
-                                    <div class="relative flex gap-2" id="bg-upload-container">
-                                        <div class="relative flex-1">
-                                            <input type="file" id="real-bg-input"
-                                                onchange="uploadBackgroundImage(event)" class="hidden">
-                                            <button onclick="document.getElementById('real-bg-input').click()"
-                                                class="w-full doodle-box p-4 bg-white text-center text-sm font-black text-pink-500 hover:bg-gray-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                                <i class="ri-landscape-fill text-3xl mb-1 block"></i> Upload BG
-                                            </button>
-                                        </div>
-                                        <div class="flex flex-col gap-2">
-                                            <button onclick="clearBgImage()"
-                                                class="w-14 h-1/2 bg-white text-red-500 border-4 border-[var(--ink)] rounded-xl flex items-center justify-center text-xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none hover:bg-red-50"
-                                                title="Clear Background">
-                                                <i class="ri-delete-bin-line"></i>
-                                            </button>
-                                            <button onclick="toggleBgMove()" id="btn-toggle-bg-move"
-                                                class="w-14 h-1/2 bg-white text-blue-500 border-4 border-[var(--ink)] rounded-xl flex items-center justify-center text-xl shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none hover:bg-blue-50"
-                                                title="Move Background">
-                                                <i class="ri-drag-move-fill"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Avatar Scaling Controls -->
-                                <div
-                                    class="bg-gray-50 rounded-2xl p-4 border-2 border-dashed border-gray-200 space-y-4">
-                                    <div class="flex items-center justify-between">
-                                        <label class="text-[10px] font-black uppercase opacity-60">Box Scaling</label>
-                                        <button onclick="toggleAvatarRatio()" id="btn-avatar-ratio"
-                                            class="text-[10px] font-black text-blue-500 uppercase">Square Mode</button>
-                                    </div>
-                                    <div class="space-y-4">
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-arrow-left-right-line opacity-30"></i>
-                                            <input type="range" min="10" max="80" value="30"
-                                                oninput="updateAvatarSize(this.value, 'width')"
-                                                class="flex-1 h-3 accent-blue-500 rounded-lg appearance-none cursor-pointer border-2 border-[var(--ink)]">
-                                            <span id="avatar-w-val" class="w-10 text-xs font-bold opacity-40">30%</span>
-                                        </div>
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-arrow-up-down-line opacity-30"></i>
-                                            <input type="range" min="10" max="90" value="50"
-                                                oninput="updateAvatarSize(this.value, 'height')"
-                                                class="flex-1 h-3 accent-blue-500 rounded-lg appearance-none cursor-pointer border-2 border-[var(--ink)]">
-                                            <span id="avatar-h-val" class="w-10 text-xs font-bold opacity-40">50%</span>
-                                        </div>
-                                        <!-- Photo Internal Zoom -->
-                                        <div
-                                            class="flex items-center gap-3 pt-2 border-t border-dashed border-gray-200">
-                                            <i class="ri-zoom-in-line opacity-30"></i>
-                                            <label class="text-[10px] uppercase font-black opacity-60 shrink-0">Photo
-                                                Zoom</label>
-                                            <input type="range" min="100" max="300" value="100"
-                                                oninput="updatePhotoZoom(this.value)"
-                                                class="flex-1 h-3 accent-green-500 rounded-lg appearance-none cursor-pointer border-2 border-[var(--ink)]">
-                                            <span id="photo-zoom-val"
-                                                class="w-10 text-xs font-bold opacity-40">100%</span>
-                                        </div>
-                                        <!-- Photo Rotation -->
-                                        <div
-                                            class="flex items-center gap-3 pt-2 border-t border-dashed border-gray-200">
-                                            <i class="ri-refresh-line opacity-30"></i>
-                                            <label class="text-[10px] uppercase font-black opacity-60 shrink-0">Photo
-                                                Rotate</label>
-                                            <input type="range" min="-180" max="180" value="0"
-                                                oninput="updatePhotoRotation(this.value)"
-                                                class="flex-1 h-3 accent-yellow-500 rounded-lg appearance-none cursor-pointer border-2 border-[var(--ink)]">
-                                            <span id="photo-rot-val" class="w-10 text-xs font-bold opacity-40">0°</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="zk-slider">
+                            <i class="ri-refresh-line"></i>
+                            <input type="range" min="-180" max="180" value="0" oninput="updatePhotoRotation(this.value)" aria-label="Photo rotation">
+                            <span id="photo-rot-val" class="zk-slider-val">0&deg;</span>
                         </div>
-
-                        <!-- Tab: Text Elements -->
-                        <div id="content-elements" class="tab-content space-y-8">
-                            <div class="space-y-4">
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">ID Identity
-                                </h4>
-                                <div class="flex flex-col gap-2">
-                                    <input type="text" id="studio-header-label" placeholder="Label: BOYFRIEND ID"
-                                        onkeyup="updateLivePreview()"
-                                        class="w-full bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-2 text-xs font-bold focus:outline-none">
-                                    <input type="text" id="studio-header" placeholder="Value: e.g. YOUR NAME"
-                                        onkeyup="updateLivePreview()"
-                                        class="w-full bg-white border-4 border-[var(--ink)] rounded-[15px] p-3 text-lg font-bold shadow-[4px_4px_0_var(--ink)] focus:outline-none transition-all">
-                                </div>
-                            </div>
-
-                            <div class="space-y-4">
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">Details</h4>
-                                <div class="space-y-6">
-                                    <div class="space-y-2 bg-pink-50/30 p-4 rounded-xl border-2 border-pink-100">
-                                        <input type="text" id="studio-name" placeholder="Name: Sarah"
-                                            onkeyup="updateLivePreview()"
-                                            class="w-full bg-white border-4 border-[var(--ink)] rounded-xl p-3 text-lg font-bold shadow-[4px_4px_0_var(--ink)] focus:outline-none">
-                                        <div class="flex items-center justify-between pt-2">
-                                            <label class="text-[10px] font-black uppercase opacity-40">Font Size</label>
-                                            <input type="range" min="8" max="80" value="24"
-                                                oninput="updateFontSize('canvas-name-render', this.value)"
-                                                class="flex-1 mx-3 h-2 accent-pink-500">
-                                            <button onclick="toggleElement('canvas-line-name', this)"
-                                                class="text-green-500"><i class="ri-checkbox-circle-line"></i></button>
-                                        </div>
-                                    </div>
-
-                                    <div class="space-y-2">
-                                        <input type="text" id="studio-date" placeholder="Date: 22/05/2024"
-                                            onkeyup="updateLivePreview()"
-                                            class="w-full bg-white border-4 border-[var(--ink)] rounded-xl p-3 text-lg font-bold shadow-[4px_4px_0_var(--ink)] focus:outline-none">
-                                        <div class="flex items-center justify-between pt-2">
-                                            <input type="range" min="8" max="60" value="18"
-                                                oninput="updateFontSize('canvas-date-render', this.value)"
-                                                class="flex-1 mr-3 h-2 accent-pink-500">
-                                            <button onclick="toggleElement('canvas-line-date', this)"
-                                                class="text-green-500"><i class="ri-checkbox-circle-line"></i></button>
-                                        </div>
-                                    </div>
-
-                                    <div class="space-y-2">
-                                        <input type="text" id="studio-addr" placeholder="Location"
-                                            onkeyup="updateLivePreview()"
-                                            class="w-full bg-white border-4 border-[var(--ink)] rounded-xl p-3 text-lg font-bold shadow-[4px_4px_0_var(--ink)] focus:outline-none">
-                                        <div class="flex items-center justify-between pt-2">
-                                            <input type="range" min="8" max="60" value="18"
-                                                oninput="updateFontSize('canvas-addr-render', this.value)"
-                                                class="flex-1 mr-3 h-2 accent-pink-500">
-                                            <button onclick="toggleElement('canvas-line-addr', this)"
-                                                class="text-green-500"><i class="ri-checkbox-circle-line"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- New Styling Controls -->
-                            <div class="bg-blue-50/50 p-4 rounded-2xl border-2 border-blue-100 space-y-4">
-                                <h5 class="text-sm font-black uppercase opacity-60">Custom Styling</h5>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div class="space-y-1">
-                                        <label class="text-[10px] font-black uppercase opacity-40">Ink Color</label>
-                                        <input type="color" onchange="updateTextColor(this.value)" value="#1e3a8a"
-                                            class="w-full h-10 cursor-pointer bg-white border-2 border-[var(--ink)] rounded-lg">
-                                    </div>
-                                    <div class="space-y-1">
-                                        <label class="text-[10px] font-black uppercase opacity-40">Font Family</label>
-                                        <select onchange="updateTextFont(this.value)"
-                                            class="w-full h-10 bg-white border-2 border-[var(--ink)] rounded-lg text-xs font-bold px-1">
-                                            <option value="font-vt323">Pixel Font</option>
-                                            <option value="font-handdrawn">Handdrawn</option>
-                                            <option value="font-anton">Anton</option>
-                                            <option value="font-dancing">Dancing</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="flex gap-2">
-                                    <button onclick="toggleFrame('canvas-avatar-container', this)"
-                                        class="flex-1 py-2 bg-white border-2 border-[var(--ink)] rounded-lg text-[10px] font-black uppercase hover:bg-blue-100 transition-colors">Toggle
-                                        Photo Frame</button>
-                                    <button onclick="toggleFrame('canvas-line-name', this)"
-                                        class="flex-1 py-2 bg-white border-2 border-[var(--ink)] rounded-lg text-[10px] font-black uppercase hover:bg-blue-100 transition-colors">Toggle
-                                        Text Frame</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tab: Frames -->
-                        <div id="content-frames" class="tab-content space-y-6">
-                            <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">Border Overlays
-                            </h4>
-                            <div class="grid grid-cols-2 gap-4">
-                                <button onclick="applyFrame('none')"
-                                    class="doodle-box p-4 bg-white hover:bg-gray-50 flex flex-col items-center">
-                                    <div
-                                        class="w-full aspect-square border-2 border-dashed border-gray-300 rounded mb-2">
-                                    </div>
-                                    <span class="font-bold">No Frame</span>
-                                </button>
-                                <button onclick="applyFrame('gold')"
-                                    class="doodle-box p-4 bg-white hover:bg-gray-50 flex flex-col items-center">
-                                    <div class="w-full aspect-square border-4 border-yellow-500 rounded mb-2"
-                                        style="background: linear-gradient(45deg, #d4af37, #f9f295)"></div>
-                                    <span class="font-bold">Gold Leaf</span>
-                                </button>
-                                <button onclick="applyFrame('neon')"
-                                    class="doodle-box p-4 bg-black flex flex-col items-center text-white">
-                                    <div
-                                        class="w-full aspect-square border-4 border-pink-500 rounded mb-2 shadow-[0_0_10px_#ff00ff]">
-                                    </div>
-                                    <span class="font-bold">Neon Vibes</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Tab: Styles & Presets -->
-                        <div id="content-presets" class="tab-content space-y-8">
-                            <div class="space-y-4">
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">Templates</h4>
-                                <div class="grid grid-cols-1 gap-3">
-                                    <button onclick="applyPreset('boyfriend')"
-                                        class="doodle-box p-6 bg-blue-50 text-left flex items-center gap-4">
-                                        <div
-                                            class="w-16 h-16 bg-blue-400 rounded-2xl flex items-center justify-center text-3xl">
-                                            🪪</div>
-                                        <div>
-                                            <h5 class="text-2xl font-black">Boyfriend License</h5>
-                                            <p class="text-gray-500 font-bold text-sm">Official certification.</p>
-                                        </div>
-                                    </button>
-                                    <button onclick="applyPreset('pet')"
-                                        class="doodle-box p-6 bg-yellow-50 text-left flex items-center gap-4">
-                                        <div
-                                            class="w-16 h-16 bg-yellow-400 rounded-2xl flex items-center justify-center text-3xl">
-                                            🐾</div>
-                                        <div>
-                                            <h5 class="text-2xl font-black">Pet Identity</h5>
-                                            <p class="text-gray-500 font-bold text-sm">For your furry friend.</p>
-                                        </div>
-                                    </button>
-                                    <button onclick="applyPreset('soulmate')"
-                                        class="doodle-box p-6 bg-pink-50 text-left flex items-center gap-4">
-                                        <div
-                                            class="w-16 h-16 bg-pink-400 rounded-2xl flex items-center justify-center text-3xl">
-                                            💖</div>
-                                        <div>
-                                            <h5 class="text-2xl font-black">Soulmate ID</h5>
-                                            <p class="text-gray-500 font-bold text-sm">Soul connection.</p>
-                                        </div>
-                                    </button>
-                                    <button onclick="applyPreset('clear-pro')"
-                                        class="p-6 bg-blue-500 text-white rounded-3xl border-4 border-[var(--ink)] shadow-[4px_4px_0_var(--ink)] flex items-center gap-4">
-                                        <div
-                                            class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl">
-                                            🎨</div>
-                                        <div>
-                                            <h5 class="text-2xl font-black">Custom Design</h5>
-                                            <p class="text-white/70 font-bold text-sm">Start from scratch.</p>
-                                        </div>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Tab: Side B (Smart Media) -->
-                        <div id="content-media-b" class="tab-content space-y-8">
-                            <div
-                                class="bg-blue-50/50 p-6 rounded-3xl border-4 border-dashed border-blue-200 text-center">
-                                <h4 class="text-xl font-black text-blue-800">Side B Builder</h4>
-                                <p class="text-sm opacity-60">Add media and interactive elements to the back.</p>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4 border-b-2 border-gray-100 pb-8">
-                                <button onclick="addSideBElement('spotify')"
-                                    class="flex flex-col items-center gap-2 p-4 bg-white border-4 border-[var(--ink)] rounded-2xl hover:bg-green-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                    <i class="ri-spotify-fill text-3xl text-green-500"></i>
-                                    <span class="text-xs font-black uppercase">Add Spotify</span>
-                                </button>
-                                <button onclick="addSideBElement('qr')"
-                                    class="flex flex-col items-center gap-2 p-4 bg-white border-4 border-[var(--ink)] rounded-2xl hover:bg-blue-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                    <i class="ri-qr-code-line text-3xl text-blue-500"></i>
-                                    <span class="text-xs font-black uppercase">Add QR</span>
-                                </button>
-                                <button onclick="addSideBElement('date')"
-                                    class="flex flex-col items-center gap-2 p-4 bg-white border-4 border-[var(--ink)] rounded-2xl hover:bg-slate-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                    <i class="ri-calendar-event-line text-3xl text-slate-500"></i>
-                                    <span class="text-xs font-black uppercase">Add Date Tag</span>
-                                </button>
-                                <button onclick="addSideBElement('message')"
-                                    class="flex flex-col items-center gap-2 p-4 bg-white border-4 border-[var(--ink)] rounded-2xl hover:bg-yellow-50 transition-colors shadow-[4px_4px_0_var(--ink)] active:translate-y-1 active:shadow-none">
-                                    <i class="ri-chat-voice-line text-3xl text-yellow-500"></i>
-                                    <span class="text-xs font-black uppercase">Add Message</span>
-                                </button>
-                            </div>
-
-                            <div class="space-y-4">
-                                <h4 class="text-sm uppercase font-black opacity-30 tracking-widest pl-2">Links & Assets
-                                </h4>
-                                <div id="controls-spotify-links" class="space-y-4 opacity-50 transition-opacity">
-                                    <div class="bg-green-50/50 p-4 rounded-2xl border-2 border-green-100">
-                                        <h5 class="text-[10px] font-black uppercase opacity-60 mb-3">Spotify Visual
-                                            Dynamics</h5>
-                                        <div class="space-y-4">
-                                            <div class="space-y-2">
-                                                <div class="flex items-center justify-between">
-                                                    <span
-                                                        class="text-[10px] font-black uppercase opacity-40">Width</span>
-                                                    <span id="spotify-w-label"
-                                                        class="text-[10px] font-bold text-green-600">300px</span>
-                                                </div>
-                                                <input type="range" id="spotify-width" min="100" max="800" value="300"
-                                                    oninput="updateSpotifyDynamics()"
-                                                    class="w-full h-2 accent-green-500 rounded-lg appearance-none cursor-pointer">
-                                            </div>
-                                            <div class="space-y-2">
-                                                <div class="flex items-center justify-between">
-                                                    <span
-                                                        class="text-[10px] font-black uppercase opacity-40">Height</span>
-                                                    <span id="spotify-h-label"
-                                                        class="text-[10px] font-bold text-green-600">80px</span>
-                                                </div>
-                                                <input type="range" id="spotify-height" min="40" max="200" value="80"
-                                                    oninput="updateSpotifyDynamics()"
-                                                    class="w-full h-2 accent-green-500 rounded-lg appearance-none cursor-pointer">
-                                            </div>
-                                            <div
-                                                class="flex items-center justify-between pt-2 border-t border-dashed border-green-200">
-                                                <span class="text-[10px] font-black uppercase opacity-40">Accent
-                                                    Color</span>
-                                                <input type="color" id="spotify-color-picker" value="#000000"
-                                                    onchange="updateSpotifyDynamics()"
-                                                    class="w-8 h-8 rounded-lg border-2 border-[var(--ink)] cursor-pointer">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="space-y-2">
-                                        <input type="url" id="studio-spotify-url" placeholder="Paste Spotify link..."
-                                            class="w-full bg-white border-4 border-green-500 rounded-xl p-3 text-sm font-bold shadow-[4px_4px_0_green] focus:outline-none">
-                                        <button onclick="saveLink('spotify')"
-                                            class="w-full bg-green-500 text-white py-3 rounded-xl border-4 border-[var(--ink)] shadow-[2px_2px_0_var(--ink)] font-black">SAVE
-                                            SPOTIFY LINK</button>
-                                    </div>
-                                </div>
-                                <div id="controls-qr-links" class="space-y-2 opacity-50 transition-opacity">
-                                    <input type="url" id="studio-qr-url" placeholder="Paste QR link..."
-                                        class="w-full bg-white border-4 border-blue-400 rounded-xl p-3 text-sm font-bold shadow-[4px_4px_0_blue] focus:outline-none">
-                                    <button onclick="saveLink('qr')"
-                                        class="w-full bg-blue-400 text-white py-3 rounded-xl border-4 border-[var(--ink)] shadow-[2px_2px_0_var(--ink)] font-black">SAVE
-                                        QR LINK</button>
-                                </div>
-
-                                <div id="controls-date" class="space-y-2 opacity-50 transition-opacity">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <i class="ri-calendar-line text-blue-500"></i>
-                                        <span class="text-[10px] font-black uppercase opacity-60">Memory Date</span>
-                                    </div>
-                                    <input type="date" id="studio-date-b" oninput="updateSideBPreview()"
-                                        class="w-full bg-white border-4 border-slate-400 rounded-xl p-3 text-sm font-bold shadow-[4px_4px_0_slate] focus:outline-none">
-                                </div>
-
-                                <div id="controls-message" class="space-y-2 opacity-50 transition-opacity">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <i class="ri-chat-3-line text-yellow-500"></i>
-                                        <span class="text-[10px] font-black uppercase opacity-60">Back Side
-                                            Message</span>
-                                    </div>
-                                    <textarea id="studio-message-b" oninput="updateSideBPreview()" rows="2"
-                                        placeholder="Type your secret message..."
-                                        class="w-full bg-white border-4 border-yellow-400 rounded-xl p-3 text-sm font-bold shadow-[4px_4px_0_yellow] focus:outline-none resize-none"></textarea>
-                                </div>
-                            </div>
-
-                            <div
-                                class="p-4 bg-white border-4 border-[var(--ink)] rounded-3xl shadow-[4px_4px_0_var(--ink)] flex justify-between items-center">
-                                <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-500">
-                                        <i class="ri-delete-bin-line text-xl"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs font-black uppercase opacity-40 leading-none">Maintenance</p>
-                                        <p class="text-sm font-bold">Clear All Side B</p>
-                                    </div>
-                                </div>
-                                <button onclick="clearActiveCanvas()"
-                                    class="px-4 py-2 bg-red-50 text-red-500 rounded-xl font-black text-xs border-2 border-red-200">CLEAR</button>
-                            </div>
-                        </div>
-
-                        <!-- Tab: Layers (Full Element Control) -->
-                        <div id="content-layers" class="tab-content space-y-6">
-                            <div
-                                class="bg-blue-50/50 p-6 rounded-3xl border-4 border-dashed border-blue-200 text-center mb-6">
-                                <h4 class="text-xl font-black text-blue-800">Master Layer Control</h4>
-                                <p class="text-sm opacity-60">Show or hide any element on your card.</p>
-                            </div>
-
-                            <div class="space-y-4">
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2">Front Elements
-                                </h4>
-                                <div class="grid grid-cols-1 gap-3">
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-user-smile-line text-2xl text-blue-500"></i>
-                                            <span class="font-bold">Profile Square (Avatar)</span>
-                                        </div>
-                                        <button onclick="toggleElement('canvas-avatar-container', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-barcode-box-line text-2xl text-slate-500"></i>
-                                            <span class="font-bold">ID Serial Number</span>
-                                        </div>
-                                        <button onclick="toggleElement('canvas-serial-container', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-heading text-2xl text-pink-500"></i>
-                                            <span class="font-bold">Header Title</span>
-                                        </div>
-                                        <button onclick="toggleElement('canvas-header', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <div class="flex items-center gap-3">
-                                            <i class="ri-user-smile-line text-2xl text-blue-500"></i>
-                                            <span class="font-bold">Profile Picture</span>
-                                        </div>
-                                        <button onclick="toggleElement('canvas-avatar-container', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                </div>
-
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2 pt-4">Data Lines
-                                </h4>
-                                <div class="grid grid-cols-1 gap-3">
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="font-bold">Full Name Line</span>
-                                        <button onclick="toggleElement('canvas-line-name', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="font-bold">Date Line</span>
-                                        <button onclick="toggleElement('canvas-line-date', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                    <div
-                                        class="flex items-center justify-between p-4 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="font-bold">Address Line</span>
-                                        <button onclick="toggleElement('canvas-line-addr', this)"
-                                            class="text-green-500 text-3xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                </div>
-
-                                <h4 class="text-xl uppercase font-black opacity-30 tracking-widest pl-2 pt-4">Side B
-                                    Elements</h4>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div
-                                        class="flex flex-col items-center gap-2 p-3 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="text-[10px] font-black uppercase">Spotify</span>
-                                        <button onclick="toggleElement('canvas-spotify-container', this)"
-                                            class="text-green-500 text-2xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                    <div
-                                        class="flex flex-col items-center gap-2 p-3 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="text-[10px] font-black uppercase">QR Code</span>
-                                        <button onclick="toggleElement('canvas-qr-container', this)"
-                                            class="text-green-500 text-2xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                    <div
-                                        class="flex flex-col items-center gap-2 p-3 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="text-[10px] font-black uppercase">Date Tag</span>
-                                        <button onclick="toggleElement('canvas-date-line', this)"
-                                            class="text-green-500 text-2xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                    <div
-                                        class="flex flex-col items-center gap-2 p-3 bg-white border-4 border-[var(--ink)] rounded-2xl shadow-[4px_4px_0_var(--ink)]">
-                                        <span class="text-[10px] font-black uppercase">Message</span>
-                                        <button onclick="toggleElement('canvas-message-box', this)"
-                                            class="text-green-500 text-2xl"><i
-                                                class="ri-checkbox-circle-line"></i></button>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="zk-inline">
+                            <button type="button" class="zk-copy" onclick="togglePhotoMove()" id="btn-toggle-photo-move">Move the photo</button>
                         </div>
                     </div>
 
-                    <!-- Fine Tuning -->
-                    <div class="space-y-4 px-4 pt-4">
-                        <select id="font-selector" onchange="updateFont(this.value)"
-                            class="w-full bg-white border-4 border-[var(--ink)] rounded-xl py-3 px-3 font-bold text-lg">
-                            <option value="font-handdrawn">Handdrawn (Default)</option>
-                            <option value="font-dancing">Elegant Script</option>
-                            <option value="font-pixel">Retro Pixel</option>
-                            <option value="font-anton">Impact Ticket</option>
+                    <details class="zk-more">
+                        <summary>Background image</summary>
+                        <div class="zk-field" style="margin-top:12px">
+                            <div class="zk-photorow" id="bg-upload-container">
+                                <input type="file" id="real-bg-input" onchange="uploadBackgroundImage(event)" accept="image/*" class="hidden">
+                                <button type="button" class="zk-btn zk-btn-ghost" style="flex:1 1 auto"
+                                    onclick="document.getElementById('real-bg-input').click()">
+                                    <i class="ri-landscape-line"></i> Upload a background
+                                </button>
+                                <button type="button" class="zk-copy" onclick="toggleBgMove()" id="btn-toggle-bg-move">Move it</button>
+                                <button type="button" class="zk-copy" onclick="clearBgImage()">Clear</button>
+                            </div>
+                            <p class="zk-hintline">A photo behind the whole card. Leave it empty for a clean card.</p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- 3. name -->
+            <section class="zk-step" data-step="3" aria-hidden="true">
+                <p class="zk-eyebrow">Step 3 of 8</p>
+                <h2 class="zk-title">The name</h2>
+                <p class="zk-help">The name at the top of the card and the name in the details line.</p>
+                <div class="zk-card">
+                    <div class="zk-field">
+                        <label class="zk-label" for="studio-header-label">Top label</label>
+                        <input type="text" id="studio-header-label" placeholder="BOYFRIEND ID" onkeyup="updateLivePreview()"
+                            autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="zk-field">
+                        <label class="zk-label" for="studio-header">Top value</label>
+                        <input type="text" id="studio-header" placeholder="YOSSIF" onkeyup="updateLivePreview()"
+                            autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="zk-field">
+                        <label class="zk-label" for="studio-name">Name on the card</label>
+                        <input type="text" id="studio-name" placeholder="Sarah" onkeyup="updateLivePreview()"
+                            autocomplete="off" spellcheck="false">
+                        <div class="zk-slider">
+                            <i class="ri-font-size"></i>
+                            <input type="range" min="8" max="80" value="24" oninput="updateFontSize('canvas-name-render', this.value)" aria-label="Name text size">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-name', this)">Show</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. date -->
+            <section class="zk-step" data-step="4" aria-hidden="true">
+                <p class="zk-eyebrow">Step 4 of 8</p>
+                <h2 class="zk-title">The date</h2>
+                <p class="zk-help">The day it started, or the day you are celebrating.</p>
+                <div class="zk-card">
+                    <div class="zk-field">
+                        <label class="zk-label" for="studio-date">Date on the card</label>
+                        <input type="text" id="studio-date" placeholder="22 / 05 / 2024" onkeyup="updateLivePreview()"
+                            autocomplete="off">
+                        <div class="zk-slider">
+                            <i class="ri-font-size"></i>
+                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-date-render', this.value)" aria-label="Date text size">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-date', this)">Show</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. place -->
+            <section class="zk-step" data-step="5" aria-hidden="true">
+                <p class="zk-eyebrow">Step 5 of 8</p>
+                <h2 class="zk-title">The place</h2>
+                <p class="zk-help">Where it happened. A city, a street, a cafe, whatever the two of you call it.</p>
+                <div class="zk-card">
+                    <div class="zk-field">
+                        <label class="zk-label" for="studio-addr">Place on the card</label>
+                        <input type="text" id="studio-addr" placeholder="Cairo" onkeyup="updateLivePreview()"
+                            autocomplete="off">
+                        <div class="zk-slider">
+                            <i class="ri-font-size"></i>
+                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-addr-render', this.value)" aria-label="Place text size">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-addr', this)">Show</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. look -->
+            <section class="zk-step" data-step="6" aria-hidden="true">
+                <p class="zk-eyebrow">Step 6 of 8</p>
+                <h2 class="zk-title">The look</h2>
+                <p class="zk-help">One colour, one face, one frame. Pick them and stop; the card is quieter than it
+                    looks when you leave it alone.</p>
+
+                <div class="zk-card">
+                    <span class="zk-label">Card colour</span>
+                    <div class="zk-swatchrow">
+                        <button type="button" onclick="applyCustomColor('#FFCDD2')" style="background:#FFCDD2" title="Rose" aria-label="Rose"></button>
+                        <button type="button" onclick="applyCustomColor('#F8BBD0')" style="background:#F8BBD0" title="Pink" aria-label="Pink"></button>
+                        <button type="button" onclick="applyCustomColor('#E1BEE7')" style="background:#E1BEE7" title="Lavender" aria-label="Lavender"></button>
+                        <button type="button" onclick="applyCustomColor('#D1C4E9')" style="background:#D1C4E9" title="Purple" aria-label="Purple"></button>
+                        <button type="button" onclick="applyCustomColor('#C5CAE9')" style="background:#C5CAE9" title="Indigo" aria-label="Indigo"></button>
+                        <button type="button" onclick="applyCustomColor('#BBDEFB')" style="background:#BBDEFB" title="Blue" aria-label="Blue"></button>
+                        <button type="button" onclick="applyCustomColor('#B3E5FC')" style="background:#B3E5FC" title="Sky" aria-label="Sky"></button>
+                        <button type="button" onclick="applyCustomColor('#B2EBF2')" style="background:#B2EBF2" title="Cyan" aria-label="Cyan"></button>
+                        <button type="button" onclick="applyCustomColor('#B2DFDB')" style="background:#B2DFDB" title="Teal" aria-label="Teal"></button>
+                        <button type="button" onclick="applyCustomColor('#C8E6C9')" style="background:#C8E6C9" title="Mint" aria-label="Mint"></button>
+                        <button type="button" onclick="applyCustomColor('#DCEDC8')" style="background:#DCEDC8" title="Sage" aria-label="Sage"></button>
+                        <button type="button" onclick="applyCustomColor('#F0F4C3')" style="background:#F0F4C3" title="Lime" aria-label="Lime"></button>
+                        <button type="button" onclick="applyCustomColor('#FFF9C4')" style="background:#FFF9C4" title="Yellow" aria-label="Yellow"></button>
+                        <button type="button" onclick="applyCustomColor('#FFE0B2')" style="background:#FFE0B2" title="Peach" aria-label="Peach"></button>
+                        <button type="button" onclick="applyCustomColor('#FFCCBC')" style="background:#FFCCBC" title="Coral" aria-label="Coral"></button>
+                        <button type="button" onclick="applyCustomColor('#FFFFFF')" style="background:#FFFFFF" title="White" aria-label="White"></button>
+                        <button type="button" onclick="applyCustomColor('#F5F5F5')" style="background:#F5F5F5" title="Ivory" aria-label="Ivory"></button>
+                        <button type="button" onclick="applyCustomColor('#E0E0E0')" style="background:#E0E0E0" title="Gray" aria-label="Gray"></button>
+                        <input type="color" onchange="applyCustomColor(this.value)" title="Pick any colour" aria-label="Pick any colour" style="width:100%;aspect-ratio:1;border-radius:999px">
+                    </div>
+                </div>
+
+                <div class="zk-card" style="margin-top:14px">
+                    <span class="zk-label">Starting point</span>
+                    <div class="zk-choices">
+                <button type="button" class="zk-template" onclick="applyPreset('boyfriend')">
+                    <span class="zk-template-emoji"><i class="ri-id-card-line"></i></span>
+                    <span><span class="zk-template-t">Boyfriend license</span><span class="zk-choice-sub">The official certification look.</span></span>
+                </button>
+                <button type="button" class="zk-template" onclick="applyPreset('pet')">
+                    <span class="zk-template-emoji"><i class="ri-bear-smile-line"></i></span>
+                    <span><span class="zk-template-t">Pet identity</span><span class="zk-choice-sub">For the furry one.</span></span>
+                </button>
+                <button type="button" class="zk-template" onclick="applyPreset('soulmate')">
+                    <span class="zk-template-emoji"><i class="ri-heart-3-line"></i></span>
+                    <span><span class="zk-template-t">Soulmate ID</span><span class="zk-choice-sub">For the pair.</span></span>
+                </button>
+                <button type="button" class="zk-template" onclick="applyPreset('clear-pro')">
+                    <span class="zk-template-emoji"><i class="ri-palette-line"></i></span>
+                    <span><span class="zk-template-t">Blank card</span><span class="zk-choice-sub">Start from nothing.</span></span>
+                </button>
+                    </div>
+                </div>
+
+                <div class="zk-card" style="margin-top:14px">
+                    <div class="zk-field">
+                        <label class="zk-label" for="font-selector">Type on the card</label>
+                        <select id="font-selector" onchange="updateFont(this.value)">
+                            <option value="font-handdrawn">Handwritten</option>
+                            <option value="font-dancing">Elegant script</option>
+                            <option value="font-pixel">Pixel</option>
+                            <option value="font-anton">Ticket</option>
                         </select>
                     </div>
+                    <div class="zk-field">
+                        <span class="zk-label">Frame</span>
+                        <div class="zk-frames">
+                <button type="button" class="zk-frame" onclick="applyFrame('none')">
+                    <span class="zk-frame-chip" style="border:1px dashed #CFC6BC"></span><span>No frame</span>
+                </button>
+                <button type="button" class="zk-frame" onclick="applyFrame('gold')">
+                    <span class="zk-frame-chip" style="border:2px solid #D4AF37"></span><span>Gold leaf</span>
+                </button>
+                <button type="button" class="zk-frame" onclick="applyFrame('neon')">
+                    <span class="zk-frame-chip" style="border:2px solid #B4432F"></span><span>Neon</span>
+                </button>
+                        </div>
+                    </div>
+                    <details class="zk-more">
+                        <summary>More styling</summary>
+                        <div class="zk-grid2" style="margin-top:12px">
+                            <div class="zk-field">
+                                <span class="zk-label">Ink colour</span>
+                                <input type="color" onchange="updateTextColor(this.value)" value="#1e3a8a" aria-label="Ink colour">
+                            </div>
+                            <div class="zk-field">
+                                <span class="zk-label">Face</span>
+                                <select onchange="updateTextFont(this.value)">
+                                    <option value="font-vt323">Pixel</option>
+                                    <option value="font-handdrawn">Handwritten</option>
+                                    <option value="font-anton">Anton</option>
+                                    <option value="font-dancing">Script</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="zk-inline">
+                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-avatar-container', this)">Photo frame</button>
+                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-line-name', this)">Text frame</button>
+                        </div>
+                    </details>
+                </div>
+            </section>
 
-                    <!-- Checkout Integration -->
-                    <div class="mt-8 px-4 pb-8">
-                        <button onclick="submitOrder()"
-                            class="w-full py-4 rounded-xl text-xl font-black text-white bg-gradient-to-r from-blue-500 to-pink-500 shadow-[0_6px_0_#be185d] hover:shadow-[0_4px_0_#be185d] hover:translate-y-[2px] active:shadow-none active:translate-y-[6px] transition-all flex items-center justify-center gap-2">
-                            <i class="ri-rocket-2-fill text-2xl"></i> COMPLETE & ORDER NOW
+            <!-- 7. the back -->
+            <section class="zk-step" data-step="7" aria-hidden="true">
+                <p class="zk-eyebrow">Step 7 of 8</p>
+                <h2 class="zk-title">The back</h2>
+                <p class="zk-help">Add what you want them to find when they turn the card over. Everything here is
+                    optional.</p>
+
+                <div class="zk-choices">
+                <button type="button" class="zk-add" onclick="addSideBElement('spotify')">
+                    <i class="ri-spotify-fill"></i>
+                    <span><span class="zk-template-t">Spotify bar</span><span class="zk-choice-sub">A song, printed as a barcode.</span></span>
+                </button>
+                <button type="button" class="zk-add" onclick="addSideBElement('qr')">
+                    <i class="ri-qr-code-line"></i>
+                    <span><span class="zk-template-t">QR code</span><span class="zk-choice-sub">A link they can scan.</span></span>
+                </button>
+                <button type="button" class="zk-add" onclick="addSideBElement('date')">
+                    <i class="ri-calendar-event-line"></i>
+                    <span><span class="zk-template-t">Date tag</span><span class="zk-choice-sub">One date, set on the back.</span></span>
+                </button>
+                <button type="button" class="zk-add" onclick="addSideBElement('message')">
+                    <i class="ri-chat-voice-line"></i>
+                    <span><span class="zk-template-t">Message</span><span class="zk-choice-sub">A note in your own words.</span></span>
+                </button>
+                </div>
+
+                <div class="zk-card" style="margin-top:14px">
+                    <div id="controls-spotify-links" class="zk-field">
+                        <label class="zk-label" for="studio-spotify-url">Spotify link</label>
+                        <input type="url" id="studio-spotify-url" placeholder="https://open.spotify.com/track/..."
+                            inputmode="url" autocomplete="off">
+                        <div class="zk-slider">
+                            <span class="zk-slider-val" id="spotify-w-label">300px</span>
+                            <input type="range" id="spotify-width" min="100" max="800" value="300" oninput="updateSpotifyDynamics()" aria-label="Spotify bar width">
+                        </div>
+                        <div class="zk-slider">
+                            <span class="zk-slider-val" id="spotify-h-label">80px</span>
+                            <input type="range" id="spotify-height" min="40" max="200" value="80" oninput="updateSpotifyDynamics()" aria-label="Spotify bar height">
+                        </div>
+                        <div class="zk-inline">
+                            <input type="color" id="spotify-color-picker" value="#000000" onchange="updateSpotifyDynamics()" aria-label="Spotify accent colour">
+                            <button type="button" class="zk-copy" onclick="saveLink('spotify')">Save the song</button>
+                        </div>
+                    </div>
+
+                    <div id="controls-qr-links" class="zk-field">
+                        <label class="zk-label" for="studio-qr-url">QR link</label>
+                        <input type="url" id="studio-qr-url" placeholder="https://..." inputmode="url" autocomplete="off">
+                        <div class="zk-inline">
+                            <button type="button" class="zk-copy" onclick="saveLink('qr')">Save the link</button>
+                        </div>
+                    </div>
+
+                    <div id="controls-date" class="zk-field">
+                        <label class="zk-label" for="studio-date-b">Date on the back</label>
+                        <input type="date" id="studio-date-b" oninput="updateSideBPreview()">
+                    </div>
+
+                    <div id="controls-message" class="zk-field">
+                        <label class="zk-label" for="studio-message-b">Message</label>
+                        <textarea id="studio-message-b" oninput="updateSideBPreview()" rows="3"
+                            placeholder="The thing you would say if you were braver."></textarea>
+                    </div>
+
+                    <button type="button" class="zk-copy" onclick="clearActiveCanvas()">Clear the back</button>
+                </div>
+            </section>
+
+            <!-- 8. finishing touches -->
+            <section class="zk-step" data-step="8" aria-hidden="true">
+                <p class="zk-eyebrow">Step 8 of 8</p>
+                <h2 class="zk-title">Finishing touches</h2>
+                <p class="zk-help">Optional. Draw on the card, move things, hide what you do not want. Skip it and the
+                    card is still finished.</p>
+
+                <div class="zk-card">
+                    <span class="zk-label">Tapping the card</span>
+                    <div class="zk-inline">
+                        <button type="button" class="zk-choice" id="mode-btn-drag" onclick="setInteractionMode('drag')" aria-pressed="true">
+                            <span class="zk-dot"><i class="ri-check-line"></i></span> Select and move
+                        </button>
+                        <button type="button" class="zk-choice" id="mode-btn-draw" onclick="setInteractionMode('draw')" aria-pressed="false">
+                            <span class="zk-dot"><i class="ri-check-line"></i></span> Draw
                         </button>
                     </div>
                 </div>
 
-                <!-- Central Canvas Master Blank -->
-                <div class="w-full lg:flex-1 flex flex-col items-center order-1 lg:order-2 relative z-50 py-8">
-                    <div id="card-container">
-                        <div id="card-flipper">
-                            <!-- FRONT FACE -->
-                            <div id="live-canvas" class="card-face card-front theme-clear-pro font-dancing"
-                                style="touch-action: none; will-change: transform;">
-
-                                <canvas id="drawing-layer" width="800" height="533"
-                                    class="absolute inset-0 z-10 cursor-crosshair touch-none"
-                                    style="pointer-events: none;"></canvas>
-
-                                <div id="sticker-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
-                                <div id="canvas-frame" class="canvas-frame"></div>
-
-                                <!-- Header -->
-                                <div id="canvas-header" class="draggable-item absolute z-40 cursor-move"
-                                    style="top: 8%; left: 50%; transform: translate3d(-50%, 0, 0); text-align: center;">
-                                    <h2 id="canvas-header-render"
-                                        class="text-xl sm:text-2xl font-black tracking-widest font-anton uppercase border-b-4 border-blue-500/30 inline-block px-6 py-1 bg-white/40 backdrop-blur-md rounded-lg pointer-events-none data-render">
-                                        BOYFRIEND'S LICENCE</h2>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- Decoration -->
-                                <div class="absolute inset-0 z-5 pointer-events-none opacity-20 zekra-decoration">
-                                    <i class="ri-heart-pulse-fill text-blue-400 text-6xl absolute top-10 right-10"></i>
-                                    <i class="ri-cloud-fill text-white text-9xl absolute bottom-0 left-[-20px]"></i>
-                                </div>
-
-                                <!-- Avatar -->
-                                <div id="canvas-avatar-container"
-                                    style="width: 30%; height: 60%; top: 25%; left: 7.5%; transform: translate3d(0,0,0);"
-                                    class="draggable-item absolute z-[60] cursor-move group">
-
-                                    <!-- Clipping Wrapper -->
-                                    <div
-                                        class="absolute inset-0 overflow-hidden border-4 border-blue-400 bg-white/60 rounded-xl shadow-lg pointer-events-none">
-                                        <img id="canvas-img" src=""
-                                            class="max-w-[none] max-h-[none] object-cover opacity-0 transition-opacity absolute z-20 cursor-move internal-drag"
-                                            style="width: 100%; height: 100%; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: auto;">
-                                        <div id="canvas-doodle-avatar"
-                                            class="absolute inset-0 flex flex-col items-center justify-center opacity-30 text-blue-500">
-                                            <i class="ri-user-smile-line text-5xl"></i>
-                                            <span class="text-[10px] font-black uppercase">Your Photo</span>
-                                        </div>
-                                    </div>
-
-                                    <div id="canvas-avatar-hint"
-                                        class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity z-30">
-                                        <div
-                                            class="bg-black/50 text-white text-[8px] px-2 py-1 rounded-full flex items-center gap-1 shadow-lg backdrop-blur-sm">
-                                            <i class="ri-drag-move-2-line"></i> Adjust Mode
-                                        </div>
-                                    </div>
-
-                                    <div class="box-move-handle"><i class="ri-drag-move-fill text-blue-500"></i></div>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- Data Lines -->
-                                <div class="absolute inset-0 px-8 py-4 z-40 pointer-events-none" style="left: 35%;">
-                                    <div class="flex flex-col h-full justify-center space-y-4">
-                                        <div id="canvas-line-name"
-                                            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
-                                            style="transform: translate3d(0,0,0);">
-                                            <span class="text-[10px] uppercase font-black opacity-30">Full Name</span>
-                                            <span id="canvas-name-render"
-                                                class="text-2xl font-black text-blue-800 tracking-tight font-handdrawn data-render">Your
-                                                Name</span>
-                                            <div class="lock-handle" onclick="toggleLock(event)"><i
-                                                    class="ri-lock-unlock-line"></i></div>
-                                            <div class="resize-handle handle-tl"></div>
-                                            <div class="resize-handle handle-tr"></div>
-                                            <div class="resize-handle handle-bl"></div>
-                                            <div class="resize-handle handle-br"></div>
-                                            <div class="resize-handle handle-t"></div>
-                                            <div class="resize-handle handle-b"></div>
-                                            <div class="resize-handle handle-l"></div>
-                                            <div class="resize-handle handle-r"></div>
-                                        </div>
-                                        <div id="canvas-line-date"
-                                            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
-                                            style="transform: translate3d(0,0,0);">
-                                            <span class="text-[10px] uppercase font-black opacity-30">Date Issued</span>
-                                            <span id="canvas-date-render"
-                                                class="text-lg font-black text-blue-800 tracking-tight font-handdrawn data-render">22
-                                                / 05 /
-                                                2024</span>
-                                            <div class="lock-handle" onclick="toggleLock(event)"><i
-                                                    class="ri-lock-unlock-line"></i></div>
-                                            <div class="resize-handle handle-tl"></div>
-                                            <div class="resize-handle handle-tr"></div>
-                                            <div class="resize-handle handle-bl"></div>
-                                            <div class="resize-handle handle-br"></div>
-                                            <div class="resize-handle handle-t"></div>
-                                            <div class="resize-handle handle-b"></div>
-                                            <div class="resize-handle handle-l"></div>
-                                            <div class="resize-handle handle-r"></div>
-                                        </div>
-                                        <div id="canvas-line-addr"
-                                            class="flex flex-col border-b border-blue-500/20 pb-1 draggable-item pointer-events-auto"
-                                            style="transform: translate3d(0,0,0);">
-                                            <span class="text-[10px] uppercase font-black opacity-30">Location</span>
-                                            <span id="canvas-addr-render"
-                                                class="text-lg font-black text-blue-800 tracking-tight font-handdrawn data-render">Magic
-                                                City, ZC</span>
-                                            <div class="lock-handle" onclick="toggleLock(event)"><i
-                                                    class="ri-lock-unlock-line"></i></div>
-                                            <div class="resize-handle handle-tl"></div>
-                                            <div class="resize-handle handle-tr"></div>
-                                            <div class="resize-handle handle-bl"></div>
-                                            <div class="resize-handle handle-br"></div>
-                                            <div class="resize-handle handle-t"></div>
-                                            <div class="resize-handle handle-b"></div>
-                                            <div class="resize-handle handle-l"></div>
-                                            <div class="resize-handle handle-r"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Front Zekra Watermark -->
-                                <div
-                                    class="absolute bottom-2 right-4 z-40 opacity-40 pointer-events-none font-bold text-lg select-none zekra-decoration">
-                                    Zekra
-                                </div>
-                            </div>
-
-                            <!-- BACK FACE -->
-                            <div id="live-canvas-back"
-                                class="card-face card-back theme-bg-white font-dancing relative overflow-hidden"
-                                style="touch-action: none; will-change: transform;">
-                                <!-- Dedicated Back Drawing Canvas -->
-                                <canvas id="drawing-layer-back" width="800" height="533"
-                                    class="absolute inset-0 z-10 cursor-crosshair touch-none"
-                                    style="pointer-events: none;"></canvas>
-
-                                <div id="sticker-layer-back" class="absolute inset-0 z-20 pointer-events-none"></div>
-
-                                <!-- Back Zekra Watermark -->
-                                <div
-                                    class="absolute bottom-2 left-4 z-40 opacity-30 pointer-events-none flex items-center gap-1 select-none zekra-decoration">
-                                    <i class="ri-heart-pulse-fill text-pink-500"></i>
-                                    <span class="font-bold text-lg">Zekra</span>
-                                </div>
-
-                                <div id="canvas-header-back" class="absolute z-30"
-                                    style="top: 8%; left: 50%; transform: translate(-50%, 0); text-align: center; width: 100%;">
-                                    <h2
-                                        class="text-xl sm:text-2xl font-black tracking-widest font-anton uppercase border-b-4 border-blue-500/30 inline-block px-6 py-1 bg-white/40 backdrop-blur-md rounded-lg">
-                                        SIDE B IDENTITY</h2>
-                                </div>
-
-                                <!-- Special Date Area -->
-                                <div id="canvas-date-line"
-                                    class="draggable-item absolute z-40 cursor-move border-l-4 border-blue-400 pl-4 py-2 bg-white/30 backdrop-blur-sm rounded-r-lg"
-                                    style="top: 15%; right: 8%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
-                                    <span class="block text-[10px] font-black opacity-40 uppercase">Special Date</span>
-                                    <span id="canvas-date-b-render"
-                                        class="text-xl font-anton tracking-widest text-blue-900 whitespace-nowrap data-render">2024-05-22</span>
-                                    <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- Custom Message Area -->
-                                <div id="canvas-message-box"
-                                    class="draggable-item absolute z-40 cursor-move max-w-[60%] p-4 bg-yellow-50/50 border-2 border-dashed border-yellow-200 rounded-2xl"
-                                    style="top: 40%; left: 8%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
-                                    <p id="canvas-message-render"
-                                        class="text-lg leading-snug font-handdrawn italic text-gray-700 data-render">
-                                        Your secret
-                                        message appears here...</p>
-                                    <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- QR CODE CONTAINER -->
-                                <div id="canvas-qr-container"
-                                    class="draggable-item absolute z-40 cursor-move w-24 h-24 bg-white border-4 border-black p-2 shadow-xl flex items-center justify-center media-placeholder"
-                                    style="bottom: 15%; right: 25%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
-                                    <svg viewBox="0 0 100 100"
-                                        class="max-w-full max-h-full fill-black transition-colors media-svg"
-                                        id="svg-qr-placeholder">
-                                        <path
-                                            d="M0,0h40v40h-40z M10,10v20h20v-20z M15,15h10v10h-10z M60,0h40v40h-40z M70,10v20h20v-20z M75,15h10v10h-10z M0,60h40v40h-40z M10,70v20h20v-20z M15,75h10v10h-10z M60,60h10v10h-10z M80,60h10v10h-10z M70,70h10v10h-10z M90,70h10v10h-10z M60,80h10v10h-10z M80,80h10v10h-10z M70,90h10v10h-10z M90,90h10v10h-10z" />
-                                    </svg>
-                                    <div class="absolute -top-6 left-0 text-[10px] font-black opacity-30">SCAN TO VIEW
-                                    </div>
-                                    <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- SPOTIFY BARCODE CONTAINER -->
-                                <div id="canvas-spotify-container"
-                                    class="draggable-item absolute z-40 cursor-move flex items-center justify-center group media-placeholder"
-                                    style="width: 300px; height: 80px; bottom: 12%; left: 10%; transform: translate3d(0,0,0) rotate(0deg); display: none !important;">
-                                    <div
-                                        class="flex items-center justify-start gap-[4%] bg-white/5 p-[4%] rounded-full border-2 border-transparent group-hover:border-green-500/30 transition-all h-full w-full overflow-hidden">
-                                        <svg viewBox="0 0 168 168"
-                                            class="h-[85%] w-auto fill-black flex-shrink-0 media-svg"
-                                            id="svg-spotify-logo" style="transform: rotateY(0deg);"
-                                            shape-rendering="geometricPrecision">
-                                            <path
-                                                d="M83.996.277C37.747.277 0 38.023 0 84.271c0 46.249 37.747 83.995 83.996 83.995 46.25 0 83.996-37.746 83.996-83.995C167.992 38.023 130.246.277 83.996.277zm38.403 121.252c-1.517 2.483-4.73 3.251-7.214 1.734-19.901-12.158-44.938-14.921-74.455-8.172-2.813.643-5.617-1.127-6.26-3.94-.643-2.813 1.127-5.617 3.94-6.26 32.327-7.391 60.106-4.148 82.255 9.398 2.484 1.517 3.251 4.73 1.734 7.24zm10.302-22.846c-1.9 3.104-5.918 4.093-9.022 2.193-22.753-13.987-57.447-18.067-84.343-9.9-3.488 1.056-7.149-.915-8.205-4.403-1.056-3.488.915-7.149 4.403-8.205 30.73-9.314 69.213-4.664 95.006 11.21 3.104 1.9 4.093 5.918 2.161 8.972l.033.333zm.882-23.834c-27.248-16.196-72.197-17.704-98.118-9.845-4.183 1.267-8.625-1.096-9.892-5.279-1.267-4.183 1.096-8.625 5.279-9.892 29.847-9.055 79.467-7.26 111.026 11.493 3.763 2.235 5.011 7.126 2.776 10.889-2.235 3.763-7.126 5.011-10.889 2.776l.01.232z" />
-                                        </svg>
-                                        <svg viewBox="0 0 640 120" class="h-[75%] w-full fill-black media-svg flex-1"
-                                            id="svg-spotify-bars" preserveAspectRatio="xMinYMid meet"
-                                            style="transform: rotateY(0deg);" shape-rendering="geometricPrecision">
-                                            <!-- DYNAMIC WAVES GENERATED BY JS -->
-                                        </svg>
-                                    </div>
-                                    <div class="rotate-handle"><i class="ri-refresh-line"></i></div>
-                                    <div class="lock-handle" onclick="toggleLock(event)"><i
-                                            class="ri-lock-unlock-line"></i></div>
-                                    <div class="resize-handle handle-tl"></div>
-                                    <div class="resize-handle handle-tr"></div>
-                                    <div class="resize-handle handle-bl"></div>
-                                    <div class="resize-handle handle-br"></div>
-                                    <div class="resize-handle handle-t"></div>
-                                    <div class="resize-handle handle-b"></div>
-                                    <div class="resize-handle handle-l"></div>
-                                    <div class="resize-handle handle-r"></div>
-                                </div>
-
-                                <!-- Back Decoration -->
-                                <div class="absolute inset-0 z-5 pointer-events-none opacity-10">
-                                    <i
-                                        class="ri-sparkling-2-line text-blue-300 text-[12rem] absolute -bottom-10 -right-10"></i>
-                                </div>
-                            </div>
+                <div class="zk-card" style="margin-top:14px">
+                    <div class="zk-field">
+                        <span class="zk-label">Brush</span>
+                        <div class="zk-inline">
+                            <button type="button" class="zk-copy" id="btn-mode-draw" onclick="setBrushMode('draw')">Draw</button>
+                            <button type="button" class="zk-copy" id="btn-mode-erase" onclick="setBrushMode('erase')">Erase</button>
+                            <input type="color" id="brush-color-picker" onchange="setBrush(this.value)" value="#000000" aria-label="Brush colour">
+                        </div>
+                        <div class="zk-brushrow">
+                            <button type="button" onclick="setBrush('#000000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#000000" aria-label="Brush colour #000000"></button>
+                            <button type="button" onclick="setBrush('#ffffff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffffff" aria-label="Brush colour #ffffff"></button>
+                            <button type="button" onclick="setBrush('#ff0000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff0000" aria-label="Brush colour #ff0000"></button>
+                            <button type="button" onclick="setBrush('#00ff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#00ff00" aria-label="Brush colour #00ff00"></button>
+                            <button type="button" onclick="setBrush('#0000ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#0000ff" aria-label="Brush colour #0000ff"></button>
+                            <button type="button" onclick="setBrush('#ffff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffff00" aria-label="Brush colour #ffff00"></button>
+                            <button type="button" onclick="setBrush('#ff00ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff00ff" aria-label="Brush colour #ff00ff"></button>
+                            <button type="button" onclick="setBrush('#ff8800')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff8800" aria-label="Brush colour #ff8800"></button>
                         </div>
                     </div>
-
-                    <div class="mt-8 flex flex-col items-center gap-4">
-                        <div class="flex gap-4">
-                            <button onclick="flipCard()"
-                                class="btn-3d bg-blue-500 text-white px-12 py-4 text-2xl shadow-[0_8px_0_#1d4ed8] flex items-center gap-2">
-                                <i class="ri-refresh-line"></i> FLIP TO <span id="flip-side-label">BACK</span>
-                            </button>
-                        </div>
-                        <p class="text-[10px] font-black uppercase opacity-30 tracking-[0.3em]">Design both sides
-                            independently ✨</p>
+                    <div class="zk-slider">
+                        <span class="zk-slider-val" id="brush-size-val">4px</span>
+                        <input type="range" id="brush-size" min="1" max="50" value="4" oninput="updateBrushSettings()" aria-label="Brush thickness">
+                    </div>
+                    <div class="zk-slider">
+                        <span class="zk-slider-val" id="brush-opacity-val">100%</span>
+                        <input type="range" id="brush-opacity" min="1" max="100" value="100" oninput="updateBrushSettings()" aria-label="Brush opacity">
+                    </div>
+                    <div class="zk-inline">
+                        <button type="button" class="zk-copy" onclick="clearCanvas()">Wipe the drawing</button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Right Details: Finishing (1/3) -->
-            <div class="w-full lg:w-1/3 space-y-8 order-3 px-4 pb-12">
-                <div class="bg-white doodle-box p-8 space-y-6 shadow-[8px_8px_0_var(--ink)]">
-                    <h4 class="text-3xl font-black italic">Publish Design</h4>
-                    <button onclick="submitDesign()"
-                        class="w-full btn-3d bg-pink-500 text-white text-3xl py-6 jitter shadow-[0_10px_0_#9d174d]">Secure
-                        Your Zekra Card 💌</button>
-                    <p id="publish-hint"
-                        class="hidden text-sm font-bold text-gray-500 text-center leading-relaxed">Your design is saved
-                        in this browser. Sign in to finish and order.</p>
+                <details class="zk-more">
+                    <summary>Show or hide parts of the card</summary>
+                    <div style="margin-top:12px">
+                        <span class="zk-label">Front</span>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-user-smile-line"></i> Profile photo</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-avatar-container', this)" aria-label="Show or hide Profile photo"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-heading"></i> Header title</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-header', this)" aria-label="Show or hide Header title"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-text"></i> Name line</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-name', this)" aria-label="Show or hide Name line"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-calendar-line"></i> Date line</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-date', this)" aria-label="Show or hide Date line"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-map-pin-line"></i> Place line</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-addr', this)" aria-label="Show or hide Place line"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                        <span class="zk-label" style="margin-top:14px">Back</span>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-spotify-line"></i> Spotify bar</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-spotify-container', this)" aria-label="Show or hide Spotify bar"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-qr-code-line"></i> QR code</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-qr-container', this)" aria-label="Show or hide QR code"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-calendar-event-line"></i> Date tag</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-date-line', this)" aria-label="Show or hide Date tag"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-chat-voice-line"></i> Message</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-message-box', this)" aria-label="Show or hide Message"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                    </div>
+                </details>
+            </section>
 
-                <div class="doodle-box p-6 bg-blue-50/50 space-y-4 shadow-[4px_4px_0_var(--ink)]">
-                    <h5 class="font-black uppercase text-xs opacity-50 tracking-widest text-center">Engine Meta</h5>
-                    <div class="flex justify-around">
-                        <div class="text-center"><span class="block text-xl font-black">Gen-4</span><span
-                                class="text-[10px] uppercase font-bold opacity-40">Core</span></div>
-                        <div class="text-center"><span class="block text-xl font-black">600DPI</span><span
-                                class="text-[10px] uppercase font-bold opacity-40">Render</span></div>
+            <!-- 9. read it back -->
+            <section class="zk-step" data-step="9" aria-hidden="true">
+                <p class="zk-eyebrow">Read it back</p>
+                <h2 class="zk-title">This is what you get</h2>
+                <p class="zk-help">Two cards, printed with the design above. Check the lines, then carry on to
+                    delivery and payment.</p>
+
+                <div class="zk-receipt">
+                    <div class="zk-receipt-head">
+                        <span class="zk-brand">Zekra</span>
+                        <span class="zk-stamp">Your order</span>
+                    </div>
+                    <div id="zk-review-rows"></div>
+                    <div class="zk-total">
+                        <span class="zk-total-k">Card price</span>
+                        <span class="zk-total-v" id="zk-review-total">&mdash;</span>
                     </div>
                 </div>
-            </div>
+                <p class="zk-fineprint" id="zk-review-note"></p>
+                <p class="zk-error" id="zk-review-warn"></p>
+                <p class="zk-fineprint hidden" id="publish-hint">Your design is saved in this browser. Sign in to keep
+                    it on every device.</p>
+            </section>
+
         </div>
+    </div>
+
+    <div class="zk-actions">
+        <button type="button" class="zk-btn zk-btn-ghost" id="zk-back">Back</button>
+        <button type="button" class="zk-btn zk-btn-primary" id="zk-next">Continue</button>
+    </div>
+</div>
     </div>
     </div>
 
@@ -4434,6 +4131,118 @@
 </body>
 
 </html>
+<!-- CHECKOUT VIEW: receipt layout, one column, real fields -->
+<div id="checkout-view" class="zk-checkout" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <div class="zk-bar">
+        <button type="button" class="zk-iconbtn" id="co-back" aria-label="Back to the studio"><i class="ri-arrow-left-s-line"></i></button>
+        <div class="zk-bar-mid">
+            <span class="zk-count">Checkout</span>
+            <span class="zk-bar-title" id="co-title">Delivery and payment</span>
+        </div>
+        <button type="button" class="zk-iconbtn" id="co-close" aria-label="Close checkout"><i class="ri-close-line"></i></button>
+    </div>
+
+    <div class="zk-grid">
+        <form id="co-form" class="zk-panel" novalidate>
+            <p class="zk-eyebrow">Where it goes</p>
+            <h2 class="zk-title">Delivery</h2>
+            <p class="zk-help">Only used to deliver the card and confirm your transfer.</p>
+
+            <div class="zk-card">
+                <div class="zk-field">
+                    <label class="zk-label" for="co-name">Full name</label>
+                    <input class="zk-co-input" id="co-name" name="name" type="text" autocomplete="name" placeholder="Your full name" required>
+                    <p class="zk-error" id="co-name-err"></p>
+                </div>
+                <div class="zk-field">
+                    <label class="zk-label" for="co-phone">WhatsApp number</label>
+                    <input class="zk-co-input" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required>
+                    <p class="zk-hintline">The courier calls this number before delivery.</p>
+                    <p class="zk-error" id="co-phone-err"></p>
+                </div>
+                <div class="zk-field">
+                    <label class="zk-label" for="co-city">Governorate</label>
+                    <select class="zk-co-input" id="co-city" name="city" autocomplete="address-level1" required>
+                        <option value="">Choose one</option>
+                    </select>
+                    <p class="zk-error" id="co-city-err"></p>
+                </div>
+                <div class="zk-field">
+                    <label class="zk-label" for="co-area">Area or district</label>
+                    <input class="zk-co-input" id="co-area" name="area" type="text" autocomplete="address-level2" placeholder="Area" required>
+                    <p class="zk-error" id="co-area-err"></p>
+                </div>
+                <div class="zk-field">
+                    <label class="zk-label" for="co-address">Street and building</label>
+                    <textarea class="zk-co-input" id="co-address" name="address" autocomplete="street-address" rows="2" placeholder="Street, building, floor, flat" required></textarea>
+                    <p class="zk-error" id="co-address-err"></p>
+                </div>
+                <div class="zk-field">
+                    <label class="zk-label" for="co-notes">Anything we should know? (optional)</label>
+                    <textarea class="zk-co-input" id="co-notes" name="notes" rows="2" placeholder="A gift note, a landmark, a time that suits you"></textarea>
+                </div>
+            </div>
+
+            <p class="zk-eyebrow" style="margin-top:26px">How you pay</p>
+            <h2 class="zk-title">Payment</h2>
+            <p class="zk-help">Pick one, send the total, then send us the screenshot. We start the same day.</p>
+            <div class="zk-choices" id="co-payments"></div>
+            <div class="zk-payrow">
+                <p class="zk-pay-note" id="co-pay-note"></p>
+                <button type="button" class="zk-copy" id="co-copy">Copy</button>
+            </div>
+        </form>
+
+        <aside class="zk-panel">
+            <div class="zk-receipt">
+                <div class="zk-receipt-head">
+                    <span class="zk-brand">Zekra</span>
+                    <span class="zk-stamp">Order summary</span>
+                </div>
+                <div id="co-summary-rows"></div>
+                <div class="zk-total">
+                    <span class="zk-total-k">Total</span>
+                    <span class="zk-total-v" id="co-total">&mdash;</span>
+                </div>
+            </div>
+            <p class="zk-fineprint" id="co-delivery-note"></p>
+        </aside>
+    </div>
+
+    <div class="zk-actions">
+        <span class="zk-actions-sum" id="co-actions-sum"></span>
+        <button type="button" class="zk-btn zk-btn-accent" id="co-submit">Place order</button>
+    </div>
+
+    <div class="zk-done" id="co-done">
+        <div class="zk-done-mark"><i class="ri-check-line"></i></div>
+        <p class="zk-eyebrow">Order placed</p>
+        <h2 class="zk-title">Order <span id="co-done-number"></span></h2>
+        <p class="zk-help">Your two cards are in the queue. One step left: send the transfer.</p>
+        <div class="zk-receipt">
+            <div class="zk-row">
+                <span class="zk-row-k">Total</span>
+                <span class="zk-row-v" id="co-done-total"></span>
+            </div>
+            <div class="zk-row">
+                <span class="zk-row-k">Pay to</span>
+                <span class="zk-row-v" id="co-done-pay"></span>
+            </div>
+        </div>
+        <ol class="zk-next-list">
+            <li>Send the total to the number above.</li>
+            <li>Send us the screenshot with your order number.</li>
+            <li>We confirm and start printing. Delivery takes 2-3 days.</li>
+        </ol>
+        <p class="zk-fineprint" id="co-done-warn" style="display:none"></p>
+        <div class="zk-actions" style="position:static;padding:16px 0 0;background:none;border:0">
+            <a class="zk-btn zk-btn-primary" id="co-done-wa" href="#" target="_blank" rel="noopener"
+                style="text-align:center;line-height:52px;text-decoration:none">Send the screenshot</a>
+            <button type="button" class="zk-btn zk-btn-ghost" id="co-done-back">Back to the studio</button>
+        </div>
+    </div>
+</div>
+
 <!-- CHECKOUT SUMMARY TEMPLATE (HIDDEN FOR SCREENSHOT) -->
 <div id="checkout-summary-render"
     class="fixed -left-[5000px] top-0 w-[800px] bg-white p-12 font-sans text-gray-900 border-[20px] border-pink-500 rounded-[60px] shadow-2xl">

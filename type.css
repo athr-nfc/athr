@@ -64,9 +64,24 @@
     --color-ink: var(--ink, #333333);
     --color-ink-muted: #6b625b;
     --color-line: rgba(0, 0, 0, 0.08);
-    --color-accent: var(--heart, #e91e63);
-    --color-accent-soft: #ff85a1;
+    /* One accent, defined once. Terracotta, the direction the logo work
+       settled on. --accent and --accent-soft are the names the studio flow
+       reads; --heart is the name the older page rules read. All of them
+       resolve here, so there is a single value to change. */
+    --color-accent: #B4432F;
+    --color-accent-soft: #F2D9D2;
     --color-on-accent: #ffffff;
+    --accent: var(--color-accent);
+    --accent-soft: var(--color-accent-soft);
+    --heart: var(--color-accent);
+    /* Names the studio flow and the checkout read. They were not defined
+       anywhere, so those screens were falling back to hardcoded values.
+       They point at the palette the pages already set. */
+    --bg: var(--paper, #fdfcf0);
+    --surface: #FFFDFA;
+    --muted: #7A6E66;
+    --line: #EAE2D8;
+    --rad: 16px;
 
     /* One shadow and one radius language. */
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
