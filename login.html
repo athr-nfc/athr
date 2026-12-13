@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Zekra v2 ⚡ 🌸</title>
+    <title>Zekra</title>
     <link rel="icon" href="assets/logo.svg">
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="firebase-config.js"></script>
     <script src="sanctuary-engine.js"></script>
+    <script src="account.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&family=Cairo:wght@600;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -78,6 +79,73 @@
         .shake { animation: s 0.4s; }
         @keyframes s { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
         @keyframes fi { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        .gbtn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #fff;
+            color: #2A211C;
+            border: 1.5px solid rgba(42,33,28,0.14);
+            border-radius: 25px;
+            padding: 15px 16px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+        .gbtn:active { transform: scale(0.97); }
+        .gbtn:disabled { opacity: 0.55; }
+        .gbtn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+        .ordivider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0 16px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #c9b8c0;
+            text-transform: uppercase;
+        }
+        .ordivider:before, .ordivider:after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(233,30,99,0.16);
+        }
+        .acct { text-align: left; }
+        .acct-line { font-size: 13px; font-weight: 700; color: #6b5a52; margin-bottom: 4px; }
+        .acct-line strong { color: #2A211C; word-break: break-all; }
+        .acct-note { font-size: 11px; font-weight: 600; color: #9c8a83; margin-bottom: 14px; line-height: 1.5; }
+        .linkbtn {
+            background: none;
+            border: none;
+            padding: 10px 0 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: #b4432f;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .join, .invite { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(233,30,99,0.18); }
+        .invite { margin-top: 14px; }
+        .invite .lbl, .join .lbl { margin-left: 0; }
+        .invite .i { margin-bottom: 8px; }
+        .join .lbl { margin-left: 0; }
+        .join .i { margin-bottom: 8px; }
+        .joinbtn {
+            width: 100%;
+            background: #2A211C;
+            color: #FBF7F2;
+            border: none;
+            border-radius: 25px;
+            padding: 13px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
         .c { animation: fi 0.6s ease-out; }
     </style>
 </head>
@@ -85,24 +153,51 @@
 <div class="c">
     <div class="logo" id="login-logo"><img src="assets/logo.svg" alt="Zekra"
             onerror="this.style.display='none';this.parentNode.classList.add('logo-fallback');this.parentNode.innerHTML='<span>Z</span>';"></div>
-    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-        <h1>zekra</h1>
-        <span style="font-size: 11px; background: rgba(233,30,99,0.12); color: #E91E63; border: 1px solid rgba(233,30,99,0.3); border-radius: 9999px; padding: 2px 8px; font-weight: 800; letter-spacing: 1px;">v2 ⚡</span>
+    <h1>zekra</h1>
+    <p class="sub">Our little secret world</p>
+    <button type="button" id="google-btn" class="gbtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.7 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.2-.4-4.6H24v9.1h12.4c-.5 2.9-2.1 5.3-4.5 6.9l7.1 5.5c4.1-3.8 6.5-9.4 6.5-16.9z"/>
+            <path fill="#FBBC05" d="M10.4 28.6a14.5 14.5 0 0 1 0-9.3l-7.8-6.1a24 24 0 0 0 0 21.5l7.8-6.1z"/>
+            <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.4-4.6 2.2-8.8 2.2-6.3 0-11.7-3.6-13.6-8.4l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+        </svg>
+        Continue with Google
+    </button>
+
+    <div id="account-state" class="acct" style="display:none;">
+        <p class="acct-line">Signed in as <strong id="acct-email"></strong></p>
+        <p class="acct-note">Your design, your cards and your orders are saved to this account. Sign in with the same Gmail on any phone and they are there.</p>
+        <p class="acct-note">Your vault code is <strong id="acct-vault"></strong>. Give it to your partner with their Gmail below.</p>
+        <button type="button" id="acct-continue" class="btn">Open my vault</button>
+        <div class="invite">
+            <span class="lbl">PARTNER'S GMAIL</span>
+            <input type="email" id="invite-email" class="i" placeholder="their gmail">
+            <button type="button" id="invite-btn" class="joinbtn">Add them to my vault</button>
+        </div>
+        <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
     </div>
-    <p class="sub">Our little secret world 💕</p>
+
+    <div class="ordivider">or your name and password</div>
+
     <form id="f">
-        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="who are you? 🌸" class="i"></div>
-        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="our secret... 🔒" class="i"></div>
-        <button type="submit" id="b" class="btn">Enter Our World 💖</button>
+        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="who are you?" class="i"></div>
+        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="our secret..." class="i"></div>
+        <button type="submit" id="b" class="btn">Enter Our World</button>
     </form>
     <div id="s" class="st"></div>
+    <div class="join" id="join-block" style="display:none;">
+        <span class="lbl">YOUR PARTNER'S VAULT CODE</span>
+        <input type="text" id="join-code" class="i" placeholder="the code they sent you">
+        <button type="button" id="join-btn" class="joinbtn">Join their vault</button>
+    </div>
 </div>
 <script>
 var f=document.getElementById('f'),s=document.getElementById('s'),c=document.querySelector('.c'),b=document.getElementById('b');
 var busy=false,slowTimer=null;
 function setButton(on){
     b.disabled=on;
-    b.textContent=on?'⏳ Authenticating...':'Enter Our World 💖';
+    b.textContent=on?'Signing in...':'Enter Our World';
 }
 function showError(msg){
     s.textContent=msg; s.style.color='#E91E63';
@@ -121,9 +216,9 @@ window.addEventListener('load',function(){
     localStorage.removeItem('zekra_lock_status');
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
-        b.disabled=true; b.textContent='⏳';
+        b.disabled=true; b.textContent='Signing in...';
         SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'}).catch(function(e){
-            b.disabled=false; b.textContent='Enter Our World 💖'; s.textContent=e.message;
+            b.disabled=false; b.textContent='Enter Our World'; s.textContent=e.message;
         });
     }
 });
@@ -147,7 +242,7 @@ f.addEventListener('submit',function(e){
     SanctuaryEngine.login(u,pw).then(function(result){
         if(settled)return;
         done();
-        s.textContent='Welcome back ✨'; s.style.color='#4caf50';
+        s.textContent='Welcome back'; s.style.color='#4caf50';
         var target = 'vault.html';
         if (result && result.role === 'master') target = 'vault.html#hq';
         setTimeout(function(){window.location.replace(target)},300);
@@ -157,6 +252,87 @@ f.addEventListener('submit',function(e){
         showError(friendlyError(err));
     });
 });
+
+// --- GOOGLE SIGN-IN -------------------------------------------------------
+// Continue with Google, then hand the customer to the vault. The account
+// record (accounts/<uid>) is what carries their design, cards and orders to
+// another device.
+var gbtn=document.getElementById('google-btn');
+var acctState=document.getElementById('account-state');
+var acctEmail=document.getElementById('acct-email');
+var acctContinue=document.getElementById('acct-continue');
+var acctSignout=document.getElementById('acct-signout');
+var joinBlock=document.getElementById('join-block');
+var joinBtn=document.getElementById('join-btn');
+var joinCode=document.getElementById('join-code');
+var acctVault=document.getElementById('acct-vault');
+var inviteEmail=document.getElementById('invite-email');
+var inviteBtn=document.getElementById('invite-btn');
+
+function goVault(){ window.location.replace('vault.html'); }
+function showAccount(acc){
+    if(!acc) return;
+    acctEmail.textContent=acc.email||'';
+    if(acctVault) acctVault.textContent=acc.vaultId||'';
+    acctState.style.display='block';
+    gbtn.style.display='none';
+    joinBlock.style.display='block';
+}
+function hideAccount(){
+    acctState.style.display='none';
+    gbtn.style.display='flex';
+    joinBlock.style.display='none';
+}
+
+if(window.ZekraAccount){
+    window.ZekraAccount.restore().then(function(acc){
+        if(acc) showAccount(acc); else hideAccount();
+    });
+    gbtn.addEventListener('click',function(){
+        gbtn.disabled=true;
+        s.textContent=''; s.style.color='#E91E63';
+        window.ZekraAccount.signIn().then(function(acc){
+            if(acc) goVault();
+            // Popup blocked: the page is being sent to Google and comes back here.
+        }).catch(function(err){
+            gbtn.disabled=false;
+            showError(window.ZekraAccount.friendlyError(err));
+        });
+    });
+    acctContinue.addEventListener('click',goVault);
+    inviteBtn.addEventListener('click',function(){
+        var email=(inviteEmail.value||'').trim();
+        if(!email){ showError('Enter their Gmail first.'); return; }
+        inviteBtn.disabled=true;
+        s.textContent=''; s.style.color='#E91E63';
+        window.ZekraAccount.invitePartner(email).then(function(){
+            inviteBtn.disabled=false;
+            inviteEmail.value='';
+            s.textContent='Added. Now send them your vault code and they can join with that Gmail.';
+            s.style.color='#4caf50';
+        }).catch(function(err){
+            inviteBtn.disabled=false;
+            showError(err && err.message ? err.message : 'Could not save that invite.');
+        });
+    });
+    acctSignout.addEventListener('click',function(){
+        acctSignout.disabled=true;
+        window.ZekraAccount.signOut();
+    });
+    joinBtn.addEventListener('click',function(){
+        var code=(joinCode.value||'').trim();
+        if(!code){ showError('Enter the vault code you were sent.'); return; }
+        joinBtn.disabled=true;
+        s.textContent='';
+        window.ZekraAccount.claimVault(code).then(function(){
+            joinBtn.disabled=false;
+            goVault();
+        }).catch(function(err){
+            joinBtn.disabled=false;
+            showError(err && err.message ? err.message : 'Could not join that vault.');
+        });
+    });
+}
 </script>
 </body>
 </html>
