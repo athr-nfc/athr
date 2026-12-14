@@ -16927,6 +16927,117 @@ body::before{
     document.addEventListener('input', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
 })();
 </script>
+<!-- Motion for the home page: the plant breathes, the hero writes itself once,
+     and the blocks below come up gently as they are scrolled to. Motion only:
+     no layout, spacing or type is touched. Everything here is off when the reader
+     asks for reduced motion, and every element is fully visible without it. -->
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    /* the plant in the corner breathes: small, slow, transform only */
+    html.zk-motion #zk-floating-pet-orb .zk-pet-emoji,
+    html.zk-motion #zk-floating-pet-orb img,
+    html.zk-motion #zk-floating-pet-orb svg {
+        animation: zkBreath 6.4s ease-in-out infinite;
+        transform-origin: 50% 78%;
+        will-change: transform;
+    }
+    @keyframes zkBreath {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+    }
+
+    /* the names write themselves once, left to right, then stay put */
+    html.zk-motion #ui-n {
+        animation: zkWrite 1.35s cubic-bezier(0.33, 0.7, 0.3, 1) both;
+    }
+    html.zk-motion #ui-story-text {
+        animation: zkWrite 0.95s cubic-bezier(0.33, 0.7, 0.3, 1) 0.5s both;
+    }
+    @keyframes zkWrite {
+        from { clip-path: inset(-10% 100% -10% -6%); }
+        to { clip-path: inset(-10% -6% -10% -6%); }
+    }
+
+    /* the blocks below the hero come up gently, one after another */
+    html.zk-motion .zk-rise {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    html.zk-motion .zk-rise.is-in {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #zk-floating-pet-orb .zk-pet-emoji,
+    #zk-floating-pet-orb img,
+    #ui-n, #ui-story-text, .zk-rise {
+        animation: none !important;
+        transition: none !important;
+        clip-path: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+</style>
+<script>
+(function () {
+    'use strict';
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;                    // the page stays exactly as static as it is
+    document.documentElement.classList.add('zk-motion');
+
+    function start() {
+        var targets = [];
+        var story = document.getElementById('sec-story');
+        if (story) targets.push(story);
+        var zone = document.getElementById('d-zone');
+        if (zone) {
+            Array.prototype.forEach.call(zone.children, function (el) {
+                if (el.tagName === 'STYLE' || el.tagName === 'SCRIPT') return;
+                targets.push(el);
+            });
+        }
+        if (!targets.length || !('IntersectionObserver' in window)) return;
+
+        // Only blocks that start below the fold are prepared; anything already on
+        // screen is left alone, so nothing a person is reading is ever hidden.
+        var fold = window.innerHeight || 800;
+        var watched = [];
+        targets.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top > fold - 40) { el.classList.add('zk-rise'); watched.push(el); }
+        });
+        if (!watched.length) return;
+
+        var batch = 0, lastAt = 0;
+        var io = new IntersectionObserver(function (entries) {
+            var shown = 0;
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var now = Date.now();
+                if (now - lastAt > 260) batch = 0;   // a new group of arrivals
+                lastAt = now;
+                var el = entry.target;
+                el.style.transitionDelay = (batch * 90) + 'ms';
+                batch += 1;
+                el.classList.add('is-in');
+                io.unobserve(el);
+                shown += 1;
+            });
+            if (shown) setTimeout(function () { batch = 0; }, 400);
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+        watched.forEach(function (el) { io.observe(el); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+    // the page fills its blocks after load, so run once more shortly after
+    setTimeout(start, 900);
+})();
+</script>
 </body>
 
 </html>
