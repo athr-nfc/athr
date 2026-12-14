@@ -51,20 +51,22 @@
                 console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
         }
-        static EMERGENCY_RESET = false;
         static SESSION_KEY = "zekra_session_id";
         static version = "4.5.0-v2";
 
+        /**
+         * The signed-in Firebase Auth account decides, and nothing else does.
+         *
+         * A local session can say "master" as often as it likes; it is a note the
+         * page left for itself in localStorage, and anybody with the console can
+         * write that note by hand. The only thing that makes someone the master is
+         * a Firebase Auth session whose email is the master email, which the
+         * database rules check for themselves on every admin path.
+         */
         static isMaster() {
-            if (Engine.EMERGENCY_RESET) return true;
             try {
-                const local = Engine.getCurrentUser();
-                if (local) {
-                    return local.role === 'master' || local.id === Engine.MASTER_USERNAME.toLowerCase();
-                }
                 const user = firebase.auth().currentUser;
-                if (user && user.email && Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL) return true;
-                return false;
+                return !!(user && user.email && Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL);
             } catch (e) { return false; }
         }
 
@@ -393,18 +395,17 @@
                 console.error("🛡️ MASTER BYPASS: Auth failed -", authError && authError.message);
             }
 
-            // Final fallback: a local master session with the placeholder UID, exactly as
-            // before. Database reads may be refused until the master signs in for real.
-            const FALLBACK_UID = "master_root";
-            console.warn("🛡️ MASTER BYPASS: using fallback UID -", FALLBACK_UID);
-            storeSession(FALLBACK_UID);
+            // No Auth session, no master session.
+            //
+            // This used to write a master session anyway with a placeholder UID, which
+            // meant a failed sign-in still opened every admin door this page knows
+            // about. It does not any more: without a Firebase Auth account there is
+            // nobody to be the master, and the caller is told so.
+            console.warn("🛡️ MASTER BYPASS: no Firebase Auth session, refusing a master session");
             return {
-                success: true,
-                user: Engine.MASTER_USERNAME || 'master',
-                role: 'master',
-                uid: FALLBACK_UID,
-                email: masterEmail || null,
-                note: "Fallback UID used. Set admin_config/master/e to the master email so the app can sign in properly."
+                success: false,
+                reason: 'no-auth',
+                message: "The master account needs a Firebase Auth sign-in. Sign in with the master email and password."
             };
         }
 
@@ -447,20 +448,16 @@
             if (isMasterIdentity && Engine.MASTER_PASSWORD &&
                 (password === Engine.MASTER_PASSWORD || safePass === Engine.MASTER_PASSWORD)) {
                 console.log("🛡️ MASTER LOGIN: legacy stored password matched");
-                const sessionData = {
-                    id: Engine.MASTER_USERNAME || 'master',
-                    uid: 'master_root',
-                    role: 'master',
-                    email: masterEmail || null,
-                    lastLogin: Date.now()
-                };
-                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                sessionStorage.setItem('zekra_admin_override', 'true');
-                localStorage.setItem('userRole', 'master');
-
-                Engine.bypassMasterLogin(password).catch(() => {});
-
-                return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: 'master_root' };
+                // A stored password gets us to the door and no further. The master
+                // session is written by bypassMasterLogin, and only once Firebase Auth
+                // has accepted the account. No Auth, no master.
+                const auth = await Engine.bypassMasterLogin(password);
+                if (auth && auth.success && auth.uid && auth.uid !== 'master_root') {
+                    return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: auth.uid };
+                }
+                const noAuth = new Error("The master account could not sign in to Firebase Auth. Sign in with the master email and password.");
+                noAuth.masterAuthFailed = true;
+                throw noAuth;
             }
 
             // 1. Check for Dynamic Master Override (admin_config)
@@ -472,15 +469,21 @@
                     lowerUser === Engine.RECOVERY_MASTER_USER && password === Engine.RECOVERY_MASTER_PASS;
 
                 if (isConfiguredMaster || isRecoveryMaster) {
-                    localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
-                        id: username, uid: 'master_root', role: 'master', lastLogin: Date.now()
-                    }));
-                    // The old code re-wrote the master credentials into admin_config/master
-                    // on every login. It no longer does: nothing is stored here.
-                    Engine.bypassMasterLogin(password).catch(() => {});
-                    return { success: true, user: username, role: 'master' };
+                    // Same rule as the legacy path above: the password in the database
+                    // only proves intent. Firebase Auth has to accept the account before
+                    // a master session is written.
+                    const auth = await Engine.bypassMasterLogin(password);
+                    if (auth && auth.success && auth.uid && auth.uid !== 'master_root') {
+                        return { success: true, user: username, role: 'master', uid: auth.uid };
+                    }
+                    const noAuth = new Error("Master sign-in needs the Firebase Auth account. Check the master email and password.");
+                    noAuth.masterAuthFailed = true;
+                    throw noAuth;
                 }
-            } catch (e) { /* non-critical */ }
+            } catch (e) {
+                if (e && e.masterAuthFailed) throw e;
+                /* non-critical */
+            }
 
             // ★ FOLDER LOOKUP: Find user by Global UID, Parent A, OR Parent B username
             // âک… PUBLIC PARTNER & FOLDER LOOKUP
@@ -811,7 +814,9 @@
         }
 
         static isOverride() {
-            if (Engine.isMaster()) return true;
+            // The override flag lets the master look through another vault's door.
+            // A flag on its own is not permission, so it only counts for the master.
+            if (!Engine.isMaster()) return false;
             return sessionStorage.getItem('zekra_admin_override') === 'true';
         }
 
