@@ -19,7 +19,7 @@
 :root {
     /* Brand. Renaming the brand is this one line: the wordmark reads its text
        from here. */
-    --brand-name: "Zekra";
+    --brand-name: "أثر";
 
     /* Families */
     --font-latin: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
@@ -70,8 +70,8 @@
        settled on. --accent and --accent-soft are the names the studio flow
        reads; --heart is the name the older page rules read. All of them
        resolve here, so there is a single value to change. */
-    --color-accent: #B4432F;
-    --color-accent-soft: #F2D9D2;
+    --color-accent: #EA6C1F;   /* taken from the mark itself, not a similar orange */
+    --color-accent-soft: #FBE0CB;
     --color-on-accent: #ffffff;
     --accent: var(--color-accent);
     --accent-soft: var(--color-accent-soft);
