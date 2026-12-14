@@ -6294,6 +6294,9 @@
                                 <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
                             </button>
                         </div>
+                        <button type="button" id="zk-ow-btn" aria-label="Write a letter" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
+                            <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
+                        </button>
                         <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch room light">
                             <span id="zk-space-time-emoji">🌤️</span>
                             <span id="zk-time-label">Morning</span>
@@ -7277,9 +7280,6 @@ body::before{
                 </div>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
                     id="c-sk"></i>
-                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
-                    <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
-                </button>
             </div>
 
             <div id="zk-ow-shelf" style="width:100%;margin:6px 0 18px">
@@ -16712,7 +16712,18 @@ body::before{
     }
     // The seam for a future trigger. Nothing switches this on today: the page
     // cannot know when a couple is fighting, so it does not pretend to.
-    function strainActive() { try { return !!(window.ZKLettersStrain && window.ZKLettersStrain()); } catch (e) { return false; } }
+    // One value, one place. Days of nothing between them before the branch is
+    // treated as wilted and the situation letters surface on it.
+    var LETTER_QUIET_DAYS = 3;
+    function strainActive() {
+        try {
+            if (window.ZKLettersStrain) return !!window.ZKLettersStrain();
+            var st = window.vaultState || {};
+            var last = st.lastActivityAt || st.updatedAt || null;
+            if (!last) return false;
+            return (Date.now() - new Date(last).getTime()) >= LETTER_QUIET_DAYS * 86400000;
+        } catch (e) { return false; }
+    }
     function render() {
         shapes();
         var list = document.getElementById("zk-ow-shelf-list");
@@ -16724,7 +16735,7 @@ body::before{
         var html = "";
         var isSituation = function (l) { return l && l.shape === "situation"; };
         if (plantList && plantBox) {
-            var sit = all.filter(isSituation);
+            var sit = strainActive() ? all.filter(isSituation) : [];
             plantBox.style.display = sit.length ? "block" : "none";
             plantList.innerHTML = sit.map(function (l) {
                 var mine = l.from === me;
