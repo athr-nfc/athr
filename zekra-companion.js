@@ -1106,7 +1106,12 @@
         const words = arabic
             ? { open: 'مفتوح', discussing: 'تحت المناقشة', resolved: 'اتحل' }
             : { open: 'Open', discussing: 'Discussing', resolved: 'Resolved' };
-        return `<span class="zk-topic-status is-${state}"${arabic ? ' lang="ar"' : ''}>${words[state]}</span>`;
+        // three shapes, not three tints: a bare ring, a dot, a tick. Readable
+        // without telling two warm browns apart.
+        const mark = state === 'resolved'
+            ? '<i class="ri-check-line"></i>'
+            : (state === 'discussing' ? '<i class="zk-topic-dot"></i>' : '');
+        return `<span class="zk-topic-status is-${state}"${arabic ? ' lang="ar"' : ''}>${mark}${words[state]}</span>`;
     }
 
     function replyCount(n, arabic) {
@@ -1120,13 +1125,13 @@
             <button type="button" class="zk-topic-card is-${state}" data-topic-id="${escapeHtml(m.id)}">
                 <span class="zk-topic-card-top">
                     <span class="zk-topic-who">${escapeHtml(names[m.fromSide] || '')}</span>
-                    <span class="zk-topic-when">${escapeHtml(m.timestamp || '')}</span>
+                    <i class="ri-arrow-right-s-line zk-topic-chev"></i>
                 </span>
                 <span class="zk-topic-card-title">${escapeHtml(topicTitle(m))}</span>
                 <span class="zk-topic-card-foot">
                     ${statusChip(state, arabic)}
+                    ${m.timestamp ? `<span class="zk-topic-when">${escapeHtml(m.timestamp)}</span>` : ''}
                     <span class="zk-topic-replies"><i class="ri-chat-1-line"></i>${replyCount(topicReplies(m), arabic)}</span>
-                    <i class="ri-arrow-right-s-line zk-topic-chev"></i>
                 </span>
             </button>`;
     }
@@ -1138,10 +1143,10 @@
         const details = topicDetails(m);
         const replies = [];
         if (m.replyText) {
-            replies.push(`<li class="zk-topic-reply"><span class="zk-topic-reply-who">${escapeHtml(names[m.toSide] || '')}</span><p>${escapeHtml(m.replyText)}</p></li>`);
+            replies.push(`<li class="zk-topic-reply ${m.toSide === side ? 'is-mine' : 'is-theirs'}"><span class="zk-topic-reply-who">${escapeHtml(names[m.toSide] || '')}</span><p>${escapeHtml(m.replyText)}</p></li>`);
         }
         if (m.acceptText) {
-            replies.push(`<li class="zk-topic-reply is-close"><span class="zk-topic-reply-who">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(m.acceptText)}</p></li>`);
+            replies.push(`<li class="zk-topic-reply ${author === side ? 'is-mine' : 'is-theirs'} is-close"><span class="zk-topic-reply-who">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(m.acceptText)}</p></li>`);
         }
         let controls = '';
         if (isAuthor && m.replyText && !m.acceptedAt) {
@@ -1161,11 +1166,11 @@
         }
         return `
             <div class="zk-topic-open" data-topic-id="${escapeHtml(m.id)}">
-                <button type="button" class="zk-topic-back" data-topic-back="1"><i class="ri-arrow-left-s-line"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
+                <button type="button" class="zk-topic-back" data-topic-back="1"><i class="${arabic ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
                 <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
-                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span>${escapeHtml(names[author] || '')}${m.timestamp ? ' · ' + escapeHtml(m.timestamp) : ''}</span></div>
-                ${details ? `<p class="zk-topic-details">${escapeHtml(details)}</p>` : ''}
-                ${replies.length ? `<ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
+                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${escapeHtml(m.timestamp)}</span>` : ''}</div>
+                ${details ? `<div class="zk-topic-own"><span class="zk-topic-own-label">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(details)}</p></div>` : ''}
+                ${replies.length ? `<div class="zk-topic-replies-head">${arabic ? 'الردود' : 'Replies'}</div><ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
                 ${controls}
             </div>`;
     }
@@ -1176,7 +1181,9 @@
         if (open) return renderTopicOpen(open, names, side, arabic);
         const list = items.length
             ? items.map(m => renderTopicCard(m, names, arabic)).join('')
-            : `<p class="zk-topic-empty">${arabic ? 'مفيش حاجة هنا دلوقتي.' : 'Nothing here right now.'}</p>`;
+            : `<p class="zk-topic-empty">${arabic
+                ? 'مفيش حاجة مفتوحة بينكم. لو في حاجة أسهل تتكتب من إنها تتقال، سيبها هنا.'
+                : 'Nothing open between you. When something is easier written than said, it goes here.'}</p>`;
         return `
             <form id="zk-topic-form" class="zk-topic-form">
                 <input type="text" id="zk-topic-title" maxlength="80" autocomplete="off"
@@ -1225,6 +1232,10 @@
         if (inp) inp.placeholder = meta.placeholder;
 
         if (feed) {
+            // the topics panel speaks the language it is written in, so the whole
+            // block flows right to left: chips first, chevron on the other side
+            if (isTopics && arabic) feed.setAttribute('dir', 'rtl');
+            else feed.removeAttribute('dir');
             feed.innerHTML = isTopics
                 ? renderTenderPanel(items, names, side, arabic)
                 : (items.length
