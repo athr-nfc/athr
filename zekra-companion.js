@@ -108,6 +108,7 @@
 
     const localState = {
         topicOpenId: null,          // which topic is open in the panel, if any
+        topicComposerOpen: false,   // the add form stays folded until he asks for it
         companions: {
             A: defaultPet('Our Rose'),
             B: { ...defaultPet('Our Blossom'), ring: 'sage' },
@@ -1102,6 +1103,12 @@
         return 'open';
     }
 
+    // the line under the title. His to change: one string per language, here.
+    const TOPIC_SUBTITLE = {
+        en: 'For the things worth saying slowly',
+        ar: 'كلام يستاهل يتقال على مهل'
+    };
+
     function statusChip(state, arabic) {
         const words = arabic
             ? { open: 'مفتوح', discussing: 'تحت المناقشة', resolved: 'اتحل' }
@@ -1110,7 +1117,7 @@
         // without telling two warm browns apart.
         const mark = state === 'resolved'
             ? '<i class="ri-check-line"></i>'
-            : (state === 'discussing' ? '<i class="zk-topic-dot"></i>' : '');
+            : (state === 'discussing' ? '<i class="zk-topic-dot"></i>' : '<i class="zk-topic-ring"></i>');
         return `<span class="zk-topic-status is-${state}"${arabic ? ' lang="ar"' : ''}>${mark}${words[state]}</span>`;
     }
 
@@ -1169,7 +1176,7 @@
                 <button type="button" class="zk-topic-back" data-topic-back="1"><i class="${arabic ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
                 <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
                 <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${escapeHtml(m.timestamp)}</span>` : ''}</div>
-                ${details ? `<div class="zk-topic-own"><span class="zk-topic-own-label">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(details)}</p></div>` : ''}
+                ${details ? `<div class="zk-topic-own"><p>${escapeHtml(details)}</p></div>` : ''}
                 ${replies.length ? `<div class="zk-topic-replies-head">${arabic ? 'الردود' : 'Replies'}</div><ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
                 ${controls}
             </div>`;
@@ -1184,17 +1191,21 @@
             : `<p class="zk-topic-empty">${arabic
                 ? 'مفيش حاجة مفتوحة بينكم. لو في حاجة أسهل تتكتب من إنها تتقال، سيبها هنا.'
                 : 'Nothing open between you. When something is easier written than said, it goes here.'}</p>`;
-        return `
-            <form id="zk-topic-form" class="zk-topic-form">
+        // folded by default: the panel opens on the topics, not on two empty boxes
+        const composer = localState.topicComposerOpen
+            ? `<form id="zk-topic-form" class="zk-topic-form">
                 <input type="text" id="zk-topic-title" maxlength="80" autocomplete="off"
                     placeholder="${arabic ? 'الموضوع…' : 'Topic title...'}">
                 <textarea id="zk-topic-details" rows="2" maxlength="600"
                     placeholder="${arabic ? 'قول أكتر (اختياري)…' : 'Say a little more (optional)...'}"></textarea>
                 <div class="zk-topic-form-foot">
+                    <button type="button" class="zk-topic-cancel" data-topic-cancel="1">${arabic ? 'إلغاء' : 'Cancel'}</button>
                     <button type="submit" class="zk-topic-add">${arabic ? 'أضف موضوع' : 'Add Topic'}</button>
                 </div>
-            </form>
-            <div class="zk-topic-list-head"><span>${arabic ? 'المواضيع' : 'Topics'}</span><span class="zk-topic-count">${items.length}</span></div>
+            </form>`
+            : `<button type="button" class="zk-topic-addrow" data-topic-addrow="1"><i class="ri-add-line"></i>${arabic ? 'ضيف موضوع' : 'Add a topic'}</button>`;
+        return `
+            ${composer}
             <div class="zk-topic-list">${list}</div>`;
     }
 
@@ -1221,9 +1232,11 @@
 
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
         if (card) card.classList.toggle('is-topics', isTopics);
+        const popoverEl = document.getElementById('zk-branch-popover');
+        if (popoverEl) popoverEl.classList.toggle('is-topics', isTopics);
         if (titleEl) titleEl.textContent = isTopics && arabic ? 'نتكلم فيه' : meta.label;
         if (subEl) subEl.textContent = isTopics
-            ? (arabic ? 'الحاجات اللي عايزين نقولها لبعض.' : 'The things you want to say to each other.')
+            ? TOPIC_SUBTITLE[arabic ? 'ar' : 'en']
             : meta.subtitle;
         // the topics panel brings its own composer, so the shared one steps aside
         if (form) form.hidden = isTopics;
@@ -1277,6 +1290,20 @@
     function bindMomentFeedElement(feedEl) {
         if (!feedEl) return;
         feedEl.addEventListener('click', async (e) => {
+            const addRow = e.target.closest('[data-topic-addrow]');
+            if (addRow) {
+                localState.topicComposerOpen = true;
+                renderBranchPopover();
+                const field = document.getElementById('zk-topic-title');
+                if (field) setTimeout(() => field.focus(), 60);
+                return;
+            }
+            const cancel = e.target.closest('[data-topic-cancel]');
+            if (cancel) {
+                localState.topicComposerOpen = false;
+                renderBranchPopover();
+                return;
+            }
             const back = e.target.closest('[data-topic-back]');
             if (back) {
                 localState.topicOpenId = null;
@@ -1347,6 +1374,7 @@
                 };
                 localState.moments = [entry, ...localState.moments];
                 localState.topicOpenId = null;
+                localState.topicComposerOpen = false;
                 renderBranchPopover();
                 renderSpaceBoard();
                 showPetSpeech('held gently between you');

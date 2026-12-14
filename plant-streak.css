@@ -779,8 +779,16 @@
    it is a chip that says what the note already is.
    ========================================================================== */
 
+/* the sheet sizes itself and rises from the bottom: a short thread is a short
+   sheet, and it only ever grows upward, so nothing jumps under the thumb */
+#zk-branch-popover.is-topics {
+    align-items: flex-end;
+}
+
 #zk-branch-popover .zk-branch-card.is-topics {
-    height: 78vh;
+    height: auto;
+    min-height: min(300px, 60vh);
+    max-height: 78vh;
     background: #FBF7F1;
     border: 1px solid rgba(122, 96, 78, 0.10);
     border-radius: 22px;
@@ -832,6 +840,41 @@
 }
 
 /* the composer: two fields that read like a note, not a ticket */
+/* folded: one quiet row, the same weight as the topics label above the list */
+.zk-topic-addrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 2px 14px;
+    background: none;
+    border: 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #8A7365;
+    text-align: left;
+    cursor: pointer;
+}
+
+[dir="rtl"] .zk-topic-addrow { text-align: right; }
+.zk-topic-addrow i { font-size: 15px; color: #A08A7C; }
+.zk-topic-addrow:active { opacity: 0.6; }
+
+.zk-topic-cancel {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #A08A7C;
+    background: none;
+    border: 0;
+    padding: 6px 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
 .zk-topic-form {
     display: flex;
     flex-direction: column;
@@ -862,7 +905,9 @@
 
 .zk-topic-form-foot {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 10px;
 }
 
 .zk-topic-add {
@@ -953,6 +998,7 @@
 .zk-topic-card-foot {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 2px;
 }
@@ -1255,4 +1301,209 @@
     height: 36px;
     padding: 0 18px;
     cursor: pointer;
+}
+
+/* ==========================================================================
+   To talk about, as one surface.
+   The sheet is paper: a single warm tint with the fibre in it. The cards are a
+   step warmer and lighter and rest on it on a shadow, never a white box with a
+   border. Nothing in this panel is white: white on cream is the language of a
+   form, and this is not a form. The hierarchy comes from the type.
+   ========================================================================== */
+
+#zk-branch-popover .zk-branch-card.is-topics {
+    background-color: #F3EADA;
+    background-image: var(--grain);
+    background-blend-mode: multiply;
+    background-size: 140px 140px;
+    border: 0;
+    box-shadow: 0 22px 48px -20px rgba(74, 52, 38, 0.50);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-branch-pop-head {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(122, 96, 78, 0.11);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-branch-pop-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #33261F;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-branch-pop-sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: #9C8577;
+    margin-top: 6px;
+}
+
+/* the cards: a warmer tint resting on the sheet */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card {
+    background: #FBF3E3;
+    border: 0;
+    border-radius: 16px;
+    padding: 14px 15px;
+    box-shadow: 0 1px 1px rgba(122, 96, 78, 0.06), 0 10px 20px -14px rgba(122, 96, 78, 0.65);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card:active {
+    background: #F6EBD7;
+    box-shadow: 0 1px 1px rgba(122, 96, 78, 0.05);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+    color: #33261F;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-open-title {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: #33261F;
+}
+
+/* the status: a mark and a word, never a box */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.005em;
+    gap: 5px;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status.is-open {
+    color: #8A7365;
+    font-weight: 600;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status.is-discussing { color: #9A5F33; }
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status.is-resolved { color: #5A6B54; }
+
+.zk-topic-ring {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    opacity: 0.85;
+    flex: none;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-dot {
+    width: 6px;
+    height: 6px;
+    margin: 0;
+    background: currentColor;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status.is-resolved i {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* the composer, in the same material as the cards */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form input,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form textarea {
+    background: #FBF3E3;
+    border: 0;
+    box-shadow: inset 0 0 0 1px rgba(122, 96, 78, 0.05), 0 1px 2px rgba(122, 96, 78, 0.05);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form input:focus,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form textarea:focus {
+    box-shadow: inset 0 0 0 1px rgba(122, 82, 56, 0.34), 0 1px 2px rgba(122, 96, 78, 0.05);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-add { color: #FDF7EC; }
+
+/* the conversation, in two warm tints, and the closed one in sage */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply {
+    background: #FBF3E3;
+    border: 0;
+    box-shadow: 0 1px 1px rgba(122, 96, 78, 0.05), 0 8px 16px -12px rgba(122, 96, 78, 0.55);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply.is-mine {
+    background: #F1E4CE;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply.is-close,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply.is-mine.is-close {
+    background: #E7EDE0;
+    box-shadow: 0 1px 1px rgba(92, 107, 87, 0.06), 0 8px 16px -12px rgba(92, 107, 87, 0.45);
+}
+
+/* the sentences he can close it with, resting on the sheet like everything else */
+#zk-branch-popover .zk-branch-card.is-topics .zk-ready-btn {
+    background: #FBF3E3;
+    border: 0;
+    color: #6E5A4C;
+    box-shadow: 0 1px 1px rgba(122, 96, 78, 0.06), 0 6px 14px -10px rgba(122, 96, 78, 0.55);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-ready-btn:hover {
+    background: #F7EDDA;
+    color: #6E5A4C;
+}
+
+/* the hairline between the composer and the topics: no caps, no count */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-list,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-empty {
+    border-top: 1px solid rgba(122, 96, 78, 0.11);
+    padding-top: 16px;
+    margin-top: 18px;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-empty {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 6px;
+}
+
+/* the label above the replies, quiet, in the reader's own case */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-replies-head {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #A08A7C;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-own p { font-size: 14px; }
+
+/* the line under the title is part of this panel, so it comes back from the
+   hiding rule above for the topics sheet only */
+#zk-branch-popover .zk-branch-card.is-topics #zk-branch-pop-sub {
+    display: block !important;
+}
+
+/* the close button is part of the surface too: no white disc on paper */
+#zk-branch-popover .zk-branch-card.is-topics .zk-modal-close {
+    background: #FBF3E3;
+    border: 1px solid rgba(122, 96, 78, 0.10);
+    color: #6E5A4C;
+    box-shadow: 0 1px 1px rgba(122, 96, 78, 0.05);
+}
+
+/* the reply box in an opened topic is paper too, not a white card */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-replyform textarea {
+    background: #FBF3E3;
+    border: 1px solid rgba(122, 96, 78, 0.10);
+    border-radius: 14px;
+    min-height: 64px;
+    box-shadow: inset 0 1px 1px rgba(122, 96, 78, 0.04);
+}
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-replyform textarea::placeholder {
+    color: #A6907F;
 }
