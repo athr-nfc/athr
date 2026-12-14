@@ -16998,12 +16998,12 @@ body::before{
         var s = document.getElementById('ui-story-text');
         // wait until the app has finished booting and the names are really painted:
         // an animation that runs behind the loading spinner is never seen
-        var spinner = document.querySelector('.heart-spinner');
-        var spinning = false;
-        try { spinning = !!(spinner && spinner.offsetParent !== null && getComputedStyle(spinner).display !== 'none'); } catch (e) {}
+        var app = document.getElementById('app-v');
+        var ready = false;
+        try { ready = !!(app && app.offsetParent !== null && app.getBoundingClientRect().height > 300); } catch (e) {}
         var painted = false;
         try { painted = !!(n && n.offsetParent !== null && n.getBoundingClientRect().height > 0); } catch (e) {}
-        if (!n || !String(n.textContent || '').trim() || spinning || !painted) { setTimeout(writeOnce, 250); return; }
+        if (!n || !String(n.textContent || '').trim() || !ready || !painted) { setTimeout(writeOnce, 200); return; }
         if (n.classList.contains('zk-write')) return;
         n.classList.add('zk-write');
         if (s) s.classList.add('zk-write');
