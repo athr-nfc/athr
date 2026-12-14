@@ -124,6 +124,8 @@
         if (typeof openSection === 'function') { openSection(id); return; }
         var el = byId(id);
         if (!el) return;
+        // without the index the sections are hidden behind this class
+        document.body.classList.add('zk-index-open');
         var sc = byId('b-wrap');
         var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
         if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
