@@ -93,13 +93,13 @@
         var list = [];
         if (!hasPhotos()) {
             list.push({ text: 'Add the first photo', go: function () {
-                openSection('sec-gal');
+                open('sec-gal');
                 var f = byId('gal-file');
                 if (f) f.click();
             } });
         }
         if (songIsSample) {
-            list.push({ text: 'Add your song', go: function () { openSection('sec-msc'); } });
+            list.push({ text: 'Add your song', go: function () { open('sec-msc'); } });
         }
         if (notes === 0) {
             list.push({ text: 'Write the first note', go: function () {
@@ -109,12 +109,25 @@
         }
         if (dateIsSample) {
             list.push({ text: 'Set your date', go: function () {
-                openSection('sec-first-date');
+                open('sec-first-date');
                 var b = document.querySelector('[data-zk="openFirstDateEditor"]');
                 if (b) b.click();
             } });
         }
         return list;
+    }
+
+    // Open one section. The index that knows how to show a single section
+    // arrives later in the stack; until then the honest thing is to take them
+    // to the section instead of failing to do anything at all.
+    function open(id) {
+        if (typeof openSection === 'function') { openSection(id); return; }
+        var el = byId(id);
+        if (!el) return;
+        var sc = byId('b-wrap');
+        var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
+        if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
+        window.scrollTo(0, top);
     }
 
     function inviteBlock(rows) {
