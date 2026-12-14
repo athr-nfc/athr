@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Today — the vault's home.
+
+   Not a list of features and not a feed. When one of them opens the vault
+   they should see what is alive today and nothing else: the rose, and
+   anything that is actually waiting for them. Everything else still exists,
+   one quiet control below, because a vault with nothing in it should look
+   like a morning, not like a settings screen.
+   ========================================================================== */
+
+.zk-today {
+    width: 100%;
+    margin: 6px 0 34px;
+    font-family: 'Quicksand', sans-serif;
+    text-align: start;
+}
+
+.zk-today-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 2px;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+}
+
+.zk-today-item + .zk-today-item {
+    margin-top: 2px;
+}
+
+.zk-today-mark {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-bottom: 1px;
+    background: #C9B39F;
+}
+
+.zk-today-item.is-rose .zk-today-mark { background: var(--zk-rose, #C45173); }
+.zk-today-item.is-sage .zk-today-mark { background: #7D9070; }
+
+.zk-today-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.zk-today-line {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #3A2D28;
+    letter-spacing: -0.005em;
+}
+
+.zk-today-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #9C8879;
+}
+
+.zk-today-go {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+    font-size: 13px;
+    color: #BCA795;
+    transform: translateY(1px);
+}
+
+.zk-today-item:hover .zk-today-go { color: #8E7868; }
+.zk-today-item:active { opacity: 0.72; }
+
+.zk-today-calm {
+    padding: 11px 2px 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #A6927F;
+}
+
+.zk-today-more {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 14px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9C8879;
+    border-bottom: 1px solid rgba(156, 136, 121, 0.35);
+    cursor: pointer;
+}
+
+.zk-today-more:hover { color: #7A6657; border-bottom-color: rgba(122, 102, 87, 0.55); }
+
+/* the index: everything that is not alive today waits behind the control */
+body:not(.zk-index-open) #d-zone {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #d-zone { animation: none; }
+}

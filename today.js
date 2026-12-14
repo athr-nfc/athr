@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Today — reads what is alive right now and puts only that on the home.
+
+   It reads the same numbers the room already keeps, so nothing here can
+   disagree with the panel it opens. An item that has nothing in it is not
+   rendered at all, which is the whole point: day one is the rose and a
+   question, not a wall of squares.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    function byId(id) { return document.getElementById(id); }
+
+    function countIn(id) {
+        var el = byId(id);
+        if (!el) return 0;
+        var n = parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function plantLine() {
+        var label = byId('zk-pet-stage-label');
+        var stage = label ? String(label.textContent || '').trim() : '';
+        // "Stage 3 of 7 · Leafy" -> "Leafy"
+        var name = stage.indexOf('·') > -1 ? stage.split('·').pop().trim() : '';
+        var notes = countIn('zk-branch-count-sunny');
+        var sub = notes > 0
+            ? (notes === 1 ? '1 note between you' : notes + ' notes between you')
+            : 'nothing written yet today';
+        return {
+            line: name ? 'Our rose is at ' + name : 'Our rose is here',
+            sub: sub,
+            cls: '',
+            go: function () { openRoom(); }
+        };
+    }
+
+    function topicsLine() {
+        var n = countIn('zk-branch-count-talk');
+        if (!n) return null;
+        return {
+            line: n === 1 ? 'One thing is waiting to be said' : n + ' things are waiting to be said',
+            sub: n === 1 ? 'a topic is open between you' : 'topics are open between you',
+            cls: 'is-rose',
+            go: function () { openRoom(function () { clickBranch('zk-branch-talk'); }); }
+        };
+    }
+
+    function capsulesLine() {
+        var due = 0;
+        try {
+            var list = (window.vaultState && (window.vaultState.timeCapsules || window.vaultState.capsules)) || null;
+            if (list && typeof list === 'object') {
+                var now = Date.now();
+                Object.keys(list).forEach(function (k) {
+                    var c = list[k] || {};
+                    var at = Number(c.unlockAt || c.unlockTime || c.at || 0);
+                    if (at && at <= now) due++;
+                });
+            }
+        } catch (e) { due = 0; }
+        if (!due) return null;
+        return {
+            line: due === 1 ? 'A capsule is ready to open' : due + ' capsules are ready to open',
+            sub: 'sealed for a day like this one',
+            cls: 'is-sage',
+            go: function () { openRoom(function () { clickTab('rituals'); }); }
+        };
+    }
+
+    function openRoom(after) {
+        var pet = byId('zk-floating-pet');
+        if (pet) pet.click();
+        if (typeof after === 'function') setTimeout(after, 420);
+    }
+
+    function clickBranch(id) {
+        var b = byId(id);
+        if (b) b.click();
+    }
+
+    function clickTab(name) {
+        var t = document.querySelector('.zk-tab-btn[data-zk-tab="' + name + '"]');
+        if (t) t.click();
+    }
+
+    function item(it) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'zk-today-item' + (it.cls ? ' ' + it.cls : '');
+        var mark = document.createElement('span');
+        mark.className = 'zk-today-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        var body = document.createElement('span');
+        body.className = 'zk-today-body';
+        var line = document.createElement('span');
+        line.className = 'zk-today-line';
+        line.textContent = it.line;
+        body.appendChild(line);
+        if (it.sub) {
+            var sub = document.createElement('span');
+            sub.className = 'zk-today-sub';
+            sub.textContent = it.sub;
+            body.appendChild(sub);
+        }
+        var go = document.createElement('span');
+        go.className = 'zk-today-go';
+        go.setAttribute('aria-hidden', 'true');
+        go.textContent = '\u203A';
+        b.appendChild(mark); b.appendChild(body); b.appendChild(go);
+        b.addEventListener('click', it.go);
+        return b;
+    }
+
+    function render() {
+        var host = byId('zk-today');
+        if (!host) return;
+        var items = [plantLine(), topicsLine(), capsulesLine()].filter(Boolean);
+        host.innerHTML = '';
+        items.forEach(function (it) { host.appendChild(item(it)); });
+
+        if (items.length === 1) {
+            var calm = document.createElement('p');
+            calm.className = 'zk-today-calm';
+            calm.textContent = 'Nothing waiting today.';
+            host.appendChild(calm);
+        }
+    }
+
+    function wireMore() {
+        var btn = byId('zk-today-more');
+        if (!btn || btn.dataset.wired) return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', function () {
+            var open = document.body.classList.toggle('zk-index-open');
+            btn.textContent = open ? 'Just today' : 'Everything else';
+        });
+    }
+
+    function boot() {
+        render();
+        wireMore();
+        ['zk-branch-count-talk', 'zk-branch-count-sunny', 'zk-pet-stage-label'].forEach(function (id) {
+            var el = byId(id);
+            if (el && window.MutationObserver) {
+                new MutationObserver(render).observe(el, { childList: true, characterData: true, subtree: true });
+            }
+        });
+        setInterval(render, 5000);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+})();
