@@ -1507,3 +1507,46 @@
 #zk-branch-popover .zk-branch-card.is-topics .zk-topic-replyform textarea::placeholder {
     color: #A6907F;
 }
+
+/* ==========================================================================
+   Three things the sheet owed: a scrim that dims the modal behind it, one
+   hairline instead of two with a dead band between them, and a fade where
+   the list meets the bottom edge instead of a sliced card.
+   ========================================================================== */
+
+/* the Between us header is still behind this sheet; dim it until it reads as
+   furniture, so the sheet's own X is the only close on the screen */
+#zk-branch-popover.is-topics {
+    background: rgba(43, 36, 39, 0.42);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+/* one rule under the title, then space: the list does not draw a second line
+   of its own, and the add row stops reserving a band under itself */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-list {
+    border-top: 0;
+    padding-top: 14px;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-addrow {
+    padding-bottom: 6px;
+}
+
+/* the bottom of the sheet is a fade, not a cut: the padding keeps the last
+   card clear of it at rest, and anything scrolled behind it dissolves */
+#zk-branch-popover .zk-branch-card.is-topics .zk-branch-pop-body {
+    padding-bottom: 22px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
+}
+
+/* both edges of the list dissolve, not just the bottom: content slides under
+   the header's rule and the sheet's bottom instead of being sliced by them.
+   The extra padding keeps the add row and the last card clear of both fades
+   when nothing is scrolled. */
+#zk-branch-popover .zk-branch-card.is-topics .zk-branch-pop-body {
+    padding-top: 22px;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 14px, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 14px, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
+}
