@@ -43,7 +43,6 @@
 }
 
 .zk-today-item.is-rose .zk-today-mark { background: var(--zk-rose, #C45173); }
-.zk-today-item.is-sage .zk-today-mark { background: #7D9070; }
 
 .zk-today-body {
     display: flex;
@@ -64,14 +63,14 @@
     font-size: 11.5px;
     font-weight: 500;
     line-height: 1.35;
-    color: #9C8879;
+    color: #7A6657;
 }
 
 .zk-today-go {
     margin-inline-start: auto;
     flex: 0 0 auto;
     font-size: 13px;
-    color: #BCA795;
+    color: #8E7868;
     transform: translateY(1px);
 }
 
@@ -82,7 +81,7 @@
     padding: 11px 2px 0;
     font-size: 12.5px;
     font-weight: 500;
-    color: #A6927F;
+    color: #7A6657;
 }
 
 .zk-today-more {
@@ -95,12 +94,11 @@
     font-family: 'Quicksand', sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #9C8879;
-    border-bottom: 1px solid rgba(156, 136, 121, 0.35);
+    color: #6E5A4B;
     cursor: pointer;
 }
 
-.zk-today-more:hover { color: #7A6657; border-bottom-color: rgba(122, 102, 87, 0.55); }
+.zk-today-more:hover { color: #3A2D28; }
 
 /* the index: everything that is not alive today waits behind the control */
 body:not(.zk-index-open) #d-zone {
@@ -110,3 +108,34 @@ body:not(.zk-index-open) #d-zone {
 @media (prefers-reduced-motion: no-preference) {
     #d-zone { animation: none; }
 }
+
+/* --- the top of the screen is who this is, not a billboard ----------------
+   The wordmark was 68px over 48px, so the first screen on a phone was the
+   name and the page said nothing about the morning until they scrolled.
+   Here it is their own two words on one small line, still theirs to edit,
+   with the chip and the stream directly under it. */
+#app-v { padding-top: 66px; }
+
+#app-v > header {
+    margin: 0 0 12px;
+    text-align: start;
+}
+
+#app-v > header #ui-n {
+    display: inline;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    color: #3A2D28;
+}
+
+#app-v > header #ui-story-text {
+    display: inline;
+    margin: 0 0 0 5px;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--zk-rose, #C45173);
+}
+
+#app-v #sec-story { margin-bottom: 18px; }
