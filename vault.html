@@ -5600,7 +5600,7 @@
                         </button>
                     </div>
 
-                    <div class="m-sub-tab-bar flex gap-2 overflow-x-auto pb-4 mb-6 border-b border-white/10 hidden-scrollbar">
+                    <div class="m-sub-tab-bar flex flex-wrap gap-2 pb-4 mb-6 border-b border-white/10">
                         <button class="m-sub-tab active text-[10px] font-black px-6 py-3 bg-[#FF7096] rounded-2xl text-white shrink-0 shadow-lg" data-t="root" onclick="mSubTab('root')">IDENTITY</button>
                         <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="fx" onclick="mSubTab('fx')">EFFECTS</button>
                         <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="cnt" onclick="mSubTab('cnt')">CONTENT</button>
@@ -5636,7 +5636,11 @@
                             <span class="m-inp-label">The Big Message (Identity Matrix)</span>
                             <textarea id="sup-msg" class="m-inp !bg-black/60 h-24" placeholder="Overwrite main vault story..."></textarea>
                         </div>
-                        <button onclick="superAdminSave()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-5 rounded-[24px] uppercase tracking-widest shadow-xl active:scale-95 transition-all">Apply Identity Matrix Change 🔥</button>
+                        <!-- The apply button stays pinned to the bottom of the card so a
+                             phone can always reach it; the card itself still scrolls. -->
+                        <div class="sticky bottom-0 z-20 -mx-1 px-1 pt-4 bg-[#1C1821]">
+                            <button onclick="superAdminSave()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-5 rounded-[24px] uppercase tracking-widest shadow-xl active:scale-95 transition-all">Apply Identity Matrix Change 🔥</button>
+                        </div>
                     </div>
                 <!-- TAB 1: FX -->
                 <div id="m-sub-fx" class="m-sub-content hidden">
