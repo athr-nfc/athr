@@ -10986,7 +10986,12 @@ body::before{
                     });
                     return;
                 }
-                window.masterKeyRejected();
+                // No verifier and not the master: this is not a wrong code, it is a
+                // session with nothing to check against. Say so instead of looping.
+                const sub2 = document.getElementById('k-subtitle');
+                if (sub2) sub2.textContent = 'Sign in again with the master email and password.';
+                window.__masterKeyBuf = '';
+                window.renderMasterKeyDots();
             };
 
             function cleanStoryInputHtml(raw) {
