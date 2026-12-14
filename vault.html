@@ -6340,6 +6340,11 @@
                         </div>
                     </div>
 
+                    <div id="zk-letter-plant" style="display:none;margin-top:10px">
+                        <p class="zk-eyebrow" style="margin:0 0 6px">Letters for a moment</p>
+                        <div id="zk-letter-plant-list" class="zk-ow-list"></div>
+                    </div>
+
                     <!-- 3. Single Concise Stage & Score Bar -->
                     <div class="zk-room-growth">
                         <div class="zk-growth-top">
@@ -16705,19 +16710,33 @@ body::before{
         if (l.shape === "time") return "Opens at " + (l.time || "");
         return "Every " + (l.bday || "") + ", every year";
     }
+    // The seam for a future trigger. Nothing switches this on today: the page
+    // cannot know when a couple is fighting, so it does not pretend to.
+    function strainActive() { try { return !!(window.ZKLettersStrain && window.ZKLettersStrain()); } catch (e) { return false; } }
     function render() {
         shapes();
         var list = document.getElementById("zk-ow-shelf-list");
+        var plantList = document.getElementById("zk-letter-plant-list");
+        var plantBox = document.getElementById("zk-letter-plant");
         if (!list) return;
         var all = bag() || [];
         var me = side();
         var html = "";
-        all.filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
+        var isSituation = function (l) { return l && l.shape === "situation"; };
+        if (plantList && plantBox) {
+            var sit = all.filter(isSituation);
+            plantBox.style.display = sit.length ? "block" : "none";
+            plantList.innerHTML = sit.map(function (l) {
+                var mine = l.from === me;
+                return "<div class=\"zk-ow-item\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
+            }).join("");
+        }
+        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
             html += l.opened
                 ? "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
                 : "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
         });
-        all.filter(function (l) { return l && l.from === me; }).forEach(function (l) {
+        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from === me; }).forEach(function (l) {
             html += "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
         });
         list.innerHTML = html;
@@ -16752,6 +16771,10 @@ body::before{
         var oid = t.getAttribute && t.getAttribute("data-ow-open");
         if (oid) {
             var bl = bag() || [];
+            var gate = null;
+            bl.forEach(function (l) { if (l && l.id === oid) gate = l; });
+            if (gate && gate.shape === "date" && gate.date && Date.now() < new Date(gate.date + "T00:00:00").getTime()) { var gs1 = document.getElementById("zk-ow-state"); if (gs1) gs1.textContent = "Sealed until " + gate.date + "."; return; }
+            if (gate && gate.shape === "time" && gate.time && new Date().toTimeString().slice(0, 5) < gate.time) { var gs2 = document.getElementById("zk-ow-state"); if (gs2) gs2.textContent = "Sealed until " + gate.time + "."; return; }
             bl.forEach(function (l) { if (l && l.id === oid) l.opened = true; });
             try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
             render();
