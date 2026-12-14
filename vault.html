@@ -17186,7 +17186,9 @@ body::before{
     function roomOpen() {
         var m = document.getElementById('zk-corner-modal');
         if (!m) return false;
-        return m.hidden === false && m.classList.contains('is-open');
+        if (m.classList.contains('is-open')) return true;
+        if (m.hidden === false) return true;
+        try { return getComputedStyle(m).display !== 'none'; } catch (e) { return false; }
     }
     function markSeen() {
         try {
