@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Question of the day.
+
+   One question, the same one for both of them, chosen from the date so it
+   needs nothing in the database to agree. Each answers on their own and
+   neither can read the other until both answers exist: the answer is not
+   hidden by a rule in the interface, it is simply not in the page until the
+   other side has written theirs.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var KEY = 'dailyQ';
+    var KEEP = 14;
+
+    // Questions with no flattery in them. They ask for something true.
+    var QUESTIONS = [
+        'What is one small thing I did this week that you noticed?',
+        'What do you want more of from me?',
+        'When did you last feel proud of us?',
+        'What is something you have not told me yet?',
+        'Which ordinary day with me would you live again?',
+        'What is one thing you are carrying alone right now?',
+        'Where do you want to be with me in a year?',
+        'What did I get right lately, and how did it land?',
+        'What is one thing you miss about how we were?',
+        'What would make this week easier for you?',
+        'What do you wish I asked you about?',
+        'What is a small thing I could do tomorrow?'
+    ];
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function dayKey(d) {
+        d = d || new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    function questionFor(key) {
+        var parts = String(key).split('-').map(Number);
+        var t = Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+        var days = Math.floor(t / 86400000);
+        return QUESTIONS[((days % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
+    }
+
+    function mySide() {
+        var s = String(localStorage.getItem('zekra_partner_side') || 'A').toUpperCase();
+        return s === 'B' ? 'B' : 'A';
+    }
+
+    function otherSide(s) { return s === 'A' ? 'B' : 'A'; }
+
+    function names() {
+        var zk = window.__zkPartnerNames || {};
+        var clean = function (v) {
+            var s = String(v || '').trim();
+            if (!s || s === 'A' || s === 'B' || s.toLowerCase() === 'beloved' || s === 'your person') return '';
+            return s;
+        };
+        return { A: clean(zk.a), B: clean(zk.b) };
+    }
+
+    function nameFor(side) {
+        var n = names()[side];
+        return n || (side === mySide() ? 'you' : 'them');
+    }
+
+    function all() {
+        var v = window.vaultState && window.vaultState[KEY];
+        return (v && typeof v === 'object') ? v : {};
+    }
+
+    function today() {
+        var t = all()[dayKey()];
+        return (t && typeof t === 'object') ? t : {};
+    }
+
+    function summary() {
+        var t = today();
+        var me = mySide(), them = otherSide(me);
+        var mine = t[me] && t[me].text ? t[me] : null;
+        var theirs = t[them] && t[them].text ? t[them] : null;
+        return {
+            question: questionFor(dayKey()),
+            mine: mine,
+            theirs: theirs,
+            answered: !!mine,
+            both: !!(mine && theirs)
+        };
+    }
+
+    function write(text) {
+        var s = summary();
+        if (s.answered) return false;
+        var clean = String(text || '').trim().slice(0, 400);
+        if (!clean) return false;
+        var me = mySide();
+        var map = Object.assign({}, all());
+        var day = Object.assign({}, map[dayKey()] || {});
+        day[me] = { text: clean, at: Date.now() };
+        map[dayKey()] = day;
+        // keep the last two weeks and let the rest go
+        var keys = Object.keys(map).sort().slice(-KEEP);
+        var trimmed = {};
+        keys.forEach(function (k) { trimmed[k] = map[k]; });
+        window.vaultState = window.vaultState || {};
+        window.vaultState[KEY] = trimmed;
+        render();
+        try { window.dispatchEvent(new Event('zk-dailyq-change')); } catch (e) {}
+        return true;
+    }
+
+    var host = null;
+
+    function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+    }
+
+    function render() {
+        if (!host) return;
+        var card = host.querySelector('.zk-dq-card');
+        if (!card) return;
+        var s = summary();
+        card.innerHTML = '';
+
+        var close = el('button', 'zk-dq-close', '\u00D7');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Close');
+        close.addEventListener('click', hide);
+        card.appendChild(close);
+
+        card.appendChild(el('p', 'zk-dq-label', "Today's question"));
+        card.appendChild(el('p', 'zk-dq-question', s.question));
+
+        if (!s.answered) {
+            var field = el('textarea', 'zk-dq-input');
+            field.rows = 3;
+            field.maxLength = 400;
+            field.placeholder = 'Answer for ' + nameFor(otherSide(mySide())) + ' only…';
+            card.appendChild(field);
+            var send = el('button', 'zk-dq-send', 'Answer');
+            send.type = 'button';
+            send.addEventListener('click', function () {
+                if (write(field.value)) hide();
+            });
+            card.appendChild(send);
+            var hint = el('p', 'zk-dq-hint', 'Neither of you can read the other until you have both answered.');
+            card.appendChild(hint);
+            return;
+        }
+
+        card.appendChild(el('p', 'zk-dq-who', 'You said'));
+        card.appendChild(el('p', 'zk-dq-answer', s.mine.text));
+
+        if (!s.both) {
+            card.appendChild(el('p', 'zk-dq-waiting', 'Waiting for ' + nameFor(otherSide(mySide())) + '. You will read theirs when they have written it.'));
+            return;
+        }
+
+        card.appendChild(el('p', 'zk-dq-who', nameFor(otherSide(mySide())) + ' said'));
+        card.appendChild(el('p', 'zk-dq-answer', s.theirs.text));
+    }
+
+    // the page hides overlays it does not know about on boot, so the panel
+    // carries its own display rather than trusting the cascade
+    function paint(on) {
+        if (!host) return;
+        host.hidden = false;
+        if (on) host.style.setProperty('display', 'flex', 'important');
+        else host.style.setProperty('display', 'none', 'important');
+    }
+
+    function show() {
+        if (!host) return;
+        render();
+        paint(true);
+        requestAnimationFrame(function () { host.classList.add('is-open'); });
+        setTimeout(function () { if (host.classList.contains('is-open')) paint(true); }, 400);
+        var field = host.querySelector('.zk-dq-input');
+        if (field) setTimeout(function () { field.focus(); }, 60);
+    }
+
+    function hide() {
+        if (!host) return;
+        host.classList.remove('is-open');
+        setTimeout(function () { if (!host.classList.contains('is-open')) paint(false); }, 180);
+    }
+
+    function mount() {
+        if (document.getElementById('zk-dq')) { host = document.getElementById('zk-dq'); return; }
+        host = el('div', 'zk-dq');
+        host.id = 'zk-dq';
+        host.hidden = true;
+        host.setAttribute('role', 'dialog');
+        host.setAttribute('aria-modal', 'true');
+        var card = el('div', 'zk-dq-card');
+        host.appendChild(card);
+        host.addEventListener('click', function (e) { if (e.target === host) hide(); });
+        document.body.appendChild(host);
+    }
+
+    window.ZKDailyQuestion = { summary: summary, open: show, close: hide };
+
+    function boot() {
+        mount();
+        render();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
