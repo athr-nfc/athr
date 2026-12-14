@@ -68,6 +68,68 @@
         };
     }
 
+    // A vault with nothing in it yet is the one place on this page that has to
+    // be an invitation rather than a mirror: four real ways in, each one a line
+    // that does the thing. The moment anything exists this block is gone.
+    function hasPhotos() {
+        var imgs = document.querySelectorAll('#sec-gal img');
+        for (var i = 0; i < imgs.length; i++) {
+            var src = imgs[i].getAttribute('src') || '';
+            if (src && src.indexOf('placeholder') === -1 && src.indexOf('data:image') !== 0) return true;
+        }
+        return false;
+    }
+
+    function vaultIsEmpty() {
+        var st = window.vaultState || {};
+        var notes = countIn('zk-branch-count-sunny') + countIn('zk-branch-count-talk');
+        // the page ships with a sample song and a sample date: those are not
+        // something they made, so they do not count as a full vault
+        var songIsSample = !st.s || String(st.s) === 'Lovesong';
+        var dateIsSample = !st.sd || String(st.sd) === '2024-10-10';
+        return notes === 0 && !hasPhotos() && songIsSample && dateIsSample;
+    }
+
+    function reveal(id) {
+        var el = byId(id);
+        if (!el) return;
+        document.body.classList.add('zk-index-open');
+        var sc = byId('b-wrap');
+        var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
+        if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
+        window.scrollTo(0, top);
+    }
+
+    function inviteBlock() {
+        var box = document.createElement('div');
+        box.className = 'zk-today-invite';
+        [
+            { text: 'Add the first photo', go: function () {
+                reveal('sec-gal');
+                var f = byId('gal-file');
+                if (f) f.click();
+            } },
+            { text: 'Add your song', go: function () { reveal('sec-msc'); } },
+            { text: 'Write the first note', go: function () {
+                var b = document.querySelector('[data-zk="toggleNewNoteModal"]');
+                if (b) b.click();
+            } },
+            { text: 'Set your date', go: function () {
+                reveal('sec-first-date');
+                var b = document.querySelector('[data-zk="openFirstDateEditor"]');
+                if (b) b.click();
+            } }
+        ].forEach(function (row) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'zk-today-invite-line';
+            b.textContent = row.text;
+            b.addEventListener('click', row.go);
+            box.appendChild(b);
+        });
+        return box;
+    }
+
     function openRoom(after) {
         var pet = byId('zk-floating-pet');
         if (pet) pet.click();
@@ -119,7 +181,9 @@
         host.innerHTML = '';
         items.forEach(function (it) { host.appendChild(item(it)); });
 
-        if (items.length === 1) {
+        if (vaultIsEmpty()) {
+            host.appendChild(inviteBlock());
+        } else if (items.length === 1) {
             var calm = document.createElement('p');
             calm.className = 'zk-today-calm';
             calm.textContent = 'Nothing waiting today.';
