@@ -433,3 +433,59 @@
         start();
     }
 })();
+
+/* ==========================================================================
+   The branch cards react to the two counts, and then stop.
+   A new sweet note opens the bud and warms the card. A new thing to talk
+   about sags the twig. The last one answered lifts the twig and lets it rest.
+   Nothing loops, nothing runs on a timer, and all of it is off when the
+   reader asks for reduced motion.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var SUN = document.getElementById('zk-branch-sunny');
+    var TALK = document.getElementById('zk-branch-talk');
+    var cSun = document.getElementById('zk-branch-count-sunny');
+    var cTalk = document.getElementById('zk-branch-count-talk');
+    if (!SUN || !TALK || !cSun || !cTalk) return;
+
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+    function n(el) {
+        return parseInt(String(el.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+    }
+
+    function fire(el, cls, ms) {
+        if (reduce) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        if (el.__zkBranchTimer) clearTimeout(el.__zkBranchTimer);
+        el.__zkBranchTimer = setTimeout(function () { el.classList.remove(cls); }, ms);
+    }
+
+    function watch(el, up, down) {
+        var last = n(el);
+        var armed = false;
+        var mo = new MutationObserver(function () {
+            var now = n(el);
+            if (now === last) return;
+            var delta = now - last;
+            last = now;
+            if (!armed) return;                       // the first paint is not a change
+            if (delta > 0) fire(up.el, up.cls, up.ms);
+            else fire(down.el, down.cls, down.ms);
+        });
+        mo.observe(el, { childList: true, characterData: true, subtree: true });
+        setTimeout(function () { armed = true; }, 1600);
+    }
+
+    watch(cSun,
+        { el: SUN, cls: 'is-note-added', ms: 1000 },
+        { el: SUN, cls: 'is-settling', ms: 700 });
+    watch(cTalk,
+        { el: TALK, cls: 'is-problem-added', ms: 1000 },
+        { el: TALK, cls: 'is-problem-cleared', ms: 1150 });
+})();
