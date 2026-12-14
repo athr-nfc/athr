@@ -135,13 +135,89 @@
         }
     }
 
+    // Everything that is not alive today, by name. One name opens one
+    // section and leaves the rest of the old page out of sight, because the
+    // home should not turn into the wall of cards the stream replaced.
+    var INDEX = [
+        { id: 'sec-msc', name: 'Our song' },
+        { id: 'sec-gal', name: 'Our favourite moments' },
+        { id: 'sec-stt', name: 'Daily message' },
+        { id: 'sec-qts', name: 'Our words' },
+        { id: 'sec-vibe', name: 'Live vibe' },
+        { id: 'sec-love-notes', name: 'Love notes' },
+        { id: 'sec-next-memory', name: 'Bucket list' },
+        { id: 'sec-first-date', name: 'Our first date' }
+    ];
+
+    function buildIndex(btn) {
+        if (byId('zk-index')) return;
+        var list = document.createElement('ul');
+        list.id = 'zk-index';
+        list.className = 'zk-index';
+        INDEX.forEach(function (row) {
+            var el = byId(row.id);
+            if (!el) return;
+            var li = document.createElement('li');
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'zk-index-line';
+            b.textContent = row.name;
+            b.addEventListener('click', function () { openSection(row.id); });
+            li.appendChild(b);
+            list.appendChild(li);
+        });
+        btn.parentNode.insertBefore(list, btn.nextSibling);
+    }
+
+    function setControl(btn) {
+        var open = document.body.classList.contains('zk-list-open') ||
+            document.body.classList.contains('zk-one');
+        btn.textContent = open ? 'Just today' : 'Everything else';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function backToToday() {
+        document.body.classList.remove('zk-index-open', 'zk-one', 'zk-list-open');
+        Array.prototype.forEach.call(document.querySelectorAll('#d-zone > section.zk-shown'), function (el) {
+            el.classList.remove('zk-shown');
+        });
+        var btn = byId('zk-today-more');
+        if (btn) setControl(btn);
+    }
+
+    function openSection(id) {
+        var el = byId(id);
+        if (!el) return;
+        document.body.classList.remove('zk-list-open');
+        document.body.classList.add('zk-index-open', 'zk-one');
+        Array.prototype.forEach.call(document.querySelectorAll('#d-zone > section'), function (sec) {
+            sec.classList.toggle('zk-shown', sec === el);
+        });
+        var btn = byId('zk-today-more');
+        if (btn) setControl(btn);
+        // bring the section to the top of the screen they are reading on
+        requestAnimationFrame(function () {
+            var sc = byId('b-wrap');
+            var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
+            if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
+            window.scrollTo(0, top);
+        });
+    }
+
     function wireMore() {
         var btn = byId('zk-today-more');
         if (!btn || btn.dataset.wired) return;
         btn.dataset.wired = '1';
+        btn.setAttribute('aria-expanded', 'false');
+        buildIndex(btn);
         btn.addEventListener('click', function () {
-            var open = document.body.classList.toggle('zk-index-open');
-            btn.textContent = open ? 'Just today' : 'Everything else';
+            if (document.body.classList.contains('zk-list-open') ||
+                document.body.classList.contains('zk-one')) {
+                backToToday();
+                return;
+            }
+            document.body.classList.add('zk-list-open');
+            setControl(btn);
         });
     }
 

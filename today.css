@@ -100,10 +100,47 @@
 
 .zk-today-more:hover { color: #3A2D28; }
 
-/* the index: everything that is not alive today waits behind the control */
+/* the index: everything that is not alive today waits behind the control.
+   The control opens a list of names, not the old page. One name opens one
+   section; nothing is expanded inline and nothing here is a box. */
 body:not(.zk-index-open) #d-zone {
     display: none !important;
 }
+
+body.zk-index-open.zk-one #d-zone > section:not(.zk-shown) {
+    display: none !important;
+}
+
+.zk-index {
+    display: none;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+}
+
+body.zk-list-open .zk-index { display: block; }
+
+.zk-index li { margin: 0; padding: 0; }
+
+.zk-index-line {
+    display: block;
+    width: 100%;
+    padding: 8px 2px;
+    border: 0;
+    background: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: #3A2D28;
+    text-align: start;
+    cursor: pointer;
+}
+
+.zk-index-line:hover { color: var(--zk-rose, #C45173); }
+.zk-index-line:active { opacity: 0.72; }
 
 @media (prefers-reduced-motion: no-preference) {
     #d-zone { animation: none; }
