@@ -152,10 +152,10 @@
     animation: none !important;
 }
 
-/* the avatar in every moment card was a plant stage emoji; the card keeps its
-   name and its words, and loses the glyph */
-#zk-corner-modal .zk-moment-who > span:first-child,
-#zk-branch-popover .zk-moment-who > span:first-child {
+/* the note card no longer carries an avatar or a badge: the name is the only
+   thing above the words */
+#zk-corner-modal .zk-moment-who > span:first-child.zk-avatar-hidden,
+#zk-branch-popover .zk-moment-who > span:first-child.zk-avatar-hidden {
     display: none !important;
 }
 

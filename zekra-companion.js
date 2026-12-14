@@ -129,19 +129,19 @@
     const MOMENT_TONE_META = {
         warmth: {
             label: 'Sweet notes',
-            badge: 'Sunny Moment',
-            subtitle: 'Sweet things you noticed and loved.',
-            placeholder: 'Share something lovely from today...',
-            hint: 'Shared on the sunny branch.',
-            emptyText: 'No sunny moments yet — add the first one above.'
+            badge: '',
+            subtitle: 'The good things you noticed.',
+            placeholder: 'Something you loved today...',
+            hint: 'Only the two of you can see this.',
+            emptyText: 'Nothing here yet. Write the first one above.'
         },
         tender: {
             label: 'To talk about',
-            badge: 'Talk Gently',
-            subtitle: 'Things that bothered you, shared gently to talk through together.',
-            placeholder: 'Share clearly and calmly what felt bothering or off...',
-            hint: 'Shared calmly so you can hear each other.',
-            emptyText: 'Nothing on this branch right now — a peaceful sky.'
+            badge: '',
+            subtitle: 'The things you want to say to each other.',
+            placeholder: 'Something that did not sit right...',
+            hint: 'Only the two of you can see this.',
+            emptyText: 'Nothing waiting here right now.'
         }
     };
 
@@ -905,7 +905,7 @@
         if (m.ackText) {
             responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
         } else if (!isRecipient) {
-            responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Sent softly to ${escapeHtml(receiverName)}</div>`;
+            responseHtml += '';
         }
         if (m.replyText) {
             responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
@@ -927,18 +927,18 @@
             responseHtml += ackButtons + replyInput;
         }
 
+        // Who wrote it, and nothing else: no badge repeating on every note, and
+        // no arrow standing on its own when a name is missing.
+        const whoHtml = senderName
+            ? `<div class="zk-moment-head"><div class="zk-moment-who"><span>from ${escapeHtml(senderName)}</span></div>${meta.badge ? `<span class="zk-moment-badge ${m.tone}">${escapeHtml(meta.badge)}</span>` : ''}</div>`
+            : '';
+
         return `
             <article class="zk-moment-card tone-${m.tone}">
-                <div class="zk-moment-head">
-                    <div class="zk-moment-who">
-                        <span class="w-6 h-6 rounded-full bg-[#FAF3E0] border border-[#b68694]/25 inline-flex items-center justify-center text-xs">${senderEmoji}</span>
-                        <span>${escapeHtml(senderName)} → ${escapeHtml(receiverName)}</span>
-                    </div>
-                    <span class="zk-moment-badge ${m.tone}">${meta.badge}</span>
-                </div>
+                ${whoHtml}
                 <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
-                <span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp || '')}</span>
-                <div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>
+                ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp)}</span>` : ''}
+                ${responseHtml ? `<div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>` : ''}
             </article>
         `;
     }
