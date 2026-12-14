@@ -16724,6 +16724,7 @@ body::before{
             return (Date.now() - new Date(last).getTime()) >= LETTER_QUIET_DAYS * 86400000;
         } catch (e) { return false; }
     }
+    window.ZKLettersStrainActive = strainActive;
     function render() {
         shapes();
         var list = document.getElementById("zk-ow-shelf-list");
@@ -16799,6 +16800,12 @@ body::before{
   function tick(){
     var order = ["zk-ritual-card-question","zk-ritual-card-photo","zk-ritual-card-note","zk-ritual-card-doodle","zk-ritual-card-voice","zk-ritual-card-letters"];
     var chosen = null;
+    // When the branch has wilted and a situation letter is waiting on it, that is
+    // what the plant is saying, so that is what carries the frame.
+    if (window.ZKLettersStrainActive && window.ZKLettersStrainActive()) {
+      var pl = document.getElementById("zk-letter-plant-list");
+      if (pl && /Open the letter/.test(pl.innerHTML)) chosen = document.getElementById("zk-ritual-card-letters");
+    }
     for (var i = 0; i < order.length && !chosen; i++) {
       var el = document.getElementById(order[i]);
       if (!el) continue;
