@@ -9806,12 +9806,20 @@ body::before{
                     const unlockTime = new Date(unlockAt).getTime();
                     if (unlockTime <= Date.now()) return alert("Unlock time must be in the future! ⏳");
 
-                    const receiver = (currentUser === 'yossif' || currentSide === 'A') ? 'marium' : 'yossif';
+                    // This used to push to a top-level 'time_capsules' node. There is no
+                    // rule for that node and the root is false, so the write was refused
+                    // every time, and nothing read it anyway. It now goes where the vault
+                    // keeps its capsules, in the shape the reader expects: addressed to
+                    // the vault, marked with the side it is for.
+                    const mySide = (currentSide === 'B') ? 'B' : 'A';
+                    const receiverName = window.currentPartnerName || 'your partner';
                     triggerGlobalLoading(true);
                     try {
-                        await push(ref(window.firebaseData, 'time_capsules'), {
+                        await push(ref(window.firebaseData, `users/${currentUser}/time_capsules`), {
                             senderID: currentUser,
-                            receiverID: receiver,
+                            senderSide: mySide,
+                            receiverID: currentUser,
+                            receiverSide: mySide === 'A' ? 'B' : 'A',
                             text: text,
                             unlockTime: unlockTime,
                             timestamp: Date.now(),
@@ -9819,7 +9827,7 @@ body::before{
                         });
                         document.getElementById('capsule-text-v2').value = '';
                         gs('jn-capsule-modal','display','none');
-                        alert("Secret Heart Sealed! It will appear for " + receiver + " 60s before it unlocks! 🔒❤️");
+                        alert("Secret Heart Sealed! It will appear for " + receiverName + " 60s before it unlocks! 🔒❤️");
                     } catch (e) { alert("Sealing Failed"); }
                     finally { triggerGlobalLoading(false); }
                 };
