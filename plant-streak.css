@@ -1623,6 +1623,8 @@
    panel and start being alive */
 #zk-branch-popover .zk-branch-card.is-topics .zk-topic-add,
 #zk-branch-popover .zk-branch-card.is-topics .zk-topic-send {
+    min-width: 88px;
+    padding: 0 18px;
     background: var(--zk-rose);
     color: #FFF9F5;
     border: 0;
