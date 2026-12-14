@@ -1136,6 +1136,7 @@
 
 /* the dot between the name and the time is drawn, not typed, so it lands in
    the same place in both directions */
+.zk-topic-open-meta .zk-topic-open-who::before,
 .zk-topic-open-meta .zk-topic-open-when::before {
     content: '·';
     margin-inline-start: 6px;
