@@ -5491,17 +5491,17 @@
             </div>
 
             <!-- 🛰️ THE MASTER TREE (THE LIST) -->
-            <div id="users-list-header" class="flex justify-between items-center mb-6 bg-purple-500/10 p-6 rounded-[32px] border border-purple-500/20 relative z-20">
-                <div class="flex flex-col">
-                    <h3 class="text-white font-black text-lg !mb-0">Global Zekra Registry </h3>
-                    <p class="text-[10px] text-purple-400 uppercase tracking-[0.2em] font-black">Hierarchical Account Matrix</p>
+            <div id="users-list-header" class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center mb-6 bg-purple-500/10 p-6 rounded-[32px] border border-purple-500/20 relative z-20">
+                <div class="flex flex-col min-w-0">
+                    <h3 class="text-white font-black text-lg !mb-0 break-words">Global Zekra Registry </h3>
+                    <p class="text-[10px] text-purple-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] font-black break-words">Hierarchical Account Matrix</p>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="createNewSoulmatePrompt()" class="bg-[#FF7096] text-white px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="createNewSoulmatePrompt()" class="flex-1 min-w-[140px] sm:flex-none bg-[#FF7096] text-white px-4 sm:px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
                         <i class="ri-user-add-line"></i> [+ New Soulmate]
                     </button>
                     <button onclick="loadMasterUsers()" 
-                        class="bg-purple-600/20 text-purple-400 border border-purple-500/30 font-black px-6 py-3 rounded-2xl text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-all flex items-center gap-3">
+                        class="flex-1 min-w-[140px] sm:flex-none bg-purple-600/20 text-purple-400 border border-purple-500/30 font-black px-4 sm:px-6 py-3 rounded-2xl text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
                         <i class="ri-refresh-line"></i> Re-Sync Directory
                     </button>
                 </div>
@@ -12841,6 +12841,91 @@ body::before{
                 panel.style.display = willOpen ? 'block' : 'none';
             };
 
+            // The registry is readable only by the master's own Firebase Auth account:
+            // the database rules check that email, and nothing else opens /users. When
+            // this browser is not signed in as the master, say so and ask for the sign-in
+            // instead of leaving a read that can only fail.
+            window.renderMasterGate = function(opts) {
+                const treeEl = document.getElementById('users-tree-container');
+                if (!treeEl) return;
+                const o = opts || {};
+                const masterEmail = o.masterEmail || '';
+                const signedInAs = o.signedInAs || '';
+                const wrongAccount = o.reason === 'wrong-account';
+                treeEl.innerHTML = `
+                    <div class="bg-[#1C1821] border border-purple-500/20 rounded-[32px] p-6">
+                        <p id="master-gate-head" class="text-red-400 font-black uppercase text-[10px] tracking-widest mb-3"></p>
+                        <p id="master-gate-why" class="text-gray-400 text-[11px] leading-relaxed mb-4"></p>
+                        <p id="master-gate-detail" class="text-gray-600 text-[10px] mb-4 break-words"></p>
+                        <div class="space-y-3">
+                            <input id="master-gate-email" type="email" autocomplete="username" class="w-full m-inp !bg-black/60" placeholder="Master email">
+                            <input id="master-gate-pass" type="password" autocomplete="current-password" class="w-full m-inp !bg-black/60" placeholder="Master password">
+                            <button id="master-gate-go" class="w-full bg-[#FF7096] text-white font-black py-3 rounded-2xl text-[10px] uppercase tracking-widest">Sign in as master</button>
+                            <button id="master-gate-out" class="w-full bg-white/5 border border-white/10 py-3 rounded-2xl text-[9px] font-black uppercase tracking-widest text-white/60" style="display:none">Sign out</button>
+                            <p id="master-gate-err" class="text-red-400 text-[10px] break-words"></p>
+                        </div>
+                    </div>`;
+
+                const headEl = document.getElementById('master-gate-head');
+                const whyEl = document.getElementById('master-gate-why');
+                const detailEl = document.getElementById('master-gate-detail');
+                const emailEl = document.getElementById('master-gate-email');
+                const passEl = document.getElementById('master-gate-pass');
+                const goEl = document.getElementById('master-gate-go');
+                const outEl = document.getElementById('master-gate-out');
+                const errEl = document.getElementById('master-gate-err');
+
+                headEl.textContent = wrongAccount ? 'Sync blocked: wrong account' : 'Sync blocked: master sign-in needed';
+                whyEl.textContent = wrongAccount
+                    ? 'This browser is signed in as ' + signedInAs + '. The registry is only readable by the master account, and the database rules refuse every other account.'
+                    : 'The registry is only readable by the master account. Sign in once here and the list loads.';
+                detailEl.textContent = o.error || (masterEmail ? 'Master account: ' + masterEmail : '');
+                emailEl.value = masterEmail;
+
+                if (wrongAccount) {
+                    outEl.style.display = '';
+                    outEl.textContent = 'Sign out of ' + signedInAs;
+                    outEl.onclick = function() {
+                        try { firebase.auth().signOut(); } catch (e) { /* already gone */ }
+                        renderMasterGate({ reason: 'signed-out', masterEmail: masterEmail });
+                    };
+                }
+
+                goEl.onclick = async function() {
+                    const email = (emailEl.value || '').trim();
+                    const pw = passEl.value || '';
+                    errEl.textContent = '';
+                    if (!email) { errEl.textContent = 'Enter the master email.'; return; }
+                    if (!pw) { errEl.textContent = 'Enter the master password.'; return; }
+                    goEl.disabled = true;
+                    goEl.textContent = 'Signing in...';
+                    try {
+                        let res = null;
+                        if (masterEmail && email.toLowerCase() === masterEmail.toLowerCase() && typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.bypassMasterLogin) {
+                            res = await SanctuaryEngine.bypassMasterLogin(pw);
+                        } else {
+                            const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
+                            res = { success: !!(cred && cred.user) };
+                        }
+                        const user = firebase.auth().currentUser;
+                        if (res && res.success && user && user.email && masterEmail && user.email.toLowerCase() === masterEmail.toLowerCase()) {
+                            loadMasterUsers();
+                            return;
+                        }
+                        if (res && res.success && user && user.email) {
+                            errEl.textContent = 'Still signed in as ' + user.email + '. Sign out, then sign in as the master.';
+                        } else {
+                            errEl.textContent = (res && res.message) ? res.message : 'That password was not accepted.';
+                        }
+                    } catch (e) {
+                        errEl.textContent = (e && e.message) ? e.message : 'Sign-in failed.';
+                    }
+                    goEl.disabled = false;
+                    goEl.textContent = 'Sign in as master';
+                };
+            };
+
+            
             window.loadMasterUsers = function() {
                 if (!window.firebaseData) return;
                 const treeEl = document.getElementById('users-tree-container');
@@ -12848,25 +12933,33 @@ body::before{
 
                 treeEl.innerHTML = '<div class="text-center py-20"><div class="w-10 h-10 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin mx-auto mb-4"></div><p class="text-gray-500 font-black uppercase text-[10px] tracking-widest">Force-Syncing Root Nodes...</p></div>';
 
-                // ★ FIXED: Wait for bypassMasterLogin to complete BEFORE reading data
-                //   This prevents "permission_denied at /users" errors
+                                // The database rules decide who may read /users: a Firebase Auth
+                // account whose email is the master's. No password is stored anywhere
+                // to sign in with any more, so when this browser is not the master the
+                // page asks for the sign-in here instead of failing the read.
                 (async function waitForAuthAndLoad() {
-                    if (!firebase.auth || !firebase.auth().currentUser) {
-                        try {
-                            console.log("ZEKRA: Auth not ready. Running bypass first...");
-                            await SanctuaryEngine.bypassMasterLogin();
-                            console.log("ZEKRA: Bypass complete. Now reading users...");
-                            // Prevent double-init: clear any pending initMasterHQValues timers
-                            if (window.__initMasterTimer) {
-                                clearTimeout(window.__initMasterTimer);
-                                window.__initMasterTimer = null;
-                            }
-                        } catch(e) {
-                            console.warn("ZEKRA: Bypass failed, trying to read anyway:", e);
+                    let masterEmail = 'admin_zekra_9454@zekra.com';
+                    try {
+                        if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.loadMasterConfig) {
+                            await SanctuaryEngine.loadMasterConfig();
+                            masterEmail = SanctuaryEngine.MASTER_EMAIL || masterEmail;
                         }
+                    } catch (e) { /* keep the built-in master email */ }
+
+                    let authUser = null;
+                    try { authUser = firebase.auth ? firebase.auth().currentUser : null; } catch (e) { authUser = null; }
+
+                    if (!authUser) {
+                        renderMasterGate({ reason: 'signed-out', masterEmail: masterEmail });
+                        return;
+                    }
+                    if (authUser.email && masterEmail && authUser.email.toLowerCase() !== masterEmail.toLowerCase()) {
+                        renderMasterGate({ reason: 'wrong-account', masterEmail: masterEmail, signedInAs: authUser.email });
+                        return;
                     }
 
-                    // ★ FORCE database reconnection with the new auth token
+                    
+// ★ FORCE database reconnection with the new auth token
                     try {
                         window.firebaseData.goOffline();
                         window.firebaseData.goOnline();
@@ -13025,14 +13118,16 @@ body::before{
                             } catch(e) {}
                         });
                         
-                    } catch (err) {
+                                        } catch (err) {
                         console.error("ZEKRA: Master user list read blocked:", err);
-                        treeEl.innerHTML = `<div class="text-center py-20 px-6">
-                            <p class="text-red-400 font-black uppercase text-[10px] tracking-widest mb-3">Sync Blocked</p>
-                            <p class="text-gray-500 text-[11px] mb-5">${err && err.message ? err.message : 'Authentication required to read the database.'}</p>
-                            <button onclick="loadMasterUsers()" class="bg-[#FF7096] text-white font-black py-3 px-6 rounded-2xl text-[10px] uppercase tracking-widest">Retry Sync</button>
-                        </div>`;
+                        renderMasterGate({
+                            reason: 'denied',
+                            masterEmail: masterEmail,
+                            signedInAs: (authUser && authUser.email) || '',
+                            error: (err && err.message) ? err.message : 'The database refused the read.'
+                        });
                     }
+
                 })();
             };
 
