@@ -6412,15 +6412,15 @@
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-rose"><i class="ri-question-line"></i></div>
                                 <div>
-                                    <h3>سؤال اليوم</h3>
-                                    <p>سؤال واحد في اليوم، كل طرف يجاوب لوحده.</p>
+                                    <h3>Question of the day</h3>
+                                    <p>One question a day. Each of you answers alone.</p>
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-question"></div>
                             <p id="zk-dq-text" class="zk-dq-question"></p>
-                            <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="الإجابة"></textarea>
+                            <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="Your answer"></textarea>
                             <div class="zk-dq-row">
-                                <button type="button" id="zk-dq-save" class="zk-btn-cream">حفظ الإجابة</button>
+                                <button type="button" id="zk-dq-save" class="zk-btn-cream">Save answer</button>
                                 <span id="zk-dq-state" class="zk-ritual-soft-status"></span>
                             </div>
                             <p id="zk-dq-other" class="zk-dq-other"></p>
@@ -16545,20 +16545,20 @@ body::before{
 <script>
 (function () {
     var QUESTIONS = [
-        "إيه أكتر حاجة بتشكر عليها في التاني النهارده؟",
-        "إيه اللي مخلي يومك أحسن من أمبارح؟",
-        "إيه حاجة صغيرة نفسك فيها من غير ما تقول؟",
-        "إيه أكتر مكان بتحب تروحه مع بعض؟",
-        "إيه اللي بيشغل بالك دلوقتي؟",
-        "إيه أحلى كلمة سمعتها من التاني؟",
-        "إيه اللي نفسك تعملوه الشهر الجاي؟",
-        "إيه اللي بيطمنك لما تزعل؟",
-        "إيه حاجة عايز تتعلمها مع بعض؟",
-        "إيه أكتر حاجة بتضحكك من قلب؟",
-        "لو اليوم ده يتكرر، تحب يتكرر ليه؟",
-        "إيه اللي بتحتاجه من التاني وما بتقولهوش؟",
-        "إيه أكتر ذكرى بترجعلكم لبعض؟",
-        "إيه حاجة بسيطة تقدر تعملها النهارده وتفرح التاني؟"
+        "What is one thing you are grateful for in the other today?",
+        "What made today better than yesterday?",
+        "What is one small thing you want, without saying it?",
+        "Where is your favourite place to go together?",
+        "What is on your mind right now?",
+        "What is the sweetest thing the other has said to you?",
+        "What do you want the two of you to do this month?",
+        "What calms you down when you are upset?",
+        "What is one thing you want to learn together?",
+        "What makes you laugh from your heart?",
+        "If today repeated itself, would you want it to?",
+        "What do you need from the other that you never say?",
+        "Which memory brings you back to each other?",
+        "What is one simple thing you could do today that would make the other happy?"
     ];
     function dayKey() {
         var d = new Date();
@@ -16592,21 +16592,21 @@ body::before{
         if (btn) btn.style.display = mine ? "none" : "";
         var state = document.getElementById("zk-dq-state");
         if (state) {
-            state.textContent = mine ? (theirs ? "الإجابتين موجودتين." : "تم الحفظ، مستني الطرف التاني.")
-                : (theirs ? "الطرف التاني جاوب. جاوب انت كمان عشان تشوف الإجابة." : "لسه محدش جاوب النهارده.");
+            state.textContent = mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
+                : (theirs ? "The other side has answered. Answer too to see it." : "Nobody has answered today yet.");
         }
         var out = document.getElementById("zk-dq-other");
         if (out) {
-            if (mine && theirs) { out.style.display = "block"; out.textContent = "إجابة الطرف التاني: " + theirs; }
+            if (mine && theirs) { out.style.display = "block"; out.textContent = "The other side's answer: " + theirs; }
             else { out.style.display = "none"; out.textContent = ""; }
         }
         var row = document.getElementById("zk-status-question");
         if (row) {
-            var nm = (window.ZekraCompanionNames && window.ZekraCompanionNames()) || { A: "أنت", B: "الطرف التاني" };
+            var nm = (window.ZekraCompanionNames && window.ZekraCompanionNames()) || { A: "You", B: "The other side" };
             var pill = function (done, label) {
                 return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + label + "</span>";
             };
-            var hint = (mine && theirs) ? "الإجابتين متبادلتين" : ((mine || theirs) ? "ناقص طرف واحد" : "مفتوح للاتنين");
+            var hint = (mine && theirs) ? "Both answers shared" : ((mine || theirs) ? "One side left" : "Open to both");
             row.innerHTML = pill(!!mine, nm.A) + pill(!!theirs, nm.B) + "<span class=\"zk-ritual-soft-status\">" + hint + "</span>";
         }
     }
