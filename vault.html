@@ -17200,6 +17200,7 @@ body::before{
     }
     var wasOpen = false;
     function tick() {
+        window.__zkNudgeTicks = (window.__zkNudgeTicks || 0) + 1;
         var orb = document.getElementById('zk-floating-pet-orb');
         if (!orb) return;
         var open = roomOpen();
@@ -17208,6 +17209,25 @@ body::before{
         var show = !open && hasNews();
         orb.classList.toggle('zk-pet-nudge', show);
     }
+    // The stop must be instant, not on the next tick: a phone throttles timers in
+    // the background, and a pulse that keeps going while the room is open is nagging.
+    function stopNow() {
+        var orb = document.getElementById('zk-floating-pet-orb');
+        if (orb) orb.classList.remove('zk-pet-nudge');
+        markSeen();
+    }
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('#zk-floating-pet')) stopNow();
+    }, true);
+    try {
+        var modal = document.getElementById('zk-corner-modal');
+        if (modal && window.MutationObserver) {
+            new MutationObserver(function () {
+                if (modal.classList.contains('is-open')) stopNow();
+            }).observe(modal, { attributes: true, attributeFilter: ['class', 'hidden'] });
+        }
+    } catch (e) {}
     setInterval(tick, 1200);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
 })();
