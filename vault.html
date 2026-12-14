@@ -652,7 +652,7 @@
     .mood-emoji {
         font-size: 32px;
         cursor: pointer;
-        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         filter: grayscale(1);
         padding: 10px;
         border-radius: 15px;
@@ -721,7 +721,7 @@
     .overlay {
         position: fixed;
         z-index: 1000;
-        transition: transform, opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         display: none;
     }
 
@@ -896,7 +896,7 @@
         gap: 4px;
         color: #64748b;
         text-decoration: none;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         position: relative;
         background: none;
         border: none;
@@ -1086,7 +1086,7 @@
         color: rgba(255, 255, 255, 0.7);
         text-transform: uppercase;
         letter-spacing: 1px;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: -2px 4px 6px rgba(0, 0, 0, 0.2);
         border: 1px solid #78350f;
         border-right: none;
@@ -1126,7 +1126,7 @@
         gap: 12px;
         z-index: 40;
         border: 1px solid #eee;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         opacity: 0;
         pointer-events: none;
     }
@@ -1148,7 +1148,7 @@
         border: 2px solid #f3f4f6;
         cursor: pointer;
         font-size: 14px;
-        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         color: #6b7280;
     }
 
@@ -1345,7 +1345,7 @@
         font-size: 22px;
         color: #9ca3af;
         flex-shrink: 0;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     }
@@ -1566,7 +1566,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         will-change: transform, opacity;
         transform: translateZ(0);
     }
@@ -1587,7 +1587,7 @@
         flex-direction: column;
         position: relative;
         overflow: hidden;
-        transition: transform, opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         color: #111;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
@@ -2060,7 +2060,7 @@
         border-radius: 60px;
         padding: 40px;
         transform: translateY(100%);
-        transition: transform, opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         text-align: left;
     }
 
@@ -2155,7 +2155,7 @@
         padding: 40px 30px;
         text-align: center;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         border: 2px solid transparent;
         position: relative;
     }
@@ -2196,7 +2196,7 @@
         height: 14px;
         background: #373737;
         border-radius: 50%;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2236,7 +2236,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         user-select: none;
     }
 
@@ -2267,7 +2267,7 @@
         margin-bottom: 5px;
         opacity: 0;
         transform: translateY(10px);
-        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .greeting-msg.show {
@@ -2280,7 +2280,7 @@
         font-size: 14px;
         font-weight: 500;
         opacity: 0;
-        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+        transition: transform, opacity, background-color, border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
     }
 
     .access-granted.show {
@@ -2472,7 +2472,7 @@
         color: #ffffff;
         white-space: nowrap;
         cursor: pointer;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         border: 1px solid transparent;
     }
 
@@ -2516,7 +2516,7 @@
         text-align: center;
         border: 1px solid rgba(255, 255, 255, 0.03);
         cursor: pointer;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -2667,7 +2667,7 @@
         font-size: 13px;
         font-weight: 600;
         outline: none;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .m-inp:focus {
@@ -2866,7 +2866,7 @@
         text-transform: uppercase;
         letter-spacing: 0.1em;
         cursor: pointer;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .cat-btn.active {
@@ -2894,7 +2894,7 @@
         display: flex;
         align-items: center;
         gap: 24px;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .p-card:hover {
@@ -2969,7 +2969,7 @@
         font-weight: 900;
         text-transform: uppercase;
         cursor: pointer;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         z-index: 999999;
     }
 
@@ -2981,7 +2981,7 @@
         color: white;
         font-size: 11px;
         cursor: pointer;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         z-index: 999999;
     }
 
@@ -3011,7 +3011,7 @@
         color: #6E6B74;
         cursor: pointer;
         border-radius: 15px;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .shop-tab.active {
@@ -3190,7 +3190,7 @@
         font-size: 36px;
         cursor: pointer;
         z-index: 100;
-        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         border: 4px solid #FFF1F4;
         will-change: transform;
         box-shadow: 0 20px 40px rgba(236, 72, 153, 0.15);
