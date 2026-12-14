@@ -16815,7 +16815,10 @@ body::before{
       else { due = el.querySelectorAll(".zk-check-pill.done").length < 2; }
       if (due) chosen = el;
     }
-    document.querySelectorAll(".zk-ritual-item").forEach(function (el) { el.classList.toggle("is-due", el === chosen); });
+    document.querySelectorAll(".zk-ritual-item").forEach(function (el) {
+      el.classList.toggle("is-due", el === chosen);
+      if (el === chosen) { el.setAttribute("data-zk-waiting", String(waiting)); } else { el.removeAttribute("data-zk-waiting"); }
+    });
   }
   setInterval(tick, 3000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
