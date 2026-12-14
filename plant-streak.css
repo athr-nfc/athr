@@ -740,9 +740,24 @@
     color: #C45173;
 }
 
+/* the fallback is not a fourth button: it is a quiet line under the three */
 .zk-ready-plain {
-    border-style: dashed;
+    border: 0;
+    background: none;
+    padding: 0 2px;
+    min-height: 0;
+    align-self: center;
     color: #9E8C85;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.zk-ready-plain:hover {
+    background: none;
+    color: #7B6962;
 }
 
 .zk-waiting-line {

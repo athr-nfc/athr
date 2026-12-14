@@ -154,13 +154,35 @@
        person. Change the strings here and they change everywhere; nothing
        else in the page spells them out. */
     const READY_ACCEPT = {
-        A: ['أوكي ماشي يا حبيبتي', 'تمام خلاص', 'حاضر أنا آسف'],
-        B: ['أوكي ماشي يا حبيبي', 'تمام خلاص', 'حاضر أنا آسفة']
+        ar: {
+            A: ['أوكي ماشي يا حبيبتي', 'تمام خلاص', 'حاضر أنا آسف'],
+            B: ['أوكي ماشي يا حبيبي', 'تمام خلاص', 'حاضر أنا آسفة']
+        },
+        en: {
+            A: ['Okay, love, we are good', 'Alright, it is settled', 'I am sorry, love'],
+            B: ['Okay, love, we are good', 'Alright, it is settled', 'I am sorry too']
+        }
     };
 
     // the way out when none of the sentences fits: it still closes, it just
     // says nothing
-    const READY_ACCEPT_PLAIN = 'خلاص';
+    const READY_ACCEPT_PLAIN = { ar: 'خلاص', en: 'Close it' };
+
+    // The page is English with Arabic runs inside it, so the sentences follow
+    // the page: Arabic only when the page itself says it is Arabic, which is
+    // the same switch the rest of the page uses for its Arabic. Nothing here
+    // changes direction, it only picks which three words to show.
+    function pageIsArabic() {
+        try {
+            var el = document.documentElement;
+            var lang = String(el.getAttribute('lang') || '').toLowerCase();
+            if (lang.indexOf('ar') === 0) return true;
+            if (String(el.getAttribute('dir') || '').toLowerCase() === 'rtl') return true;
+            var stored = String(localStorage.getItem('zk_lang') || '').toLowerCase();
+            if (stored) return stored.indexOf('ar') === 0;
+        } catch (e) { /* nothing stored, nothing declared: English */ }
+        return false;
+    }
 
     let listenersAttachedFor = null;
     let activeAudio = null;
@@ -938,19 +960,26 @@
         // she has replied and it is his to close: a few ready sentences, one
         // tap each, no blank composer
         if (isAuthor && answered && !closed) {
-            const words = READY_ACCEPT[side] || READY_ACCEPT.A;
-            const row = words.map(w => `<button type="button" class="zk-ready-btn ar" lang="ar" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
-            responseHtml += `<div class="zk-ready-row">${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(READY_ACCEPT_PLAIN)}</button></div>`;
+            const arabic = pageIsArabic();
+            const sets = READY_ACCEPT[arabic ? 'ar' : 'en'];
+            const words = sets[side] || sets.A;
+            const arAttr = arabic ? ' class="zk-ready-btn ar" lang="ar" dir="rtl"' : ' class="zk-ready-btn"';
+            const row = words.map(w => `<button type="button"${arAttr} data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+            const plain = READY_ACCEPT_PLAIN[arabic ? 'ar' : 'en'];
+            responseHtml += `<div class="zk-ready-row"${arabic ? ' dir="rtl"' : ''}>${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(plain)}</button></div>`;
         } else if (answered && !closed && !isAuthor) {
             // the other side's view: answered, and now waiting on him, quietly
             responseHtml += `<div class="zk-waiting-line">answered · waiting for ${escapeHtml(senderName)}</div>`;
         }
         if (isRecipient && !answered) {
-            const ackButtons = !m.ackText
+            // A sweet note can be thanked with one tap; a problem cannot. On a
+            // problem the only way to answer is the composer, because a chip
+            // that looks like a reply and does not move the note is a lie.
+            const ackButtons = (!m.ackText && m.tone !== 'tender')
                 ? `<div class="flex flex-wrap gap-1.5 mb-2">
                        <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
                        <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Right here">Right here</button>
-                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
+                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you">Thank you</button>
                    </div>`
                 : '';
             const replyInput = !m.replyText
