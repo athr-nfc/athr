@@ -12843,9 +12843,9 @@ body::before{
             // this browser is not signed in as the master, say so and ask for the sign-in
             // instead of leaving a read that can only fail.
             window.renderMasterGate = function(opts) {
-                const treeEl = document.getElementById('users-tree-container');
-                if (!treeEl) return;
                 const o = opts || {};
+                const treeEl = o.target || document.getElementById('users-tree-container');
+                if (!treeEl) return;
                 const masterEmail = o.masterEmail || '';
                 const signedInAs = o.signedInAs || '';
                 const wrongAccount = o.reason === 'wrong-account';
@@ -12906,6 +12906,7 @@ body::before{
                         }
                         const user = firebase.auth().currentUser;
                         if (res && res.success && user && user.email && masterEmail && user.email.toLowerCase() === masterEmail.toLowerCase()) {
+                            if (typeof o.onSuccess === 'function') { try { o.onSuccess(); } catch (e) { /* keep going */ } }
                             loadMasterUsers();
                             return;
                         }
@@ -12923,6 +12924,60 @@ body::before{
             };
 
             
+            // The way into Master HQ when this browser is not the master yet. It is the
+            // same sign-in card, shown on its own, so the page offers the door instead
+            // of kicking them out. Nothing in the HQ opens until a master Firebase Auth
+            // session exists; isMaster() is unchanged.
+            window.offerMasterEntry = async function(reason) {
+                let email = '';
+                try {
+                    if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.loadMasterConfig) {
+                        await SanctuaryEngine.loadMasterConfig();
+                        email = SanctuaryEngine.MASTER_EMAIL || '';
+                    }
+                } catch (e) { /* keep the built-in email */ }
+                let box = document.getElementById('master-entry');
+                if (!box) {
+                    box = document.createElement('div');
+                    box.id = 'master-entry';
+                    box.className = 'fixed inset-0 z-[100001] bg-black/85 backdrop-blur-sm p-6 flex items-center justify-center';
+                    box.innerHTML = '<div class="bg-[#1C1821] border border-[#FF7096]/30 rounded-[32px] p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">'
+                        + '<div class="flex justify-between items-center mb-4">'
+                        + '<h4 class="text-white font-black text-xl">Master HQ</h4>'
+                        + '<button type="button" id="master-entry-close" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-white/50 text-2xl">&#215;</button>'
+                        + '</div><div id="master-entry-body"></div></div>';
+                    document.body.appendChild(box);
+                    box.querySelector('#master-entry-close').addEventListener('click', function () { box.remove(); });
+                }
+                window.renderMasterGate({
+                    reason: 'signed-out',
+                    masterEmail: email,
+                    target: box.querySelector('#master-entry-body'),
+                    onSuccess: function () {
+                        box.remove();
+                        const hq = document.getElementById('master-hq-admin');
+                        if (hq) { gs('master-hq-admin', 'display', 'flex'); if (window.initMasterHQValues) window.initMasterHQValues(); }
+                    }
+                });
+            };
+
+            // One rule for every way in: open the HQ only for a real master session,
+            // otherwise offer the sign-in.
+            window.openHQIfMaster = async function() {
+                try {
+                    if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.loadMasterConfig) await SanctuaryEngine.loadMasterConfig();
+                } catch (e) { /* keep going */ }
+                const isM = (typeof SanctuaryEngine !== 'undefined') && SanctuaryEngine.isMaster();
+                if (isM) {
+                    const entry = document.getElementById('master-entry');
+                    if (entry) entry.remove();
+                    const hq = document.getElementById('master-hq-admin');
+                    if (hq) { gs('master-hq-admin', 'display', 'flex'); if (window.initMasterHQValues) window.initMasterHQValues(); }
+                    return;
+                }
+                if (window.offerMasterEntry) window.offerMasterEntry('hash');
+            };
+
             window.loadMasterUsers = function() {
                 if (!window.firebaseData) return;
                 const treeEl = document.getElementById('users-tree-container');
@@ -13483,9 +13538,10 @@ body::before{
                             if (window.initMasterHQValues) window.initMasterHQValues();
                         }
                     } else {
-                        // Strict enforcement: block standard users
-                        window.location.hash = '';
-                        alert("❌ Access Denied: Administrator level required.");
+                        // Not the master yet. Offer the sign-in here rather than kicking
+                        // them out of the page: the HQ still does not open until a master
+                        // Firebase Auth session exists.
+                        if (window.offerMasterEntry) window.offerMasterEntry('hash');
                     }
                 }
 
@@ -14103,17 +14159,13 @@ body::before{
             // --- PORTAL LISTENERS ---
             window.addEventListener('hashchange', () => {
                 if (window.location.hash === '#hq') {
-                    const masterHQ = document.getElementById('master-hq-admin');
-                    if (masterHQ) {
-                        gs('master-hq-admin', 'display', 'flex');
-                        if (window.initMasterHQValues) window.initMasterHQValues();
-                    }
+                    if (window.openHQIfMaster) window.openHQIfMaster();
                 }
             });
 
             // AUTO-OPEN MASTER HQ IF ROLE IS MASTER
-            if (window.location.hash === '#hq' && (SanctuaryEngine.getCurrentRole() === 'master' || SanctuaryEngine.getCurrentUser() === 'master2026')) {
-                gs('master-hq-admin', 'display', 'flex');
+            if (window.location.hash === '#hq') {
+                if (window.openHQIfMaster) window.openHQIfMaster();
             }
 
             // 🛰️ MASTER BROADCAST WATCHDOG
