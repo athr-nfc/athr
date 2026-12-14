@@ -1075,6 +1075,9 @@
         const pop = document.getElementById('zk-branch-popover');
         if (!pop) return;
         pop.hidden = false;
+        // Something at boot pins display:none on this panel inline, so the open
+        // class alone never makes it paint. Clear the value that is actually there.
+        if (pop.style.display === 'none') pop.style.display = '';
         renderBranchPopover();
         requestAnimationFrame(() => pop.classList.add('is-open'));
     }
