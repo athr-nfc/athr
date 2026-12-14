@@ -625,6 +625,28 @@
         return num(document.getElementById('zk-branch-count-talk'));
     }
 
+    // whether the other side has been in today is not ours to store: the page
+    // keeps one record for the two of them, and this only reads it. Without
+    // that module nothing moves and nothing breaks.
+    function otherWasThere() {
+        try {
+            var p = window.ZekraPresence;
+            if (!p || typeof p.otherWasThere !== 'function') return false;
+            var id = cardId();
+            if (!id) return false;
+            return !!p.otherWasThere(id);
+        } catch (e) { return false; }
+    }
+
+    function markSelf() {
+        try {
+            var p = window.ZekraPresence;
+            if (!p || typeof p.markSelf !== 'function') return;
+            var id = cardId();
+            if (id) p.markSelf(id);
+        } catch (e) { /* the record is his to deploy; until then this is quiet */ }
+    }
+
     /* --- the mood itself ------------------------------------------------- */
 
     function mood() {
@@ -742,6 +764,12 @@
         bindReplies();
         watchCounts();
         paintMood();
+        // both here today: one small turn, once, and only when the room is
+        // already easy. It is never a notification.
+        markSelf();
+        if (otherWasThere()) setTimeout(function () {
+            if (mood().name === 'happy') moment('is-both-here', 1800);
+        }, 900);
         [600, 1400, 2600, 5000].forEach(function (ms) { setTimeout(paintMood, ms); });
         setInterval(paintMood, 60000);            // the mood can only change with the clock
     }

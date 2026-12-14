@@ -544,6 +544,18 @@
         animation: zk-rose-happy-bend 1.25s cubic-bezier(0.22, 0.68, 0.28, 1) both;
     }
 
+    /* both here on the same day. Not a celebration: the plant turns a little,
+       the way you notice someone has come into the room, and settles again. */
+    @keyframes zk-rose-both {
+        0%   { transform: rotate(0deg); }
+        30%  { transform: rotate(-2.4deg); }
+        62%  { transform: rotate(1.2deg); }
+        100% { transform: rotate(0deg); }
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-both-here .zk-part-top {
+        animation: zk-rose-both 1.7s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    }
+
     /* relieved: the last thing to talk about is answered. The plant lifts and
        lets go, and the branch goes with it. */
     @keyframes zk-rose-relieved {
