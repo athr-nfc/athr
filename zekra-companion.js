@@ -145,6 +145,23 @@
         }
     };
 
+    /* The words that close a problem. Whoever raised it is the only one who
+       can close it, and they do it by tapping one of these: the tap sends the
+       sentence and lifts the branch in the same move. A reply from the other
+       side only brings the note to this point, it never closes it.
+
+       Two short lists, one per side, because the words address the other
+       person. Change the strings here and they change everywhere; nothing
+       else in the page spells them out. */
+    const READY_ACCEPT = {
+        A: ['أوكي ماشي يا حبيبتي', 'تمام خلاص', 'حاضر أنا آسف'],
+        B: ['أوكي ماشي يا حبيبي', 'تمام خلاص', 'حاضر أنا آسفة']
+    };
+
+    // the way out when none of the sentences fits: it still closes, it just
+    // says nothing
+    const READY_ACCEPT_PLAIN = 'خلاص';
+
     let listenersAttachedFor = null;
     let activeAudio = null;
     let activeAudioBtn = null;
@@ -731,7 +748,7 @@
         if (plansLine) plansLine.textContent = `${plans} ${plans === 1 ? 'bloom' : 'blooms'}`;
 
         const sunnyCount = localState.moments.filter(m => m.tone === 'warmth').length;
-        const talkCount = localState.moments.filter(m => m.tone === 'tender').length;
+        const talkCount = localState.moments.filter(m => m.tone === 'tender' && !m.acceptedAt).length;
         const sunnyBadge = document.getElementById('zk-branch-count-sunny');
         const talkBadge = document.getElementById('zk-branch-count-talk');
         if (sunnyBadge) sunnyBadge.textContent = String(sunnyCount);
@@ -897,6 +914,9 @@
         const senderName = names[m.fromSide] || m.fromSide;
         const receiverName = names[m.toSide] || m.toSide;
         const isRecipient = side === m.toSide;
+        const isAuthor = side === m.fromSide;
+        const answered = !!m.replyText;
+        const closed = !!m.acceptedAt;
         const meta = MOMENT_TONE_META[m.tone === 'tender' ? 'tender' : 'warmth'];
         const senderStage = getPetStageInfo();
         const senderEmoji = senderStage.emoji || '🌱';
@@ -907,10 +927,25 @@
         } else if (!isRecipient) {
             responseHtml += '';
         }
-        if (m.replyText) {
+        if (answered) {
             responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
         }
-        if (isRecipient && (!m.ackText || !m.replyText)) {
+        // his own words, when he closed it: the note ends with the sentence he
+        // chose, not with the reply that brought it to him
+        if (closed && m.acceptText) {
+            responseHtml += `<div class="zk-reply-bubble zk-accept-bubble"><strong class="text-[#C45173]">${escapeHtml(senderName)}:</strong> ${escapeHtml(m.acceptText)}</div>`;
+        }
+        // she has replied and it is his to close: a few ready sentences, one
+        // tap each, no blank composer
+        if (isAuthor && answered && !closed) {
+            const words = READY_ACCEPT[side] || READY_ACCEPT.A;
+            const row = words.map(w => `<button type="button" class="zk-ready-btn ar" lang="ar" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+            responseHtml += `<div class="zk-ready-row">${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(READY_ACCEPT_PLAIN)}</button></div>`;
+        } else if (answered && !closed && !isAuthor) {
+            // the other side's view: answered, and now waiting on him, quietly
+            responseHtml += `<div class="zk-waiting-line">answered · waiting for ${escapeHtml(senderName)}</div>`;
+        }
+        if (isRecipient && !answered) {
             const ackButtons = !m.ackText
                 ? `<div class="flex flex-wrap gap-1.5 mb-2">
                        <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
@@ -1046,7 +1081,10 @@
             createdAt: Date.now(),
             ackText: '',
             ackTime: '',
-            replyText: ''
+            replyText: '',
+            acceptText: '',
+            acceptTime: '',
+            acceptedAt: 0
         };
         localState.moments = [entry, ...localState.moments];
         renderAll();
@@ -1061,6 +1099,25 @@
     function bindMomentFeedElement(feedEl) {
         if (!feedEl) return;
         feedEl.addEventListener('click', async (e) => {
+            // one tap closes it: the sentence is sent as his own words and the
+            // note stops counting, so the branch lifts on the same beat
+            const acceptBtn = e.target.closest('.zk-ready-btn, .zk-ready-plain');
+            if (acceptBtn) {
+                const entry = localState.moments.find(m => m.id === acceptBtn.dataset.acceptId);
+                if (!entry || entry.acceptedAt) return;
+                const msg = acceptBtn.dataset.acceptMsg || '';
+                if (msg) {
+                    entry.acceptText = msg;
+                    entry.acceptTime = `Today · ${formatNowTime()}`;
+                }
+                entry.acceptedAt = Date.now();
+                renderMomentsLog();
+                renderBranchPopover();
+                renderSpaceBoard();          // the count on the card drops with it
+                showPetSpeech('closed, and the branch rests');
+                await writeNode(`moments_log/${entry.id}`, entry);
+                return;
+            }
             const ackBtn = e.target.closest('.zk-ack-btn');
             if (!ackBtn) return;
             const entry = localState.moments.find(m => m.id === ackBtn.dataset.ackId);
@@ -1082,10 +1139,7 @@
             const entry = localState.moments.find(m => m.id === form.dataset.replyId);
             if (!entry) return;
             entry.replyText = reply;
-            if (!entry.ackText) {
-                entry.ackText = 'I hear you';
-                entry.ackTime = `Today · ${formatNowTime()}`;
-            }
+            // a reply is not an ack: the note now waits on whoever wrote it
             renderMomentsLog();
             renderBranchPopover();
             await writeNode(`moments_log/${entry.id}`, entry);

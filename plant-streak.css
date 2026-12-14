@@ -698,3 +698,49 @@
     pointer-events: none;
     z-index: 3;
 }
+
+/* Closing a problem. Whoever wrote it is the only one who can close it, and
+   they do it with one tap on a sentence of their own, so the row is quiet
+   pills in the same size as the ack chips that sit beside them. */
+.zk-ready-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.zk-ready-btn,
+.zk-ready-plain {
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: #FFFFFF;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    min-height: 28px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.zk-ready-btn:hover {
+    background: #FBE9EE;
+    color: #C45173;
+}
+
+.zk-ready-plain {
+    border-style: dashed;
+    color: #9E8C85;
+}
+
+.zk-waiting-line {
+    margin-top: 6px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #9E8C85;
+}
+
+.zk-accept-bubble {
+    background: #ECF2ED;
+}

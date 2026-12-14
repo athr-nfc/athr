@@ -299,8 +299,8 @@
 
     /* --- the couple's two counts ----------------------------------------- */
 
-    // sunny: every note on the living branch. hanging: a tender note that the
-    // other side has not answered yet, which is what a reply means.
+    // sunny: every note on the living branch. hanging: a tender note that has
+    // not been closed yet, and only the side that raised it can close it.
     var counts = null;
     var sources = { users: null, cards: null };
     var listening = false;
@@ -332,7 +332,7 @@
         Object.keys(byId).forEach(function (k) {
             var m = byId[k];
             if (m.tone === 'warmth') sunny++;
-            else if (m.tone === 'tender' && !m.replyText) hanging++;
+            else if (m.tone === 'tender' && !m.acceptedAt) hanging++;
         });
         counts = { sunny: sunny, hanging: hanging };
     }
@@ -592,11 +592,6 @@
     var KEY = 'zk_mood_v1';
     var HOST = '#zk-plant-svg-host';
 
-    function todayKey(d) {
-        d = d || new Date();
-        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    }
-
     function read() {
         try {
             var raw = localStorage.getItem(KEY);
@@ -611,14 +606,9 @@
         try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
     }
 
-    function activeSide() {
-        try { return localStorage.getItem('zekra_partner_side') || 'A'; } catch (e) { return 'A'; }
-    }
-
     function record(side) {
         var o = read();
         o.lastAt = Date.now();
-        o.sides[side || activeSide()] = todayKey();
         write(o);
     }
 
@@ -633,10 +623,6 @@
 
     function hangingNow() {
         return num(document.getElementById('zk-branch-count-talk'));
-    }
-
-    function bothToday(o) {
-        return !!(o.sides.A && o.sides.B && o.sides.A === todayKey() && o.sides.B === todayKey());
     }
 
     /* --- the mood itself ------------------------------------------------- */
@@ -732,7 +718,7 @@
                     moment('is-happy', 1300);
                 }
                 if (p.el.id === 'zk-branch-count-talk' && !up) {
-                    record();                        // a reply landed: the other side acted
+                    record();                        // a note was closed: the branch lifts
                     moment('is-relieved', 1500);
                 }
                 paintMood();
