@@ -9870,10 +9870,19 @@ body::before{
                     const capsules = snap.val() || {};
                     const now = Date.now();
 
-                    // Find first unread capsule for ME where trigger time (unlock - 60s) has passed
+                    // Find first unread capsule for ME where trigger time (unlock - 60s) has passed.
+                    // "For me" means: this vault, the other side, and a real unlock time. A
+                    // capsule with no unlockTime used to be compared as NaN, which is never
+                    // true, so nothing ever appeared.
+                    const mySideNow = (currentSide === 'B') ? 'B' : 'A';
                     const pendingId = Object.keys(capsules).find(id => {
                         const c = capsules[id];
-                        return c.receiverID === currentUser && !c.opened && now >= (c.unlockTime - 60000);
+                        if (!c || c.opened) return false;
+                        if (c.receiverID !== currentUser) return false;
+                        if (typeof c.unlockTime !== 'number') return false;
+                        if (c.senderSide === mySideNow) return false;
+                        if (c.receiverSide && c.receiverSide !== mySideNow) return false;
+                        return now >= (c.unlockTime - 60000);
                     });
 
                     if (pendingId) {
@@ -11179,15 +11188,23 @@ body::before{
                     const txt = document.getElementById('capsule-text').value.trim();
                     if (!txt) return alert("Write something first! ❤️");
 
-                    const receiver = (currentUser === 'yossif' || currentSide === 'A') ? 'marium' : 'yossif';
+                    // currentUser is the couple's vault folder, shared by both partners,
+                    // not a person. So the capsule is addressed to the vault and carries
+                    // the side it is for; the reader hands it to that side and not to the
+                    // side that wrote it.
+                    const mySide = (currentSide === 'B') ? 'B' : 'A';
                     const capsulesRef = ref(window.firebaseData, `users/${currentUser}/time_capsules`);
+                    const sealedAt = Date.now();
 
                     triggerGlobalLoading(true);
                     push(capsulesRef, {
                         senderID: currentUser || 'guest',
-                        receiverID: ((currentUser === 'yossif' || currentSide === 'A') ? 'marium' : 'yossif'),
+                        senderSide: mySide,
+                        receiverID: currentUser || 'guest',
+                        receiverSide: mySide === 'A' ? 'B' : 'A',
                         text: txt,
-                        timestamp: Date.now(),
+                        timestamp: sealedAt,
+                        unlockTime: sealedAt,
                         opened: false
                     }).then(() => {
                         document.getElementById('capsule-text').value = '';
