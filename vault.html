@@ -16786,14 +16786,18 @@ body::before{
 <script>
 (function(){
   function tick(){
-    document.querySelectorAll(".zk-ritual-item").forEach(function(el){
-      var pending = el.querySelector(".zk-check-pill.is-pending");
-      var done = el.querySelector(".zk-check-pill.done");
+    var order = ["zk-ritual-card-question","zk-ritual-card-photo","zk-ritual-card-note","zk-ritual-card-doodle","zk-ritual-card-voice","zk-ritual-card-letters"];
+    var chosen = null;
+    for (var i = 0; i < order.length && !chosen; i++) {
+      var el = document.getElementById(order[i]);
+      if (!el) continue;
       var due = false;
       if (el.id === "zk-ritual-card-question") { var st = document.getElementById("zk-dq-state"); due = !!(st && /Nobody has answered|Answer too/.test(st.textContent)); }
+      else if (el.id === "zk-ritual-card-letters") { var lst = document.getElementById("zk-letter-plant-list"); due = !!(lst && /Open the letter/.test(lst.innerHTML)); }
       else { due = el.querySelectorAll(".zk-check-pill.done").length < 2; }
-      el.classList.toggle("is-due", due);
-    });
+      if (due) chosen = el;
+    }
+    document.querySelectorAll(".zk-ritual-item").forEach(function (el) { el.classList.toggle("is-due", el === chosen); });
   }
   setInterval(tick, 3000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
