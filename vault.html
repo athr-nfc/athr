@@ -17058,6 +17058,14 @@ body::before{
         n.classList.remove('zk-write');
         return true;
     }
+    // exposed so the names can be re-traced after they change
+    window.ZKStrokeNames = function () {
+        var n = document.getElementById('ui-n');
+        if (!n) return false;
+        n.classList.remove('zk-write');
+        return strokeNames(n);
+    };
+
     function start() {
         var targets = [];
         var story = document.getElementById('sec-story');
