@@ -1229,6 +1229,14 @@
         { key: 'thinking', label: "you're thinking of me", ar: 'لما تكون فاكرني' }
     ];
 
+    // "Beloved" is the page's own fallback for a name nobody has set. It is
+    // not a person, so it is never printed where a name should be.
+    function realName(name, fallback) {
+        const s = String(name || '').trim();
+        if (!s || s === 'your person' || s.toLowerCase() === 'beloved') return fallback;
+        return s;
+    }
+
     function whenLabel(key, arabic) {
         const row = WHEN_SITUATIONS.find(s => s.key === key);
         if (!row) return '';
@@ -1247,8 +1255,8 @@
                 ? rows.map(m => {
                     const mine = m.fromSide === side;
                     const meta = mine
-                        ? `sealed · waiting for ${escapeHtml(names[m.toSide] || '')}`
-                        : `from ${escapeHtml(names[m.fromSide] || '')}`;
+                        ? `sealed · waiting for ${escapeHtml(realName(names[m.toSide], 'them'))}`
+                        : `from ${escapeHtml(realName(names[m.fromSide], 'them'))}`;
                     return `<article class="zk-when-note"><p class="zk-when-note-text">${escapeHtml(m.text)}</p><p class="zk-when-note-meta">${meta}</p></article>`;
                 }).join('')
                 : '<p class="zk-when-empty">Nothing sealed for this one yet.</p>';
@@ -1323,10 +1331,17 @@
             else feed.removeAttribute('dir');
             const wall = isTopics
                 ? renderTenderPanel(items, names, side, arabic)
-                : (items.length
-                    ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
-            feed.innerHTML = isTopics ? wall : renderOpenWhenHtml(side, names, arabic) + wall;
+                : items.map(m => renderMomentCardHtml(m, names, side)).join('');
+            if (isTopics) {
+                feed.innerHTML = wall;
+            } else if (localState.openWhenSituation) {
+                // a situation is open: nothing of the everyday wall belongs here
+                feed.innerHTML = renderOpenWhenHtml(side, names, arabic);
+            } else {
+                // the open-when list is above the wall, so an empty wall stays
+                // silent rather than announcing itself under a list
+                feed.innerHTML = renderOpenWhenHtml(side, names, arabic) + wall;
+            }
         }
     }
 

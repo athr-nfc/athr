@@ -18,12 +18,12 @@
 .zk-when.is-open { border-bottom: 0; }
 
 .zk-when-title {
-    margin: 0 0 2px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #A08A7C;
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #8E7B74;
 }
 
 .zk-when-line {
@@ -64,11 +64,11 @@
     border: 0;
     background: none;
     font-family: 'Quicksand', sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #A08A7C;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #8E7B74;
     cursor: pointer;
 }
 
@@ -123,11 +123,11 @@
 .zk-when-label {
     width: 100%;
     font-family: 'Quicksand', sans-serif;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #A08A7C;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #8E7B74;
 }
 
 .zk-when-chip {
