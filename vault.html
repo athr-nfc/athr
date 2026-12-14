@@ -10856,9 +10856,12 @@ body::before{
                     return;
                 }
                 const session = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getCurrentUser) ? (SanctuaryEngine.getCurrentUser() || {}) : {};
-                const secret = String(session.authPass || session.pass || '');
-                if (secret && secret.indexOf(code) === 0) {
-                    window.masterKeyAccepted();
+                // The four digits are checked against a verifier of the first four
+                // characters of the password. The password itself is kept nowhere.
+                if (session.pinPv && SanctuaryEngine.verifySecret) {
+                    SanctuaryEngine.verifySecret(String(code), session.pinPv).then(function (okCode) {
+                        if (okCode) window.masterKeyAccepted(); else window.masterKeyRejected();
+                    });
                     return;
                 }
                 window.masterKeyRejected();
@@ -14073,7 +14076,9 @@ body::before{
                     if (session && session.id) {
                         session.partnerName = newName;
                         session.authEmail = newEmail;
-                        session.authPass = safeNewPass;
+                        // A verifier of the four-digit code, never the password itself.
+                        session.pinPv = await SanctuaryEngine.hashSecret(String(safeNewPass).slice(0, 4));
+                        if (!session.pinPv) delete session.pinPv;
                         localStorage.setItem(SanctuaryEngine.SESSION_KEY, JSON.stringify(session));
                         localStorage.setItem('zekra_partner_name', newName);
                         window.currentPartnerName = newName;

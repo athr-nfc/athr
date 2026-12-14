@@ -231,31 +231,12 @@
                     if (persisted) return persisted;
 
                     const session = Engine.getCurrentUser();
-                    // 1. Try credentials from session
-                    if (session && session.authEmail && session.authPass) {
-                        try {
-                            const cred = await firebase.auth().signInWithEmailAndPassword(session.authEmail, session.authPass);
-                            if (cred && cred.user) return cred.user;
-                        } catch (e) {
-                            if (e && (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential')) {
-                                try {
-                                    const created = await firebase.auth().createUserWithEmailAndPassword(session.authEmail, session.authPass);
-                                    if (created && created.user) return created.user;
-                                } catch (e2) {}
-                            }
-                        }
-                    }
-                    // 2. Try partner personal auth email if session has partnerName & authPass
-                    if (session && session.partnerName && session.authPass) {
-                        try {
-                            const pEmail = Engine.toSafeAuthEmail(session.partnerName + '_' + (session.id || vaultId || ''));
-                            const cred = await firebase.auth().signInWithEmailAndPassword(pEmail, session.authPass).catch(async () => {
-                                return await firebase.auth().createUserWithEmailAndPassword(pEmail, session.authPass);
-                            });
-                            if (cred && cred.user) return cred.user;
-                        } catch (e) {}
-                    }
-                    // 3. Try anonymous sign-in (works for NFC links / token links / fallback)
+                    // 1. There is no step one any more. This used to sign the tab back in
+                    //    with the password the session was carrying, which is the reason
+                    //    that password was sitting in localStorage. Firebase Auth keeps
+                    //    its own session; if it has none, this tab has none, and the page
+                    //    sends the user back to sign-in rather than guessing.
+                    // 2. Try anonymous sign-in (works for NFC links / token links / fallback)
                     try {
                         const anon = await firebase.auth().signInAnonymously();
                         if (anon && anon.user) return anon.user;
@@ -693,7 +674,9 @@
                         side: side,
                         partnerName: partnerDisplayName,
                         authEmail: usedAuthEmail,
-                        authPass: usedAuthPass,
+                        // The four-dot pad on the vault compares against a verifier of the
+                        // first four characters, so the password itself is not kept.
+                        pinPv: await Engine.hashSecret(String(safeInputPass || inputPass || '').slice(0, 4)),
                         lastLogin: Date.now()
                     };
 
@@ -869,7 +852,53 @@
                 if (redirectIfFail) window.location.href = "login.html";
                 return false;
             }
+            // Older sessions still carry the password they were signed in with.
+            // Turn it into a four-digit verifier once, then drop it.
+            Engine._dropStoredPassword();
+            // A local session is a note, not a credential: check that Firebase Auth
+            // really has somebody signed in, and go back to sign-in if it does not.
+            Engine._verifyAuth(redirectIfFail);
             return true;
+        }
+
+        /**
+         * Sessions written before this change kept the login password so a tab could
+         * sign itself back in. Nothing needs it any more: Firebase Auth keeps its own
+         * session. Convert what is there into a PIN verifier and delete the password.
+         */
+        static async _dropStoredPassword() {
+            const session = Engine.getCurrentUser();
+            if (!session || (session.authPass == null && session.pass == null)) return;
+            try {
+                if (!session.pinPv) {
+                    const pin = String(session.authPass || session.pass || '').slice(0, 4);
+                    if (pin) session.pinPv = await Engine.hashSecret(pin);
+                }
+                delete session.authPass;
+                delete session.pass;
+                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(session));
+                console.log("🔐 Session no longer carries a password");
+            } catch (e) { /* try again on the next load */ }
+        }
+
+        /**
+         * If Firebase Auth has nobody signed in, this tab cannot read the vault, so
+         * it goes back to sign-in instead of sitting behind the loading cover on an
+         * empty page. Silent when Auth is fine, which is the normal case.
+         */
+        static async _verifyAuth(redirectIfFail) {
+            try {
+                const user = await Engine._waitForInitialAuth(4000);
+                if (user) return true;
+                if (!redirectIfFail) return false;
+                const path = (window.location && window.location.pathname) || '';
+                if (/login\.html$/.test(path)) return false;
+                // A master tab may still be mid-flight with a password it holds in memory.
+                if (Engine._sessionMasterPass && Engine.MASTER_EMAIL) return false;
+                console.warn("🛡️ No Firebase Auth session: returning to sign-in");
+                window.location.replace('login.html');
+                return false;
+            } catch (e) { return false; }
         }
 
         static _cleanPartnerName(val) {

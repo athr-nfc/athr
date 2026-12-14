@@ -219,6 +219,14 @@ function friendlyError(err){
 }
 window.addEventListener('load',function(){
     localStorage.removeItem('zekra_lock_status');
+    // A vault session can outlive its Firebase Auth session. When that happens the
+    // user is sent back here, so put their name back in the box and ask only for the
+    // password.
+    try{
+        var s=(window.SanctuaryEngine&&SanctuaryEngine.getCurrentUser)?SanctuaryEngine.getCurrentUser():null;
+        var uEl=document.getElementById('u');
+        if(s&&uEl&&!uEl.value){uEl.value=s.partnerName||s.id||'';}
+    }catch(e){}
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
         b.disabled=true; b.textContent='Signing in...';
