@@ -45,6 +45,15 @@
         { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740 }
     ];
 
+    /* A face that can be laid over the pot on its own, so the mood can change
+       the face without changing the stage. Empty until the drawings arrive:
+       with nothing here the stage's own face shows and nothing is drawn on
+       top of it, so the plant looks exactly as he drew it. */
+    var FACES = {
+        sleepy: '',      // e.g. 'plant/face-sleepy.png'
+        anxious: ''      // e.g. 'plant/face-anxious.png'
+    };
+
     // the dead branch: cut end first, in the image's own pixels
     var DEAD = [
         { src: 'plant/dead-1.png', w: 552, h: 451, cut: [551, 366.5] },
@@ -99,6 +108,20 @@
 
     // the dead branch, cut end planted in the soil at the pot's left, hanging
     // out over that edge
+    // the face sits on the pot, placed from the same four numbers the pot is
+    // placed from, so it stays on the pot at every stage
+    function faceLayer(a, box) {
+        var src = face && FACES[face];
+        if (!src) return '';
+        var l = layout(a, box);
+        var fw = box.pot * 0.46;
+        var fx = box.w / 2 + (a.cx - a.w / 2) * l.sx;
+        var fy = stageBase(a, box) - (a.base - a.top) * l.sy * 0.30;
+        return '<img class="zk-face" src="' + src + '" alt="" draggable="false" ' +
+            'style="--fw:' + px(fw) + ';--fx:' + px(fx) + ';--fy:' + px(fy) + '" ' +
+            'onerror="this.parentNode.removeChild(this)">';
+    }
+
     function deadLayer(a, box, level, cls) {
         var d = DEAD[level >= DEAD_MAX ? 1 : 0];
         var l = layout(a, box), base = box === BOXES.room ? stageBase(a, box) : baseline(box);
@@ -159,8 +182,16 @@
     // the label and the bar, written from the count the plant itself is drawn
     // from. The hint is left to the room, which knows when the plant is resting.
     var resting = false;
+    var face = null;
 
     function setResting(v) { resting = !!v; }
+
+    function setFace(name) {
+        var next = FACES[name] ? name : null;
+        if (next === face) return;
+        face = next;
+        paint(true);
+    }
 
     function syncMeter() {
         var m = meterFor(getCounts().sunny);
@@ -200,6 +231,7 @@
             '<div class="zk-plant-layers"' + (st.mode === 'room' ? ' data-dead="' + deadLevel + '"' : '') + '>';
         s += layer(ART[st.stage], box, 'zk-layer-plant' + (opts.stageChanged ? ' is-new-stage' : ''));
         if (st.mode === 'room' && deadLevel) s += deadLayer(ART[st.stage], box, deadLevel, opts.deadCls || '');
+        if (st.mode === 'room') s += faceLayer(ART[st.stage], box);
         s += '</div></div>';
         return s;
     }
@@ -213,6 +245,8 @@
         meterFor: meterFor,
         syncMeter: syncMeter,
         setResting: setResting,
+        setFace: setFace,
+        FACES: FACES,
         counts: getCounts,
         stateFor: stateFor
     };
@@ -589,6 +623,9 @@
             m = mood();
         }
         if (host.getAttribute('data-mood') !== m.name) host.setAttribute('data-mood', m.name);
+        if (window.ZKPlant && window.ZKPlant.setFace) {
+            window.ZKPlant.setFace(m.name === 'sleepy' || m.name === 'anxious' ? m.name : null);
+        }
         return m;
     }
 
