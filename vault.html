@@ -16947,10 +16947,13 @@ body::before{
     }
 
     /* the names write themselves once, left to right, then stay put */
-    html.zk-motion #ui-n {
+    /* the write-on starts when the names are actually on screen, not at page load:
+       the app renders the hero after it boots, and an animation that ran while the
+       page was still blank would never be seen. */
+    html.zk-motion #ui-n.zk-write {
         animation: zkWrite 1.35s cubic-bezier(0.33, 0.7, 0.3, 1) both;
     }
-    html.zk-motion #ui-story-text {
+    html.zk-motion #ui-story-text.zk-write {
         animation: zkWrite 0.95s cubic-bezier(0.33, 0.7, 0.3, 1) 0.5s both;
     }
     @keyframes zkWrite {
@@ -16988,6 +16991,16 @@ body::before{
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     if (reduce) return;                    // the page stays exactly as static as it is
     document.documentElement.classList.add('zk-motion');
+
+    // The names write themselves once, when they are really on screen.
+    function writeOnce() {
+        var n = document.getElementById('ui-n');
+        var s = document.getElementById('ui-story-text');
+        if (!n || !String(n.textContent || '').trim()) { setTimeout(writeOnce, 250); return; }
+        if (n.classList.contains('zk-write')) return;
+        n.classList.add('zk-write');
+        if (s) s.classList.add('zk-write');
+    }
 
     function start() {
         var targets = [];
@@ -17032,8 +17045,8 @@ body::before{
         watched.forEach(function (el) { io.observe(el); });
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); writeOnce(); });
+    else { start(); writeOnce(); }
     // the page fills its blocks after load, so run once more shortly after
     setTimeout(start, 900);
 })();
