@@ -14272,10 +14272,13 @@ body::before{
                 if (!text) return alert("Enter a broadcast message.");
                 if (!confirm("📢 Send this broadcast to ALL active users?\n\n" + text)) return;
                 try {
-                    await window.firebaseData.ref('admin_config/broadcast').set({
-                        message: text,
-                        timestamp: firebase.database.ServerValue.TIMESTAMP,
-                        active: true
+                    // The same path and the same shape the vault listens on (see the
+                    // broadcast watchdog below): system/broadcast {txt, at, sender}.
+                    // It used to write admin_config/broadcast, which nothing reads.
+                    await window.firebaseData.ref('system/broadcast').set({
+                        txt: text,
+                        at: Date.now(),
+                        sender: "Master"
                     });
                     alert("✅ Broadcast sent to all active vaults!");
                     msg.value = '';
