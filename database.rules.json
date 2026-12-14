@@ -3,8 +3,16 @@
     ".read": false,
     ".write": false,
     "admin_config": {
-      ".read": true,
-      ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)"
+      ".read": false,
+      ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      "master": {
+        "u": {
+          ".read": true
+        },
+        "e": {
+          ".read": true
+        }
+      }
     },
     "admin_recovery": {
       ".read": false,

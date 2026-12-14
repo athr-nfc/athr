@@ -14013,22 +14013,32 @@ body::before{
                 if (!key) return;
 
                 try {
-                    const snap = await window.firebaseData.ref('admin_config/master').once('value');
-                    const m = snap.val();
-                    const recoveryPass = typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.RECOVERY_MASTER_PASS : null;
-                    if ((m && m.p === key) || key === recoveryPass) {
-                        const modal = document.getElementById('m-login-modal');
-                        if (modal) modal.style.display = 'none';
-                        const hq = document.getElementById('master-hq-admin');
-                        if (hq) {
-                            gs('master-hq-admin', 'display', 'flex');
-                            if (window.initMasterHQValues) window.initMasterHQValues();
-                        }
-                    } else {
-                        alert("❌ Authorization Failed: Invalid Master Key.");
+                    // This box used to be compared with the plaintext master password in
+                    // admin_config, which is exactly the copy this pass is removing, and
+                    // which nobody can read any more. What opens Master HQ now is the
+                    // Firebase Auth session: the signed-in account has to be the master's,
+                    // and typing its password asks Auth itself to confirm it. The password
+                    // never has to be stored anywhere for this to work.
+                    const user = firebase.auth().currentUser;
+                    const masterEmail = (typeof SanctuaryEngine !== 'undefined') ? SanctuaryEngine.MASTER_EMAIL : null;
+                    if (!user || !user.email || !masterEmail || user.email !== masterEmail) {
+                        alert("❌ Authorization Failed: sign in with the master account first.");
+                        return;
+                    }
+                    const providers = (user.providerData || []).map(function (p) { return p.providerId; });
+                    if (providers.indexOf('password') !== -1) {
+                        const cred = firebase.auth.EmailAuthProvider.credential(user.email, key);
+                        await user.reauthenticateWithCredential(cred);
+                    }
+                    const modal = document.getElementById('m-login-modal');
+                    if (modal) modal.style.display = 'none';
+                    const hq = document.getElementById('master-hq-admin');
+                    if (hq) {
+                        gs('master-hq-admin', 'display', 'flex');
+                        if (window.initMasterHQValues) window.initMasterHQValues();
                     }
                 } catch (e) {
-                    alert("Sync Error: " + e.message);
+                    alert("❌ Authorization Failed: " + (e && e.message ? e.message : 'wrong key'));
                 }
             };
 

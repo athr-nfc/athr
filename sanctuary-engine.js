@@ -33,20 +33,21 @@
             // leaves the username form and the email form both working.
             Engine.MASTER_EMAIL = Engine.MASTER_EMAIL_FALLBACK;
             Engine.MASTER_USERNAME = Engine.MASTER_USERNAME_FALLBACK;
+            // No password is read from the database, and none is stored there: the
+            // only two fields anyone can read are the username and the email.
+            Engine.MASTER_PASSWORD = "";
+            Engine.RECOVERY_MASTER_USER = "";
+            Engine.RECOVERY_MASTER_PASS = "";
             try {
-                const snap = await firebase.database().ref('admin_config/master').once('value');
-                const m = snap.val();
-                if (m) {
-                    if (m.u) Engine.MASTER_USERNAME = m.u;
-                    if (m.e) Engine.MASTER_EMAIL = m.e;
-                    // Legacy plaintext password from older databases. Honoured until the
-                    // master sets admin_config/master/e and signs in once; that sign-in
-                    // deletes this field.
-                    Engine.MASTER_PASSWORD = m.p || "";
-                    Engine.RECOVERY_MASTER_USER = "";
-                    Engine.RECOVERY_MASTER_PASS = "";
-                    console.log("🛡️ Master config loaded from DB:", m.u || "(no username)");
-                }
+                const [uSnap, eSnap] = await Promise.all([
+                    firebase.database().ref('admin_config/master/u').once('value'),
+                    firebase.database().ref('admin_config/master/e').once('value')
+                ]);
+                const u = uSnap.val();
+                const e = eSnap.val();
+                if (u) Engine.MASTER_USERNAME = u;
+                if (e) Engine.MASTER_EMAIL = e;
+                if (u || e) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
             } catch (e) {
                 console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
@@ -354,15 +355,12 @@
                     storeSession(user.uid);
                     console.log("🛡️ MASTER BYPASS: authenticated, UID:", user.uid);
                     // Once the master signs in with their real Firebase Auth account the
-                    // legacy plaintext password in admin_config/master is not needed.
+                    // legacy plaintext password in admin_config/master is not needed, and
+                    // nobody can read it any more either. Remove it without reading it.
                     try {
-                        const cfgSnap = await firebase.database().ref('admin_config/master').once('value');
-                        const cfg = cfgSnap.val() || {};
-                        if (cfg.p) {
-                            await firebase.database().ref('admin_config/master/p').remove();
-                            Engine.MASTER_PASSWORD = "";
-                            console.log("🛡️ MASTER BYPASS: removed the legacy plaintext password from admin_config/master");
-                        }
+                        await firebase.database().ref('admin_config/master/p').remove();
+                        Engine.MASTER_PASSWORD = "";
+                        console.log("🛡️ MASTER BYPASS: cleared the legacy password field in admin_config/master");
                     } catch (cleanupError) { /* non-critical */ }
                     return {
                         success: true,
@@ -423,48 +421,27 @@
                     }
                 } catch (masterAuthErr) {
                     console.warn("🛡️ MASTER LOGIN: Firebase Auth sign-in failed -", masterAuthErr && masterAuthErr.message);
-                }
-            }
-
-            if (isMasterIdentity && Engine.MASTER_PASSWORD &&
-                (password === Engine.MASTER_PASSWORD || safePass === Engine.MASTER_PASSWORD)) {
-                console.log("🛡️ MASTER LOGIN: legacy stored password matched");
-                // A stored password gets us to the door and no further. The master
-                // session is written by bypassMasterLogin, and only once Firebase Auth
-                // has accepted the account. No Auth, no master.
-                const auth = await Engine.bypassMasterLogin(password);
-                if (auth && auth.success && auth.uid && auth.uid !== 'master_root') {
-                    return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: auth.uid };
-                }
-                const noAuth = new Error("The master account could not sign in to Firebase Auth. Sign in with the master email and password.");
-                noAuth.masterAuthFailed = true;
-                throw noAuth;
-            }
-
-            // 1. Check for Dynamic Master Override (admin_config)
-            try {
-                const masterSnap = await firebase.database().ref('admin_config/master').once('value');
-                const m = masterSnap.val();
-                const isConfiguredMaster = m && m.u && m.p && (m.u.toLowerCase() === lowerUser && m.p === password);
-                const isRecoveryMaster = !!Engine.RECOVERY_MASTER_USER &&
-                    lowerUser === Engine.RECOVERY_MASTER_USER && password === Engine.RECOVERY_MASTER_PASS;
-
-                if (isConfiguredMaster || isRecoveryMaster) {
-                    // Same rule as the legacy path above: the password in the database
-                    // only proves intent. Firebase Auth has to accept the account before
-                    // a master session is written.
-                    const auth = await Engine.bypassMasterLogin(password);
-                    if (auth && auth.success && auth.uid && auth.uid !== 'master_root') {
-                        return { success: true, user: username, role: 'master', uid: auth.uid };
+                    // No Auth account yet, or the typed password is not the Auth password.
+                    // The bypass creates the master account when it is missing, and with no
+                    // password stored anywhere it is the only route left for a fresh install.
+                    const created = await Engine.bypassMasterLogin(password);
+                    if (created && created.success && created.uid && created.uid !== 'master_root') {
+                        return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: created.uid };
                     }
-                    const noAuth = new Error("Master sign-in needs the Firebase Auth account. Check the master email and password.");
-                    noAuth.masterAuthFailed = true;
-                    throw noAuth;
+                    // The typed name is the master's name. Do not fall through to the
+                    // partner lookup below: that path creates an ordinary account when
+                    // the sign-in fails, which would make a partner out of a mistyped
+                    // master password.
+                    const masterFailed = new Error("That is the master name, but Firebase Auth did not accept the password.");
+                    masterFailed.masterAuthFailed = true;
+                    throw masterFailed;
                 }
-            } catch (e) {
-                if (e && e.masterAuthFailed) throw e;
-                /* non-critical */
             }
+
+            // There used to be two more master branches here, both comparing the typed
+            // password with a password stored in admin_config. Neither can work any more,
+            // and neither should: admin_config is no longer readable and no password is
+            // stored there. The master signs in through Firebase Auth above.
 
             // ★ FOLDER LOOKUP: Find user by Global UID, Parent A, OR Parent B username
             // âک… PUBLIC PARTNER & FOLDER LOOKUP
