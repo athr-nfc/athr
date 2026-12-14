@@ -76,6 +76,17 @@
         };
     }
 
+    function notesLine() {
+        var n = countIn('zk-openwhen-waiting');
+        if (!n) return null;
+        return {
+            line: words(n) + (n === 1 ? ' note is waiting for you' : ' notes are waiting for you'),
+            sub: 'open when you need it',
+            cls: 'is-rose',
+            go: function () { openRoom(function () { clickBranch('zk-branch-sunny'); }); }
+        };
+    }
+
     function openRoom(after) {
         var pet = byId('zk-floating-pet');
         if (pet) pet.click();
@@ -123,7 +134,7 @@
     function render() {
         var host = byId('zk-today');
         if (!host) return;
-        var items = [plantLine(), topicsLine(), capsulesLine()].filter(Boolean);
+        var items = [plantLine(), topicsLine(), notesLine(), capsulesLine()].filter(Boolean);
         host.innerHTML = '';
         items.forEach(function (it) { host.appendChild(item(it)); });
 
@@ -224,7 +235,7 @@
     function boot() {
         render();
         wireMore();
-        ['zk-branch-count-talk', 'zk-branch-count-sunny', 'zk-pet-stage-label'].forEach(function (id) {
+        ['zk-branch-count-talk', 'zk-branch-count-sunny', 'zk-pet-stage-label', 'zk-openwhen-waiting'].forEach(function (id) {
             var el = byId(id);
             if (el && window.MutationObserver) {
                 new MutationObserver(render).observe(el, { childList: true, characterData: true, subtree: true });

@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Open when — notes that wait for a moment instead of a day.
+
+   A note written for "when you're sad" is not a note on the wall. It is
+   sealed, it does not count as an everyday note, and it stays out of the way
+   until the person it was written for opens the moment it was written for.
+   Everything here is the panel's own quiet type: no cards, no colour except
+   the rose on a count.
+   ========================================================================== */
+
+.zk-when {
+    margin: 0 0 16px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid rgba(160, 138, 124, 0.16);
+    font-family: 'Quicksand', sans-serif;
+}
+
+.zk-when.is-open { border-bottom: 0; }
+
+.zk-when-title {
+    margin: 0 0 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #A08A7C;
+}
+
+.zk-when-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 0;
+    border: 0;
+    background: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #3A2D28;
+    text-align: start;
+    cursor: pointer;
+}
+
+.zk-when-line + .zk-when-line { border-top: 1px solid rgba(160, 138, 124, 0.12); }
+.zk-when-line:hover { color: var(--zk-rose, #C45173); }
+.zk-when-line:active { opacity: 0.72; }
+
+.zk-when-name { flex: 1 1 auto; min-width: 0; }
+
+.zk-when-count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--zk-rose, #C45173);
+}
+
+.zk-when-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #A08A7C;
+    cursor: pointer;
+}
+
+.zk-when-back:hover { color: #6E5A4B; }
+
+.zk-when-head {
+    margin: 6px 0 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3A2D28;
+}
+
+.zk-when-note {
+    margin: 0 0 11px;
+    padding: 1px 0 1px 10px;
+    border-left: 2px solid rgba(196, 81, 115, 0.32);
+}
+
+.zk-when-note-text {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #3A2D28;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.zk-when-note-meta {
+    margin: 4px 0 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9C8879;
+}
+
+.zk-when-empty {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9C8879;
+}
+
+/* the composer: one situation, chosen before the note is written */
+.zk-when-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.zk-when-label {
+    width: 100%;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #A08A7C;
+}
+
+.zk-when-chip {
+    border: 1px solid rgba(160, 138, 124, 0.32);
+    background: #FFFCF6;
+    color: #6E5A4B;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.zk-when-chip:hover { border-color: rgba(160, 138, 124, 0.55); }
+
+.zk-when-chip.is-on {
+    background: var(--zk-rose, #C45173);
+    border-color: var(--zk-rose, #C45173);
+    color: #FFFCF6;
+}

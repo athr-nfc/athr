@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="theme-lab.css?v=1">
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="today.css">
+    <link rel="stylesheet" href="open-when.css">
 <link rel="stylesheet" href="arabic.css?v=1">
 <script src="theme-lab.js?v=1"></script>
 <script>
@@ -6513,8 +6514,16 @@
                 <form id="zk-branch-form" class="zk-branch-composer">
                     <div class="flex items-center justify-end gap-2 mb-2">
                         <span class="text-[11px] font-semibold text-[#8E7B74] f-qs" id="zk-branch-pop-count">0 notes</span>
+                        <span id="zk-openwhen-waiting" hidden>0</span>
                     </div>
                     <textarea id="zk-branch-input" rows="2" maxlength="320" placeholder="Add a sunny moment..."></textarea>
+                    <div class="zk-when-row" id="zk-when-row" hidden>
+                        <span class="zk-when-label">Open when…</span>
+                        <button type="button" class="zk-when-chip" data-when="sad">you're sad</button>
+                        <button type="button" class="zk-when-chip" data-when="encourage">you need encouragement</button>
+                        <button type="button" class="zk-when-chip" data-when="birthday">it's your birthday</button>
+                        <button type="button" class="zk-when-chip" data-when="thinking">you're thinking of me</button>
+                    </div>
                     <div class="flex items-center justify-end gap-2 mt-2">
                         <button type="submit" class="zk-btn-rose" id="zk-branch-submit">Add Note</button>
                     </div>
