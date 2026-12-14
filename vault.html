@@ -12541,12 +12541,13 @@ body::before{
                 list.innerHTML = renderHTML(false);
 
                 if (window.firebaseData && currentUser && currentUser !== 'guest') {
-                    // Optimized check against targeted zekra_orders/ path
-                    window.firebaseData.ref('zekra_orders').orderByChild('uid').equalTo(currentUser).once('value', snap => {
+                    // The queue itself belongs to the master. The couple keeps its own
+                    // copy of a top-up request, so the banner reads that instead.
+                    window.firebaseData.ref(`users/${currentUser}/shop_orders`).once('value', snap => {
                         let pending = false;
-                        snap.forEach(child => { 
+                        snap.forEach(child => {
                             const v = child.val();
-                            if (v.status === 'PENDING' && v.type === 'topup_request') pending = true; 
+                            if (v.status === 'PENDING' && v.type === 'topup_request') pending = true;
                         });
                         if (pending) list.innerHTML = renderHTML(true);
                     });
@@ -12621,6 +12622,17 @@ body::before{
                         timestamp: firebase.database.ServerValue.TIMESTAMP,
                         type: 'topup_request'
                     });
+
+                    // The request above is the master's queue, which only the master can
+                    // read now. The couple's own copy is what their pending banner reads.
+                    try {
+                        await window.firebaseData.ref(`users/${currentUser}/shop_orders/${orderRef.key}`).set({
+                            status: 'PENDING',
+                            type: 'topup_request',
+                            coinsAmount: pendingRecharge.coins,
+                            amountEGP: pendingRecharge.egp
+                        });
+                    } catch (mirrorErr) { /* the request is already with the master */ }
 
                     triggerGlobalLoading(false);
                     const successScreen = document.getElementById('order-success-screen');
@@ -13199,7 +13211,7 @@ body::before{
                                     </div>
                                     <div class="grid grid-cols-2 gap-3 mt-4">
                                         <button onclick="approveTopup('${itemId}', '${item.uid}', ${item.coinsAmount})" class="bg-green-600 text-white py-3 rounded-xl font-black uppercase tracking-widest text-[10px]">Approve</button>
-                                        <button onclick="rejectTopup('${itemId}')" class="bg-red-900/20 text-red-500 py-3 rounded-xl font-black uppercase tracking-widest text-[10px]">Deny</button>
+                                        <button onclick="rejectTopup('${itemId}', '${item.uid}')" class="bg-red-900/20 text-red-500 py-3 rounded-xl font-black uppercase tracking-widest text-[10px]">Deny</button>
                                     </div>
                                 </div>
                             </div>` : `
@@ -13210,7 +13222,7 @@ body::before{
                                         <h4 class="text-white font-black text-sm">${item.uid}</h4>
                                         <p class="text-blue-400 text-[11px] font-bold">${item.action || 'Custom Order'}</p>
                                     </div>
-                                    <button onclick="rejectTopup('${itemId}')" class="text-gray-500 hover:text-red-500"><i class="ri-delete-bin-line"></i></button>
+                                    <button onclick="rejectTopup('${itemId}', '${item.uid}')" class="text-gray-500 hover:text-red-500"><i class="ri-delete-bin-line"></i></button>
                                 </div>
                                 <p class="text-[9px] text-gray-600 uppercase tracking-widest">${new Date(item.timestamp || Date.now()).toLocaleString()}</p>
                             </div>`;
@@ -13247,6 +13259,7 @@ body::before{
                         const currentCoins = (data && data.coins_marium) || 0;
                         await userRef.update({ coins_marium: currentCoins + amount });
                         await window.firebaseData.ref(`zekra_orders/${reqId}`).update({ status: 'APPROVED' });
+                        try { await window.firebaseData.ref(`users/${userId}/shop_orders/${reqId}`).update({ status: 'APPROVED' }); } catch (mirrorErr) {}
                         alert("✅ Success! Coins added to user account.");
                     } catch (e) {
                         alert("❌ Error: " + e.message);
@@ -13254,10 +13267,11 @@ body::before{
                 }
             };
 
-            window.rejectTopup = async function (reqId) {
+            window.rejectTopup = async function (reqId, userId) {
                 if (!window.firebaseData) return alert("Firebase connection not active.");
                 if (confirm("Reject this top-up request?")) {
                     await window.firebaseData.ref(`zekra_orders/${reqId}`).remove();
+                    if (userId) { try { await window.firebaseData.ref(`users/${userId}/shop_orders/${reqId}`).remove(); } catch (mirrorErr) {} }
                 }
             };
 
