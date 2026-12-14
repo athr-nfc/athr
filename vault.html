@@ -5343,6 +5343,54 @@
         border-color: rgba(180, 85, 47, 0.18);
         border-top-color: #B4552F;
     }
+    .zk-dq-question {
+        font-family: "Quicksand", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #3A2D28;
+        margin: 8px 0 10px;
+    }
+    .zk-dq-input {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(58, 45, 40, 0.10);
+        background: #fff;
+        padding: 10px 12px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #3A2D28;
+        resize: vertical;
+    }
+    .zk-dq-input:focus { outline: none; border-color: #C45173; }
+    .zk-dq-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+    .zk-dq-other {
+        display: none;
+        margin: 10px 0 0;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #FFF6F2;
+        border: 1px solid rgba(196, 81, 115, 0.18);
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #3A2D28;
+    }
+    .zk-ow-chip{font-family:"Quicksand",sans-serif;font-size:12px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer}
+    .zk-ow-chip.is-on{background:#C45173;border-color:#C45173;color:#fff}
+    .zk-ow-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .zk-ow-item{border-radius:14px;background:#FFF6F2;border:1px solid rgba(196,81,115,.16);padding:10px 12px;font-family:"Quicksand",sans-serif;font-size:12.5px;color:#3A2D28}
+    .zk-ow-item b{font-weight:800;color:#C45173;display:block;margin-bottom:4px}
+    .zk-ow-open{background:none;border:0;padding:0;color:#C45173;font-weight:800;font-family:"Quicksand",sans-serif;font-size:12.5px;cursor:pointer}
+    .zk-dq-eyebrow{font-family:"Quicksand",sans-serif;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#C9A9B4;margin:10px 0 2px}
+    .zk-dq-when{display:none;font-family:"Quicksand",sans-serif;font-size:11px;font-weight:700;color:#B39C93;margin:6px 0 0}
+    .zk-ritual-item.is-due{box-shadow:0 0 0 1px rgba(63,143,102,.40), 0 0 16px rgba(63,143,102,.16) !important;border-color:rgba(63,143,102,.35) !important}
 </style>
 <script>
     /* Note the moment the vault state arrives, so the cover can lift as soon as
@@ -6246,6 +6294,9 @@
                                 <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
                             </button>
                         </div>
+                        <button type="button" id="zk-ow-btn" aria-label="Write a letter" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
+                            <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
+                        </button>
                         <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch room light">
                             <span id="zk-space-time-emoji">🌤️</span>
                             <span id="zk-time-label">Morning</span>
@@ -6290,6 +6341,11 @@
                                 <span id="zk-space-plans-line">0 blooms</span>
                             </button>
                         </div>
+                    </div>
+
+                    <div id="zk-letter-plant" style="display:none;margin-top:10px">
+                        <p class="zk-eyebrow" style="margin:0 0 6px">Letters for a moment</p>
+                        <div id="zk-letter-plant-list" class="zk-ow-list"></div>
                     </div>
 
                     <!-- 3. Single Concise Stage & Score Bar -->
@@ -6365,10 +6421,29 @@
                 <!-- TAB 2: DAILY RITUALS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="rituals" id="sec-daily-rituals">
                     <p class="zk-lead mt-0">
-                        Four small check-ins that reset softly each morning.
+                        Five small check-ins that reset softly each morning.
                     </p>
 
                     <div class="zk-rituals-list">
+                        <article class="zk-ritual-item" data-ritual="question" id="zk-ritual-card-question">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-rose"><i class="ri-question-line"></i></div>
+                                <div>
+                                    <h3>Question of the day</h3>
+                                    <p>One question a day. Each of you answers alone.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-question"></div>
+                            <p class="zk-dq-eyebrow">Renews daily</p>
+                            <p id="zk-dq-text" class="zk-dq-question"></p>
+                            <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="Your answer"></textarea>
+                            <div class="zk-dq-row">
+                                <button type="button" id="zk-dq-save" class="zk-btn-cream">Save answer</button>
+                                <span id="zk-dq-state" class="zk-ritual-soft-status"></span>
+                            </div>
+                            <p id="zk-dq-other" class="zk-dq-other"></p>
+                            <p id="zk-dq-when" class="zk-dq-when"></p>
+                        </article>
                         <article class="zk-ritual-item" data-ritual="photo" id="zk-ritual-card-photo">
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-rose"><i class="ri-camera-3-line"></i></div>
@@ -7176,6 +7251,23 @@ body::before{
 
     <!-- SKETCHBOOK DRAWER (Z-[1050]) -->
     <div id="sk-d" class="drawer overflow-y-auto">
+        <div id="zk-ow-panel" style="display:none;position:absolute;left:12px;right:12px;bottom:12px;height:auto;max-height:78%;z-index:5;background:#FFFBF7;border-radius:22px;box-shadow:0 10px 34px rgba(58,45,40,.18);overflow-y:auto">
+            <div style="max-width:420px;margin:0 auto;padding:14px 16px 16px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <div>
+                        <h2 class="f-cur" style="font-size:20px;font-weight:700;color:#8a3d52;margin:0">Sealed letters</h2>
+                                            </div>
+                    <i class="ri-close-large-line" id="zk-ow-close" style="font-size:22px;color:#6b6b6b;padding:8px;background:#fff;border-radius:999px;border:1px solid #F3D9E1;cursor:pointer"></i>
+                </div>
+                <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
+                <div id="zk-ow-detail" style="margin-bottom:12px"></div>
+                <textarea id="zk-ow-text" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
+                <div class="zk-dq-row" style="margin-top:10px">
+                    <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
+                    <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
+                </div>
+                            </div>
+        </div>
         <div class="sk-margin"></div>
         <div class="p-6 pb-20 flex flex-col max-w-[420px] mx-auto min-h-full items-center">
             <div class="w-full flex justify-between items-end mb-6 pt-4">
@@ -7188,6 +7280,11 @@ body::before{
                 </div>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
                     id="c-sk"></i>
+            </div>
+
+            <div id="zk-ow-shelf" style="width:100%;margin:6px 0 18px">
+                <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:0 0 8px">Sealed letters</p>
+                <div id="zk-ow-shelf-list" class="zk-ow-list"></div>
             </div>
 
             <!-- THE PREMIUM JOURNAL -->
@@ -16486,6 +16583,340 @@ body::before{
             window.addEventListener('unhandledrejection', closeGate);
         })();
     </script>
+<script>
+(function () {
+    var QUESTIONS = [
+        "What is one thing you are grateful for in the other today?",
+        "What made today better than yesterday?",
+        "What is one small thing you want, without saying it?",
+        "Where is your favourite place to go together?",
+        "What is on your mind right now?",
+        "What is the sweetest thing the other has said to you?",
+        "What do you want the two of you to do this month?",
+        "What calms you down when you are upset?",
+        "What is one thing you want to learn together?",
+        "What makes you laugh from your heart?",
+        "If today repeated itself, would you want it to?",
+        "What do you need from the other that you never say?",
+        "Which memory brings you back to each other?",
+        "What is one simple thing you could do today that would make the other happy?"
+    ];
+    function dayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function questionOfTheDay() {
+        var d = new Date();
+        var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return QUESTIONS[n % QUESTIONS.length];
+    }
+    function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
+    function store() {
+        if (!window.vaultState) return null;
+        if (!window.vaultState.dq || typeof window.vaultState.dq !== "object") window.vaultState.dq = {};
+        return window.vaultState.dq;
+    }
+    function render() {
+        var qEl = document.getElementById("zk-dq-text");
+        if (!qEl) return;
+        qEl.textContent = questionOfTheDay();
+        var s = store() || {};
+        var rec = s[dayKey()] || {};
+        var me = mySide(), other = (me === "A") ? "B" : "A";
+        var mine = rec[me] || "", theirs = rec[other] || "";
+        var ta = document.getElementById("zk-dq-answer");
+        if (ta && document.activeElement !== ta) ta.value = mine;
+        if (ta) {
+            if (mine) { ta.setAttribute("readonly", "readonly"); } else { ta.removeAttribute("readonly"); }
+        }
+        var btn = document.getElementById("zk-dq-save");
+        if (btn) btn.style.display = mine ? "none" : "";
+        var state = document.getElementById("zk-dq-state");
+        if (state) {
+            state.textContent = mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
+                : (theirs ? "The other side has answered. Answer too to see it." : "Nobody has answered today yet.");
+        }
+        var out = document.getElementById("zk-dq-other");
+        if (out) {
+            if (mine && theirs) { out.style.display = "block"; out.textContent = "The other side's answer: " + theirs; var wh = document.getElementById("zk-dq-when"); if (wh) { wh.style.display = "block"; wh.textContent = "Answered " + (rec[other + "At"] ? new Date(rec[other + "At"]).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "today"); } }
+            else { out.style.display = "none"; out.textContent = ""; var wh2 = document.getElementById("zk-dq-when"); if (wh2) wh2.style.display = "none"; }
+        }
+        var row = document.getElementById("zk-status-question");
+        if (row) {
+            var nm = (window.ZekraCompanionNames && window.ZekraCompanionNames()) || { A: "You", B: "The other side" };
+            var pill = function (done, label) {
+                return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + label + "</span>";
+            };
+            var hint = (mine && theirs) ? "Both answers shared" : ((mine || theirs) ? "One side left" : "Open to both");
+            row.innerHTML = pill(!!mine, nm.A) + pill(!!theirs, nm.B) + "<span class=\"zk-ritual-soft-status\">" + hint + "</span>";
+        }
+    }
+    function save() {
+        var ta = document.getElementById("zk-dq-answer");
+        if (!ta) return;
+        var text = String(ta.value || "").trim();
+        if (!text) return;
+        var s = store();
+        if (!s) return;
+        var key = dayKey();
+        var rec = s[key] || {};
+        rec[mySide()] = text; rec[mySide() + "At"] = Date.now();
+        s[key] = rec;
+        try { if (typeof window.svDB === "function") window.svDB(); } catch (e) { /* the page saves on its own too */ }
+        render();
+    }
+    document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t && t.id === "zk-dq-save") { e.preventDefault(); save(); }
+    });
+    setInterval(render, 4000);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
+    else render();
+})();
+</script>
+<script>
+(function () {
+    var SHAPES = [
+        { k: "situation", label: "A situation" },
+        { k: "date", label: "A date" },
+        { k: "time", label: "A time" },
+        { k: "birthday", label: "A birthday" }
+    ];
+    var SITUATIONS = ["When we are sad", "When you need me", "When you miss me", "When it is your birthday"];
+    var shape = "situation";
+    function side() { return (window.currentSide === "B") ? "B" : "A"; }
+    function bag() { if (!window.vaultState) return null; if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = []; return window.vaultState.ow; }
+    function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]; }); }
+    function shapes() {
+        var box = document.getElementById("zk-ow-shapes");
+        if (!box) return;
+        box.innerHTML = SHAPES.map(function (s) { return "<button type=\"button\" class=\"zk-ow-chip" + (s.k === shape ? " is-on" : "") + "\" data-ow-shape=\"" + s.k + "\">" + s.label + "</button>"; }).join("");
+        var d = document.getElementById("zk-ow-detail");
+        if (!d) return;
+        if (shape === "situation") {
+            d.innerHTML = "<select id=\"zk-ow-sit\" class=\"zk-dq-input\">" + SITUATIONS.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select>";
+        } else if (shape === "date") {
+            d.innerHTML = "<input type=\"date\" id=\"zk-ow-date\" class=\"zk-dq-input\">";
+        } else if (shape === "time") {
+            d.innerHTML = "<input type=\"time\" id=\"zk-ow-time\" class=\"zk-dq-input\">";
+        } else {
+            d.innerHTML = "<input type=\"text\" id=\"zk-ow-bday\" class=\"zk-dq-input\" placeholder=\"Day and month, every year (e.g. 04-02)\">";
+        }
+    }
+    function forLabel(l) {
+        if (!l) return "";
+        if (l.shape === "situation") return l.situation || "";
+        if (l.shape === "date") return "Opens on " + (l.date || "");
+        if (l.shape === "time") return "Opens at " + (l.time || "");
+        return "Every " + (l.bday || "") + ", every year";
+    }
+    // The seam for a future trigger. Nothing switches this on today: the page
+    // cannot know when a couple is fighting, so it does not pretend to.
+    // One value, one place. Days of nothing between them before the branch is
+    // treated as wilted and the situation letters surface on it.
+    var LETTER_QUIET_DAYS = 3;
+    function strainActive() {
+        try {
+            if (window.ZKLettersStrain) return !!window.ZKLettersStrain();
+            var st = window.vaultState || {};
+            var last = st.lastActivityAt || st.updatedAt || null;
+            if (!last) return false;
+            return (Date.now() - new Date(last).getTime()) >= LETTER_QUIET_DAYS * 86400000;
+        } catch (e) { return false; }
+    }
+    window.ZKLettersStrainActive = strainActive;
+    function render() {
+        shapes();
+        var list = document.getElementById("zk-ow-shelf-list");
+        var plantList = document.getElementById("zk-letter-plant-list");
+        var plantBox = document.getElementById("zk-letter-plant");
+        if (!list) return;
+        var all = bag() || [];
+        var me = side();
+        var html = "";
+        var isSituation = function (l) { return l && l.shape === "situation"; };
+        // The one place that decides which situation letters are open to them right
+        // now: gated by the wilt, and only the ones this side has not opened yet.
+        var eligibleSituation = function () {
+            if (!strainActive()) return [];
+            return all.filter(isSituation).filter(function (l) { return l && !(l.from !== me && l.opened); });
+        };
+        // Published by the same pass that renders the letters, so the count and what
+        // is on the branch cannot drift. Only their unopened ones are unresolved.
+        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
+        var sit = eligibleSituation();
+        if (plantList && plantBox) {
+            plantBox.style.display = sit.length ? "block" : "none";
+            plantList.innerHTML = sit.map(function (l) {
+                var mine = l.from === me;
+                return "<div class=\"zk-ow-item\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
+            }).join("");
+        }
+        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
+            html += l.opened
+                ? "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
+                : "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
+        });
+        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from === me; }).forEach(function (l) {
+            html += "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
+        });
+        list.innerHTML = html;
+    }
+    document.addEventListener("click", function (e) {
+        var t = e.target; if (!t) return;
+        if (t.id === "zk-ow-btn" || (t.parentElement && t.parentElement.id === "zk-ow-btn")) {
+            var p = document.getElementById("zk-ow-panel");
+            if (p) { p.style.display = "block"; render(); }
+            return;
+        }
+        if (t.id === "zk-ow-close") { var q = document.getElementById("zk-ow-panel"); if (q) q.style.display = "none"; return; }
+        var sk = t.getAttribute && t.getAttribute("data-ow-shape");
+        if (sk) { shape = sk; render(); return; }
+        if (t.id === "zk-ow-seal") {
+            var text = String((document.getElementById("zk-ow-text") || {}).value || "").trim();
+            var rec = { id: "ow" + Date.now().toString(36), from: side(), shape: shape, text: text, at: Date.now(), opened: false };
+            if (shape === "situation") rec.situation = (document.getElementById("zk-ow-sit") || {}).value || SITUATIONS[0];
+            if (shape === "date") rec.date = (document.getElementById("zk-ow-date") || {}).value || "";
+            if (shape === "time") rec.time = (document.getElementById("zk-ow-time") || {}).value || "";
+            if (shape === "birthday") rec.bday = (document.getElementById("zk-ow-bday") || {}).value || "";
+            if (!text) { var st = document.getElementById("zk-ow-state"); if (st) st.textContent = "Write the letter first."; return; }
+            if ((shape === "date" && !rec.date) || (shape === "time" && !rec.time) || (shape === "birthday" && !rec.bday)) { var st2 = document.getElementById("zk-ow-state"); if (st2) st2.textContent = "Choose when it opens."; return; }
+            var all = bag(); if (!all) return;
+            all.push(rec);
+            var tx = document.getElementById("zk-ow-text"); if (tx) tx.value = "";
+            var s3 = document.getElementById("zk-ow-state"); if (s3) s3.textContent = "Sealed.";
+            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
+            render();
+            return;
+        }
+        var oid = t.getAttribute && t.getAttribute("data-ow-open");
+        if (oid) {
+            var bl = bag() || [];
+            var gate = null;
+            bl.forEach(function (l) { if (l && l.id === oid) gate = l; });
+            if (gate && gate.shape === "date" && gate.date && Date.now() < new Date(gate.date + "T00:00:00").getTime()) { var gs1 = document.getElementById("zk-ow-state"); if (gs1) gs1.textContent = "Sealed until " + gate.date + "."; return; }
+            if (gate && gate.shape === "time" && gate.time && new Date().toTimeString().slice(0, 5) < gate.time) { var gs2 = document.getElementById("zk-ow-state"); if (gs2) gs2.textContent = "Sealed until " + gate.time + "."; return; }
+            bl.forEach(function (l) { if (l && l.id === oid) l.opened = true; });
+            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
+            render();
+        }
+    });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
+})();
+</script>
+<script>
+(function(){
+  function tick(){
+    var order = ["zk-ritual-card-question","zk-ritual-card-photo","zk-ritual-card-note","zk-ritual-card-doodle","zk-ritual-card-voice","zk-ritual-card-letters"];
+    var chosen = null;
+    // When the branch has wilted and a situation letter is waiting on it, that is
+    // what the plant is saying, so that is what carries the frame.
+    // The letter slot is not tied to the wilt. It fires when a new reason is written,
+    // which is not built yet, so for now nothing forces the frame onto it.
+    for (var i = 0; i < order.length && !chosen; i++) {
+      var el = document.getElementById(order[i]);
+      if (!el) continue;
+      var due = false;
+      if (el.id === "zk-ritual-card-question") { var st = document.getElementById("zk-dq-state"); due = !!(st && /Nobody has answered|Answer too/.test(st.textContent)); }
+      else if (el.id === "zk-ritual-card-letters") { var lst = document.getElementById("zk-letter-plant-list"); due = !!(lst && /Open the letter/.test(lst.innerHTML)); }
+      else { due = el.querySelectorAll(".zk-check-pill.done").length < 2; }
+      if (due) chosen = el;
+    }
+    document.querySelectorAll(".zk-ritual-item").forEach(function (el) {
+      el.classList.toggle("is-due", el === chosen);
+      if (el === chosen) { el.setAttribute("data-zk-waiting", String(window.ZKLettersWaitingCount || 0)); } else { el.removeAttribute("data-zk-waiting"); }
+    });
+  }
+  setInterval(tick, 3000);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
+})();
+</script>
+<!-- The intervention: she opens To talk about to write a reason, and one sealed
+     letter written for that moment comes out to her before she sends anything.
+     It fires on the first keystroke or focus in the field, not on a save. A letter
+     that has had its moment does not come out again. It is never deleted or softened. -->
+<style>
+.zk-ow-reveal { background:#FFF7F9; border:2px solid #57C08A; border-radius:16px; padding:12px 14px; margin:0 0 10px; box-shadow:0 0 0 3px rgba(87,192,138,0.18); font-family:Quicksand,system-ui,sans-serif; }
+.zk-ow-reveal b { display:block; color:#C45173; font-size:13px; font-weight:700; margin-bottom:4px; }
+.zk-ow-reveal p { margin:0; color:#4A3B41; font-size:13.5px; line-height:1.55; white-space:pre-wrap; }
+.zk-ow-reveal-x { margin-top:10px; border:0; background:#FDE8EF; color:#C45173; border-radius:999px; padding:7px 14px; font-family:Quicksand,system-ui,sans-serif; font-size:12.5px; font-weight:700; }
+.zk-branch-card.is-letter-lit { box-shadow:0 0 0 2px #7FD3A0, 0 0 22px rgba(127,211,160,0.45), 0 20px 48px rgba(43,36,39,0.16); }
+/* The calm empty line is only true when the panel is genuinely empty: it goes when
+   a letter is showing, and when she has typed anything. */
+#zk-branch-popover .zk-branch-card.is-letter-lit .zk-topic-empty { display:none !important; }
+#zk-branch-feed:has(#zk-topic-title:not(:placeholder-shown)) .zk-topic-empty,
+#zk-branch-feed:has(#zk-topic-details:not(:placeholder-shown)) .zk-topic-empty { display:none !important; }
+</style>
+<script>
+(function () {
+    'use strict';
+    function me() { return (window.currentSide === 'B') ? 'B' : 'A'; }
+    function bag() {
+        if (!window.vaultState) return [];
+        if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = [];
+        return window.vaultState.ow;
+    }
+    // The one letter that comes out now: the first sealed situation letter from
+    // the other side that has not had its moment yet. One at a time, always.
+    function nextLetter() {
+        var m = me(), arr = bag();
+        for (var i = 0; i < arr.length; i++) {
+            var l = arr[i];
+            if (!l || l.shape !== 'situation') continue;
+            if (l.from === m) continue;
+            if (l.surfacedTo) continue;
+            return l;
+        }
+        return null;
+    }
+    function isTalkOpen() {
+        var pop = document.getElementById('zk-branch-popover');
+        if (!pop || pop.hidden) return false;
+        return pop.classList.contains('is-topics') || pop.querySelector('.zk-branch-card.is-topics') !== null;
+    }
+    // ---- the intervention, derived from state ---------------------------------
+    // She opens To talk about, taps add, and one sealed letter written for that
+    // moment comes out before she sends anything. The panel redraws itself, so the
+    // letter is not a node we hold: it is read from this state on every render.
+    var showing = null, dismissed = false;
+    window.ZKLettersArmed = false;
+    function arm() { if (!dismissed) window.ZKLettersArmed = true; }
+    // The letter to show right now, or null. Marked as having had its moment the
+    // first time it is asked for, so the same one never comes back to her.
+    window.ZKLettersTake = function () {
+        if (!window.ZKLettersArmed || dismissed) return null;
+        if (showing) return showing;
+        var l = nextLetter();
+        if (!l) return null;
+        showing = l;
+        l.surfacedTo = me(); l.surfacedAt = Date.now();
+        try { if (typeof window.svDB === 'function') window.svDB(); } catch (e) {}
+        return l;
+    };
+    window.ZKLettersDismiss = function () { dismissed = true; showing = null; window.ZKLettersArmed = false; };
+    window.ZKLettersReset = function () { dismissed = false; showing = null; window.ZKLettersArmed = false; };
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
+    }, true);
+    document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
+    setInterval(function () { if (isTalkOpen()) hush(); }, 350);
+    // The calm "nothing open between you" line is only true when the panel is
+    // genuinely empty: it goes as soon as a letter is showing or she has a draft.
+    function hush() {
+        var empty = document.querySelector('#zk-branch-feed .zk-topic-empty');
+        if (!empty) return;
+        var draft = false;
+        ['zk-topic-title', 'zk-topic-details'].forEach(function (id) {
+            var f = document.getElementById(id);
+            if (f && String(f.value || '').trim()) draft = true;
+        });
+        var letter = document.querySelector('#zk-branch-popover .zk-ow-reveal');
+        empty.style.display = (draft || letter) ? 'none' : '';
+    }
+    document.addEventListener('input', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
+})();
+</script>
 </body>
 
 </html>

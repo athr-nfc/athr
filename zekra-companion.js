@@ -301,6 +301,22 @@
         return { memories, plans };
     }
 
+    // The level is not a label on the plant: it is counted from the three things
+    // that actually happen. Days together, the rituals finished today, and the
+    // notes written on the site. The stage is the floor, so the plant can never
+    // look older than its level.
+    function coupleLevel(stage) {
+        const readNum = (id) => {
+            const el = document.getElementById(id);
+            return el ? (parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10) || 0) : 0;
+        };
+        const days = readNum('ui-day');
+        const notes = readNum('zk-branch-count-sunny');
+        const rituals = getCompletedRitualCount();
+        const points = days + (rituals * 5) + (notes * 2);
+        return Math.max(stage.level, 1 + Math.floor(points / 40));
+    }
+
     function getCompletedRitualCount() {
         let count = 0;
         if (localState.rituals.photo.A || localState.rituals.photo.B) count++;
@@ -717,7 +733,7 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${stage.level}`;
+        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${coupleLevel(stage)}`;
     }
 
     function renderLightMotes(count) {
@@ -1059,6 +1075,9 @@
         const pop = document.getElementById('zk-branch-popover');
         if (!pop) return;
         pop.hidden = false;
+        // Something at boot pins display:none on this panel inline, so the open
+        // class alone never makes it paint. Clear the value that is actually there.
+        if (pop.style.display === 'none') pop.style.display = '';
         renderBranchPopover();
         requestAnimationFrame(() => pop.classList.add('is-open'));
     }
@@ -1229,6 +1248,32 @@
         const form = document.getElementById('zk-branch-form');
         const foot = document.querySelector('#zk-branch-popover .zk-branch-pop-foot');
         const card = document.querySelector('#zk-branch-popover .zk-branch-card');
+
+        // The letter that comes out when she starts writing is part of the render,
+        // read from the vault's own state, so a redraw cannot take it away.
+        const oldLetter = card && card.querySelector('.zk-ow-reveal');
+        if (oldLetter) oldLetter.remove();
+        const shownLetter = (isTopics && window.ZKLettersTake) ? window.ZKLettersTake() : null;
+        if (card) card.classList.toggle('is-letter-lit', !!shownLetter);
+        if (shownLetter && card) {
+            const wrap = document.createElement('div');
+            wrap.className = 'zk-ow-reveal';
+            const t = document.createElement('b');
+            t.textContent = shownLetter.situation || 'For this moment';
+            const b = document.createElement('p');
+            b.textContent = shownLetter.text || '';
+            const x = document.createElement('button');
+            x.type = 'button';
+            x.className = 'zk-ow-reveal-x';
+            x.textContent = 'Put it away';
+            x.addEventListener('click', () => {
+                if (window.ZKLettersDismiss) window.ZKLettersDismiss();
+                renderBranchPopover();
+            });
+            wrap.appendChild(t); wrap.appendChild(b); wrap.appendChild(x);
+            const body = card.querySelector('.zk-branch-pop-body');
+            card.insertBefore(wrap, body || card.children[1] || null);
+        }
 
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
         if (card) card.classList.toggle('is-topics', isTopics);
