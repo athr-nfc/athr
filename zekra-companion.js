@@ -82,11 +82,17 @@
         return 'A';
     }
 
+    // Their names, which the page already knows. A couple never sees "Partner
+    // A" on their own page, so a missing name falls back to a word a person
+    // would say, not to a letter.
     function getPartnerNames() {
         const zk = window.__zkPartnerNames || {};
-        const a = (zk.a && zk.a !== 'A' && zk.a !== 'Partner A') ? zk.a : 'Partner A';
-        const b = (zk.b && zk.b !== 'B' && zk.b !== 'Partner B') ? zk.b : 'Partner B';
-        return { A: a, B: b };
+        const clean = (v) => {
+            const s = String(v || '').trim();
+            if (!s || s === 'A' || s === 'B' || s === 'Partner A' || s === 'Partner B') return '';
+            return s;
+        };
+        return { A: clean(zk.a) || 'your person', B: clean(zk.b) || 'your person' };
     }
 
     function defaultPet(name) {
@@ -1009,14 +1015,15 @@
 
     function renderMomentsLog() {
         const side = getActiveSide();
-        const otherSide = side === 'A' ? 'B' : 'A';
         const names = getPartnerNames();
 
-        const dirEl = document.getElementById('zk-composer-direction');
         const filterMe = document.getElementById('zk-filter-forme-name');
         const countEl = document.getElementById('zk-moments-count-badge');
-        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
         if (filterMe) filterMe.textContent = names[side];
+        // the letters filter speaks their names, never a placeholder
+        const nfA = document.getElementById('nf-a'), nfB = document.getElementById('nf-b');
+        if (nfA) nfA.title = `${names.A}'s letters`;
+        if (nfB) nfB.title = `${names.B}'s letters`;
         if (countEl) countEl.textContent = String(localState.moments.length);
 
         const textarea = document.getElementById('zk-input-moment-text');
@@ -1068,7 +1075,6 @@
         const tone = localState.branchPopoverTone;
         if (!tone) return;
         const side = getActiveSide();
-        const otherSide = side === 'A' ? 'B' : 'A';
         const names = getPartnerNames();
         const meta = MOMENT_TONE_META[tone];
         const items = localState.moments.filter(m => m.tone === tone);
@@ -1076,7 +1082,6 @@
         const head = document.getElementById('zk-branch-pop-head');
         const titleEl = document.getElementById('zk-branch-pop-title');
         const subEl = document.getElementById('zk-branch-pop-sub');
-        const dirEl = document.getElementById('zk-branch-dir');
         const countEl = document.getElementById('zk-branch-pop-count');
         const inp = document.getElementById('zk-branch-input');
         const feed = document.getElementById('zk-branch-feed');
@@ -1084,7 +1089,6 @@
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
         if (titleEl) titleEl.textContent = meta.label;
         if (subEl) subEl.textContent = meta.subtitle;
-        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
         if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
         if (inp) inp.placeholder = meta.placeholder;
 
