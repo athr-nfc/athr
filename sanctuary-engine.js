@@ -297,12 +297,18 @@
             const masterEmail = Engine.MASTER_EMAIL;
             const masterPassword = typedPassword || Engine._sessionMasterPass || null;
 
-            const storeSession = (uid) => {
+            const storeSession = async (uid, pwForPin) => {
+                // The pad on the vault compares four digits against this verifier, and
+                // it is derived the same way a partner's is: a hash of the first four
+                // characters of the password, never a constant.
+                let pinPv = null;
+                try { if (pwForPin) pinPv = await Engine.hashSecret(String(pwForPin).slice(0, 4)); } catch (e) {}
                 const sessionData = {
                     id: Engine.MASTER_USERNAME || 'master',
                     uid: uid,
                     role: 'master',
                     email: masterEmail || null,
+                    pinPv: pinPv,
                     lastLogin: Date.now()
                 };
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
@@ -335,7 +341,11 @@
                                     const secondary = firebase.initializeApp(firebaseConfig, "MasterProvision_" + Date.now());
                                     try {
                                         const created = await secondary.auth().createUserWithEmailAndPassword(masterEmail, pw);
-                                        user = created.user;
+                                        // The account was made on a throwaway app; the page's own
+                                        // Auth instance is still signed out, and every check that
+                                        // matters reads that one. Sign it in for real.
+                                        const primaryCred = await firebase.auth().signInWithEmailAndPassword(masterEmail, pw);
+                                        user = (primaryCred && primaryCred.user) ? primaryCred.user : created.user;
                                         usedPassword = pw;
                                         console.log("🛡️ MASTER BYPASS: master auth account created");
                                     } finally {
@@ -352,7 +362,7 @@
                 if (usedPassword) Engine._sessionMasterPass = usedPassword;
 
                 if (user) {
-                    storeSession(user.uid);
+                    await storeSession(user.uid, usedPassword || masterPassword);
                     console.log("🛡️ MASTER BYPASS: authenticated, UID:", user.uid);
                     // Once the master signs in with their real Firebase Auth account the
                     // legacy plaintext password in admin_config/master is not needed, and
@@ -411,6 +421,8 @@
                             uid: masterCred.user.uid,
                             role: 'master',
                             email: masterEmail,
+                            // the pad needs the same verifier a partner session carries
+                            pinPv: await Engine.hashSecret(String(password).slice(0, 4)),
                             lastLogin: Date.now()
                         };
                         localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
