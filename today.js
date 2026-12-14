@@ -93,13 +93,13 @@
         var list = [];
         if (!hasPhotos()) {
             list.push({ text: 'Add the first photo', go: function () {
-                reveal('sec-gal');
+                openSection('sec-gal');
                 var f = byId('gal-file');
                 if (f) f.click();
             } });
         }
         if (songIsSample) {
-            list.push({ text: 'Add your song', go: function () { reveal('sec-msc'); } });
+            list.push({ text: 'Add your song', go: function () { openSection('sec-msc'); } });
         }
         if (notes === 0) {
             list.push({ text: 'Write the first note', go: function () {
@@ -109,22 +109,12 @@
         }
         if (dateIsSample) {
             list.push({ text: 'Set your date', go: function () {
-                reveal('sec-first-date');
+                openSection('sec-first-date');
                 var b = document.querySelector('[data-zk="openFirstDateEditor"]');
                 if (b) b.click();
             } });
         }
         return list;
-    }
-
-    function reveal(id) {
-        var el = byId(id);
-        if (!el) return;
-        document.body.classList.add('zk-index-open');
-        var sc = byId('b-wrap');
-        var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
-        if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
-        window.scrollTo(0, top);
     }
 
     function inviteBlock(rows) {
