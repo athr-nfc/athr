@@ -33,38 +33,41 @@
             // leaves the username form and the email form both working.
             Engine.MASTER_EMAIL = Engine.MASTER_EMAIL_FALLBACK;
             Engine.MASTER_USERNAME = Engine.MASTER_USERNAME_FALLBACK;
+            // No password is read from the database, and none is stored there: the
+            // only two fields anyone can read are the username and the email.
+            Engine.MASTER_PASSWORD = "";
+            Engine.RECOVERY_MASTER_USER = "";
+            Engine.RECOVERY_MASTER_PASS = "";
             try {
-                const snap = await firebase.database().ref('admin_config/master').once('value');
-                const m = snap.val();
-                if (m) {
-                    if (m.u) Engine.MASTER_USERNAME = m.u;
-                    if (m.e) Engine.MASTER_EMAIL = m.e;
-                    // Legacy plaintext password from older databases. Honoured until the
-                    // master sets admin_config/master/e and signs in once; that sign-in
-                    // deletes this field.
-                    Engine.MASTER_PASSWORD = m.p || "";
-                    Engine.RECOVERY_MASTER_USER = "";
-                    Engine.RECOVERY_MASTER_PASS = "";
-                    console.log("🛡️ Master config loaded from DB:", m.u || "(no username)");
-                }
+                const [uSnap, eSnap] = await Promise.all([
+                    firebase.database().ref('admin_config/master/u').once('value'),
+                    firebase.database().ref('admin_config/master/e').once('value')
+                ]);
+                const u = uSnap.val();
+                const e = eSnap.val();
+                if (u) Engine.MASTER_USERNAME = u;
+                if (e) Engine.MASTER_EMAIL = e;
+                if (u || e) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
             } catch (e) {
                 console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
         }
-        static EMERGENCY_RESET = false;
         static SESSION_KEY = "zekra_session_id";
         static version = "4.5.0-v2";
 
+        /**
+         * The signed-in Firebase Auth account decides, and nothing else does.
+         *
+         * A local session can say "master" as often as it likes; it is a note the
+         * page left for itself in localStorage, and anybody with the console can
+         * write that note by hand. The only thing that makes someone the master is
+         * a Firebase Auth session whose email is the master email, which the
+         * database rules check for themselves on every admin path.
+         */
         static isMaster() {
-            if (Engine.EMERGENCY_RESET) return true;
             try {
-                const local = Engine.getCurrentUser();
-                if (local) {
-                    return local.role === 'master' || local.id === Engine.MASTER_USERNAME.toLowerCase();
-                }
                 const user = firebase.auth().currentUser;
-                if (user && user.email && Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL) return true;
-                return false;
+                return !!(user && user.email && Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL);
             } catch (e) { return false; }
         }
 
@@ -229,31 +232,12 @@
                     if (persisted) return persisted;
 
                     const session = Engine.getCurrentUser();
-                    // 1. Try credentials from session
-                    if (session && session.authEmail && session.authPass) {
-                        try {
-                            const cred = await firebase.auth().signInWithEmailAndPassword(session.authEmail, session.authPass);
-                            if (cred && cred.user) return cred.user;
-                        } catch (e) {
-                            if (e && (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential')) {
-                                try {
-                                    const created = await firebase.auth().createUserWithEmailAndPassword(session.authEmail, session.authPass);
-                                    if (created && created.user) return created.user;
-                                } catch (e2) {}
-                            }
-                        }
-                    }
-                    // 2. Try partner personal auth email if session has partnerName & authPass
-                    if (session && session.partnerName && session.authPass) {
-                        try {
-                            const pEmail = Engine.toSafeAuthEmail(session.partnerName + '_' + (session.id || vaultId || ''));
-                            const cred = await firebase.auth().signInWithEmailAndPassword(pEmail, session.authPass).catch(async () => {
-                                return await firebase.auth().createUserWithEmailAndPassword(pEmail, session.authPass);
-                            });
-                            if (cred && cred.user) return cred.user;
-                        } catch (e) {}
-                    }
-                    // 3. Try anonymous sign-in (works for NFC links / token links / fallback)
+                    // 1. There is no step one any more. This used to sign the tab back in
+                    //    with the password the session was carrying, which is the reason
+                    //    that password was sitting in localStorage. Firebase Auth keeps
+                    //    its own session; if it has none, this tab has none, and the page
+                    //    sends the user back to sign-in rather than guessing.
+                    // 2. Try anonymous sign-in (works for NFC links / token links / fallback)
                     try {
                         const anon = await firebase.auth().signInAnonymously();
                         if (anon && anon.user) return anon.user;
@@ -371,15 +355,12 @@
                     storeSession(user.uid);
                     console.log("🛡️ MASTER BYPASS: authenticated, UID:", user.uid);
                     // Once the master signs in with their real Firebase Auth account the
-                    // legacy plaintext password in admin_config/master is not needed.
+                    // legacy plaintext password in admin_config/master is not needed, and
+                    // nobody can read it any more either. Remove it without reading it.
                     try {
-                        const cfgSnap = await firebase.database().ref('admin_config/master').once('value');
-                        const cfg = cfgSnap.val() || {};
-                        if (cfg.p) {
-                            await firebase.database().ref('admin_config/master/p').remove();
-                            Engine.MASTER_PASSWORD = "";
-                            console.log("🛡️ MASTER BYPASS: removed the legacy plaintext password from admin_config/master");
-                        }
+                        await firebase.database().ref('admin_config/master/p').remove();
+                        Engine.MASTER_PASSWORD = "";
+                        console.log("🛡️ MASTER BYPASS: cleared the legacy password field in admin_config/master");
                     } catch (cleanupError) { /* non-critical */ }
                     return {
                         success: true,
@@ -393,18 +374,17 @@
                 console.error("🛡️ MASTER BYPASS: Auth failed -", authError && authError.message);
             }
 
-            // Final fallback: a local master session with the placeholder UID, exactly as
-            // before. Database reads may be refused until the master signs in for real.
-            const FALLBACK_UID = "master_root";
-            console.warn("🛡️ MASTER BYPASS: using fallback UID -", FALLBACK_UID);
-            storeSession(FALLBACK_UID);
+            // No Auth session, no master session.
+            //
+            // This used to write a master session anyway with a placeholder UID, which
+            // meant a failed sign-in still opened every admin door this page knows
+            // about. It does not any more: without a Firebase Auth account there is
+            // nobody to be the master, and the caller is told so.
+            console.warn("🛡️ MASTER BYPASS: no Firebase Auth session, refusing a master session");
             return {
-                success: true,
-                user: Engine.MASTER_USERNAME || 'master',
-                role: 'master',
-                uid: FALLBACK_UID,
-                email: masterEmail || null,
-                note: "Fallback UID used. Set admin_config/master/e to the master email so the app can sign in properly."
+                success: false,
+                reason: 'no-auth',
+                message: "The master account needs a Firebase Auth sign-in. Sign in with the master email and password."
             };
         }
 
@@ -441,46 +421,27 @@
                     }
                 } catch (masterAuthErr) {
                     console.warn("🛡️ MASTER LOGIN: Firebase Auth sign-in failed -", masterAuthErr && masterAuthErr.message);
+                    // No Auth account yet, or the typed password is not the Auth password.
+                    // The bypass creates the master account when it is missing, and with no
+                    // password stored anywhere it is the only route left for a fresh install.
+                    const created = await Engine.bypassMasterLogin(password);
+                    if (created && created.success && created.uid && created.uid !== 'master_root') {
+                        return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: created.uid };
+                    }
+                    // The typed name is the master's name. Do not fall through to the
+                    // partner lookup below: that path creates an ordinary account when
+                    // the sign-in fails, which would make a partner out of a mistyped
+                    // master password.
+                    const masterFailed = new Error("That is the master name, but Firebase Auth did not accept the password.");
+                    masterFailed.masterAuthFailed = true;
+                    throw masterFailed;
                 }
             }
 
-            if (isMasterIdentity && Engine.MASTER_PASSWORD &&
-                (password === Engine.MASTER_PASSWORD || safePass === Engine.MASTER_PASSWORD)) {
-                console.log("🛡️ MASTER LOGIN: legacy stored password matched");
-                const sessionData = {
-                    id: Engine.MASTER_USERNAME || 'master',
-                    uid: 'master_root',
-                    role: 'master',
-                    email: masterEmail || null,
-                    lastLogin: Date.now()
-                };
-                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                sessionStorage.setItem('zekra_admin_override', 'true');
-                localStorage.setItem('userRole', 'master');
-
-                Engine.bypassMasterLogin(password).catch(() => {});
-
-                return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: 'master_root' };
-            }
-
-            // 1. Check for Dynamic Master Override (admin_config)
-            try {
-                const masterSnap = await firebase.database().ref('admin_config/master').once('value');
-                const m = masterSnap.val();
-                const isConfiguredMaster = m && m.u && m.p && (m.u.toLowerCase() === lowerUser && m.p === password);
-                const isRecoveryMaster = !!Engine.RECOVERY_MASTER_USER &&
-                    lowerUser === Engine.RECOVERY_MASTER_USER && password === Engine.RECOVERY_MASTER_PASS;
-
-                if (isConfiguredMaster || isRecoveryMaster) {
-                    localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
-                        id: username, uid: 'master_root', role: 'master', lastLogin: Date.now()
-                    }));
-                    // The old code re-wrote the master credentials into admin_config/master
-                    // on every login. It no longer does: nothing is stored here.
-                    Engine.bypassMasterLogin(password).catch(() => {});
-                    return { success: true, user: username, role: 'master' };
-                }
-            } catch (e) { /* non-critical */ }
+            // There used to be two more master branches here, both comparing the typed
+            // password with a password stored in admin_config. Neither can work any more,
+            // and neither should: admin_config is no longer readable and no password is
+            // stored there. The master signs in through Firebase Auth above.
 
             // ★ FOLDER LOOKUP: Find user by Global UID, Parent A, OR Parent B username
             // âک… PUBLIC PARTNER & FOLDER LOOKUP
@@ -548,9 +509,11 @@
                                 const passA = auth.a_p || '';
                                 const passB = auth.b_p || passA;
                                 const fAuthEmail = Engine.toSafeAuthEmail(fName);
-                                // Verifiers, never the passwords themselves.
-                                const pvA = passA ? await Engine.hashSecret(String(passA)) : null;
-                                const pvB = passB ? await Engine.hashSecret(String(passB)) : null;
+                                // Verifiers, never the passwords themselves. A vault that has
+                                // already been migrated carries the verifier and no password, so
+                                // the verifier is reused rather than dropped.
+                                const pvA = passA ? await Engine.hashSecret(String(passA)) : (auth.a_pv || null);
+                                const pvB = passB ? await Engine.hashSecret(String(passB)) : (auth.b_pv || auth.a_pv || null);
                                 const sidePass = isSideB ? passB : passA;
                                 const otherPass = isSideB ? passA : passB;
                                 const sidePv = isSideB ? pvB : pvA;
@@ -690,7 +653,9 @@
                         side: side,
                         partnerName: partnerDisplayName,
                         authEmail: usedAuthEmail,
-                        authPass: usedAuthPass,
+                        // The four-dot pad on the vault compares against a verifier of the
+                        // first four characters, so the password itself is not kept.
+                        pinPv: await Engine.hashSecret(String(safeInputPass || inputPass || '').slice(0, 4)),
                         lastLogin: Date.now()
                     };
 
@@ -720,6 +685,29 @@
                             }
                         }
                     } catch (migrateErr) { /* non-critical */ }
+
+                    // One-time migration of the couple's own dual-auth record: the first
+                    // time this vault signs in, any plaintext password in dualAuth becomes
+                    // a verifier and the plaintext is dropped. Only ever the vault that is
+                    // signing in right now, and only when a verifier could be made.
+                    try {
+                        const dualRef = firebase.database().ref(`users/${targetFolder}/settings/dualAuth`);
+                        const dualSnap = await dualRef.once('value');
+                        const dual = dualSnap.val() || {};
+                        const dualPatch = {};
+                        if (dual.a_p != null) {
+                            const vA = await Engine.hashSecret(String(dual.a_p));
+                            if (vA) { dualPatch.a_pv = vA; dualPatch.a_p = null; }
+                        }
+                        if (dual.b_p != null) {
+                            const vB = await Engine.hashSecret(String(dual.b_p));
+                            if (vB) { dualPatch.b_pv = vB; dualPatch.b_p = null; }
+                        }
+                        if (Object.keys(dualPatch).length) {
+                            await dualRef.update(dualPatch);
+                            console.log("🔐 Dual-auth record migrated to a password verifier");
+                        }
+                    } catch (dualMigrateErr) { /* non-critical */ }
 
                     return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
                 }
@@ -811,7 +799,9 @@
         }
 
         static isOverride() {
-            if (Engine.isMaster()) return true;
+            // The override flag lets the master look through another vault's door.
+            // A flag on its own is not permission, so it only counts for the master.
+            if (!Engine.isMaster()) return false;
             return sessionStorage.getItem('zekra_admin_override') === 'true';
         }
 
@@ -829,7 +819,18 @@
             if (directUID) {
                 const targetSide = urlParams.get('side');
                 const targetName = urlParams.get('n');
-                
+
+                // A vault id in a link is not a credential. If this browser is already
+                // signed in to that vault the link just refreshes the side and the name.
+                // Otherwise the vault has to be earned first, in _claimLinkedVault.
+                const already = Engine.getCurrentUser();
+                const sameVault = !!(already && String(already.id) === String(directUID));
+                if (!sameVault) {
+                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+                    Engine._claimLinkedVault(directUID, { adminEdit: adminEdit, targetSide: targetSide, targetName: targetName }, redirectIfFail);
+                    return true;
+                }
+
                 // If the URL has a side parameter, it is an NFC link intended for a user.
                 const role = (adminEdit === 'true' || (!targetSide && Engine.isMaster())) ? 'master' : 'user';
                 
@@ -864,7 +865,102 @@
                 if (redirectIfFail) window.location.href = "login.html";
                 return false;
             }
+            // Older sessions still carry the password they were signed in with.
+            // Turn it into a four-digit verifier once, then drop it.
+            Engine._dropStoredPassword();
+            // A local session is a note, not a credential: check that Firebase Auth
+            // really has somebody signed in, and go back to sign-in if it does not.
+            Engine._verifyAuth(redirectIfFail);
             return true;
+        }
+
+        /**
+         * A vault link (?v=<vault id>) used to write a session for whatever id the URL
+         * carried, so any vault id was a way in. Now the vault has to be one this
+         * browser is entitled to: the master, or an account the vault already lists.
+         * Nothing is written until that is known.
+         */
+        static async _claimLinkedVault(vaultId, opts, redirectIfFail) {
+            const o = opts || {};
+            try {
+                const user = await Engine._waitForInitialAuth(4000);
+                let allowed = false;
+                if (user && user.email) {
+                    if (Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL) {
+                        allowed = true;
+                    } else {
+                        try {
+                            const snap = await firebase.database().ref(`users/${vaultId}/settings/authEmails`).once('value');
+                            const emails = snap.val() || {};
+                            allowed = Object.keys(emails).some(function (k) { return emails[k] === user.email; });
+                        } catch (readErr) { allowed = false; }
+                    }
+                }
+                if (!allowed) {
+                    console.warn("🛡️ Vault link refused: this account is not in that vault");
+                    if (redirectIfFail) window.location.replace('login.html');
+                    return false;
+                }
+                const role = (o.adminEdit === 'true' || (!o.targetSide && Engine.isMaster())) ? 'master' : 'user';
+                const sessionData = { id: vaultId, uid: (user && user.uid) || vaultId, role: role, lastLogin: Date.now() };
+                if (o.targetSide) {
+                    sessionData.side = String(o.targetSide).toUpperCase();
+                    localStorage.setItem('zekra_partner_side', sessionData.side);
+                    localStorage.setItem('zekra_user_gender', sessionData.side === 'B' ? 'female' : 'male');
+                }
+                if (o.targetName) {
+                    sessionData.displayName = o.targetName;
+                    sessionData.partnerName = o.targetName;
+                    localStorage.setItem('zekra_partner_name', o.targetName);
+                }
+                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
+                if (o.adminEdit === 'true') sessionStorage.setItem('zekra_admin_override', 'true');
+                if (window.location && typeof window.location.reload === 'function') window.location.reload();
+                return true;
+            } catch (e) {
+                if (redirectIfFail) window.location.replace('login.html');
+                return false;
+            }
+        }
+
+        /**
+         * Sessions written before this change kept the login password so a tab could
+         * sign itself back in. Nothing needs it any more: Firebase Auth keeps its own
+         * session. Convert what is there into a PIN verifier and delete the password.
+         */
+        static async _dropStoredPassword() {
+            const session = Engine.getCurrentUser();
+            if (!session || (session.authPass == null && session.pass == null)) return;
+            try {
+                if (!session.pinPv) {
+                    const pin = String(session.authPass || session.pass || '').slice(0, 4);
+                    if (pin) session.pinPv = await Engine.hashSecret(pin);
+                }
+                delete session.authPass;
+                delete session.pass;
+                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(session));
+                console.log("🔐 Session no longer carries a password");
+            } catch (e) { /* try again on the next load */ }
+        }
+
+        /**
+         * If Firebase Auth has nobody signed in, this tab cannot read the vault, so
+         * it goes back to sign-in instead of sitting behind the loading cover on an
+         * empty page. Silent when Auth is fine, which is the normal case.
+         */
+        static async _verifyAuth(redirectIfFail) {
+            try {
+                const user = await Engine._waitForInitialAuth(4000);
+                if (user) return true;
+                if (!redirectIfFail) return false;
+                const path = (window.location && window.location.pathname) || '';
+                if (/login\.html$/.test(path)) return false;
+                // A master tab may still be mid-flight with a password it holds in memory.
+                if (Engine._sessionMasterPass && Engine.MASTER_EMAIL) return false;
+                console.warn("🛡️ No Firebase Auth session: returning to sign-in");
+                window.location.replace('login.html');
+                return false;
+            } catch (e) { return false; }
         }
 
         static _cleanPartnerName(val) {
@@ -1074,9 +1170,10 @@
                 // Initialize Dual-Auth Identities
                 const dualAuth = {
                     a_u: u1,
-                    a_p: p1,
+                    // Verifiers, not passwords. Firebase Auth above already holds p1.
+                    a_pv: await Engine.hashSecret(String(p1)),
                     b_u: u2 || "",
-                    b_p: p2 || p1
+                    b_pv: await Engine.hashSecret(String(p2 || p1))
                 };
 
                 await firebase.database().ref(`users/${u1.toLowerCase()}`).set({
@@ -1128,9 +1225,9 @@
                         },
                         dualAuth: {
                             a_u: username,
-                            a_p: password,
+                            a_pv: await Engine.hashSecret(String(password)),
                             b_u: "Partner",
-                            b_p: password
+                            b_pv: await Engine.hashSecret(String(password))
                         }
                     }
                 });
@@ -1225,9 +1322,9 @@
                         },
                         dualAuth: {
                             a_u: userA,
-                            a_p: passA,
+                            a_pv: passA ? await Engine.hashSecret(String(passA)) : null,
                             b_u: userB,
-                            b_p: passB
+                            b_pv: passB ? await Engine.hashSecret(String(passB)) : null
                         }
                     }
                 });
@@ -1431,6 +1528,9 @@
 
             const lowerUser = username.toLowerCase();
             const email = lowerUser.includes('@') ? lowerUser : `${lowerUser}@zekra.app`;
+            // A migrated vault keeps a verifier and no password, so this can no longer
+            // sign in to delete the Firebase Auth account. The database node is still
+            // removed; the Auth account is left for the master.
             const password = data.settings?.dualAuth?.a_p || data.p; 
             
             if (password) {

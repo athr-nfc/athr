@@ -3,8 +3,16 @@
     ".read": false,
     ".write": false,
     "admin_config": {
-      ".read": true,
-      ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)"
+      ".read": false,
+      ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      "master": {
+        "u": {
+          ".read": true
+        },
+        "e": {
+          ".read": true
+        }
+      }
     },
     "admin_recovery": {
       ".read": false,
@@ -22,7 +30,25 @@
       ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       "$folder": {
         ".read": "((((auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email)))) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('googleB').val() === auth.token.email)))",
-        ".write": "((((auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email)))) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('googleB').val() === auth.token.email)) || (!data.exists() && auth != null && auth.token.email != null && newData.child('settings').child('ownerUid').val() === auth.uid && newData.child('settings').child('authEmails').child('google').val() === auth.token.email))"
+        ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || ((auth != null && auth.token.email != null && (data.child('settings').child('authEmails').child('a').val() === auth.token.email || data.child('settings').child('authEmails').child('b').val() === auth.token.email || data.child('settings').child('authEmails').child('c').val() === auth.token.email || data.child('settings').child('authEmails').child('d').val() === auth.token.email || data.child('settings').child('authEmails').child('f').val() === auth.token.email || data.child('settings').child('authEmails').child('g').val() === auth.token.email || data.child('settings').child('authEmails').child('h').val() === auth.token.email || data.child('settings').child('authEmails').child('i').val() === auth.token.email || data.child('settings').child('authEmails').child('google').val() === auth.token.email || data.child('settings').child('authEmails').child('googleB').val() === auth.token.email))  && newData.exists() && (!data.child('settings').child('authEmails').exists() || newData.child('settings').child('authEmails').exists())) || (!data.exists() && auth != null && auth.token.email != null && newData.child('settings').child('ownerUid').val() === auth.uid && newData.child('settings').child('authEmails').child('google').val() === auth.token.email)",
+        "role": {
+          ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (newData.val() === data.val())"
+        },
+        "settings": {
+          ".validate": "!data.child('authEmails').exists() || newData.child('authEmails').exists()",
+          "ownerUid": {
+            ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (newData.val() === data.val()) || (!data.exists() && newData.val() === auth.uid)"
+          },
+          "authEmails": {
+            "$slot": {
+              ".write": "auth != null && auth.token.email != null && ($slot === 'google' || $slot === 'googleB') && !data.exists() && root.child('users').child($folder).child('settings').child('invite').child('email').val() === auth.token.email",
+              ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (!data.exists()) || (newData.val() === data.val())"
+            }
+          },
+          "invite": {
+            ".validate": "newData.hasChildren(['email','at']) && newData.child('email').isString() && newData.child('email').val().length > 5 && newData.child('email').val().length <= 120 && newData.child('at').isNumber()"
+          }
+        }
       }
     },
     "orders_database": {
@@ -33,16 +59,23 @@
       }
     },
     "presence": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": false,
+      ".write": false,
+      "$vault": {
+        ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('i').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('googleB').val() === auth.token.email))",
+        ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('i').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('googleB').val() === auth.token.email))"
+      }
     },
     "master_logs": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)"
     },
     "zekra_orders": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      ".write": false,
+      "$id": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (auth != null && auth.token.email != null && !data.exists() && newData.exists() && newData.child('uid').isString() && newData.child('uid').val().length > 0 && newData.child('uid').val().length <= 64 && newData.child('status').val() === 'PENDING' && newData.child('timestamp').isNumber() && (auth != null && auth.token.email != null && (root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('i').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child(newData.child('uid').val()).child('settings').child('authEmails').child('googleB').val() === auth.token.email)))"
+      }
     },
     "accounts": {
       ".read": false,

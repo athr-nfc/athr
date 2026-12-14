@@ -130,6 +130,20 @@
         var clean = String(vaultId || '').trim().toLowerCase();
         if (!clean) throw new Error('Enter the vault code you were given.');
         var ref = accountRef(user.uid);
+        // An invite is a note, not a permission. The permission is written here, from
+        // the invited account's own session, after they have signed in and typed the
+        // code: that is what makes it an acceptance rather than a silent grant.
+        try {
+            var inviteSnap = await db().ref('users/' + clean + '/settings/invite').once('value');
+            var invite = inviteSnap.val() || {};
+            var myEmail = String(user.email || '').toLowerCase();
+            if (invite.email && String(invite.email).toLowerCase() === myEmail) {
+                var mineSnap = await db().ref('users/' + clean + '/settings/authEmails/googleB').once('value');
+                if (!mineSnap.exists()) {
+                    await db().ref('users/' + clean + '/settings/authEmails/googleB').set(myEmail);
+                }
+            }
+        } catch (inviteErr) { /* no invite waiting for this account */ }
         try {
             await ref.child('vaultId').set(clean);
         } catch (err) {
@@ -268,7 +282,14 @@
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error('That does not look like an email address.');
             if (clean === String(state.account.email || '').toLowerCase()) throw new Error('That is your own email.');
             try {
-                await db().ref('users/' + state.account.vaultId + '/settings/authEmails/googleB').set(clean);
+                // The invite names the email and waits. It does not hand out access:
+                // the invited account has to sign in and enter the vault code, and the
+                // rules only let that account write its own slot afterwards.
+                await db().ref('users/' + state.account.vaultId + '/settings/invite').set({
+                    email: clean,
+                    at: Date.now(),
+                    by: String(state.account.email || '').toLowerCase()
+                });
             } catch (e) {
                 throw new Error('Could not save that invite. / مش قادر أحفظ الدعوة.');
             }
