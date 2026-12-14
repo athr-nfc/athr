@@ -3277,11 +3277,19 @@
     }
 
     #ui-msg {
-        transition: opacity 0.24s ease, transform 0.24s ease;
+        transition: opacity 0.16s ease, transform 0.16s ease;
     }
     #ui-msg.story-fade-out {
         opacity: 0;
-        transform: translateY(5px);
+        transform: translateY(8px);
+    }
+    #btn-story-switch i { transition: transform 0.22s ease; }
+    #btn-story-switch.zk-turn i { transform: rotate(24deg); }
+    @media (prefers-reduced-motion: reduce) {
+        #ui-msg { transition: none; }
+        #ui-msg.story-fade-out { transform: none; }
+        #btn-story-switch i { transition: none; }
+        #btn-story-switch.zk-turn i { transform: none; }
     }
 
     /* Calm refined shadows instead of heavy blurred shadows */
@@ -15239,9 +15247,11 @@ body::before{
                 window.renderDualStory();
                 if (msgEl) msgEl.classList.remove('story-fade-out');
             };
+            var sw = document.getElementById('btn-story-switch');
+            if (sw) { sw.classList.add('zk-turn'); setTimeout(function () { sw.classList.remove('zk-turn'); }, 260); }
             if (msgEl) {
                 msgEl.classList.add('story-fade-out');
-                setTimeout(doSwap, 180);
+                setTimeout(doSwap, 120);
             } else {
                 doSwap();
             }
@@ -17122,6 +17132,82 @@ body::before{
     else { start(); writeOnce(); }
     // the page fills its blocks after load, so run once more shortly after
     setTimeout(start, 900);
+})();
+</script>
+<!-- The quiet signal: when something new is waiting for him, the pot circle gives
+     one soft pulse every few seconds. It stops the moment he opens the room, and it
+     is off entirely for anyone who asked for reduced motion. -->
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    html.zk-motion .zk-pet-nudge {
+        animation: zkNudge 5.6s ease-in-out infinite;
+        transform-origin: 50% 78%;
+    }
+    @keyframes zkNudge {
+        0%, 74%, 100% { transform: scale(1); }
+        80% { transform: scale(1.06); }
+        88% { transform: scale(1); }
+    }
+}
+</style>
+<script>
+(function () {
+    'use strict';
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+
+    function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function mySide() { try { return window.currentSide === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } }
+    function otherSide() { return mySide() === 'A' ? 'B' : 'A'; }
+
+    // Something new: an answer in Question of the Day from the other side that this
+    // side has not opened, or an envelope from them that has not been opened.
+    function hasNews() {
+        var st = window.vaultState || {};
+        var me = mySide(), them = otherSide();
+        try {
+            var dq = st.dq || {};
+            var rec = dq[todayKey()] || {};
+            if (rec[them] && !rec.seenByMe) return true;
+        } catch (e) {}
+        try {
+            var ow = Array.isArray(st.ow) ? st.ow : [];
+            for (var i = 0; i < ow.length; i++) {
+                var l = ow[i];
+                if (l && l.from === them && !l.opened && !l.surfacedTo) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+    function roomOpen() {
+        var m = document.getElementById('zk-corner-modal');
+        if (!m) return false;
+        return m.hidden === false && m.classList.contains('is-open');
+    }
+    function markSeen() {
+        try {
+            var st = window.vaultState || {};
+            var rec = (st.dq || {})[todayKey()];
+            if (rec) rec.seenByMe = true;
+            if (typeof window.svDB === 'function') window.svDB();
+        } catch (e) {}
+    }
+    var wasOpen = false;
+    function tick() {
+        var orb = document.getElementById('zk-floating-pet-orb');
+        if (!orb) return;
+        var open = roomOpen();
+        if (open && !wasOpen) markSeen();       // opening the room is what settles it
+        wasOpen = open;
+        var show = !open && hasNews();
+        orb.classList.toggle('zk-pet-nudge', show);
+    }
+    setInterval(tick, 1200);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
 })();
 </script>
 </body>
