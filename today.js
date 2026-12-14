@@ -11,6 +11,13 @@
 
     function byId(id) { return document.getElementById(id); }
 
+    // One rule for every number on this page: words, never digits.
+    function words(n) {
+        var w = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+        var s = (n >= 0 && n < w.length) ? w[n] : String(n);
+        return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
     function countIn(id) {
         var el = byId(id);
         if (!el) return 0;
@@ -25,12 +32,13 @@
         var name = stage.indexOf('·') > -1 ? stage.split('·').pop().trim() : '';
         var notes = countIn('zk-branch-count-sunny');
         var sub = notes > 0
-            ? (notes === 1 ? '1 note between you' : notes + ' notes between you')
+            ? (words(notes).toLowerCase() + (notes === 1 ? ' note between you' : ' notes between you'))
             : 'nothing written yet today';
         return {
             line: name ? 'Our rose is at ' + name : 'Our rose is here',
             sub: sub,
-            cls: '',
+            // grey only when nothing new has been written to it today
+            cls: notes > 0 ? 'is-rose' : '',
             go: function () { openRoom(); }
         };
     }
@@ -39,7 +47,7 @@
         var n = countIn('zk-branch-count-talk');
         if (!n) return null;
         return {
-            line: n === 1 ? 'One thing is waiting to be said' : n + ' things are waiting to be said',
+            line: words(n) + (n === 1 ? ' thing is waiting to be said' : ' things are waiting to be said'),
             sub: n === 1 ? 'a topic is open between you' : 'topics are open between you',
             cls: 'is-rose',
             go: function () { openRoom(function () { clickBranch('zk-branch-talk'); }); }
@@ -61,9 +69,9 @@
         } catch (e) { due = 0; }
         if (!due) return null;
         return {
-            line: due === 1 ? 'A capsule is ready to open' : due + ' capsules are ready to open',
+            line: words(due) + (due === 1 ? ' capsule is ready to open' : ' capsules are ready to open'),
             sub: 'sealed for a day like this one',
-            cls: 'is-sage',
+            cls: 'is-rose',
             go: function () { openRoom(function () { clickTab('rituals'); }); }
         };
     }
