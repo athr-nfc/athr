@@ -16766,7 +16766,16 @@ body::before{
         var t = e.target; if (!t) return;
         if (t.id === "zk-ow-btn" || (t.parentElement && t.parentElement.id === "zk-ow-btn")) {
             var p = document.getElementById("zk-ow-panel");
-            if (p) { p.style.display = "block"; render(); }
+            if (p) {
+                // The button lives in the plant room, but the panel is written inside the
+                // sketchbook sheet, so opening it there put it behind a screen he was not
+                // looking at. Mount it on the page itself, over whichever room is open.
+                if (p.parentElement !== document.body) document.body.appendChild(p);
+                p.style.position = "fixed";
+                p.style.zIndex = "1075";
+                p.style.display = "block";
+                render();
+            }
             return;
         }
         if (t.id === "zk-ow-close") { var q = document.getElementById("zk-ow-panel"); if (q) q.style.display = "none"; return; }
