@@ -16900,6 +16900,13 @@ body::before{
     document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) reveal(); });
     document.addEventListener('input', function (e) { if (isTalkField(e.target)) reveal(); });
     document.addEventListener('keydown', function (e) { if (isTalkField(e.target)) reveal(); });
+    // The tap on the panel's own add control is the moment she has decided to
+    // write, so the letter comes out then, before there is even a field.
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('[data-topic-addrow]')) reveal();
+    }, true);
 })();
 </script>
 </body>
