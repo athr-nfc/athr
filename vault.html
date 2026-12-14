@@ -3277,11 +3277,19 @@
     }
 
     #ui-msg {
-        transition: opacity 0.24s ease, transform 0.24s ease;
+        transition: opacity 0.16s ease, transform 0.16s ease;
     }
     #ui-msg.story-fade-out {
         opacity: 0;
-        transform: translateY(5px);
+        transform: translateY(8px);
+    }
+    #btn-story-switch i { transition: transform 0.22s ease; }
+    #btn-story-switch.zk-turn i { transform: rotate(24deg); }
+    @media (prefers-reduced-motion: reduce) {
+        #ui-msg { transition: none; }
+        #ui-msg.story-fade-out { transform: none; }
+        #btn-story-switch i { transition: none; }
+        #btn-story-switch.zk-turn i { transform: none; }
     }
 
     /* Calm refined shadows instead of heavy blurred shadows */
@@ -15239,9 +15247,11 @@ body::before{
                 window.renderDualStory();
                 if (msgEl) msgEl.classList.remove('story-fade-out');
             };
+            var sw = document.getElementById('btn-story-switch');
+            if (sw) { sw.classList.add('zk-turn'); setTimeout(function () { sw.classList.remove('zk-turn'); }, 260); }
             if (msgEl) {
                 msgEl.classList.add('story-fade-out');
-                setTimeout(doSwap, 180);
+                setTimeout(doSwap, 120);
             } else {
                 doSwap();
             }
@@ -16925,6 +16935,301 @@ body::before{
         empty.style.display = (draft || letter) ? 'none' : '';
     }
     document.addEventListener('input', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
+})();
+</script>
+<!-- Motion for the home page: the plant breathes, the hero writes itself once,
+     and the blocks below come up gently as they are scrolled to. Motion only:
+     no layout, spacing or type is touched. Everything here is off when the reader
+     asks for reduced motion, and every element is fully visible without it. -->
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    /* the plant in the corner breathes: small, slow, transform only */
+    html.zk-motion #zk-floating-pet-orb .zk-pet-emoji,
+    html.zk-motion #zk-floating-pet-orb img,
+    html.zk-motion #zk-floating-pet-orb svg {
+        animation: zkBreath 6.4s ease-in-out infinite;
+        transform-origin: 50% 78%;
+        will-change: transform;
+    }
+    @keyframes zkBreath {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+    }
+
+    /* the names write themselves once, left to right, then stay put */
+    /* the write-on starts when the names are actually on screen, not at page load:
+       the app renders the hero after it boots, and an animation that ran while the
+       page was still blank would never be seen. */
+    html.zk-motion #ui-n.zk-write {
+        animation: zkWrite 1.35s cubic-bezier(0.33, 0.7, 0.3, 1) both;
+    }
+    html.zk-motion #ui-story-text.zk-write {
+        animation: zkWrite 0.95s cubic-bezier(0.33, 0.7, 0.3, 1) 0.5s both;
+    }
+    @keyframes zkWrite {
+        from { clip-path: inset(-10% 100% -10% -6%); }
+        to { clip-path: inset(-10% -6% -10% -6%); }
+    }
+
+
+    /* the names, traced stroke by stroke from the same script face, as an option */
+    html.zk-motion #ui-n { position: relative; }
+    html.zk-motion #ui-n.zk-stroke-on { color: transparent !important; }
+    html.zk-motion #ui-n .zk-names-svg {
+        position: absolute;
+        left: 0; right: 0; top: 0; bottom: 0;
+        width: 100%; height: 100%;
+        pointer-events: none;
+        overflow: visible;
+    }
+    html.zk-motion #ui-n .zk-names-svg path {
+        fill: currentColor;
+        fill-opacity: 0;
+        stroke: #1e293b;
+        stroke-width: 9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: zkTrace 0.8s ease forwards, zkInk 0.4s ease forwards;
+    }
+    @keyframes zkTrace { to { stroke-dashoffset: 0; } }
+    @keyframes zkInk { to { fill-opacity: 1; } }
+    html.zk-motion #ui-n.zk-stroke-on .zk-names-svg path { animation-delay: var(--zk-delay, 0s), calc(var(--zk-delay, 0s) + 0.75s); }
+    /* the blocks below the hero come up gently, one after another */
+    html.zk-motion .zk-rise {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    html.zk-motion .zk-rise.is-in {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #zk-floating-pet-orb .zk-pet-emoji,
+    #zk-floating-pet-orb img,
+    #ui-n, #ui-story-text, .zk-rise {
+        animation: none !important;
+        transition: none !important;
+        clip-path: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+</style>
+<script>
+(function () {
+    'use strict';
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;                    // the page stays exactly as static as it is
+    document.documentElement.classList.add('zk-motion');
+
+    // The names write themselves once, when they are really on screen.
+    function writeOnce() {
+        var n = document.getElementById('ui-n');
+        var s = document.getElementById('ui-story-text');
+        // wait until the app has finished booting and the names are really painted:
+        // an animation that runs behind the loading spinner is never seen
+        var app = document.getElementById('app-v');
+        var ready = false;
+        try { ready = !!(app && app.offsetParent !== null && app.getBoundingClientRect().height > 300); } catch (e) {}
+        var painted = false;
+        try { painted = !!(n && n.offsetParent !== null && n.getBoundingClientRect().height > 0); } catch (e) {}
+        if (!n || !String(n.textContent || '').trim() || !ready || !painted) { setTimeout(writeOnce, 200); return; }
+        if (n.classList.contains('zk-write') || n.classList.contains('zk-stroke-on')) return;
+        if (strokeNames(n)) return;
+        n.classList.add('zk-write');
+        if (s) s.classList.add('zk-write');
+    }
+
+
+    // The stroke option: the same names, traced from the script face, drawn on.
+    // The live text stays in the page for screen readers and for anything that reads
+    // the names; the SVG sits over it as the visible layer.
+    var NAMES_SVG = '<svg class="zk-names-svg" viewBox="0 0 4733 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><g transform="translate(0,1000) scale(1,-1)"><path d="M48 -280Q23 -280 1.5 -264.5Q-20 -249 -20 -215Q-20 -183 -1.0 -157.5Q18 -132 48.0 -110.5Q78 -89 112.5 -71.5Q147 -54 179 -39Q190 -10 203.5 34.5Q217 79 227 117Q196 74 161.0 41.0Q126 8 83 8Q65 8 45.0 15.5Q25 23 11.5 41.5Q-2 60 -2 91Q-2 117 7.5 154.0Q17 191 31.5 226.5Q46 262 62.0 285.5Q78 309 90 309Q96 309 107.5 304.5Q119 300 130.0 292.5Q141 285 144 276Q135 264 124.0 241.5Q113 219 103.0 191.5Q93 164 86.5 138.0Q80 112 80 93Q80 78 86.0 67.0Q92 56 109 56Q131 56 154.5 74.0Q178 92 200.5 120.0Q223 148 241 177Q243 184 245.0 199.0Q247 214 252 230Q257 247 269.5 261.0Q282 275 305 275Q313 275 320.0 274.0Q327 273 337 271Q337 256 326.5 212.5Q316 169 299.0 112.0Q282 55 261 -2Q303 15 348.5 54.5Q394 94 422 167L439 153Q424 103 393.5 66.0Q363 29 325.0 3.0Q287 -23 248 -40Q221 -105 189.5 -160.0Q158 -215 123.0 -247.5Q88 -280 48 -280ZM38 -243Q57 -243 91.0 -203.0Q125 -163 160 -83Q128 -99 95.5 -120.5Q63 -142 41.0 -166.0Q19 -190 19 -215Q19 -225 23.5 -234.0Q28 -243 38 -243Z" transform="translate(0,0)" pathLength="1" style="animation-delay:0ms"/><path d="M66 -32Q21 -32 4.5 -2.5Q-12 27 -12 62Q-12 94 -2.0 127.5Q8 161 25.5 190.0Q43 219 64.5 236.5Q86 254 108 254Q115 254 124.5 251.5Q134 249 138 244Q126 229 113.5 207.0Q101 185 90.5 160.5Q80 136 74.0 111.0Q68 86 68 65Q68 45 75.5 32.0Q83 19 102 19Q121 19 147.5 40.5Q174 62 198 90Q166 119 152.0 153.5Q138 188 138 237Q138 258 148.5 285.0Q159 312 182.5 332.0Q206 352 246 352Q289 352 306.5 328.0Q324 304 324 271Q324 234 304.5 188.0Q285 142 258 101Q270 95 286 95Q301 95 322.0 102.0Q343 109 363.0 125.5Q383 142 395 170L413 157Q391 106 354.5 82.5Q318 59 283 59Q270 59 257.0 61.5Q244 64 233 68Q199 28 155.0 -2.0Q111 -32 66 -32ZM224 122Q248 157 265.0 197.0Q282 237 282 271Q282 294 275.0 304.5Q268 315 254 315Q235 315 215.0 288.0Q195 261 195 220Q195 199 202.5 169.0Q210 139 224 122Z" transform="translate(400,0)" pathLength="1" style="animation-delay:40ms"/><path d="M117 -51Q67 -51 36.5 -30.5Q6 -10 -7.0 21.5Q-20 53 -20 86Q-20 115 -12.0 131.0Q-4 147 8.0 154.5Q20 162 30.5 166.0Q41 170 46 175Q71 201 97.5 235.5Q124 270 143 312V322Q143 362 156.5 378.5Q170 395 188 395Q200 395 205.5 389.0Q211 383 212 375Q212 369 209.5 361.0Q207 353 207 339Q207 309 221.5 270.5Q236 232 250.5 189.0Q265 146 265 101Q265 89 264.0 79.0Q263 69 261 60Q292 68 322.0 94.5Q352 121 379 173L391 164Q372 107 336.0 72.5Q300 38 252 30Q236 -11 199.5 -31.0Q163 -51 117 -51ZM110 -7Q130 -7 147.0 3.0Q164 13 174 32Q133 41 100.0 64.0Q67 87 49 111Q35 108 35 84Q35 51 54.0 22.0Q73 -7 110 -7ZM182 62Q184 69 184.5 78.5Q185 88 185 93Q184 138 173.0 182.0Q162 226 151 272Q133 241 109.0 205.0Q85 169 64 147Q80 120 111.0 96.0Q142 72 182 62Z" transform="translate(772,0)" pathLength="1" style="animation-delay:80ms"/><path d="M117 -51Q67 -51 36.5 -30.5Q6 -10 -7.0 21.5Q-20 53 -20 86Q-20 115 -12.0 131.0Q-4 147 8.0 154.5Q20 162 30.5 166.0Q41 170 46 175Q71 201 97.5 235.5Q124 270 143 312V322Q143 362 156.5 378.5Q170 395 188 395Q200 395 205.5 389.0Q211 383 212 375Q212 369 209.5 361.0Q207 353 207 339Q207 309 221.5 270.5Q236 232 250.5 189.0Q265 146 265 101Q265 89 264.0 79.0Q263 69 261 60Q292 68 322.0 94.5Q352 121 379 173L391 164Q372 107 336.0 72.5Q300 38 252 30Q236 -11 199.5 -31.0Q163 -51 117 -51ZM110 -7Q130 -7 147.0 3.0Q164 13 174 32Q133 41 100.0 64.0Q67 87 49 111Q35 108 35 84Q35 51 54.0 22.0Q73 -7 110 -7ZM182 62Q184 69 184.5 78.5Q185 88 185 93Q184 138 173.0 182.0Q162 226 151 272Q133 241 109.0 205.0Q85 169 64 147Q80 120 111.0 96.0Q142 72 182 62Z" transform="translate(1123,0)" pathLength="1" style="animation-delay:120ms"/><path d="M80 -30Q36 -30 14.0 -4.041666666666666Q-8 21.916666666666668 -8 59Q-8 82 0.0 117.0Q8 152 22.523364485981308 190.5Q37.046728971962615 229 56.23831775700934 263.0Q75.42990654205607 297 97.21495327102804 318.5Q119 340 141 340Q153.27272727272728 340 162.13636363636363 332.75Q171 325.5 171 311Q171 298 155.71232876712327 271.8709677419355Q140.42465753424656 245.74193548387098 119.71232876712328 211.8709677419355Q99 178 83.5 141.5625Q68 105.125 68 72Q68 40.2 79.5 29.6Q91 19 113 19Q147 19 187.0 53.0Q227 87 270 172L285 156Q250 68 196.0 19.0Q142 -30 80 -30ZM198 421Q179 421 163.5 430.33333333333337Q148 439.6666666666667 148 459.5Q148 484 174.0 501.0Q200 518 228.30769230769232 518Q246 518 258.5 510.0Q271 502 271 481Q271 459.8888888888889 247.97692307692307 440.44444444444446Q224.95384615384614 421 198 421Z" transform="translate(1474,0)" pathLength="1" style="animation-delay:160ms"/><path d="M-1 -280Q-12 -280 -27.5 -273.0Q-43 -266 -54.5 -245.5Q-66 -225 -66 -184Q-66 -141 -51.5 -71.5Q-37 -2 -11.5 82.5Q14 167 48.5 256.0Q83 345 122.5 427.5Q162 510 204.5 576.0Q247 642 289.0 681.0Q331 720 370 720Q396 720 404.0 704.5Q412 689 412 669Q412 626 388.5 575.0Q365 524 326.0 472.5Q287 421 238.5 375.0Q190 329 139 296Q135 286 131.0 276.0Q127 266 123 256Q134 252 140.5 242.0Q147 232 148 221Q156 178 164.0 144.5Q172 111 188.5 92.0Q205 73 236 73Q271 73 298.0 99.0Q325 125 353 172L375 156Q343 92 303.0 62.5Q263 33 231 33Q214 33 195.5 40.0Q177 47 160 60Q159 -2 145.5 -62.5Q132 -123 109.0 -172.0Q86 -221 57.5 -250.5Q29 -280 -1 -280ZM27 -218Q38 -218 50.5 -199.0Q63 -180 75.0 -149.0Q87 -118 97.0 -80.5Q107 -43 113.0 -6.5Q119 30 119 60Q119 89 112.5 111.5Q106 134 90 162Q67 93 49.0 29.0Q31 -35 21.0 -87.5Q11 -140 11 -175Q11 -218 27 -218ZM168 366Q229 423 272.0 477.0Q315 531 337.5 572.5Q360 614 360 631Q360 639 352 639Q328 639 297.0 602.5Q266 566 233.0 504.0Q200 442 168 366Z" transform="translate(1718,0)" pathLength="1" style="animation-delay:200ms"/><path d="M231 -87Q167 -87 118.5 -61.5Q70 -36 43.5 6.0Q17 48 17 99Q17 144 36.0 187.0Q55 230 89.0 266.0Q123 302 170.0 326.5Q217 351 272 359Q237 391 218.5 430.0Q200 469 200 509Q200 563 227.0 611.0Q254 659 303.5 689.0Q353 719 418 719Q478 719 509.5 690.5Q541 662 541 608Q541 570 528.0 533.5Q515 497 496.0 473.5Q477 450 458 450Q444 450 431.5 462.5Q419 475 410 491Q447 521 471.5 554.0Q496 587 496 622Q496 650 480.0 667.5Q464 685 429 685Q384 685 353.0 659.0Q322 633 306.0 591.5Q290 550 290 501Q290 478 294.5 450.0Q299 422 315.0 393.5Q331 365 363 339Q291 328 238.0 289.5Q185 251 156.0 200.0Q127 149 127 99Q127 69 139.5 37.0Q152 5 181.0 -17.0Q210 -39 257 -39Q311 -39 360.0 -14.0Q409 11 449.5 53.5Q490 96 516.0 149.0Q542 202 549 258Q530 257 512.5 255.0Q495 253 472.5 249.0Q450 245 413 238Q414 289 447.0 306.0Q480 323 526 323Q558 323 584.5 319.0Q611 315 637.5 310.5Q664 306 697 306Q681 273 668.5 266.5Q656 260 644 260Q626 260 613.5 259.5Q601 259 588 259Q581 191 549.5 129.0Q518 67 469.0 18.0Q420 -31 359.0 -59.0Q298 -87 231 -87Z" transform="translate(2308,0)" pathLength="1" style="animation-delay:240ms"/><path d="M-134 -280Q-163 -280 -180.0 -263.5Q-197 -247 -197 -221Q-197 -182 -161.0 -141.0Q-125 -100 -69 -66Q-52 -57 -35.0 -48.5Q-18 -40 0 -33Q17 8 31.5 59.0Q46 110 57 170Q49 156 39.5 142.0Q30 128 22 113L5 140Q23 174 37.0 210.5Q51 247 64.0 278.5Q77 310 91.0 330.0Q105 350 124 350Q138 350 146.5 339.5Q155 329 155 313Q155 302 150.0 272.5Q145 243 136.0 200.0Q127 157 113.5 107.0Q100 57 83 6Q112 22 139.5 41.0Q167 60 194.5 89.5Q222 119 250 166L268 154Q237 90 202.0 55.0Q167 20 132.5 0.5Q98 -19 67 -39Q45 -99 14.5 -154.5Q-16 -210 -53.5 -245.0Q-91 -280 -134 -280ZM-145 -232Q-127 -232 -93.0 -195.0Q-59 -158 -23 -85Q-90 -119 -123.5 -153.5Q-157 -188 -157 -215Q-157 -225 -153.5 -228.5Q-150 -232 -145 -232ZM139 424Q120 424 104.5 433.5Q89 443 89 462Q89 479 102.0 492.5Q115 506 134.0 514.0Q153 522 171 522Q188 522 200.0 513.5Q212 505 212 487Q212 462 190.0 443.0Q168 424 139 424Z" transform="translate(3243,0)" pathLength="1" style="animation-delay:280ms"/><path d="M66 -32Q21 -32 4.5 -2.5Q-12 27 -12 62Q-12 94 -2.0 127.5Q8 161 25.5 190.0Q43 219 64.5 236.5Q86 254 108 254Q115 254 124.5 251.5Q134 249 138 244Q126 229 113.5 207.0Q101 185 90.5 160.5Q80 136 74.0 111.0Q68 86 68 65Q68 45 75.5 32.0Q83 19 102 19Q121 19 147.5 40.5Q174 62 198 90Q166 119 152.0 153.5Q138 188 138 237Q138 258 148.5 285.0Q159 312 182.5 332.0Q206 352 246 352Q289 352 306.5 328.0Q324 304 324 271Q324 234 304.5 188.0Q285 142 258 101Q270 95 286 95Q301 95 322.0 102.0Q343 109 363.0 125.5Q383 142 395 170L413 157Q391 106 354.5 82.5Q318 59 283 59Q270 59 257.0 61.5Q244 64 233 68Q199 28 155.0 -2.0Q111 -32 66 -32ZM224 122Q248 157 265.0 197.0Q282 237 282 271Q282 294 275.0 304.5Q268 315 254 315Q235 315 215.0 288.0Q195 261 195 220Q195 199 202.5 169.0Q210 139 224 122Z" transform="translate(3470,0)" pathLength="1" style="animation-delay:320ms"/><path d="M69 -30Q50 -30 30.5 -20.5Q11 -11 -2.5 9.0Q-16 29 -16 60Q-16 93 0.0 134.0Q16 175 43.5 216.0Q71 257 107.5 291.0Q144 325 185.0 346.0Q226 367 268 367Q291 367 304.0 359.5Q317 352 317 335Q317 330 315.0 323.5Q313 317 305 312Q301 318 291.0 320.5Q281 323 270 323Q237 323 207.0 304.5Q177 286 152.0 257.0Q127 228 108.5 194.0Q90 160 80.0 128.5Q70 97 70 74Q70 55 78.0 43.5Q86 32 102 32Q129 32 166.5 63.5Q204 95 243.5 154.5Q283 214 315 297Q337 354 361.0 413.5Q385 473 409.0 528.0Q433 583 456.5 626.0Q480 669 501.5 694.5Q523 720 541 720Q552 720 560.5 711.5Q569 703 569 690Q569 673 552.5 635.5Q536 598 510.5 546.0Q485 494 455.5 433.5Q426 373 400.5 309.5Q375 246 358.5 184.5Q342 123 342 69Q342 45 346.5 36.5Q351 28 362 28Q384 28 411.0 45.0Q438 62 466.0 95.5Q494 129 517 176L536 160Q514 105 480.0 63.0Q446 21 407.0 -2.5Q368 -26 330 -26Q289 -26 273.0 0.0Q257 26 257 61Q257 77 259.5 93.5Q262 110 265 126Q234 81 199.5 45.5Q165 10 132.0 -10.0Q99 -30 69 -30Z" transform="translate(3842,0)" pathLength="1" style="animation-delay:360ms"/><path d="M48 -280Q23 -280 1.5 -264.5Q-20 -249 -20 -215Q-20 -183 -1.0 -157.5Q18 -132 48.0 -110.5Q78 -89 112.5 -71.5Q147 -54 179 -39Q190 -10 203.5 34.5Q217 79 227 117Q196 74 161.0 41.0Q126 8 83 8Q65 8 45.0 15.5Q25 23 11.5 41.5Q-2 60 -2 91Q-2 117 7.5 154.0Q17 191 31.5 226.5Q46 262 62.0 285.5Q78 309 90 309Q96 309 107.5 304.5Q119 300 130.0 292.5Q141 285 144 276Q135 264 124.0 241.5Q113 219 103.0 191.5Q93 164 86.5 138.0Q80 112 80 93Q80 78 86.0 67.0Q92 56 109 56Q131 56 154.5 74.0Q178 92 200.5 120.0Q223 148 241 177Q243 184 245.0 199.0Q247 214 252 230Q257 247 269.5 261.0Q282 275 305 275Q313 275 320.0 274.0Q327 273 337 271Q337 256 326.5 212.5Q316 169 299.0 112.0Q282 55 261 -2Q303 15 348.5 54.5Q394 94 422 167L439 153Q424 103 393.5 66.0Q363 29 325.0 3.0Q287 -23 248 -40Q221 -105 189.5 -160.0Q158 -215 123.0 -247.5Q88 -280 48 -280ZM38 -243Q57 -243 91.0 -203.0Q125 -163 160 -83Q128 -99 95.5 -120.5Q63 -142 41.0 -166.0Q19 -190 19 -215Q19 -225 23.5 -234.0Q28 -243 38 -243Z" transform="translate(4333,0)" pathLength="1" style="animation-delay:400ms"/></g></svg>';
+    var NAMES_TEXT = 'yossif & jody';
+    function wantsStroke() {
+        try { return /(?:^|[?&])names=stroke(?:&|$)/.test(location.search); } catch (e) { return false; }
+    }
+    function strokeNames(n) {
+        if (!wantsStroke()) return false;
+        if (String(n.textContent || '').replace(/\s+/g, ' ').trim() !== NAMES_TEXT) return false;
+        if (n.querySelector('.zk-names-svg')) return true;
+        var holder = document.createElement('div');
+        holder.innerHTML = NAMES_SVG;
+        var svg = holder.firstChild;
+        var paths = svg.querySelectorAll('path');
+        for (var i = 0; i < paths.length; i++) paths[i].style.setProperty('--zk-delay', (i * 0.04) + 's');
+        n.appendChild(svg);
+        n.classList.add('zk-stroke-on');
+        n.classList.remove('zk-write');
+        return true;
+    }
+    // exposed so the names can be re-traced after they change
+    window.ZKStrokeNames = function () {
+        var n = document.getElementById('ui-n');
+        if (!n) return false;
+        n.classList.remove('zk-write');
+        return strokeNames(n);
+    };
+
+    function start() {
+        var targets = [];
+        var story = document.getElementById('sec-story');
+        if (story) targets.push(story);
+        var zone = document.getElementById('d-zone');
+        if (zone) {
+            Array.prototype.forEach.call(zone.children, function (el) {
+                if (el.tagName === 'STYLE' || el.tagName === 'SCRIPT') return;
+                targets.push(el);
+            });
+        }
+        if (!targets.length || !('IntersectionObserver' in window)) return;
+
+        // Only blocks that start below the fold are prepared; anything already on
+        // screen is left alone, so nothing a person is reading is ever hidden.
+        var fold = window.innerHeight || 800;
+        var watched = [];
+        targets.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top > fold - 40) { el.classList.add('zk-rise'); watched.push(el); }
+        });
+        if (!watched.length) return;
+
+        var batch = 0, lastAt = 0;
+        var io = new IntersectionObserver(function (entries) {
+            var shown = 0;
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var now = Date.now();
+                if (now - lastAt > 260) batch = 0;   // a new group of arrivals
+                lastAt = now;
+                var el = entry.target;
+                el.style.transitionDelay = (batch * 90) + 'ms';
+                batch += 1;
+                el.classList.add('is-in');
+                io.unobserve(el);
+                shown += 1;
+            });
+            if (shown) setTimeout(function () { batch = 0; }, 400);
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
+        watched.forEach(function (el) { io.observe(el); });
+        // A tall block may barely enter the viewport before a person keeps scrolling,
+        // and nothing may stay unread. Anything still hidden after a moment is shown.
+        setTimeout(function () {
+            watched.forEach(function (el) {
+                if (el.classList.contains('is-in')) return;
+                var r = el.getBoundingClientRect();
+                if (r.top < (window.innerHeight || 800) && r.bottom > 0) el.classList.add('is-in');
+            });
+        }, 2200);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); writeOnce(); });
+    else { start(); writeOnce(); }
+    // the page fills its blocks after load, so run once more shortly after
+    setTimeout(start, 900);
+})();
+</script>
+<!-- The quiet signal: when something new is waiting for him, the pot circle gives
+     one soft pulse every few seconds. It stops the moment he opens the room, and it
+     is off entirely for anyone who asked for reduced motion. -->
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    html.zk-motion .zk-pet-nudge {
+        animation: zkNudge 5.6s ease-in-out infinite;
+        transform-origin: 50% 78%;
+    }
+    @keyframes zkNudge {
+        0%, 74%, 100% { transform: scale(1); }
+        80% { transform: scale(1.06); }
+        88% { transform: scale(1); }
+    }
+}
+</style>
+<script>
+(function () {
+    'use strict';
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+
+    function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function mySide() { try { return window.currentSide === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } }
+    function otherSide() { return mySide() === 'A' ? 'B' : 'A'; }
+
+    // Something new: an answer in Question of the Day from the other side that this
+    // side has not opened, or an envelope from them that has not been opened.
+    function hasNews() {
+        var st = window.vaultState || {};
+        var me = mySide(), them = otherSide();
+        try {
+            var dq = st.dq || {};
+            var rec = dq[todayKey()] || {};
+            if (rec[them] && !rec.seenByMe) return true;
+        } catch (e) {}
+        try {
+            var ow = Array.isArray(st.ow) ? st.ow : [];
+            for (var i = 0; i < ow.length; i++) {
+                var l = ow[i];
+                if (l && l.from === them && !l.opened && !l.surfacedTo) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+    function roomOpen() {
+        var m = document.getElementById('zk-corner-modal');
+        if (!m) return false;
+        if (m.classList.contains('is-open')) return true;
+        if (m.hidden === false) return true;
+        try { return getComputedStyle(m).display !== 'none'; } catch (e) { return false; }
+    }
+    function markSeen() {
+        try {
+            var st = window.vaultState || {};
+            var rec = (st.dq || {})[todayKey()];
+            if (rec) rec.seenByMe = true;
+            if (typeof window.svDB === 'function') window.svDB();
+        } catch (e) {}
+    }
+    var wasOpen = false;
+    function tick() {
+        window.__zkNudgeTicks = (window.__zkNudgeTicks || 0) + 1;
+        var orb = document.getElementById('zk-floating-pet-orb');
+        if (!orb) return;
+        var open = roomOpen();
+        if (open && !wasOpen) markSeen();       // opening the room is what settles it
+        wasOpen = open;
+        var show = !open && hasNews();
+        orb.classList.toggle('zk-pet-nudge', show);
+    }
+    // The stop must be instant, not on the next tick: a phone throttles timers in
+    // the background, and a pulse that keeps going while the room is open is nagging.
+    function stopNow() {
+        var orb = document.getElementById('zk-floating-pet-orb');
+        if (orb) orb.classList.remove('zk-pet-nudge');
+        markSeen();
+    }
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('#zk-floating-pet')) stopNow();
+    }, true);
+    try {
+        var modal = document.getElementById('zk-corner-modal');
+        if (modal && window.MutationObserver) {
+            new MutationObserver(function () {
+                if (modal.classList.contains('is-open')) stopNow();
+            }).observe(modal, { attributes: true, attributeFilter: ['class', 'hidden'] });
+        }
+    } catch (e) {}
+    setInterval(tick, 1200);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
 })();
 </script>
 </body>
