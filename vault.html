@@ -5388,6 +5388,8 @@
     .zk-ow-item{border-radius:14px;background:#FFF6F2;border:1px solid rgba(196,81,115,.16);padding:10px 12px;font-family:"Quicksand",sans-serif;font-size:12.5px;color:#3A2D28}
     .zk-ow-item b{font-weight:800;color:#C45173;display:block;margin-bottom:4px}
     .zk-ow-open{background:none;border:0;padding:0;color:#C45173;font-weight:800;font-family:"Quicksand",sans-serif;font-size:12.5px;cursor:pointer}
+    .zk-dq-eyebrow{font-family:"Quicksand",sans-serif;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#C9A9B4;margin:10px 0 2px}
+    .zk-dq-when{display:none;font-family:"Quicksand",sans-serif;font-size:11px;font-weight:700;color:#B39C93;margin:6px 0 0}
 </style>
 <script>
     /* Note the moment the vault state arrives, so the cover can lift as soon as
@@ -6423,6 +6425,7 @@
                                 </div>
                             </div>
                             <div class="zk-status-row" id="zk-status-question"></div>
+                            <p class="zk-dq-eyebrow">Renews daily</p>
                             <p id="zk-dq-text" class="zk-dq-question"></p>
                             <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="Your answer"></textarea>
                             <div class="zk-dq-row">
@@ -6430,6 +6433,7 @@
                                 <span id="zk-dq-state" class="zk-ritual-soft-status"></span>
                             </div>
                             <p id="zk-dq-other" class="zk-dq-other"></p>
+                            <p id="zk-dq-when" class="zk-dq-when"></p>
                         </article>
                         <article class="zk-ritual-item" data-ritual="photo" id="zk-ritual-card-photo">
                             <div class="zk-ritual-head">
@@ -7238,7 +7242,7 @@ body::before{
 
     <!-- SKETCHBOOK DRAWER (Z-[1050]) -->
     <div id="sk-d" class="drawer overflow-y-auto">
-        <div id="zk-ow-panel" style="display:none;position:absolute;inset:0;z-index:5;background:var(--bg,#FFF8F4);overflow-y:auto">
+        <div id="zk-ow-panel" style="display:none;position:absolute;inset:0;z-index:5;background:#FFFBF7;overflow-y:auto">
             <div style="max-width:420px;margin:0 auto;padding:22px 20px 40px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                     <div>
@@ -7251,7 +7255,7 @@ body::before{
                 <div id="zk-ow-detail" style="margin-bottom:12px"></div>
                 <textarea id="zk-ow-text" class="zk-dq-input" rows="4" placeholder="Write the letter"></textarea>
                 <div class="zk-dq-row" style="margin-top:10px">
-                    <button type="button" id="zk-ow-seal" class="zk-btn-cream">Seal it</button>
+                    <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
                     <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
                 </div>
                 <div id="zk-ow-list" class="zk-ow-list" style="margin-top:16px"></div>
@@ -7269,8 +7273,8 @@ body::before{
                 </div>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
                     id="c-sk"></i>
-                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:40px;height:40px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
-                    <i class="ri-mail-add-line" style="color:#C45173;font-size:19px"></i>
+                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
+                    <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
                 </button>
             </div>
 
@@ -16625,8 +16629,8 @@ body::before{
         }
         var out = document.getElementById("zk-dq-other");
         if (out) {
-            if (mine && theirs) { out.style.display = "block"; out.textContent = "The other side's answer: " + theirs; }
-            else { out.style.display = "none"; out.textContent = ""; }
+            if (mine && theirs) { out.style.display = "block"; out.textContent = "The other side's answer: " + theirs; var wh = document.getElementById("zk-dq-when"); if (wh) { wh.style.display = "block"; wh.textContent = "Answered " + (rec[other + "At"] ? new Date(rec[other + "At"]).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "today"); } }
+            else { out.style.display = "none"; out.textContent = ""; var wh2 = document.getElementById("zk-dq-when"); if (wh2) wh2.style.display = "none"; }
         }
         var row = document.getElementById("zk-status-question");
         if (row) {
@@ -16647,7 +16651,7 @@ body::before{
         if (!s) return;
         var key = dayKey();
         var rec = s[key] || {};
-        rec[mySide()] = text;
+        rec[mySide()] = text; rec[mySide() + "At"] = Date.now();
         s[key] = rec;
         try { if (typeof window.svDB === "function") window.svDB(); } catch (e) { /* the page saves on its own too */ }
         render();
