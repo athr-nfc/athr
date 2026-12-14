@@ -301,6 +301,22 @@
         return { memories, plans };
     }
 
+    // The level is not a label on the plant: it is counted from the three things
+    // that actually happen. Days together, the rituals finished today, and the
+    // notes written on the site. The stage is the floor, so the plant can never
+    // look older than its level.
+    function coupleLevel(stage) {
+        const readNum = (id) => {
+            const el = document.getElementById(id);
+            return el ? (parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10) || 0) : 0;
+        };
+        const days = readNum('ui-day');
+        const notes = readNum('zk-branch-count-sunny');
+        const rituals = getCompletedRitualCount();
+        const points = days + (rituals * 5) + (notes * 2);
+        return Math.max(stage.level, 1 + Math.floor(points / 40));
+    }
+
     function getCompletedRitualCount() {
         let count = 0;
         if (localState.rituals.photo.A || localState.rituals.photo.B) count++;
@@ -717,7 +733,7 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${stage.level}`;
+        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${coupleLevel(stage)}`;
     }
 
     function renderLightMotes(count) {

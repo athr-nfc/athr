@@ -5343,6 +5343,45 @@
         border-color: rgba(180, 85, 47, 0.18);
         border-top-color: #B4552F;
     }
+    .zk-dq-question {
+        font-family: "Quicksand", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #3A2D28;
+        margin: 8px 0 10px;
+    }
+    .zk-dq-input {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(58, 45, 40, 0.10);
+        background: #fff;
+        padding: 10px 12px;
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #3A2D28;
+        resize: vertical;
+    }
+    .zk-dq-input:focus { outline: none; border-color: #C45173; }
+    .zk-dq-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+    .zk-dq-other {
+        display: none;
+        margin: 10px 0 0;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #FFF6F2;
+        border: 1px solid rgba(196, 81, 115, 0.18);
+        font-family: "Quicksand", sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #3A2D28;
+    }
 </style>
 <script>
     /* Note the moment the vault state arrives, so the cover can lift as soon as
@@ -6365,10 +6404,27 @@
                 <!-- TAB 2: DAILY RITUALS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="rituals" id="sec-daily-rituals">
                     <p class="zk-lead mt-0">
-                        Four small check-ins that reset softly each morning.
+                        Five small check-ins that reset softly each morning.
                     </p>
 
                     <div class="zk-rituals-list">
+                        <article class="zk-ritual-item" data-ritual="question" id="zk-ritual-card-question">
+                            <div class="zk-ritual-head">
+                                <div class="zk-ritual-ico zk-tone-rose"><i class="ri-question-line"></i></div>
+                                <div>
+                                    <h3>سؤال اليوم</h3>
+                                    <p>سؤال واحد في اليوم، كل طرف يجاوب لوحده.</p>
+                                </div>
+                            </div>
+                            <div class="zk-status-row" id="zk-status-question"></div>
+                            <p id="zk-dq-text" class="zk-dq-question"></p>
+                            <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="الإجابة"></textarea>
+                            <div class="zk-dq-row">
+                                <button type="button" id="zk-dq-save" class="zk-btn-cream">حفظ الإجابة</button>
+                                <span id="zk-dq-state" class="zk-ritual-soft-status"></span>
+                            </div>
+                            <p id="zk-dq-other" class="zk-dq-other"></p>
+                        </article>
                         <article class="zk-ritual-item" data-ritual="photo" id="zk-ritual-card-photo">
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-rose"><i class="ri-camera-3-line"></i></div>
@@ -16486,6 +16542,97 @@ body::before{
             window.addEventListener('unhandledrejection', closeGate);
         })();
     </script>
+<script>
+(function () {
+    var QUESTIONS = [
+        "إيه أكتر حاجة بتشكر عليها في التاني النهارده؟",
+        "إيه اللي مخلي يومك أحسن من أمبارح؟",
+        "إيه حاجة صغيرة نفسك فيها من غير ما تقول؟",
+        "إيه أكتر مكان بتحب تروحه مع بعض؟",
+        "إيه اللي بيشغل بالك دلوقتي؟",
+        "إيه أحلى كلمة سمعتها من التاني؟",
+        "إيه اللي نفسك تعملوه الشهر الجاي؟",
+        "إيه اللي بيطمنك لما تزعل؟",
+        "إيه حاجة عايز تتعلمها مع بعض؟",
+        "إيه أكتر حاجة بتضحكك من قلب؟",
+        "لو اليوم ده يتكرر، تحب يتكرر ليه؟",
+        "إيه اللي بتحتاجه من التاني وما بتقولهوش؟",
+        "إيه أكتر ذكرى بترجعلكم لبعض؟",
+        "إيه حاجة بسيطة تقدر تعملها النهارده وتفرح التاني؟"
+    ];
+    function dayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function questionOfTheDay() {
+        var d = new Date();
+        var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        return QUESTIONS[n % QUESTIONS.length];
+    }
+    function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
+    function store() {
+        if (!window.vaultState) return null;
+        if (!window.vaultState.dq || typeof window.vaultState.dq !== "object") window.vaultState.dq = {};
+        return window.vaultState.dq;
+    }
+    function render() {
+        var qEl = document.getElementById("zk-dq-text");
+        if (!qEl) return;
+        qEl.textContent = questionOfTheDay();
+        var s = store() || {};
+        var rec = s[dayKey()] || {};
+        var me = mySide(), other = (me === "A") ? "B" : "A";
+        var mine = rec[me] || "", theirs = rec[other] || "";
+        var ta = document.getElementById("zk-dq-answer");
+        if (ta && document.activeElement !== ta) ta.value = mine;
+        if (ta) {
+            if (mine) { ta.setAttribute("readonly", "readonly"); } else { ta.removeAttribute("readonly"); }
+        }
+        var btn = document.getElementById("zk-dq-save");
+        if (btn) btn.style.display = mine ? "none" : "";
+        var state = document.getElementById("zk-dq-state");
+        if (state) {
+            state.textContent = mine ? (theirs ? "الإجابتين موجودتين." : "تم الحفظ، مستني الطرف التاني.")
+                : (theirs ? "الطرف التاني جاوب. جاوب انت كمان عشان تشوف الإجابة." : "لسه محدش جاوب النهارده.");
+        }
+        var out = document.getElementById("zk-dq-other");
+        if (out) {
+            if (mine && theirs) { out.style.display = "block"; out.textContent = "إجابة الطرف التاني: " + theirs; }
+            else { out.style.display = "none"; out.textContent = ""; }
+        }
+        var row = document.getElementById("zk-status-question");
+        if (row) {
+            var nm = (window.ZekraCompanionNames && window.ZekraCompanionNames()) || { A: "أنت", B: "الطرف التاني" };
+            var pill = function (done, label) {
+                return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + label + "</span>";
+            };
+            var hint = (mine && theirs) ? "الإجابتين متبادلتين" : ((mine || theirs) ? "ناقص طرف واحد" : "مفتوح للاتنين");
+            row.innerHTML = pill(!!mine, nm.A) + pill(!!theirs, nm.B) + "<span class=\"zk-ritual-soft-status\">" + hint + "</span>";
+        }
+    }
+    function save() {
+        var ta = document.getElementById("zk-dq-answer");
+        if (!ta) return;
+        var text = String(ta.value || "").trim();
+        if (!text) return;
+        var s = store();
+        if (!s) return;
+        var key = dayKey();
+        var rec = s[key] || {};
+        rec[mySide()] = text;
+        s[key] = rec;
+        try { if (typeof window.svDB === "function") window.svDB(); } catch (e) { /* the page saves on its own too */ }
+        render();
+    }
+    document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t && t.id === "zk-dq-save") { e.preventDefault(); save(); }
+    });
+    setInterval(render, 4000);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
+    else render();
+})();
+</script>
 </body>
 
 </html>
