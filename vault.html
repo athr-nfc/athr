@@ -16831,6 +16831,69 @@ body::before{
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
 })();
 </script>
+<!-- The intervention: she opens To talk about to write a reason, and one sealed
+     letter written for that moment comes out to her before she sends anything.
+     It fires on the first keystroke or focus in the field, not on a save. A letter
+     that has had its moment does not come out again. It is never deleted or softened. -->
+<style>
+.zk-ow-reveal { background:#FFF7F9; border:1px solid #F3D9E1; border-radius:16px; padding:12px 14px; margin:0 0 10px; font-family:Quicksand,system-ui,sans-serif; }
+.zk-ow-reveal b { display:block; color:#C45173; font-size:13px; font-weight:700; margin-bottom:4px; }
+.zk-ow-reveal p { margin:0; color:#4A3B41; font-size:13.5px; line-height:1.55; white-space:pre-wrap; }
+.zk-ow-reveal-x { margin-top:10px; border:0; background:#FDE8EF; color:#C45173; border-radius:999px; padding:7px 14px; font-family:Quicksand,system-ui,sans-serif; font-size:12.5px; font-weight:700; }
+.zk-branch-card.is-letter-lit { box-shadow:0 0 0 2px #7FD3A0, 0 0 22px rgba(127,211,160,0.45), 0 20px 48px rgba(43,36,39,0.16); }
+</style>
+<script>
+(function () {
+    'use strict';
+    function me() { return (window.currentSide === 'B') ? 'B' : 'A'; }
+    function bag() {
+        if (!window.vaultState) return [];
+        if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = [];
+        return window.vaultState.ow;
+    }
+    // The one letter that comes out now: the first sealed situation letter from
+    // the other side that has not had its moment yet. One at a time, always.
+    function nextLetter() {
+        var m = me(), arr = bag();
+        for (var i = 0; i < arr.length; i++) {
+            var l = arr[i];
+            if (!l || l.shape !== 'situation') continue;
+            if (l.from === m) continue;
+            if (l.surfacedTo) continue;
+            return l;
+        }
+        return null;
+    }
+    function reveal() {
+        var pop = document.getElementById('zk-branch-popover');
+        var card = pop && pop.querySelector('.zk-branch-card');
+        if (!pop || !card || pop.hidden) return;
+        var title = document.getElementById('zk-branch-pop-title');
+        if (title && !/talk/i.test(title.textContent || '')) return;
+        if (card.querySelector('.zk-ow-reveal')) return;
+        var l = nextLetter();
+        if (!l) return;
+        var el = document.createElement('div');
+        el.className = 'zk-ow-reveal';
+        el.innerHTML = '<b></b><p></p><button type="button" class="zk-ow-reveal-x">Put it away</button>';
+        el.querySelector('b').textContent = l.situation || 'For this moment';
+        el.querySelector('p').textContent = l.text || '';
+        var form = document.getElementById('zk-branch-form');
+        card.insertBefore(el, form || card.firstChild);
+        card.classList.add('is-letter-lit');
+        // Its moment has happened. The letter stays exactly as it was written.
+        l.surfacedTo = me(); l.surfacedAt = Date.now();
+        try { if (typeof window.svDB === 'function') window.svDB(); } catch (e) {}
+        el.querySelector('.zk-ow-reveal-x').addEventListener('click', function () {
+            card.classList.remove('is-letter-lit');
+            el.remove();
+        });
+    }
+    document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'zk-branch-input') reveal(); });
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'zk-branch-input') reveal(); });
+    document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'zk-branch-input') reveal(); });
+})();
+</script>
 </body>
 
 </html>
