@@ -1550,3 +1550,98 @@
     -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 14px, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
     mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 14px, #000 calc(100% - 16px), rgba(0, 0, 0, 0) 100%);
 }
+
+/* ==========================================================================
+   The light comes from the sheet.
+   The panel was beige on beige: nothing in it was lighter than anything else,
+   so there was no light and it read heavy. Now the sheet is the lightest paper
+   in the app, the cream moves to the slips that rest on it, and one living
+   colour - the dusty rose from his own pot, the same pink the Plant tab
+   already uses (#C45173) - carries the three places that are alive: the
+   button you press, the Discussing mark, and her side of the conversation.
+   ========================================================================== */
+:root {
+    /* the fibre, at 60% of the strength it shipped at */
+    --grain-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.145'/%3E%3C/svg%3E");
+    --zk-paper: #FFFCF6;
+    --zk-slip: #F7EEDE;
+    --zk-rose: #C45173;
+    --zk-rose-text: #BE4C6D;
+    --zk-rose-wash: #FBECF1;
+}
+
+/* the sheet: warm off-white paper catching light, with a lighter grain */
+#zk-branch-popover .zk-branch-card.is-topics {
+    background-color: var(--zk-paper);
+    background-image: var(--grain-d);
+    background-blend-mode: multiply;
+    background-size: 140px 140px;
+    box-shadow: 0 24px 54px -22px rgba(74, 52, 38, 0.44);
+}
+
+/* the slips: cream, resting on the paper */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form input,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-form textarea,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-replyform textarea,
+#zk-branch-popover .zk-branch-card.is-topics .zk-ready-btn,
+#zk-branch-popover .zk-branch-card.is-topics .zk-modal-close {
+    background: var(--zk-slip);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card {
+    box-shadow: 0 1px 2px rgba(122, 96, 78, 0.07), 0 12px 22px -16px rgba(122, 96, 78, 0.60);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-card:active {
+    background: #F1E6D2;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-ready-btn:hover {
+    background: #F2E7D3;
+}
+
+/* her side of the conversation is the warm one, so the two sides are told
+   apart by colour and not by a border */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply.is-theirs {
+    background: var(--zk-rose-wash);
+    box-shadow: 0 1px 1px rgba(196, 81, 115, 0.08), 0 8px 16px -12px rgba(196, 81, 115, 0.45);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-reply.is-mine {
+    background: var(--zk-slip);
+}
+
+/* Discussing is the live state, so it is the one that carries the colour.
+   Open stays a quiet ring, Resolved stays the sage tick. */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-status.is-discussing {
+    color: var(--zk-rose-text);
+}
+
+/* the two things he is meant to press stop being the heaviest colour in the
+   panel and start being alive */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-add,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-send {
+    background: var(--zk-rose);
+    color: #FFF9F5;
+    border: 0;
+    box-shadow: 0 6px 14px -8px rgba(196, 81, 115, 0.75);
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-add:hover,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-send:hover {
+    background: #BA4A6B;
+}
+
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-add:active,
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-send:active {
+    background: #AE4563;
+}
+
+/* the gap between the add row and the first slip is space, not a band: the
+   list kept its old top margin when it lost its second hairline */
+#zk-branch-popover .zk-branch-card.is-topics .zk-topic-list {
+    margin-top: 0;
+    padding-top: 12px;
+}
