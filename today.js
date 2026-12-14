@@ -84,13 +84,13 @@
         if (!s || !s.question) return null;
         var ar = !!s.arabic;
         var line = s.both
-            ? (ar ? 'اتنينكم رديتوا النهارده' : 'You both answered today')
+            ? (ar ? 'رديتوا الاتنين النهارده' : 'You both answered today')
             : (s.answered
-                ? (ar ? 'ردك اتسجل، مستني رد التاني' : 'Your answer is sealed until they write theirs')
-                : (ar ? 'سؤال النهارده مستنيك' : 'Today\u2019s question is waiting for you'));
+                ? (ar ? 'ردّك اتسجل، مستنيين رد الطرف التاني' : 'Your answer is sealed until they write theirs')
+                : (ar ? 'سؤال النهارده مستني ردك' : 'Today\u2019s question is waiting for you'));
         return {
             line: line,
-            sub: s.both ? (ar ? 'اقرا رد التاني' : 'read what they said') : s.question,
+            sub: s.both ? (ar ? 'رد الطرف التاني' : 'read what they said') : s.question,
             cls: 'is-rose',
             go: function () { if (api.open) api.open(); }
         };
