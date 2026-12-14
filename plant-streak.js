@@ -41,36 +41,36 @@
     // above this row does. The seed has no plant above the soil yet, so it has
     // no row to bend at.
     var ART = [
-        { src: 'plant/1-seed.png',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395, soil: 0 },
-        { src: 'plant/2-sprout.png', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415, soil: 173 },
-        { src: 'plant/3-bud.png',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770, soil: 507 },
-        { src: 'plant/4-buds.png',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800, soil: 568 },
-        { src: 'plant/5-blooms.png', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735, soil: 511 },
-        { src: 'plant/6-fuller.png', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825, soil: 585 },
-        { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740, soil: 536 }
+        { src: 'plant/1-seed.png',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395, soil: 0,   eyeX: 240.5, eyeY: 330.9, span: 154.6 },
+        { src: 'plant/2-sprout.png', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415, soil: 173, eyeX: 214.9, eyeY: 352.0, span: 135.0 },
+        { src: 'plant/3-bud.png',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770, soil: 507, eyeX: 262.4, eyeY: 726.3, span: 181.6 },
+        { src: 'plant/4-buds.png',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800, soil: 568, eyeX: 406.1, eyeY: 757.1, span: 162.6 },
+        { src: 'plant/5-blooms.png', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735, soil: 511, eyeX: 262.3, eyeY: 617.7, span: 135.6 },
+        { src: 'plant/6-fuller.png', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825, soil: 585, eyeX: 310.4, eyeY: 705.1, span: 150.3 },
+        { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740, soil: 536, eyeX: 416.3, eyeY: 693.7, span: 149.0 }
     ];
 
     /* The face he drew, laid on the pot in the place of the face already in the
-       drawing. Both are measured off the same pot: the sprite is scaled so its
-       eyes sit where the pot's own dots sit, and dropped so its eye line lands
-       on theirs. The baked face is taken out underneath (the -noface
+       drawing. Both are measured, not guessed: eyeX/eyeY/span on each stage are
+       the centre of his pot's two eyes and the distance between them, and
+       span/w/h/mid/eye below are the same three things on the sprite. The
+       sprite is scaled until its eyes are as far apart as his, then moved until
+       their centres coincide, so the eyes land on his dots and the cheeks on
+       his cheeks. The baked face is taken out underneath (the -noface
        drawings), so one pot never wears two faces.
 
-       w is the sprite's width as a fraction of the pot's rim, ratio its own
-       height over width, anchor where its eye line falls in its own height. */
+       span is the eye-to-eye distance in the drawing's own pixels, w and h its
+       size, mid where the eyes' centre falls across its width and eye where
+       their line falls down its height. */
     var FACES = {
         sleepy: 'plant/face-sleepy.png',
         anxious: 'plant/face-anxious.png'
     };
 
     var FACE_FIT = {
-        sleepy: { w: 0.7063, ratio: 0.5245, anchor: 0.5556 },
-        anxious: { w: 0.7932, ratio: 0.6065, anchor: 0.4953 }
+        sleepy: { w: 326, h: 171, span: 184.3, mid: 0.4996, eye: 0.5573 },
+        anxious: { w: 310, h: 188, span: 156.3, mid: 0.4998, eye: 0.4960 }
     };
-
-    // the pot's own eye line, as a fraction of the pot's height, and the span
-    // between its eyes as a fraction of its rim
-    var POT_EYE = 0.63;
 
     // the dead branch: cut end first, in the image's own pixels
     var DEAD = [
@@ -145,16 +145,14 @@
     function faceLayer(a, box) {
         var fit = face && FACES[face] ? FACE_FIT[face] : null;
         if (!fit) return '';
-        var l = layout(a, box);
-        var rim = a.rim * l.sx;
-        var potH = (a.base - a.top) * l.sy;
-        var fw = fit.w * rim;
-        var fh = fw * fit.ratio;
-        var cx = box.w / 2 + (a.cx - a.w / 2) * l.sx;
-        var rimTop = (box === BOXES.room ? stageBase(a, box) : baseline(box)) - (a.base - a.top) * l.sy;
-        var fy = rimTop + POT_EYE * potH - fit.anchor * fh;
+        var l = layout(a, box), base = box === BOXES.room ? stageBase(a, box) : baseline(box);
+        var s = a.span * l.sx / fit.span;      // one sprite pixel, in the box's
+        var fw = fit.w * s, fh = fit.h * s;
+        var cx = box.w / 2 + (a.eyeX - a.w / 2) * l.sx;
+        var eyeY = base - (a.base - a.eyeY) * l.sy;
+        var fy = eyeY - fit.eye * fh;
         return '<img class="zk-face" src="' + FACES[face] + '" alt="" draggable="false" ' +
-            'style="--fw:' + px(fw) + ';--fh:' + px(fh) + ';--fx:' + px(cx - fw / 2) +
+            'style="--fw:' + px(fw) + ';--fh:' + px(fh) + ';--fx:' + px(cx - fw * fit.mid) +
             ';--fy:' + px(fy) + '" onerror="this.parentNode.removeChild(this)">';
     }
 
