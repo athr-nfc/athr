@@ -16869,44 +16869,33 @@ body::before{
         if (!pop || pop.hidden) return false;
         return pop.classList.contains('is-topics') || pop.querySelector('.zk-branch-card.is-topics') !== null;
     }
-    function reveal() {
-        var pop = document.getElementById('zk-branch-popover');
-        var card = pop && pop.querySelector('.zk-branch-card');
-        if (!pop || !card || pop.hidden || !isTalkOpen()) return;
-        if (card.querySelector('.zk-ow-reveal')) return;
+    // ---- the intervention, derived from state ---------------------------------
+    // She opens To talk about, taps add, and one sealed letter written for that
+    // moment comes out before she sends anything. The panel redraws itself, so the
+    // letter is not a node we hold: it is read from this state on every render.
+    var showing = null, dismissed = false;
+    window.ZKLettersArmed = false;
+    function arm() { if (!dismissed) window.ZKLettersArmed = true; }
+    // The letter to show right now, or null. Marked as having had its moment the
+    // first time it is asked for, so the same one never comes back to her.
+    window.ZKLettersTake = function () {
+        if (!window.ZKLettersArmed || dismissed) return null;
+        if (showing) return showing;
         var l = nextLetter();
-        if (!l) return;
-        var el = document.createElement('div');
-        el.className = 'zk-ow-reveal';
-        el.innerHTML = '<b></b><p></p><button type="button" class="zk-ow-reveal-x">Put it away</button>';
-        el.querySelector('b').textContent = l.situation || 'For this moment';
-        el.querySelector('p').textContent = l.text || '';
-        var feed = document.getElementById('zk-branch-feed');
-        if (feed) feed.insertBefore(el, feed.firstChild); else card.insertBefore(el, card.firstChild);
-        card.classList.add('is-letter-lit');
-        // Its moment has happened. The letter stays exactly as it was written.
+        if (!l) return null;
+        showing = l;
         l.surfacedTo = me(); l.surfacedAt = Date.now();
         try { if (typeof window.svDB === 'function') window.svDB(); } catch (e) {}
-        el.querySelector('.zk-ow-reveal-x').addEventListener('click', function () {
-            card.classList.remove('is-letter-lit');
-            el.remove();
-        });
-    }
-    function isTalkField(t) {
-        if (!t) return false;
-        if (t.id === 'zk-topic-title' || t.id === 'zk-topic-details') return true;
-        return !!(t.closest && t.closest('#zk-branch-feed'));
-    }
-    document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) reveal(); });
-    document.addEventListener('input', function (e) { if (isTalkField(e.target)) reveal(); });
-    document.addEventListener('keydown', function (e) { if (isTalkField(e.target)) reveal(); });
-    // The tap on the panel's own add control is the moment she has decided to
-    // write, so the letter comes out then, before there is even a field.
+        return l;
+    };
+    window.ZKLettersDismiss = function () { dismissed = true; showing = null; window.ZKLettersArmed = false; };
+    window.ZKLettersReset = function () { dismissed = false; showing = null; window.ZKLettersArmed = false; };
     document.addEventListener('click', function (e) {
         var t = e.target;
-        if (!t || !t.closest) return;
-        if (t.closest('[data-topic-addrow]')) reveal();
+        if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
     }, true);
+    document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) arm(); });
+    document.addEventListener('input', function (e) { if (isTalkField(e.target)) arm(); });
 })();
 </script>
 </body>

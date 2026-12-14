@@ -1249,6 +1249,32 @@
         const foot = document.querySelector('#zk-branch-popover .zk-branch-pop-foot');
         const card = document.querySelector('#zk-branch-popover .zk-branch-card');
 
+        // The letter that comes out when she starts writing is part of the render,
+        // read from the vault's own state, so a redraw cannot take it away.
+        const oldLetter = card && card.querySelector('.zk-ow-reveal');
+        if (oldLetter) oldLetter.remove();
+        const shownLetter = (isTopics && window.ZKLettersTake) ? window.ZKLettersTake() : null;
+        if (card) card.classList.toggle('is-letter-lit', !!shownLetter);
+        if (shownLetter && card) {
+            const wrap = document.createElement('div');
+            wrap.className = 'zk-ow-reveal';
+            const t = document.createElement('b');
+            t.textContent = shownLetter.situation || 'For this moment';
+            const b = document.createElement('p');
+            b.textContent = shownLetter.text || '';
+            const x = document.createElement('button');
+            x.type = 'button';
+            x.className = 'zk-ow-reveal-x';
+            x.textContent = 'Put it away';
+            x.addEventListener('click', () => {
+                if (window.ZKLettersDismiss) window.ZKLettersDismiss();
+                renderBranchPopover();
+            });
+            wrap.appendChild(t); wrap.appendChild(b); wrap.appendChild(x);
+            const body = card.querySelector('.zk-branch-pop-body');
+            card.insertBefore(wrap, body || card.children[1] || null);
+        }
+
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
         if (card) card.classList.toggle('is-topics', isTopics);
         const popoverEl = document.getElementById('zk-branch-popover');
