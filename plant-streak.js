@@ -489,3 +489,202 @@
         { el: TALK, cls: 'is-problem-added', ms: 1000 },
         { el: TALK, cls: 'is-problem-cleared', ms: 1150 });
 })();
+
+/* ==========================================================================
+   The rose has a mood, and the mood is read, never set
+   Nothing here is a switch someone has to remember to flip. The mood falls
+   out of three things the page already knows: when someone last did something,
+   whether a thing to talk about is still open, and which stage the plant is on.
+   Nothing ever goes backwards: a stage cannot fall, and a quiet week makes the
+   rose sleepy, never smaller and never dead.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    /* The one place to change what counts as an interaction. Opening the page
+       is off on purpose: opening alone would make this a morning scroll. */
+    var INTERACTION = {
+        pageOpen: false,
+        note: true,
+        reply: true,
+        light: true
+    };
+
+    var KEY = 'zk_mood_v1';
+    var HOST = '#zk-plant-svg-host';
+
+    function todayKey(d) {
+        d = d || new Date();
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+
+    function read() {
+        try {
+            var raw = localStorage.getItem(KEY);
+            var o = raw ? JSON.parse(raw) : null;
+            if (!o || typeof o !== 'object') o = {};
+            if (!o.sides || typeof o.sides !== 'object') o.sides = {};
+            return o;
+        } catch (e) { return { sides: {} }; }
+    }
+
+    function write(o) {
+        try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    }
+
+    function activeSide() {
+        try { return localStorage.getItem('zekra_partner_side') || 'A'; } catch (e) { return 'A'; }
+    }
+
+    function record(side) {
+        var o = read();
+        o.lastAt = Date.now();
+        o.sides[side || activeSide()] = todayKey();
+        write(o);
+    }
+
+    function num(el) { return el ? (parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10) || 0) : 0; }
+
+    function stageNow() {
+        try {
+            var c = window.ZKPlant && window.ZKPlant.counts ? window.ZKPlant.counts() : null;
+            return window.ZKPlant.stateFor({ sunny: c ? c.sunny : 0, hanging: c ? c.hanging : 0 }).stage;
+        } catch (e) { return 0; }
+    }
+
+    function hangingNow() {
+        return num(document.getElementById('zk-branch-count-talk'));
+    }
+
+    function bothToday(o) {
+        return !!(o.sides.A && o.sides.B && o.sides.A === todayKey() && o.sides.B === todayKey());
+    }
+
+    /* --- the mood itself ------------------------------------------------- */
+
+    function mood() {
+        var o = read();
+        var hanging = hangingNow();
+        var stage = stageNow();
+        if (typeof o.lastStage === 'number' && stage > o.lastStage) return { name: 'celebrating', stage: stage };
+        if (hanging > 0) return { name: 'anxious', stage: stage };
+        var lastAt = o.lastAt || 0;
+        var startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+        if (!lastAt || lastAt < startOfToday.getTime()) return { name: 'sleepy', stage: stage };
+        return { name: 'happy', stage: stage };
+    }
+
+    var celebrated = false;
+
+    function paintMood() {
+        var host = document.querySelector(HOST);
+        if (!host) return null;
+        var m = mood();
+        if (m.name === 'celebrating' && !celebrated) {
+            celebrated = true;
+            moment('is-celebrating', 2400);
+            var o = read();
+            o.lastStage = Math.max(typeof o.lastStage === 'number' ? o.lastStage : 0, m.stage);
+            write(o);
+            m = mood();
+        }
+        if (host.getAttribute('data-mood') !== m.name) host.setAttribute('data-mood', m.name);
+        return m;
+    }
+
+    /* --- a moment that passes -------------------------------------------- */
+
+    function moment(cls, ms) {
+        var host = document.querySelector(HOST);
+        if (!host) return;
+        var reduce = false;
+        try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (reduce) return;
+        host.classList.remove(cls);
+        void host.offsetWidth;
+        host.classList.add(cls);
+        if (host.__zkMoodTimer) clearTimeout(host.__zkMoodTimer);
+        host.__zkMoodTimer = setTimeout(function () { host.classList.remove(cls); }, ms);
+    }
+
+    /* --- what wakes it ---------------------------------------------------- */
+
+    function bindLight() {
+        ['zk-btn-pocket-hug', 'zk-plant-svg-host'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('click', function () { if (INTERACTION.light) record(); });
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { if (INTERACTION.light) record(); }
+            });
+        });
+    }
+
+    function bindReplies() {
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (!f || !f.closest) return;
+            if (f.closest('#zk-branch-feed, #zk-moments-feed, #zk-branch-form, #zk-moments-form')) {
+                if (INTERACTION.reply) record();
+            }
+        }, true);
+    }
+
+    function watchCounts() {
+        var pairs = [
+            { el: document.getElementById('zk-branch-count-sunny'), kind: 'note' },
+            { el: document.getElementById('zk-branch-count-talk'), kind: 'note' }
+        ];
+        pairs.forEach(function (p) {
+            if (!p.el) return;
+            var last = num(p.el);
+            var armed = false;
+            new MutationObserver(function () {
+                var now = num(p.el);
+                if (now === last) return;
+                var up = now > last;
+                last = now;
+                if (!armed) { paintMood(); return; }
+                if (p.kind === 'note' && up && INTERACTION.note) {
+                    record();
+                    moment('is-happy', 1300);
+                }
+                if (p.el.id === 'zk-branch-count-talk' && !up) {
+                    record();                        // a reply landed: the other side acted
+                    moment('is-relieved', 1500);
+                }
+                paintMood();
+            }).observe(p.el, { childList: true, characterData: true, subtree: true });
+            setTimeout(function () { armed = true; }, 1600);
+        });
+    }
+
+    /* --- start ------------------------------------------------------------ */
+
+    function start() {
+        var o = read();
+        if (INTERACTION.pageOpen) record();
+        var stage = stageNow();
+        if (typeof o.lastStage === 'number' && stage > o.lastStage) {
+            moment('is-celebrating', 2400);
+        }
+        o.lastStage = Math.max(typeof o.lastStage === 'number' ? o.lastStage : 0, stage);
+        write(o);
+        bindLight();
+        bindReplies();
+        watchCounts();
+        paintMood();
+        [600, 1400, 2600, 5000].forEach(function (ms) { setTimeout(paintMood, ms); });
+        setInterval(paintMood, 60000);            // the mood can only change with the clock
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+
+    window.ZKPlantMood = {
+        INTERACTION: INTERACTION,
+        mood: mood,
+        record: record,
+        repaint: paintMood
+    };
+})();

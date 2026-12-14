@@ -463,3 +463,168 @@
     border: 1px solid rgba(164, 150, 184, 0.28);
     border-left: 3px solid #A48FAE;
 }
+
+/* ==========================================================================
+   The rose's mood
+   His drawings, moved. No new art, no marks, no clipart: posture, timing and
+   a little light. The mood is read from the page, so it cannot drift.
+   ========================================================================== */
+
+#zk-corner-modal #zk-plant-svg-host .zk-plant-layers {
+    transform-origin: 50% 92%;
+    transition: transform 0.9s cubic-bezier(0.22, 0.68, 0.28, 1), filter 0.9s ease;
+}
+
+/* sleepy: nobody has been here since yesterday. It slows, tilts and dims a
+   little. It is not smaller, and nothing has been lost. */
+#zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-plant-layers {
+    transform: rotate(-3.5deg) translateY(2px);
+    filter: saturate(0.88) brightness(0.965);
+}
+
+/* anxious: something is still open. It leans toward that branch, and nothing
+   else on the page changes colour or shouts. */
+#zk-corner-modal #zk-plant-svg-host[data-mood="anxious"] .zk-plant-layers {
+    transform: rotate(-2deg) translateX(-5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* happy: a sweet note just landed. The bud opens a fraction and settles. */
+    @keyframes zk-rose-happy {
+        0%   { transform: scale(1) rotate(0deg); }
+        38%  { transform: scale(1.035) rotate(1.2deg); }
+        72%  { transform: scale(1.008) rotate(-0.5deg); }
+        100% { transform: scale(1) rotate(0deg); }
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-happy .zk-plant-layers {
+        animation: zk-rose-happy 1.25s cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    }
+
+    /* relieved: the last thing to talk about is answered. It lifts, and the
+       branch goes with it. */
+    @keyframes zk-rose-relieved {
+        0%   { transform: translateY(2px) rotate(-1.5deg); }
+        45%  { transform: translateY(-4px) rotate(0.8deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-relieved .zk-plant-layers {
+        animation: zk-rose-relieved 1.5s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+    }
+
+    /* celebrating: a new stage. One full moment, then it settles and stays. */
+    @keyframes zk-rose-celebrate {
+        0%   { transform: scale(1) translateY(0); }
+        22%  { transform: scale(1.055) translateY(-6px); }
+        46%  { transform: scale(1.02) translateY(-2px) rotate(-1.6deg); }
+        68%  { transform: scale(1.03) translateY(-4px) rotate(1.2deg); }
+        100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes zk-rose-glow {
+        0%   { opacity: 0; transform: scale(0.86); }
+        30%  { opacity: 0.85; transform: scale(1.02); }
+        100% { opacity: 0; transform: scale(1.14); }
+    }
+
+    #zk-corner-modal #zk-plant-svg-host.is-celebrating .zk-plant-layers {
+        animation: zk-rose-celebrate 2.4s cubic-bezier(0.3, 0.6, 0.25, 1) both;
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-celebrating::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 210px;
+        height: 210px;
+        margin: -105px 0 0 -105px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 226, 168, 0.55) 0%, rgba(255, 226, 168, 0.18) 45%, rgba(255, 226, 168, 0) 70%);
+        pointer-events: none;
+        animation: zk-rose-glow 2.4s ease-out both;
+    }
+}
+
+#zk-corner-modal #zk-plant-svg-host {
+    position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #zk-corner-modal #zk-plant-svg-host .zk-plant-layers {
+        transition: none;
+        animation: none !important;
+    }
+    #zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-plant-layers {
+        transform: none;
+        filter: saturate(0.9) brightness(0.97);
+    }
+    #zk-corner-modal #zk-plant-svg-host[data-mood="anxious"] .zk-plant-layers {
+        transform: none;
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-celebrating::after {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   The note card is paper, not a fill
+   A fibre you can only see if you look, a warm hairline and a soft shadow so
+   it sits on the page, and the branch glyph printed into the sheet instead of
+   stuck on top of it. No ornament anywhere: the material is the design.
+   ========================================================================== */
+
+#zk-corner-modal .zk-plant-branches-row .zk-branch-pill,
+#zk-corner-modal .zk-moment-card.tone-warmth,
+#zk-corner-modal .zk-moment-card.tone-tender,
+#zk-branch-popover .zk-moment-card.tone-warmth,
+#zk-branch-popover .zk-moment-card.tone-tender {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.085'/%3E%3C/svg%3E"),
+        linear-gradient(158deg, #FFFBF3 0%, #FCF3E7 100%);
+    background-blend-mode: multiply, normal;
+    background-size: 140px 140px, auto;
+    border: 1px solid #E6D2B9;
+    box-shadow: 0 1px 2px rgba(126, 90, 68, 0.10), 0 10px 20px -12px rgba(126, 90, 68, 0.42);
+}
+
+#zk-corner-modal .zk-plant-branches-row .zk-branch-pill.is-talk,
+#zk-corner-modal .zk-moment-card.tone-tender,
+#zk-branch-popover .zk-moment-card.tone-tender {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23f)' opacity='0.085'/%3E%3C/svg%3E"),
+        linear-gradient(158deg, #F5F2F8 0%, #EAE6EF 100%);
+    background-blend-mode: multiply, normal;
+    border: 1px solid #D8CFE1;
+    box-shadow: 0 1px 2px rgba(96, 82, 112, 0.10), 0 10px 20px -12px rgba(96, 82, 112, 0.40);
+}
+
+/* the glyph is printed into the sheet, not laid on top of it */
+#zk-corner-modal .zk-branch-glyph {
+    opacity: 0.42;
+    mix-blend-mode: multiply;
+    filter: saturate(0.55) brightness(0.9) contrast(0.95);
+}
+
+/* the note's words, and the small line that says who wrote them */
+#zk-corner-modal .zk-moment-card .zk-moment-who span,
+#zk-branch-popover .zk-moment-card .zk-moment-who span {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #A08B7E;
+}
+
+#zk-corner-modal .zk-moment-card > p,
+#zk-branch-popover .zk-moment-card > p {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.62;
+    letter-spacing: 0.002em;
+    color: #3B2F2A;
+    max-width: 46ch;
+}
+
+#zk-corner-modal .zk-moment-card,
+#zk-branch-popover .zk-moment-card {
+    padding: 15px 16px 16px;
+}
