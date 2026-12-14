@@ -5382,6 +5382,12 @@
         line-height: 1.5;
         color: #3A2D28;
     }
+    .zk-ow-chip{font-family:"Quicksand",sans-serif;font-size:12px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer}
+    .zk-ow-chip.is-on{background:#C45173;border-color:#C45173;color:#fff}
+    .zk-ow-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .zk-ow-item{border-radius:14px;background:#FFF6F2;border:1px solid rgba(196,81,115,.16);padding:10px 12px;font-family:"Quicksand",sans-serif;font-size:12.5px;color:#3A2D28}
+    .zk-ow-item b{font-weight:800;color:#C45173;display:block;margin-bottom:4px}
+    .zk-ow-open{background:none;border:0;padding:0;color:#C45173;font-weight:800;font-family:"Quicksand",sans-serif;font-size:12.5px;cursor:pointer}
 </style>
 <script>
     /* Note the moment the vault state arrives, so the cover can lift as soon as
@@ -7232,6 +7238,25 @@ body::before{
 
     <!-- SKETCHBOOK DRAWER (Z-[1050]) -->
     <div id="sk-d" class="drawer overflow-y-auto">
+        <div id="zk-ow-panel" style="display:none;position:absolute;inset:0;z-index:5;background:var(--bg,#FFF8F4);overflow-y:auto">
+            <div style="max-width:420px;margin:0 auto;padding:22px 20px 40px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <div>
+                        <h2 class="f-cur" style="font-size:26px;font-weight:700;color:#8a3d52;margin:0">Sealed letters</h2>
+                        <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:2px 0 0">Opened when the moment comes</p>
+                    </div>
+                    <i class="ri-close-large-line" id="zk-ow-close" style="font-size:22px;color:#6b6b6b;padding:8px;background:#fff;border-radius:999px;border:1px solid #F3D9E1;cursor:pointer"></i>
+                </div>
+                <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
+                <div id="zk-ow-detail" style="margin-bottom:12px"></div>
+                <textarea id="zk-ow-text" class="zk-dq-input" rows="4" placeholder="Write the letter"></textarea>
+                <div class="zk-dq-row" style="margin-top:10px">
+                    <button type="button" id="zk-ow-seal" class="zk-btn-cream">Seal it</button>
+                    <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
+                </div>
+                <div id="zk-ow-list" class="zk-ow-list" style="margin-top:16px"></div>
+            </div>
+        </div>
         <div class="sk-margin"></div>
         <div class="p-6 pb-20 flex flex-col max-w-[420px] mx-auto min-h-full items-center">
             <div class="w-full flex justify-between items-end mb-6 pt-4">
@@ -7244,6 +7269,9 @@ body::before{
                 </div>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
                     id="c-sk"></i>
+                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:40px;height:40px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
+                    <i class="ri-mail-add-line" style="color:#C45173;font-size:19px"></i>
+                </button>
             </div>
 
             <!-- THE PREMIUM JOURNAL -->
@@ -16631,6 +16659,97 @@ body::before{
     setInterval(render, 4000);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
     else render();
+})();
+</script>
+<script>
+(function () {
+    var SHAPES = [
+        { k: "situation", label: "A situation" },
+        { k: "date", label: "A date" },
+        { k: "time", label: "A time" },
+        { k: "birthday", label: "A birthday" }
+    ];
+    var SITUATIONS = ["When we are sad", "When you need me", "When you miss me", "When it is your birthday"];
+    var shape = "situation";
+    function side() { return (window.currentSide === "B") ? "B" : "A"; }
+    function bag() { if (!window.vaultState) return null; if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = []; return window.vaultState.ow; }
+    function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]; }); }
+    function shapes() {
+        var box = document.getElementById("zk-ow-shapes");
+        if (!box) return;
+        box.innerHTML = SHAPES.map(function (s) { return "<button type=\"button\" class=\"zk-ow-chip" + (s.k === shape ? " is-on" : "") + "\" data-ow-shape=\"" + s.k + "\">" + s.label + "</button>"; }).join("");
+        var d = document.getElementById("zk-ow-detail");
+        if (!d) return;
+        if (shape === "situation") {
+            d.innerHTML = "<select id=\"zk-ow-sit\" class=\"zk-dq-input\">" + SITUATIONS.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select>";
+        } else if (shape === "date") {
+            d.innerHTML = "<input type=\"date\" id=\"zk-ow-date\" class=\"zk-dq-input\">";
+        } else if (shape === "time") {
+            d.innerHTML = "<input type=\"time\" id=\"zk-ow-time\" class=\"zk-dq-input\">";
+        } else {
+            d.innerHTML = "<input type=\"text\" id=\"zk-ow-bday\" class=\"zk-dq-input\" placeholder=\"Day and month, every year (e.g. 04-02)\">";
+        }
+    }
+    function forLabel(l) {
+        if (!l) return "";
+        if (l.shape === "situation") return l.situation || "";
+        if (l.shape === "date") return "Opens on " + (l.date || "");
+        if (l.shape === "time") return "Opens at " + (l.time || "");
+        return "Every " + (l.bday || "") + ", every year";
+    }
+    function render() {
+        shapes();
+        var list = document.getElementById("zk-ow-list");
+        if (!list) return;
+        var all = bag() || [];
+        var me = side();
+        var html = "";
+        all.filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
+            html += l.opened
+                ? "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
+                : "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
+        });
+        all.filter(function (l) { return l && l.from === me; }).forEach(function (l) {
+            html += "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
+        });
+        list.innerHTML = html;
+    }
+    document.addEventListener("click", function (e) {
+        var t = e.target; if (!t) return;
+        if (t.id === "zk-ow-btn" || (t.parentElement && t.parentElement.id === "zk-ow-btn")) {
+            var p = document.getElementById("zk-ow-panel");
+            if (p) { p.style.display = "block"; render(); }
+            return;
+        }
+        if (t.id === "zk-ow-close") { var q = document.getElementById("zk-ow-panel"); if (q) q.style.display = "none"; return; }
+        var sk = t.getAttribute && t.getAttribute("data-ow-shape");
+        if (sk) { shape = sk; render(); return; }
+        if (t.id === "zk-ow-seal") {
+            var text = String((document.getElementById("zk-ow-text") || {}).value || "").trim();
+            var rec = { id: "ow" + Date.now().toString(36), from: side(), shape: shape, text: text, at: Date.now(), opened: false };
+            if (shape === "situation") rec.situation = (document.getElementById("zk-ow-sit") || {}).value || SITUATIONS[0];
+            if (shape === "date") rec.date = (document.getElementById("zk-ow-date") || {}).value || "";
+            if (shape === "time") rec.time = (document.getElementById("zk-ow-time") || {}).value || "";
+            if (shape === "birthday") rec.bday = (document.getElementById("zk-ow-bday") || {}).value || "";
+            if (!text) { var st = document.getElementById("zk-ow-state"); if (st) st.textContent = "Write the letter first."; return; }
+            if ((shape === "date" && !rec.date) || (shape === "time" && !rec.time) || (shape === "birthday" && !rec.bday)) { var st2 = document.getElementById("zk-ow-state"); if (st2) st2.textContent = "Choose when it opens."; return; }
+            var all = bag(); if (!all) return;
+            all.push(rec);
+            var tx = document.getElementById("zk-ow-text"); if (tx) tx.value = "";
+            var s3 = document.getElementById("zk-ow-state"); if (s3) s3.textContent = "Sealed.";
+            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
+            render();
+            return;
+        }
+        var oid = t.getAttribute && t.getAttribute("data-ow-open");
+        if (oid) {
+            var bl = bag() || [];
+            bl.forEach(function (l) { if (l && l.id === oid) l.opened = true; });
+            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
+            render();
+        }
+    });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
 })();
 </script>
 </body>
