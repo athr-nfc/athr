@@ -16741,7 +16741,9 @@ body::before{
             if (!strainActive()) return [];
             return all.filter(isSituation).filter(function (l) { return l && !(l.from !== me && l.opened); });
         };
-        window.ZKLettersWaiting = function () { try { return eligibleSituation().length; } catch (e) { return 0; } };
+        // Published by the same pass that renders the letters, so the count and what
+        // is on the branch cannot drift. Only their unopened ones are unresolved.
+        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
         var sit = eligibleSituation();
         if (plantList && plantBox) {
             plantBox.style.display = sit.length ? "block" : "none";
@@ -16809,9 +16811,8 @@ body::before{
     var chosen = null;
     // When the branch has wilted and a situation letter is waiting on it, that is
     // what the plant is saying, so that is what carries the frame.
-    var waiting = 0;
-    try { waiting = (window.ZKLettersWaiting ? window.ZKLettersWaiting() : 0) || 0; } catch (e) { waiting = 0; }
-    if (waiting > 0) chosen = document.getElementById("zk-ritual-card-letters");
+    // The letter slot is not tied to the wilt. It fires when a new reason is written,
+    // which is not built yet, so for now nothing forces the frame onto it.
     for (var i = 0; i < order.length && !chosen; i++) {
       var el = document.getElementById(order[i]);
       if (!el) continue;
@@ -16823,7 +16824,7 @@ body::before{
     }
     document.querySelectorAll(".zk-ritual-item").forEach(function (el) {
       el.classList.toggle("is-due", el === chosen);
-      if (el === chosen && waiting > 0) { el.setAttribute("data-zk-waiting", String(waiting)); } else { el.removeAttribute("data-zk-waiting"); }
+      if (el === chosen) { el.setAttribute("data-zk-waiting", String(window.ZKLettersWaitingCount || 0)); } else { el.removeAttribute("data-zk-waiting"); }
     });
   }
   setInterval(tick, 3000);
