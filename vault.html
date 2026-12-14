@@ -5382,18 +5382,6 @@
         line-height: 1.5;
         color: #3A2D28;
     }
-    .zk-ow-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .zk-ow-item {
-        border-radius: 14px;
-        background: #FFF6F2;
-        border: 1px solid rgba(196, 81, 115, 0.16);
-        padding: 10px 12px;
-        font-family: "Quicksand", sans-serif;
-        font-size: 12.5px;
-        color: #3A2D28;
-    }
-    .zk-ow-item b { font-weight: 800; color: #C45173; display: block; margin-bottom: 4px; }
-    .zk-ow-open { background: none; border: 0; padding: 0; color: #C45173; font-weight: 800; font-family: "Quicksand", sans-serif; font-size: 12.5px; }
 </style>
 <script>
     /* Note the moment the vault state arrives, so the cover can lift as soon as
@@ -6454,23 +6442,6 @@
                             </label>
                         </article>
 
-                        <article class="zk-ritual-item" data-ritual="letters" id="zk-ritual-card-letters">
-                            <div class="zk-ritual-head">
-                                <div class="zk-ritual-ico zk-tone-honey"><i class="ri-mail-open-line"></i></div>
-                                <div>
-                                    <h3>خطابات لما يجي وقتها</h3>
-                                    <p>خطاب بيتكتب لموقف، ومبيتفتحش غير لما الموقف ده يجي.</p>
-                                </div>
-                            </div>
-                            <div class="zk-status-row" id="zk-status-letters"></div>
-                            <input id="zk-ow-when" class="zk-dq-input" style="margin-bottom:8px" placeholder="الموقف: لما تزعل، لما تحتاجني…">
-                            <textarea id="zk-ow-text" class="zk-dq-input" rows="2" placeholder="الخطاب"></textarea>
-                            <div class="zk-dq-row">
-                                <button type="button" id="zk-ow-save" class="zk-btn-cream">اختم الخطاب</button>
-                                <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
-                            </div>
-                            <div id="zk-ow-list" class="zk-ow-list"></div>
-                        </article>
                         <article class="zk-ritual-item" data-ritual="note" id="zk-ritual-card-note">
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-honey"><i class="ri-sticky-note-line"></i></div>
@@ -16660,68 +16631,6 @@ body::before{
     setInterval(render, 4000);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
     else render();
-})();
-</script>
-<script>
-(function () {
-    function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
-    function bag() {
-        if (!window.vaultState) return null;
-        if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = [];
-        return window.vaultState.ow;
-    }
-    function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]; }); }
-    function render() {
-        var list = document.getElementById("zk-ow-list");
-        if (!list) return;
-        var all = bag() || [];
-        var me = mySide();
-        var mine = all.filter(function (l) { return l && l.from === me; });
-        var theirs = all.filter(function (l) { return l && l.from && l.from !== me; });
-        var html = "";
-        theirs.forEach(function (l) {
-            if (l.opened) {
-                html += "<div class=\"zk-ow-item\"><b>" + esc(l.when) + "</b>" + esc(l.text) + "</div>";
-            } else {
-                html += "<div class=\"zk-ow-item\"><b>" + esc(l.when) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">\u0627\u0641\u062a\u062d \u0627\u0644\u062e\u0637\u0627\u0628</button></div>";
-            }
-        });
-        mine.forEach(function (l) {
-            html += "<div class=\"zk-ow-item\"><b>" + esc(l.when) + "</b>\u0645\u062e\u062a\u0648\u0645 \u0648\u0645\u0633\u062a\u0646\u064a \u0648\u0642\u062a\u0647.</div>";
-        });
-        list.innerHTML = html;
-        var st = document.getElementById("zk-ow-state");
-        if (st) st.textContent = theirs.some(function (l) { return !l.opened; }) ? "\u0641\u064a \u062e\u0637\u0627\u0628 \u0645\u0633\u062a\u0646\u064a\u0643." : (all.length ? "" : "\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u062e\u0637\u0627\u0628\u0627\u062a.");
-        var row = document.getElementById("zk-status-letters");
-        if (row) {
-            var pill = function (done, label) { return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + label + "</span>"; };
-            row.innerHTML = pill(mine.length > 0, "\u0623\u0646\u062a") + pill(theirs.length > 0, "\u0627\u0644\u0637\u0631\u0641 \u0627\u0644\u062a\u0627\u0646\u064a") + "<span class=\"zk-ritual-soft-status\">" + (theirs.some(function (l) { return !l.opened; }) ? "\u0645\u0633\u062a\u0646\u064a \u0627\u0644\u0641\u062a\u062d" : "\u0645\u0641\u062a\u0648\u062d \u0644\u0644\u0643\u062a\u0627\u0628\u0629") + "</span>";
-        }
-    }
-    document.addEventListener("click", function (e) {
-        var t = e.target;
-        if (!t) return;
-        if (t.id === "zk-ow-save") {
-            var w = document.getElementById("zk-ow-when"), x = document.getElementById("zk-ow-text");
-            var when = w ? String(w.value || "").trim() : "", text = x ? String(x.value || "").trim() : "";
-            if (!when || !text) return;
-            var all = bag(); if (!all) return;
-            all.push({ id: "ow" + Date.now().toString(36), from: mySide(), when: when, text: text, at: Date.now(), opened: false });
-            if (w) w.value = ""; if (x) x.value = "";
-            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
-            render();
-            return;
-        }
-        var id = t.getAttribute && t.getAttribute("data-ow-open");
-        if (id) {
-            var bagList = bag() || [];
-            bagList.forEach(function (l) { if (l && l.id === id) l.opened = true; });
-            try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
-            render();
-        }
-    });
-    setInterval(render, 4000);
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render); else render();
 })();
 </script>
 </body>
