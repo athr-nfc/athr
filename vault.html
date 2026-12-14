@@ -16836,11 +16836,16 @@ body::before{
      It fires on the first keystroke or focus in the field, not on a save. A letter
      that has had its moment does not come out again. It is never deleted or softened. -->
 <style>
-.zk-ow-reveal { background:#FFF7F9; border:1px solid #F3D9E1; border-radius:16px; padding:12px 14px; margin:0 0 10px; font-family:Quicksand,system-ui,sans-serif; }
+.zk-ow-reveal { background:#FFF7F9; border:2px solid #57C08A; border-radius:16px; padding:12px 14px; margin:0 0 10px; box-shadow:0 0 0 3px rgba(87,192,138,0.18); font-family:Quicksand,system-ui,sans-serif; }
 .zk-ow-reveal b { display:block; color:#C45173; font-size:13px; font-weight:700; margin-bottom:4px; }
 .zk-ow-reveal p { margin:0; color:#4A3B41; font-size:13.5px; line-height:1.55; white-space:pre-wrap; }
 .zk-ow-reveal-x { margin-top:10px; border:0; background:#FDE8EF; color:#C45173; border-radius:999px; padding:7px 14px; font-family:Quicksand,system-ui,sans-serif; font-size:12.5px; font-weight:700; }
 .zk-branch-card.is-letter-lit { box-shadow:0 0 0 2px #7FD3A0, 0 0 22px rgba(127,211,160,0.45), 0 20px 48px rgba(43,36,39,0.16); }
+/* The calm empty line is only true when the panel is genuinely empty: it goes when
+   a letter is showing, and when she has typed anything. */
+#zk-branch-popover .zk-branch-card.is-letter-lit .zk-topic-empty { display:none !important; }
+#zk-branch-feed:has(#zk-topic-title:not(:placeholder-shown)) .zk-topic-empty,
+#zk-branch-feed:has(#zk-topic-details:not(:placeholder-shown)) .zk-topic-empty { display:none !important; }
 </style>
 <script>
 (function () {
@@ -16894,8 +16899,22 @@ body::before{
         var t = e.target;
         if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
     }, true);
-    document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) arm(); });
-    document.addEventListener('input', function (e) { if (isTalkField(e.target)) arm(); });
+    document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
+    setInterval(function () { if (isTalkOpen()) hush(); }, 350);
+    // The calm "nothing open between you" line is only true when the panel is
+    // genuinely empty: it goes as soon as a letter is showing or she has a draft.
+    function hush() {
+        var empty = document.querySelector('#zk-branch-feed .zk-topic-empty');
+        if (!empty) return;
+        var draft = false;
+        ['zk-topic-title', 'zk-topic-details'].forEach(function (id) {
+            var f = document.getElementById(id);
+            if (f && String(f.value || '').trim()) draft = true;
+        });
+        var letter = document.querySelector('#zk-branch-popover .zk-ow-reveal');
+        empty.style.display = (draft || letter) ? 'none' : '';
+    }
+    document.addEventListener('input', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
 })();
 </script>
 </body>
