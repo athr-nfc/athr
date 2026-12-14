@@ -17048,8 +17048,17 @@ body::before{
                 shown += 1;
             });
             if (shown) setTimeout(function () { batch = 0; }, 400);
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
         watched.forEach(function (el) { io.observe(el); });
+        // A tall block may barely enter the viewport before a person keeps scrolling,
+        // and nothing may stay unread. Anything still hidden after a moment is shown.
+        setTimeout(function () {
+            watched.forEach(function (el) {
+                if (el.classList.contains('is-in')) return;
+                var r = el.getBoundingClientRect();
+                if (r.top < (window.innerHeight || 800) && r.bottom > 0) el.classList.add('is-in');
+            });
+        }, 2200);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { start(); writeOnce(); });
