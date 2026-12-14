@@ -5549,8 +5549,9 @@
                             <h4 class="text-gray-500 font-black text-[10px] uppercase tracking-widest mb-6">Legacy / System Identity Nodes</h4>
                             <!-- Populated via loadMasterUsers() -->
                             <div class="mt-8 pt-8 border-t border-white/5">
-                                <button onclick="rescueCoreAccounts()" class="w-full bg-blue-600/20 text-blue-400 border border-blue-500/30 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2">
-                                    <i class="ri-shield-flash-line"></i> 
+                                <!-- The "rescue core accounts" button was removed: it called
+                                     rescueCoreAccounts(), which is defined nowhere in the
+                                     project, so it only ever threw. -->
                         <!-- 📢 GLOBAL BROADCAST -->
                         <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 p-8 rounded-[40px] border border-white/10 shadow-2xl">
                             <div class="flex items-center gap-3 mb-6">
