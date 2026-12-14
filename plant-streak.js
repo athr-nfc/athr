@@ -121,6 +121,58 @@
         return i;
     }
 
+    // the seven stages, named in plain English: his approved five, and two for
+    // the stages his five did not reach
+    var STAGE_NAMES = ['Seed', 'Sprout', 'Leafy', 'Budding', 'First roses', 'In bloom', 'Full bloom'];
+
+    // The room's meter and the drawing are the same table read the same way, so
+    // the label cannot say one thing while the plant shows another.
+    function meterFor(sunny) {
+        var n = Math.max(0, Math.round(sunny || 0));
+        var i = stageOf(n);
+        var nextAt = i < STAGE_AT.length - 1 ? STAGE_AT[i + 1] : null;
+        var pct = 100;
+        if (nextAt !== null) {
+            var span = Math.max(1, nextAt - STAGE_AT[i]);
+            pct = Math.max(14, Math.min(96, Math.round(((n - STAGE_AT[i]) / span) * 100)));
+        }
+        var hint;
+        if (nextAt === null) {
+            hint = 'Full bloom \u00b7 ' + STAGE_AT[STAGE_AT.length - 1] + ' sweet notes.';
+        } else {
+            var left = nextAt - n;
+            hint = left + (left === 1 ? ' more sweet note to ' : ' more sweet notes to ') + STAGE_NAMES[i + 1] + '.';
+        }
+        return {
+            stage: i,
+            level: i + 1,
+            of: STAGE_AT.length,
+            name: STAGE_NAMES[i],
+            at: STAGE_AT[i],
+            nextAt: nextAt,
+            pct: pct,
+            sunny: n,
+            hint: hint
+        };
+    }
+
+    // the label and the bar, written from the count the plant itself is drawn
+    // from. The hint is left to the room, which knows when the plant is resting.
+    var resting = false;
+
+    function setResting(v) { resting = !!v; }
+
+    function syncMeter() {
+        var m = meterFor(getCounts().sunny);
+        var label = document.getElementById('zk-pet-stage-label');
+        if (label) label.textContent = 'Stage ' + m.level + ' of ' + m.of + ' \u00b7 ' + m.name;
+        var fill = document.getElementById('zk-pet-growth-fill');
+        if (fill) fill.style.width = m.pct + '%';
+        var hint = document.getElementById('zk-pet-stage-hint');
+        if (hint) hint.textContent = resting ? 'Resting softly \u2014 never loses growth.' : m.hint;
+        return m;
+    }
+
     function stateFor(opts) {
         var sunny = Math.max(0, Math.round(opts.sunny || 0));
         var hanging = Math.max(0, Math.round(opts.hanging || 0));
@@ -157,6 +209,11 @@
         LEAF_MAX: LEAF_MAX,
         STAGE_AT: STAGE_AT,
         FLOWER_AT: FLOWER_AT,
+        STAGE_NAMES: STAGE_NAMES,
+        meterFor: meterFor,
+        syncMeter: syncMeter,
+        setResting: setResting,
+        counts: getCounts,
         stateFor: stateFor
     };
 
@@ -322,6 +379,10 @@
                     deadCls: deadCls,
                     stageChanged: stageChanged
                 }), 'room', stageChanged);
+
+            // the label and the bar follow the same count the drawing was made
+            // from, so the room cannot show two different plants
+            syncMeter();
 
             last = { sunny: c.sunny, leaves: leaves, flower: leaves >= LEAF_MAX, dead: Math.min(DEAD_MAX, c.hanging) };
             lastKey = stateKey;

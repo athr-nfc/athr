@@ -33,6 +33,9 @@
         ]
     };
 
+    // Light's own scale, not the plant's stages. The plant's seven stages come
+    // from the sweet notes and live in plant-streak.js, which draws them; this
+    // table is only how light levels its score, and it never names the plant.
     const PLANT_STAGES = [
         { level: 1, key: 'seed', short: 'Seed', title: 'Seed', min: 0, next: 4, emoji: '🌰' },
         { level: 2, key: 'sprout', short: 'Sprout', title: 'Sprout', min: 4, next: 9, emoji: '🌱' },
@@ -711,22 +714,15 @@
         }
         renderLightMotes(stage.pts);
 
-        const stageEl = document.getElementById('zk-pet-stage-label');
+        // The plant's stage comes from the sweet notes, which is what the art is
+        // drawn from: the label, the bar and the hint are read off the same table
+        // the drawing uses, so they cannot disagree with the picture. Light is a
+        // separate score and keeps its own label beside it.
         const ptsEl = document.getElementById('zk-pet-points-label');
-        const fillEl = document.getElementById('zk-pet-growth-fill');
-        const hintEl = document.getElementById('zk-pet-stage-hint');
-        if (stageEl) stageEl.textContent = `Stage ${stage.level} · ${stage.title}`;
         if (ptsEl) ptsEl.textContent = `${stage.pts} light`;
-        if (fillEl) fillEl.style.width = `${stage.pct}%`;
-        if (hintEl) {
-            if (resting) {
-                hintEl.textContent = 'Resting softly — never loses growth.';
-            } else if (stage.next !== null) {
-                const remain = Math.max(1, stage.next - stage.pts);
-                hintEl.textContent = `${remain} more light to the next stage.`;
-            } else {
-                hintEl.textContent = 'Starlit bloom · leaves mark memories, flowers mark plans.';
-            }
+        if (window.ZKPlant && window.ZKPlant.syncMeter) {
+            window.ZKPlant.setResting(resting);
+            window.ZKPlant.syncMeter();
         }
 
         const plantLine = document.getElementById('zk-space-plant-line');
