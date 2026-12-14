@@ -7248,8 +7248,7 @@ body::before{
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                     <div>
                         <h2 class="f-cur" style="font-size:20px;font-weight:700;color:#8a3d52;margin:0">Sealed letters</h2>
-                        <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:2px 0 0">Opened when the moment comes</p>
-                    </div>
+                                            </div>
                     <i class="ri-close-large-line" id="zk-ow-close" style="font-size:22px;color:#6b6b6b;padding:8px;background:#fff;border-radius:999px;border:1px solid #F3D9E1;cursor:pointer"></i>
                 </div>
                 <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
@@ -7259,8 +7258,7 @@ body::before{
                     <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
                     <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
                 </div>
-                <div id="zk-ow-list" class="zk-ow-list" style="margin-top:16px"></div>
-            </div>
+                            </div>
         </div>
         <div class="sk-margin"></div>
         <div class="p-6 pb-20 flex flex-col max-w-[420px] mx-auto min-h-full items-center">
@@ -7277,6 +7275,11 @@ body::before{
                 <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
                     <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
                 </button>
+            </div>
+
+            <div id="zk-ow-shelf" style="width:100%;margin:6px 0 18px">
+                <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:0 0 8px">Sealed letters</p>
+                <div id="zk-ow-shelf-list" class="zk-ow-list"></div>
             </div>
 
             <!-- THE PREMIUM JOURNAL -->
@@ -16704,7 +16707,7 @@ body::before{
     }
     function render() {
         shapes();
-        var list = document.getElementById("zk-ow-list");
+        var list = document.getElementById("zk-ow-shelf-list");
         if (!list) return;
         var all = bag() || [];
         var me = side();
