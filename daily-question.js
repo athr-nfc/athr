@@ -14,6 +14,8 @@
     var KEEP = 14;
 
     // Questions with no flattery in them. They ask for something true.
+    // The Arabic is written, not translated: same question, said the way a
+    // person says it out loud in Egypt. Index for index with the English.
     var QUESTIONS = [
         'What is one small thing I did this week that you noticed?',
         'What do you want more of from me?',
@@ -29,6 +31,56 @@
         'What is a small thing I could do tomorrow?'
     ];
 
+    var QUESTIONS_AR = [
+        'إيه الحاجة الصغيرة اللي عملتها الأسبوع ده وخدت بالك منها؟',
+        'إيه اللي نفسك أعمله أكتر؟',
+        'إمتى آخر مرة حسيت إنك فخور بينا؟',
+        'إيه الحاجة اللي لسه ما قلتلهاش لي؟',
+        'لو ترجع تعيش يوم عادي معايا تاني، تختار أنهي يوم؟',
+        'إيه الحاجة اللي شايلها لوحدك دلوقتي؟',
+        'نفسك نكون فين مع بعض بعد سنة؟',
+        'إيه آخر حاجة عملتها وعجبتك؟',
+        'إيه حاجة وحشتك من أيام زمان؟',
+        'إيه اللي يخلي الأسبوع ده أسهل عليك؟',
+        'نفسك أسألك عن إيه؟',
+        'إيه حاجة صغيرة أقدر أعملها بكرة؟'
+    ];
+
+    var COPY = {
+        en: {
+            label: "Today's question",
+            youSaid: 'You said',
+            said: ' said',
+            placeholder: 'Your answer…',
+            send: 'Answer',
+            hint: 'Neither of you can read the other until you have both answered.',
+            waiting: 'The answer opens when the other side has written theirs.'
+        },
+        ar: {
+            label: 'سؤال النهارده',
+            youSaid: 'إنت قلت',
+            said: ' قال',
+            placeholder: 'اكتب ردك هنا…',
+            send: 'رد',
+            hint: 'محدش فيكم هيقرا رد التاني غير لما الاتنين يكتبوا.',
+            waiting: 'الرد بيتفتح لما الطرف التاني يكتب.'
+        }
+    };
+
+    function isArabic() {
+        try {
+            var el = document.documentElement;
+            var lang = String(el.getAttribute('lang') || '').toLowerCase();
+            if (lang.indexOf('ar') === 0) return true;
+            if (String(el.getAttribute('dir') || '').toLowerCase() === 'rtl') return true;
+            var stored = String(localStorage.getItem('zk_lang') || '').toLowerCase();
+            if (stored) return stored.indexOf('ar') === 0;
+        } catch (e) { /* nothing declared: English */ }
+        return false;
+    }
+
+    function copy() { return COPY[isArabic() ? 'ar' : 'en']; }
+
     function pad(n) { return n < 10 ? '0' + n : String(n); }
 
     function dayKey(d) {
@@ -40,7 +92,8 @@
         var parts = String(key).split('-').map(Number);
         var t = Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
         var days = Math.floor(t / 86400000);
-        return QUESTIONS[((days % QUESTIONS.length) + QUESTIONS.length) % QUESTIONS.length];
+        var list = isArabic() ? QUESTIONS_AR : QUESTIONS;
+        return list[((days % list.length) + list.length) % list.length];
     }
 
     function mySide() {
@@ -82,6 +135,7 @@
         var theirs = t[them] && t[them].text ? t[them] : null;
         return {
             question: questionFor(dayKey()),
+            arabic: isArabic(),
             mine: mine,
             theirs: theirs,
             answered: !!mine,
@@ -132,35 +186,40 @@
         close.addEventListener('click', hide);
         card.appendChild(close);
 
-        card.appendChild(el('p', 'zk-dq-label', "Today's question"));
+        var c = copy();
+        card.setAttribute('dir', s.arabic ? 'rtl' : 'ltr');
+        card.setAttribute('lang', s.arabic ? 'ar' : 'en');
+
+        card.appendChild(el('p', 'zk-dq-label', c.label));
         card.appendChild(el('p', 'zk-dq-question', s.question));
 
         if (!s.answered) {
             var field = el('textarea', 'zk-dq-input');
             field.rows = 3;
             field.maxLength = 400;
-            field.placeholder = 'Answer for ' + nameFor(otherSide(mySide())) + ' only…';
+            field.placeholder = c.placeholder;
+            field.setAttribute('dir', s.arabic ? 'rtl' : 'ltr');
             card.appendChild(field);
-            var send = el('button', 'zk-dq-send', 'Answer');
+            var send = el('button', 'zk-dq-send', c.send);
             send.type = 'button';
             send.addEventListener('click', function () {
                 if (write(field.value)) hide();
             });
             card.appendChild(send);
-            var hint = el('p', 'zk-dq-hint', 'Neither of you can read the other until you have both answered.');
+            var hint = el('p', 'zk-dq-hint', c.hint);
             card.appendChild(hint);
             return;
         }
 
-        card.appendChild(el('p', 'zk-dq-who', 'You said'));
+        card.appendChild(el('p', 'zk-dq-who', c.youSaid));
         card.appendChild(el('p', 'zk-dq-answer', s.mine.text));
 
         if (!s.both) {
-            card.appendChild(el('p', 'zk-dq-waiting', 'Waiting for ' + nameFor(otherSide(mySide())) + '. You will read theirs when they have written it.'));
+            card.appendChild(el('p', 'zk-dq-waiting', c.waiting));
             return;
         }
 
-        card.appendChild(el('p', 'zk-dq-who', nameFor(otherSide(mySide())) + ' said'));
+        card.appendChild(el('p', 'zk-dq-who', nameFor(otherSide(mySide())) + c.said));
         card.appendChild(el('p', 'zk-dq-answer', s.theirs.text));
     }
 

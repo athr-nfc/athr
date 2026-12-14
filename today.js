@@ -82,12 +82,15 @@
         var s = null;
         try { s = api.summary(); } catch (e) { return null; }
         if (!s || !s.question) return null;
+        var ar = !!s.arabic;
         var line = s.both
-            ? 'You both answered today'
-            : (s.answered ? 'Your answer is sealed until they write theirs' : 'Today\u2019s question is waiting for you');
+            ? (ar ? 'اتنينكم رديتوا النهارده' : 'You both answered today')
+            : (s.answered
+                ? (ar ? 'ردك اتسجل، مستني رد التاني' : 'Your answer is sealed until they write theirs')
+                : (ar ? 'سؤال النهارده مستنيك' : 'Today\u2019s question is waiting for you'));
         return {
             line: line,
-            sub: s.both ? 'read what they said' : s.question,
+            sub: s.both ? (ar ? 'اقرا رد التاني' : 'read what they said') : s.question,
             cls: 'is-rose',
             go: function () { if (api.open) api.open(); }
         };

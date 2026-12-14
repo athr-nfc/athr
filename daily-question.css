@@ -139,3 +139,30 @@
     line-height: 1.5;
     color: #8E7B74;
 }
+
+/* Arabic runs longer than English in the same box, and its letters need
+   more air. Nothing gets bigger: the line height and the family change. */
+.zk-dq-card[dir="rtl"] {
+    font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+.zk-dq-card[dir="rtl"] .zk-dq-question {
+    font-size: 15.5px;
+    line-height: 1.8;
+    letter-spacing: 0;
+}
+
+.zk-dq-card[dir="rtl"] .zk-dq-answer {
+    line-height: 1.85;
+}
+
+.zk-dq-card[dir="rtl"] .zk-dq-input {
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+.zk-dq-card[dir="rtl"] .zk-dq-hint,
+.zk-dq-card[dir="rtl"] .zk-dq-waiting {
+    line-height: 1.75;
+}
