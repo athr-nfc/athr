@@ -2,10 +2,17 @@
    Question of the day.
 
    One question, the same one for both of them, chosen from the date so it
-   needs nothing in the database to agree. Each answers on their own and
-   neither can read the other until both answers exist: the answer is not
-   hidden by a rule in the interface, it is simply not in the page until the
-   other side has written theirs.
+   needs nothing in the database to agree.
+
+   What is true of the privacy here, because it is easy to overclaim: neither
+   of them is SHOWN the other's answer until both have answered, and the
+   panel does not render it, count it, or hint at it before then. Both
+   answers do live in the shared vault state, so this is a rule about what
+   the page shows, not a secret kept from the data. Anyone who opens the
+   console can read both. Making it a real secret needs each answer under its
+   own key with a rule that only lets one side read the other's after their
+   own exists, and the app reading that key on its own instead of reading the
+   whole vault. That is written down, not built.
    ========================================================================== */
 (function () {
     'use strict';
@@ -53,7 +60,7 @@
             said: ' said',
             placeholder: 'Your answer…',
             send: 'Answer',
-            hint: 'Neither of you can read the other until you have both answered.',
+            hint: 'Neither of you is shown the other\u2019s answer until you have both answered.',
             waiting: 'The answer opens when the other side has written theirs.'
         },
         ar: {
@@ -62,7 +69,7 @@
             said: 'ردّ ',
             placeholder: 'ردّك هنا…',
             send: 'رد',
-            hint: 'محدش فيكم هيقرا رد الطرف التاني غير لما الاتنين يردّوا.',
+            hint: 'محدش فيكم هيشوف رد الطرف التاني غير لما الاتنين يردّوا.',
             waiting: 'الرد بيتفتح لما يوصل رد الطرف التاني.'
         }
     };
@@ -145,6 +152,7 @@
 
     function write(text) {
         var s = summary();
+        // one answer per side per day: a second one never replaces the first
         if (s.answered) return false;
         var clean = String(text || '').trim().slice(0, 400);
         if (!clean) return false;
