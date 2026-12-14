@@ -6294,9 +6294,6 @@
                                 <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
                             </button>
                         </div>
-                        <button type="button" id="zk-ow-btn" aria-label="Write a letter" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-left:8px">
-                            <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
-                        </button>
                         <button type="button" id="zk-btn-time-cycle" class="zk-pill-badge" title="Switch room light">
                             <span id="zk-space-time-emoji">🌤️</span>
                             <span id="zk-time-label">Morning</span>
@@ -7278,6 +7275,9 @@ body::before{
                         <span id="journal-sync-status" class="text-[9px] font-bold text-rose-500/80 bg-rose-50 px-2 py-0.5 rounded-full opacity-0 transition-opacity">Saved</span>
                     </div>
                 </div>
+                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-right:10px">
+                    <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
+                </button>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
                     id="c-sk"></i>
             </div>
@@ -16772,7 +16772,8 @@ body::before{
                 // looking at. Mount it on the page itself, over whichever room is open.
                 if (p.parentElement !== document.body) document.body.appendChild(p);
                 p.style.position = "fixed";
-                p.style.zIndex = "1075";
+                // the sketchbook sheet sits at 100000, so the letters sheet must clear it
+                p.style.zIndex = "100050";
                 p.style.display = "block";
                 render();
             }
