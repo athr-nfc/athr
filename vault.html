@@ -27,6 +27,7 @@
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
 <link rel="stylesheet" href="plant-streak.css?v=1">
+<link rel="stylesheet" href="today.css">
 <link rel="stylesheet" href="arabic.css?v=1">
 <script src="theme-lab.js?v=1"></script>
 <script>
@@ -6578,6 +6579,10 @@
                 Write your first big message here... ✨
             </p>
         </section>
+
+        <!-- TODAY: what is alive right now, and nothing else -->
+        <section id="zk-today" class="zk-today" aria-label="Today"></section>
+        <button type="button" id="zk-today-more" class="zk-today-more">Everything else</button>
 
         <!-- Dynamic Sequence Flow -->
         <div id="d-zone" class="w-full flex flex-col gap-10">
@@ -16338,6 +16343,7 @@ body::before{
             window.addEventListener('unhandledrejection', closeGate);
         })();
     </script>
+<script src="today.js"></script>
 </body>
 
 </html>
