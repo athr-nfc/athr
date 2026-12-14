@@ -7776,11 +7776,11 @@ body::before{
 
             <!-- 11. Reset -->
             <div class="t-pan" id="tp-11">
-                <p class="text-center text-[11px] font-bold text-gray-400 mb-6">Warning: Factory wipe resets all memory
-                    configurations.</p>
+                <p class="text-center text-[11px] font-bold text-gray-400 mb-6">Clears the copy of this page kept in
+                    this browser and reloads it from your vault. Nothing in the vault is deleted.</p>
                 <button id="b-res"
-                    class="w-full bg-red-100 text-red-500 rounded-[20px] py-4 font-black mt-4 shadow-inner border border-red-200 active:scale-95 mb-4">Wipe
-                    Local vaultState</button>
+                    class="w-full bg-red-100 text-red-500 rounded-[20px] py-4 font-black mt-4 shadow-inner border border-red-200 active:scale-95 mb-4">Reload
+                    from the vault</button>
                 <button id="b-fx"
                     class="w-full bg-pink-100 text-pink-500 rounded-[20px] py-4 font-black mt-4 shadow-inner border border-pink-200 active:scale-95">Trigger
                     Firework Override</button>
@@ -11197,7 +11197,16 @@ body::before{
             }
 
 
-            document.getElementById('b-res').onclick = () => { if (confirm('Wipe Vault?')) { localStorage.removeItem(DB_ID); vaultState = DEF; buildUI(true); adminPanel.classList.remove('open'); } };
+            // This used to reset the page to defaults in memory and never touch the vault,
+            // which left the page showing empty while the real data was still there, and
+            // dropped the auto-sync proxy so the session stopped syncing. Clearing the
+            // browser's copy and reloading does the honest version of the same thing: the
+            // page comes back from the vault, and nothing is written.
+            document.getElementById('b-res').onclick = () => {
+                if (!confirm('Clear the copy of this page kept in this browser and reload it from your vault?\n\nThe vault itself is not touched: nothing is deleted and nothing changes for your partner.')) return;
+                try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
+                window.location.reload();
+            };
 
             window.runManualCloudSync = async function () {
                 if (currentUser === 'guest' || !window.firebaseData) return alert("❌ Cloud connection not active.");
