@@ -33,18 +33,21 @@
         ]
     };
 
+    // Light's own scale, not the plant's stages. The plant's seven stages come
+    // from the sweet notes and live in plant-streak.js, which draws them; this
+    // table is only how light levels its score, and it never names the plant.
     const PLANT_STAGES = [
-        { level: 1, key: 'seed', short: 'Seed', title: 'Sleepy Seed', min: 0, next: 4, emoji: '🌰' },
-        { level: 2, key: 'sprout', short: 'Sprout', title: 'Calm Sprout', min: 4, next: 9, emoji: '🌱' },
-        { level: 3, key: 'heartleaf', short: 'Heartleaf', title: 'Heartleaf Plant', min: 9, next: 15, emoji: '🌿' },
-        { level: 4, key: 'blooming', short: 'Blooming', title: 'Blooming Plant', min: 15, next: 22, emoji: '🌷' },
-        { level: 5, key: 'keepsake', short: 'Full Bloom', title: 'Starlit Keepsake', min: 22, next: null, emoji: '🌸' }
+        { level: 1, key: 'seed', short: 'Seed', title: 'Seed', min: 0, next: 4, emoji: '🌰' },
+        { level: 2, key: 'sprout', short: 'Sprout', title: 'Sprout', min: 4, next: 9, emoji: '🌱' },
+        { level: 3, key: 'heartleaf', short: 'Leafy', title: 'Leafy', min: 9, next: 15, emoji: '🌿' },
+        { level: 4, key: 'blooming', short: 'Budding', title: 'Budding', min: 15, next: 22, emoji: '🌷' },
+        { level: 5, key: 'keepsake', short: 'In bloom', title: 'In bloom', min: 22, next: null, emoji: '🌸' }
     ];
 
     const TIME_MODES = [
         { id: 'morning', label: 'Morning', emoji: '🌤️', className: '' },
         { id: 'evening', label: 'Evening', emoji: '🌇', className: 'mode-evening' },
-        { id: 'night', label: 'Cozy Night', emoji: '🌙', className: 'mode-night' }
+        { id: 'night', label: 'Night', emoji: '🌙', className: 'mode-night' }
     ];
 
     function getTodayKey() {
@@ -79,16 +82,22 @@
         return 'A';
     }
 
+    // Their names, which the page already knows. A couple never sees "Partner
+    // A" on their own page, so a missing name falls back to a word a person
+    // would say, not to a letter.
     function getPartnerNames() {
         const zk = window.__zkPartnerNames || {};
-        const a = (zk.a && zk.a !== 'A' && zk.a !== 'Partner A') ? zk.a : 'Partner A';
-        const b = (zk.b && zk.b !== 'B' && zk.b !== 'Partner B') ? zk.b : 'Partner B';
-        return { A: a, B: b };
+        const clean = (v) => {
+            const s = String(v || '').trim();
+            if (!s || s === 'A' || s === 'B' || s === 'Partner A' || s === 'Partner B') return '';
+            return s;
+        };
+        return { A: clean(zk.a) || 'your person', B: clean(zk.b) || 'your person' };
     }
 
     function defaultPet(name) {
         return {
-            name: name === 'Mochi' ? 'Our Olive' : (name === 'Biscuit' ? 'Our Blossom' : name),
+            name: name === 'Mochi' ? 'Our Rose' : (name === 'Biscuit' ? 'Our Blossom' : name),
             touch: 'none',
             ring: 'blush',
             mood: 'cozy',
@@ -98,10 +107,12 @@
     }
 
     const localState = {
+        topicOpenId: null,          // which topic is open in the panel, if any
+        topicComposerOpen: false,   // the add form stays folded until he asks for it
         companions: {
-            A: defaultPet('Our Olive'),
+            A: defaultPet('Our Rose'),
             B: { ...defaultPet('Our Blossom'), ring: 'sage' },
-            sharedName: 'Our Olive',
+            sharedName: 'Our Rose',
             timeIndex: 0,
             bestScore: 0,
             lightLedger: {}
@@ -125,22 +136,61 @@
 
     const MOMENT_TONE_META = {
         warmth: {
-            label: 'Sunny Moments',
-            badge: 'Sunny Moment',
-            subtitle: 'Sweet things you noticed and loved.',
-            placeholder: 'Share something lovely from today...',
-            hint: 'Shared on the sunny branch.',
-            emptyText: 'No sunny moments yet — add the first one above.'
+            label: 'Sweet notes',
+            badge: '',
+            subtitle: 'The good things you noticed.',
+            placeholder: 'Something you loved today...',
+            hint: 'Only the two of you can see this.',
+            emptyText: 'Nothing here yet. Write the first one above.'
         },
         tender: {
-            label: 'Things to Talk About',
-            badge: 'Talk Gently',
-            subtitle: 'Things that bothered you, shared gently to talk through together.',
-            placeholder: 'Share clearly and calmly what felt bothering or off...',
-            hint: 'Shared calmly so you can hear each other.',
-            emptyText: 'Nothing on this branch right now — a peaceful sky.'
+            label: 'To talk about',
+            badge: '',
+            subtitle: 'The things you want to say to each other.',
+            placeholder: 'Something that did not sit right...',
+            hint: 'Only the two of you can see this.',
+            emptyText: 'Nothing waiting here right now.'
         }
     };
+
+    /* The words that close a problem. Whoever raised it is the only one who
+       can close it, and they do it by tapping one of these: the tap sends the
+       sentence and lifts the branch in the same move. A reply from the other
+       side only brings the note to this point, it never closes it.
+
+       Two short lists, one per side, because the words address the other
+       person. Change the strings here and they change everywhere; nothing
+       else in the page spells them out. */
+    const READY_ACCEPT = {
+        ar: {
+            A: ['أوكي ماشي يا حبيبتي', 'تمام خلاص', 'حاضر أنا آسف'],
+            B: ['أوكي ماشي يا حبيبي', 'تمام خلاص', 'حاضر أنا آسفة']
+        },
+        en: {
+            A: ['Okay, love, we are good', 'Alright, it is settled', 'I am sorry, love'],
+            B: ['Okay, love, we are good', 'Alright, it is settled', 'I am sorry too']
+        }
+    };
+
+    // the way out when none of the sentences fits: it still closes, it just
+    // says nothing
+    const READY_ACCEPT_PLAIN = { ar: 'خلاص', en: 'Close it' };
+
+    // The page is English with Arabic runs inside it, so the sentences follow
+    // the page: Arabic only when the page itself says it is Arabic, which is
+    // the same switch the rest of the page uses for its Arabic. Nothing here
+    // changes direction, it only picks which three words to show.
+    function pageIsArabic() {
+        try {
+            var el = document.documentElement;
+            var lang = String(el.getAttribute('lang') || '').toLowerCase();
+            if (lang.indexOf('ar') === 0) return true;
+            if (String(el.getAttribute('dir') || '').toLowerCase() === 'rtl') return true;
+            var stored = String(localStorage.getItem('zk_lang') || '').toLowerCase();
+            if (stored) return stored.indexOf('ar') === 0;
+        } catch (e) { /* nothing stored, nothing declared: English */ }
+        return false;
+    }
 
     let listenersAttachedFor = null;
     let activeAudio = null;
@@ -167,7 +217,7 @@
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed.companions) {
-                    localState.companions.A = { ...defaultPet('Our Olive'), ...(parsed.companions.A || {}) };
+                    localState.companions.A = { ...defaultPet('Our Rose'), ...(parsed.companions.A || {}) };
                     localState.companions.B = { ...defaultPet('Our Blossom'), ring: 'sage', ...(parsed.companions.B || {}) };
                     if (typeof parsed.companions.sharedName === 'string' && parsed.companions.sharedName.trim()) {
                         localState.companions.sharedName = parsed.companions.sharedName.trim();
@@ -269,7 +319,7 @@
         if (direct) return direct;
         const aName = (localState.companions.A && localState.companions.A.name || '').trim();
         if (aName && aName !== 'Mochi') return aName;
-        return 'Our Olive';
+        return 'Our Rose';
     }
 
     function getLedgerTotal() {
@@ -420,12 +470,12 @@
 
         const branchTwigsSvg = !compact
             ? `
-                <g data-zk-branch="warmth" role="button" tabindex="0" aria-label="Open Sunny Moments">
+                <g data-zk-branch="warmth" role="button" tabindex="0" aria-label="Open sweet notes">
                     <path d="M58 102 Q36 96 22 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
                     <circle cx="20" cy="84" r="7.5" fill="#FFF3D4" stroke="#E2B36C" stroke-width="1.4"/>
                     <circle cx="20" cy="84" r="3.4" fill="#F2B95E"/>
                 </g>
-                <g data-zk-branch="tender" role="button" tabindex="0" aria-label="Open Things to Talk About">
+                <g data-zk-branch="tender" role="button" tabindex="0" aria-label="Open to talk about">
                     <path d="M102 102 Q124 96 138 86" fill="none" stroke="#85B387" stroke-width="2.4" stroke-linecap="round"/>
                     <circle cx="140" cy="84" r="7.5" fill="#F2EFF7" stroke="#A496B8" stroke-width="1.4"/>
                     <circle cx="140" cy="84" r="3.4" fill="#9A89B4"/>
@@ -605,7 +655,7 @@
     function renderFloatingPet() {
         const side = getActiveSide();
         const otherSide = side === 'A' ? 'B' : 'A';
-        const pet = localState.companions[side] || defaultPet('Our Olive');
+        const pet = localState.companions[side] || defaultPet('Our Rose');
         const stage = getPetStageInfo();
         const ring = getRingSpec(pet.ring);
         const touchEmoji = getTouchEmoji(pet.touch, stage.level);
@@ -651,7 +701,8 @@
         if (emojiEl) emojiEl.innerHTML = miniSvg;
         if (headEmoji) headEmoji.textContent = stage.emoji;
         if (tabPetIcon) tabPetIcon.textContent = stage.emoji;
-        if (headTitle) headTitle.textContent = getSharedPlantName();
+        // The header carries the room's own name now; the plant's name sits under it
+        // in #zk-room-plant-name, so the two never repeat each other.
         if (touchEl) {
             if (touchEmoji) {
                 touchEl.textContent = touchEmoji;
@@ -685,7 +736,7 @@
     function renderSpaceBoard() {
         const names = getPartnerNames();
         const side = getActiveSide();
-        const activePet = localState.companions[side] || defaultPet('Our Olive');
+        const activePet = localState.companions[side] || defaultPet('Our Rose');
         const ring = getRingSpec(activePet.ring);
         const stage = getPetStageInfo();
         const { memories, plans } = getVaultCounts();
@@ -710,31 +761,24 @@
         }
         renderLightMotes(stage.pts);
 
-        const stageEl = document.getElementById('zk-pet-stage-label');
+        // The plant's stage comes from the sweet notes, which is what the art is
+        // drawn from: the label, the bar and the hint are read off the same table
+        // the drawing uses, so they cannot disagree with the picture. Light is a
+        // separate score and keeps its own label beside it.
         const ptsEl = document.getElementById('zk-pet-points-label');
-        const fillEl = document.getElementById('zk-pet-growth-fill');
-        const hintEl = document.getElementById('zk-pet-stage-hint');
-        if (stageEl) stageEl.textContent = `Stage ${stage.level} · ${stage.title}`;
         if (ptsEl) ptsEl.textContent = `${stage.pts} light`;
-        if (fillEl) fillEl.style.width = `${stage.pct}%`;
-        if (hintEl) {
-            if (resting) {
-                hintEl.textContent = 'Resting softly — never loses growth.';
-            } else if (stage.next !== null) {
-                const remain = Math.max(1, stage.next - stage.pts);
-                hintEl.textContent = `${remain} more light to the next stage.`;
-            } else {
-                hintEl.textContent = 'Starlit bloom · leaves mark memories, flowers mark plans.';
-            }
+        if (window.ZKPlant && window.ZKPlant.syncMeter) {
+            window.ZKPlant.setResting(resting);
+            window.ZKPlant.syncMeter();
         }
 
         const plantLine = document.getElementById('zk-space-plant-line');
         const plansLine = document.getElementById('zk-space-plans-line');
-        if (plantLine) plantLine.textContent = `${memories} memory ${memories === 1 ? 'leaf' : 'leaves'}`;
-        if (plansLine) plansLine.textContent = `${plans} plan ${plans === 1 ? 'bloom' : 'blooms'}`;
+        if (plantLine) plantLine.textContent = `${memories} ${memories === 1 ? 'leaf' : 'leaves'}`;
+        if (plansLine) plansLine.textContent = `${plans} ${plans === 1 ? 'bloom' : 'blooms'}`;
 
         const sunnyCount = localState.moments.filter(m => m.tone === 'warmth').length;
-        const talkCount = localState.moments.filter(m => m.tone === 'tender').length;
+        const talkCount = localState.moments.filter(m => m.tone === 'tender' && !m.acceptedAt).length;
         const sunnyBadge = document.getElementById('zk-branch-count-sunny');
         const talkBadge = document.getElementById('zk-branch-count-talk');
         if (sunnyBadge) sunnyBadge.textContent = String(sunnyCount);
@@ -900,6 +944,9 @@
         const senderName = names[m.fromSide] || m.fromSide;
         const receiverName = names[m.toSide] || m.toSide;
         const isRecipient = side === m.toSide;
+        const isAuthor = side === m.fromSide;
+        const answered = !!m.replyText;
+        const closed = !!m.acceptedAt;
         const meta = MOMENT_TONE_META[m.tone === 'tender' ? 'tender' : 'warmth'];
         const senderStage = getPetStageInfo();
         const senderEmoji = senderStage.emoji || '🌱';
@@ -908,17 +955,39 @@
         if (m.ackText) {
             responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
         } else if (!isRecipient) {
-            responseHtml += `<div class="text-[11px] italic text-[#9E8C85] f-qs">Sent softly to ${escapeHtml(receiverName)}</div>`;
+            responseHtml += '';
         }
-        if (m.replyText) {
+        if (answered) {
             responseHtml += `<div class="zk-reply-bubble"><strong class="text-[#C45173]">${escapeHtml(receiverName)}:</strong> ${escapeHtml(m.replyText)}</div>`;
         }
-        if (isRecipient && (!m.ackText || !m.replyText)) {
-            const ackButtons = !m.ackText
+        // his own words, when he closed it: the note ends with the sentence he
+        // chose, not with the reply that brought it to him
+        if (closed && m.acceptText) {
+            responseHtml += `<div class="zk-reply-bubble zk-accept-bubble"><strong class="text-[#C45173]">${escapeHtml(senderName)}:</strong> ${escapeHtml(m.acceptText)}</div>`;
+        }
+        // she has replied and it is his to close: a few ready sentences, one
+        // tap each, no blank composer
+        if (isAuthor && answered && !closed) {
+            const arabic = pageIsArabic();
+            const sets = READY_ACCEPT[arabic ? 'ar' : 'en'];
+            const words = sets[side] || sets.A;
+            const arAttr = arabic ? ' class="zk-ready-btn ar" lang="ar" dir="rtl"' : ' class="zk-ready-btn"';
+            const row = words.map(w => `<button type="button"${arAttr} data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+            const plain = READY_ACCEPT_PLAIN[arabic ? 'ar' : 'en'];
+            responseHtml += `<div class="zk-ready-row"${arabic ? ' dir="rtl"' : ''}>${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(plain)}</button></div>`;
+        } else if (answered && !closed && !isAuthor) {
+            // the other side's view: answered, and now waiting on him, quietly
+            responseHtml += `<div class="zk-waiting-line">answered · waiting for ${escapeHtml(senderName)}</div>`;
+        }
+        if (isRecipient && !answered) {
+            // A sweet note can be thanked with one tap; a problem cannot. On a
+            // problem the only way to answer is the composer, because a chip
+            // that looks like a reply and does not move the note is a lie.
+            const ackButtons = (!m.ackText && m.tone !== 'tender')
                 ? `<div class="flex flex-wrap gap-1.5 mb-2">
                        <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="I hear you">I hear you</button>
                        <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Right here">Right here</button>
-                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you 🤍">Thank you 🤍</button>
+                       <button type="button" class="zk-ack-btn" data-ack-id="${m.id}" data-ack-msg="Thank you">Thank you</button>
                    </div>`
                 : '';
             const replyInput = !m.replyText
@@ -930,32 +999,33 @@
             responseHtml += ackButtons + replyInput;
         }
 
+        // Who wrote it, and nothing else: no badge repeating on every note, and
+        // no arrow standing on its own when a name is missing.
+        const whoHtml = senderName
+            ? `<div class="zk-moment-head"><div class="zk-moment-who"><span>from ${escapeHtml(senderName)}</span></div>${meta.badge ? `<span class="zk-moment-badge ${m.tone}">${escapeHtml(meta.badge)}</span>` : ''}</div>`
+            : '';
+
         return `
             <article class="zk-moment-card tone-${m.tone}">
-                <div class="zk-moment-head">
-                    <div class="zk-moment-who">
-                        <span class="w-6 h-6 rounded-full bg-[#FAF3E0] border border-[#b68694]/25 inline-flex items-center justify-center text-xs">${senderEmoji}</span>
-                        <span>${escapeHtml(senderName)} → ${escapeHtml(receiverName)}</span>
-                    </div>
-                    <span class="zk-moment-badge ${m.tone}">${meta.badge}</span>
-                </div>
+                ${whoHtml}
                 <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
-                <span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp || '')}</span>
-                <div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>
+                ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp)}</span>` : ''}
+                ${responseHtml ? `<div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>` : ''}
             </article>
         `;
     }
 
     function renderMomentsLog() {
         const side = getActiveSide();
-        const otherSide = side === 'A' ? 'B' : 'A';
         const names = getPartnerNames();
 
-        const dirEl = document.getElementById('zk-composer-direction');
         const filterMe = document.getElementById('zk-filter-forme-name');
         const countEl = document.getElementById('zk-moments-count-badge');
-        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
         if (filterMe) filterMe.textContent = names[side];
+        // the letters filter speaks their names, never a placeholder
+        const nfA = document.getElementById('nf-a'), nfB = document.getElementById('nf-b');
+        if (nfA) nfA.title = `${names.A}'s letters`;
+        if (nfB) nfB.title = `${names.B}'s letters`;
         if (countEl) countEl.textContent = String(localState.moments.length);
 
         const textarea = document.getElementById('zk-input-moment-text');
@@ -1003,11 +1073,146 @@
         }, 200);
     }
 
+    /* --- To talk about, as a panel of topics ----------------------------- */
+
+    // A topic is a note with a title. Notes written before the panel existed
+    // only have text, so the first line becomes the title and the rest the
+    // details; nothing is lost and nothing has to be migrated.
+    function topicTitle(m) {
+        const t = String(m.title || '').trim();
+        if (t) return t;
+        const first = String(m.text || '').split('\n')[0].trim();
+        return first || 'Untitled';
+    }
+
+    function topicDetails(m) {
+        const d = String(m.details || '').trim();
+        if (d) return d;
+        const lines = String(m.text || '').split('\n');
+        return lines.slice(1).join('\n').trim();
+    }
+
+    function topicReplies(m) {
+        return (m.replyText ? 1 : 0) + (m.acceptText ? 1 : 0);
+    }
+
+    // The status is never set by hand: it is what the note already is.
+    function topicStatus(m) {
+        if (m.acceptedAt) return 'resolved';
+        if (m.replyText) return 'discussing';
+        return 'open';
+    }
+
+    // the line under the title. His to change: one string per language, here.
+    const TOPIC_SUBTITLE = {
+        en: 'For the things worth saying slowly',
+        ar: 'كلام يستاهل يتقال على مهل'
+    };
+
+    function statusChip(state, arabic) {
+        const words = arabic
+            ? { open: 'مفتوح', discussing: 'تحت المناقشة', resolved: 'اتحل' }
+            : { open: 'Open', discussing: 'Discussing', resolved: 'Resolved' };
+        // three shapes, not three tints: a bare ring, a dot, a tick. Readable
+        // without telling two warm browns apart.
+        const mark = state === 'resolved'
+            ? '<i class="ri-check-line"></i>'
+            : (state === 'discussing' ? '<i class="zk-topic-dot"></i>' : '<i class="zk-topic-ring"></i>');
+        return `<span class="zk-topic-status is-${state}"${arabic ? ' lang="ar"' : ''}>${mark}${words[state]}</span>`;
+    }
+
+    function replyCount(n, arabic) {
+        if (arabic) return n === 0 ? 'من غير رد' : (n === 1 ? 'رد واحد' : n + ' ردود');
+        return n === 0 ? 'No replies' : (n === 1 ? '1 reply' : n + ' replies');
+    }
+
+    function renderTopicCard(m, names, arabic) {
+        const state = topicStatus(m);
+        return `
+            <button type="button" class="zk-topic-card is-${state}" data-topic-id="${escapeHtml(m.id)}">
+                <span class="zk-topic-card-top">
+                    <span class="zk-topic-who">${escapeHtml(names[m.fromSide] || '')}</span>
+                    <i class="ri-arrow-right-s-line zk-topic-chev"></i>
+                </span>
+                <span class="zk-topic-card-title">${escapeHtml(topicTitle(m))}</span>
+                <span class="zk-topic-card-foot">
+                    ${statusChip(state, arabic)}
+                    ${m.timestamp ? `<span class="zk-topic-when">${escapeHtml(m.timestamp)}</span>` : ''}
+                    <span class="zk-topic-replies"><i class="ri-chat-1-line"></i>${replyCount(topicReplies(m), arabic)}</span>
+                </span>
+            </button>`;
+    }
+
+    function renderTopicOpen(m, names, side, arabic) {
+        const state = topicStatus(m);
+        const author = m.fromSide;
+        const isAuthor = side === author;
+        const details = topicDetails(m);
+        const replies = [];
+        if (m.replyText) {
+            replies.push(`<li class="zk-topic-reply ${m.toSide === side ? 'is-mine' : 'is-theirs'}"><span class="zk-topic-reply-who">${escapeHtml(names[m.toSide] || '')}</span><p>${escapeHtml(m.replyText)}</p></li>`);
+        }
+        if (m.acceptText) {
+            replies.push(`<li class="zk-topic-reply ${author === side ? 'is-mine' : 'is-theirs'} is-close"><span class="zk-topic-reply-who">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(m.acceptText)}</p></li>`);
+        }
+        let controls = '';
+        if (isAuthor && m.replyText && !m.acceptedAt) {
+            const sets = READY_ACCEPT[arabic ? 'ar' : 'en'];
+            const words = sets[side] || sets.A;
+            const arAttr = arabic ? ' class="zk-ready-btn ar" lang="ar" dir="rtl"' : ' class="zk-ready-btn"';
+            const row = words.map(w => `<button type="button"${arAttr} data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+            const plain = READY_ACCEPT_PLAIN[arabic ? 'ar' : 'en'];
+            controls = `<div class="zk-ready-row"${arabic ? ' dir="rtl"' : ''}>${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(plain)}</button></div>`;
+        } else if (!isAuthor && !m.replyText) {
+            controls = `<form class="zk-reply-form zk-topic-replyform" data-reply-id="${escapeHtml(m.id)}">
+                    <textarea rows="2" maxlength="320" placeholder="${arabic ? 'اكتب ردك…' : 'Write back softly...'}"></textarea>
+                    <button type="submit" class="zk-topic-send">${arabic ? 'رد' : 'Reply'}</button>
+                </form>`;
+        } else if (!isAuthor && m.replyText && !m.acceptedAt) {
+            controls = `<p class="zk-topic-waiting">${arabic ? 'مستني ' + escapeHtml(names[author] || '') : 'Waiting for ' + escapeHtml(names[author] || '')}</p>`;
+        }
+        return `
+            <div class="zk-topic-open" data-topic-id="${escapeHtml(m.id)}">
+                <button type="button" class="zk-topic-back" data-topic-back="1"><i class="${arabic ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
+                <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
+                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${escapeHtml(m.timestamp)}</span>` : ''}</div>
+                ${details ? `<div class="zk-topic-own"><p>${escapeHtml(details)}</p></div>` : ''}
+                ${replies.length ? `<div class="zk-topic-replies-head">${arabic ? 'الردود' : 'Replies'}</div><ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
+                ${controls}
+            </div>`;
+    }
+
+    function renderTenderPanel(items, names, side, arabic) {
+        const openId = localState.topicOpenId;
+        const open = openId ? items.find(m => m.id === openId) : null;
+        if (open) return renderTopicOpen(open, names, side, arabic);
+        const list = items.length
+            ? items.map(m => renderTopicCard(m, names, arabic)).join('')
+            : `<p class="zk-topic-empty">${arabic
+                ? 'مفيش حاجة مفتوحة بينكم. لو في حاجة أسهل تتكتب من إنها تتقال، سيبها هنا.'
+                : 'Nothing open between you. When something is easier written than said, it goes here.'}</p>`;
+        // folded by default: the panel opens on the topics, not on two empty boxes
+        const composer = localState.topicComposerOpen
+            ? `<form id="zk-topic-form" class="zk-topic-form">
+                <input type="text" id="zk-topic-title" maxlength="80" autocomplete="off"
+                    placeholder="${arabic ? 'الموضوع…' : 'Topic title...'}">
+                <textarea id="zk-topic-details" rows="2" maxlength="600"
+                    placeholder="${arabic ? 'قول أكتر (اختياري)…' : 'Say a little more (optional)...'}"></textarea>
+                <div class="zk-topic-form-foot">
+                    <button type="button" class="zk-topic-cancel" data-topic-cancel="1">${arabic ? 'إلغاء' : 'Cancel'}</button>
+                    <button type="submit" class="zk-topic-add">${arabic ? 'أضف موضوع' : 'Add Topic'}</button>
+                </div>
+            </form>`
+            : `<button type="button" class="zk-topic-addrow" data-topic-addrow="1"><i class="ri-add-line"></i>${arabic ? 'ضيف موضوع' : 'Add a topic'}</button>`;
+        return `
+            ${composer}
+            <div class="zk-topic-list">${list}</div>`;
+    }
+
     function renderBranchPopover() {
         const tone = localState.branchPopoverTone;
         if (!tone) return;
         const side = getActiveSide();
-        const otherSide = side === 'A' ? 'B' : 'A';
         const names = getPartnerNames();
         const meta = MOMENT_TONE_META[tone];
         const items = localState.moments.filter(m => m.tone === tone);
@@ -1015,22 +1220,40 @@
         const head = document.getElementById('zk-branch-pop-head');
         const titleEl = document.getElementById('zk-branch-pop-title');
         const subEl = document.getElementById('zk-branch-pop-sub');
-        const dirEl = document.getElementById('zk-branch-dir');
         const countEl = document.getElementById('zk-branch-pop-count');
         const inp = document.getElementById('zk-branch-input');
         const feed = document.getElementById('zk-branch-feed');
 
+        const arabic = pageIsArabic();
+        const isTopics = tone === 'tender';
+        const form = document.getElementById('zk-branch-form');
+        const foot = document.querySelector('#zk-branch-popover .zk-branch-pop-foot');
+        const card = document.querySelector('#zk-branch-popover .zk-branch-card');
+
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
-        if (titleEl) titleEl.textContent = meta.label;
-        if (subEl) subEl.textContent = meta.subtitle;
-        if (dirEl) dirEl.textContent = `${names[side]} → ${names[otherSide]}`;
+        if (card) card.classList.toggle('is-topics', isTopics);
+        const popoverEl = document.getElementById('zk-branch-popover');
+        if (popoverEl) popoverEl.classList.toggle('is-topics', isTopics);
+        if (titleEl) titleEl.textContent = isTopics && arabic ? 'نتكلم فيه' : meta.label;
+        if (subEl) subEl.textContent = isTopics
+            ? TOPIC_SUBTITLE[arabic ? 'ar' : 'en']
+            : meta.subtitle;
+        // the topics panel brings its own composer, so the shared one steps aside
+        if (form) form.hidden = isTopics;
+        if (foot) foot.hidden = isTopics;
         if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
         if (inp) inp.placeholder = meta.placeholder;
 
         if (feed) {
-            feed.innerHTML = items.length
-                ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`;
+            // the topics panel speaks the language it is written in, so the whole
+            // block flows right to left: chips first, chevron on the other side
+            if (isTopics && arabic) feed.setAttribute('dir', 'rtl');
+            else feed.removeAttribute('dir');
+            feed.innerHTML = isTopics
+                ? renderTenderPanel(items, names, side, arabic)
+                : (items.length
+                    ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
+                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
         }
     }
 
@@ -1049,12 +1272,15 @@
             createdAt: Date.now(),
             ackText: '',
             ackTime: '',
-            replyText: ''
+            replyText: '',
+            acceptText: '',
+            acceptTime: '',
+            acceptedAt: 0
         };
         localState.moments = [entry, ...localState.moments];
         renderAll();
         renderBranchPopover();
-        showPetSpeech(entry.tone === 'tender' ? 'held gently between you 🤍' : 'added to Sunny Moments ☀️');
+        showPetSpeech(entry.tone === 'tender' ? 'held gently between you' : 'added to sweet notes');
         const key = await writeNode('moments_log', entry, 'push');
         if (key) entry.id = key;
         await reconcileLightLedger(true);
@@ -1064,6 +1290,51 @@
     function bindMomentFeedElement(feedEl) {
         if (!feedEl) return;
         feedEl.addEventListener('click', async (e) => {
+            const addRow = e.target.closest('[data-topic-addrow]');
+            if (addRow) {
+                localState.topicComposerOpen = true;
+                renderBranchPopover();
+                const field = document.getElementById('zk-topic-title');
+                if (field) setTimeout(() => field.focus(), 60);
+                return;
+            }
+            const cancel = e.target.closest('[data-topic-cancel]');
+            if (cancel) {
+                localState.topicComposerOpen = false;
+                renderBranchPopover();
+                return;
+            }
+            const back = e.target.closest('[data-topic-back]');
+            if (back) {
+                localState.topicOpenId = null;
+                renderBranchPopover();
+                return;
+            }
+            const cardBtn = e.target.closest('.zk-topic-card');
+            if (cardBtn) {
+                localState.topicOpenId = cardBtn.dataset.topicId;
+                renderBranchPopover();
+                return;
+            }
+            // one tap closes it: the sentence is sent as his own words and the
+            // note stops counting, so the branch lifts on the same beat
+            const acceptBtn = e.target.closest('.zk-ready-btn, .zk-ready-plain');
+            if (acceptBtn) {
+                const entry = localState.moments.find(m => m.id === acceptBtn.dataset.acceptId);
+                if (!entry || entry.acceptedAt) return;
+                const msg = acceptBtn.dataset.acceptMsg || '';
+                if (msg) {
+                    entry.acceptText = msg;
+                    entry.acceptTime = `Today · ${formatNowTime()}`;
+                }
+                entry.acceptedAt = Date.now();
+                renderMomentsLog();
+                renderBranchPopover();
+                renderSpaceBoard();          // the count on the card drops with it
+                showPetSpeech('closed, and the branch rests');
+                await writeNode(`moments_log/${entry.id}`, entry);
+                return;
+            }
             const ackBtn = e.target.closest('.zk-ack-btn');
             if (!ackBtn) return;
             const entry = localState.moments.find(m => m.id === ackBtn.dataset.ackId);
@@ -1076,19 +1347,52 @@
         });
 
         feedEl.addEventListener('submit', async (e) => {
+            const topicForm = e.target.closest('#zk-topic-form');
+            if (topicForm) {
+                e.preventDefault();
+                const titleEl = topicForm.querySelector('#zk-topic-title');
+                const detailsEl = topicForm.querySelector('#zk-topic-details');
+                const details = detailsEl ? detailsEl.value.trim() : '';
+                // a title left empty takes the first line of what they wrote:
+                // a form is the last thing someone upset wants to fill in
+                let title = titleEl ? titleEl.value.trim() : '';
+                if (!title && details) title = details.split('\n')[0].trim().slice(0, 80);
+                if (!title) return;
+                const fromSide = getActiveSide();
+                const entry = {
+                    id: 'm_' + Date.now(),
+                    fromSide,
+                    toSide: fromSide === 'A' ? 'B' : 'A',
+                    tone: 'tender',
+                    title,
+                    details,
+                    text: details ? title + '\n' + details : title,
+                    timestamp: `Today · ${formatNowTime()}`,
+                    createdAt: Date.now(),
+                    ackText: '', ackTime: '', replyText: '',
+                    acceptText: '', acceptTime: '', acceptedAt: 0
+                };
+                localState.moments = [entry, ...localState.moments];
+                localState.topicOpenId = null;
+                localState.topicComposerOpen = false;
+                renderBranchPopover();
+                renderSpaceBoard();
+                showPetSpeech('held gently between you');
+                const key = await writeNode('moments_log', entry, 'push');
+                if (key) entry.id = key;
+                await reconcileLightLedger(true);
+                return;
+            }
             const form = e.target.closest('.zk-reply-form');
             if (!form) return;
             e.preventDefault();
-            const inp = form.querySelector('input');
+            const inp = form.querySelector('textarea, input');
             const reply = inp ? inp.value.trim() : '';
             if (!reply) return;
             const entry = localState.moments.find(m => m.id === form.dataset.replyId);
             if (!entry) return;
             entry.replyText = reply;
-            if (!entry.ackText) {
-                entry.ackText = 'I hear you';
-                entry.ackTime = `Today · ${formatNowTime()}`;
-            }
+            // a reply is not an ack: the note now waits on whoever wrote it
             renderMomentsLog();
             renderBranchPopover();
             await writeNode(`moments_log/${entry.id}`, entry);
@@ -1513,7 +1817,7 @@
                 renderSpaceBoard();
                 clearTimeout(nameSaveTimer);
                 nameSaveTimer = setTimeout(async () => {
-                    const cleanName = val.trim() || 'Our Olive';
+                    const cleanName = val.trim() || 'Our Rose';
                     localState.companions.sharedName = cleanName;
                     localState.companions.A.name = cleanName;
                     await writeNode('companions/sharedName', cleanName);
