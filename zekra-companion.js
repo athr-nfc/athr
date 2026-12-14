@@ -107,6 +107,7 @@
     }
 
     const localState = {
+        topicOpenId: null,          // which topic is open in the panel, if any
         companions: {
             A: defaultPet('Our Rose'),
             B: { ...defaultPet('Our Blossom'), ring: 'sage' },
@@ -1071,6 +1072,125 @@
         }, 200);
     }
 
+    /* --- To talk about, as a panel of topics ----------------------------- */
+
+    // A topic is a note with a title. Notes written before the panel existed
+    // only have text, so the first line becomes the title and the rest the
+    // details; nothing is lost and nothing has to be migrated.
+    function topicTitle(m) {
+        const t = String(m.title || '').trim();
+        if (t) return t;
+        const first = String(m.text || '').split('\n')[0].trim();
+        return first || 'Untitled';
+    }
+
+    function topicDetails(m) {
+        const d = String(m.details || '').trim();
+        if (d) return d;
+        const lines = String(m.text || '').split('\n');
+        return lines.slice(1).join('\n').trim();
+    }
+
+    function topicReplies(m) {
+        return (m.replyText ? 1 : 0) + (m.acceptText ? 1 : 0);
+    }
+
+    // The status is never set by hand: it is what the note already is.
+    function topicStatus(m) {
+        if (m.acceptedAt) return 'resolved';
+        if (m.replyText) return 'discussing';
+        return 'open';
+    }
+
+    function statusChip(state, arabic) {
+        const words = arabic
+            ? { open: 'مفتوح', discussing: 'تحت المناقشة', resolved: 'اتحل' }
+            : { open: 'Open', discussing: 'Discussing', resolved: 'Resolved' };
+        return `<span class="zk-topic-status is-${state}"${arabic ? ' lang="ar"' : ''}>${words[state]}</span>`;
+    }
+
+    function replyCount(n, arabic) {
+        if (arabic) return n === 0 ? 'من غير رد' : (n === 1 ? 'رد واحد' : n + ' ردود');
+        return n === 0 ? 'No replies' : (n === 1 ? '1 reply' : n + ' replies');
+    }
+
+    function renderTopicCard(m, names, arabic) {
+        const state = topicStatus(m);
+        return `
+            <button type="button" class="zk-topic-card is-${state}" data-topic-id="${escapeHtml(m.id)}">
+                <span class="zk-topic-card-top">
+                    <span class="zk-topic-who">${escapeHtml(names[m.fromSide] || '')}</span>
+                    <span class="zk-topic-when">${escapeHtml(m.timestamp || '')}</span>
+                </span>
+                <span class="zk-topic-card-title">${escapeHtml(topicTitle(m))}</span>
+                <span class="zk-topic-card-foot">
+                    ${statusChip(state, arabic)}
+                    <span class="zk-topic-replies"><i class="ri-chat-1-line"></i>${replyCount(topicReplies(m), arabic)}</span>
+                    <i class="ri-arrow-right-s-line zk-topic-chev"></i>
+                </span>
+            </button>`;
+    }
+
+    function renderTopicOpen(m, names, side, arabic) {
+        const state = topicStatus(m);
+        const author = m.fromSide;
+        const isAuthor = side === author;
+        const details = topicDetails(m);
+        const replies = [];
+        if (m.replyText) {
+            replies.push(`<li class="zk-topic-reply"><span class="zk-topic-reply-who">${escapeHtml(names[m.toSide] || '')}</span><p>${escapeHtml(m.replyText)}</p></li>`);
+        }
+        if (m.acceptText) {
+            replies.push(`<li class="zk-topic-reply is-close"><span class="zk-topic-reply-who">${escapeHtml(names[author] || '')}</span><p>${escapeHtml(m.acceptText)}</p></li>`);
+        }
+        let controls = '';
+        if (isAuthor && m.replyText && !m.acceptedAt) {
+            const sets = READY_ACCEPT[arabic ? 'ar' : 'en'];
+            const words = sets[side] || sets.A;
+            const arAttr = arabic ? ' class="zk-ready-btn ar" lang="ar" dir="rtl"' : ' class="zk-ready-btn"';
+            const row = words.map(w => `<button type="button"${arAttr} data-accept-id="${escapeHtml(m.id)}" data-accept-msg="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('');
+            const plain = READY_ACCEPT_PLAIN[arabic ? 'ar' : 'en'];
+            controls = `<div class="zk-ready-row"${arabic ? ' dir="rtl"' : ''}>${row}<button type="button" class="zk-ready-plain" data-accept-id="${escapeHtml(m.id)}" data-accept-msg="">${escapeHtml(plain)}</button></div>`;
+        } else if (!isAuthor && !m.replyText) {
+            controls = `<form class="zk-reply-form zk-topic-replyform" data-reply-id="${escapeHtml(m.id)}">
+                    <textarea rows="2" maxlength="320" placeholder="${arabic ? 'اكتب ردك…' : 'Write back softly...'}"></textarea>
+                    <button type="submit" class="zk-topic-send">${arabic ? 'رد' : 'Reply'}</button>
+                </form>`;
+        } else if (!isAuthor && m.replyText && !m.acceptedAt) {
+            controls = `<p class="zk-topic-waiting">${arabic ? 'مستني ' + escapeHtml(names[author] || '') : 'Waiting for ' + escapeHtml(names[author] || '')}</p>`;
+        }
+        return `
+            <div class="zk-topic-open" data-topic-id="${escapeHtml(m.id)}">
+                <button type="button" class="zk-topic-back" data-topic-back="1"><i class="ri-arrow-left-s-line"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
+                <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
+                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span>${escapeHtml(names[author] || '')}${m.timestamp ? ' · ' + escapeHtml(m.timestamp) : ''}</span></div>
+                ${details ? `<p class="zk-topic-details">${escapeHtml(details)}</p>` : ''}
+                ${replies.length ? `<ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
+                ${controls}
+            </div>`;
+    }
+
+    function renderTenderPanel(items, names, side, arabic) {
+        const openId = localState.topicOpenId;
+        const open = openId ? items.find(m => m.id === openId) : null;
+        if (open) return renderTopicOpen(open, names, side, arabic);
+        const list = items.length
+            ? items.map(m => renderTopicCard(m, names, arabic)).join('')
+            : `<p class="zk-topic-empty">${arabic ? 'مفيش حاجة هنا دلوقتي.' : 'Nothing here right now.'}</p>`;
+        return `
+            <form id="zk-topic-form" class="zk-topic-form">
+                <input type="text" id="zk-topic-title" maxlength="80" autocomplete="off"
+                    placeholder="${arabic ? 'الموضوع…' : 'Topic title...'}">
+                <textarea id="zk-topic-details" rows="2" maxlength="600"
+                    placeholder="${arabic ? 'قول أكتر (اختياري)…' : 'Say a little more (optional)...'}"></textarea>
+                <div class="zk-topic-form-foot">
+                    <button type="submit" class="zk-topic-add">${arabic ? 'أضف موضوع' : 'Add Topic'}</button>
+                </div>
+            </form>
+            <div class="zk-topic-list-head"><span>${arabic ? 'المواضيع' : 'Topics'}</span><span class="zk-topic-count">${items.length}</span></div>
+            <div class="zk-topic-list">${list}</div>`;
+    }
+
     function renderBranchPopover() {
         const tone = localState.branchPopoverTone;
         if (!tone) return;
@@ -1086,16 +1206,30 @@
         const inp = document.getElementById('zk-branch-input');
         const feed = document.getElementById('zk-branch-feed');
 
+        const arabic = pageIsArabic();
+        const isTopics = tone === 'tender';
+        const form = document.getElementById('zk-branch-form');
+        const foot = document.querySelector('#zk-branch-popover .zk-branch-pop-foot');
+        const card = document.querySelector('#zk-branch-popover .zk-branch-card');
+
         if (head) head.className = `zk-branch-pop-head tone-${tone}`;
-        if (titleEl) titleEl.textContent = meta.label;
-        if (subEl) subEl.textContent = meta.subtitle;
+        if (card) card.classList.toggle('is-topics', isTopics);
+        if (titleEl) titleEl.textContent = isTopics && arabic ? 'نتكلم فيه' : meta.label;
+        if (subEl) subEl.textContent = isTopics
+            ? (arabic ? 'الحاجات اللي عايزين نقولها لبعض.' : 'The things you want to say to each other.')
+            : meta.subtitle;
+        // the topics panel brings its own composer, so the shared one steps aside
+        if (form) form.hidden = isTopics;
+        if (foot) foot.hidden = isTopics;
         if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
         if (inp) inp.placeholder = meta.placeholder;
 
         if (feed) {
-            feed.innerHTML = items.length
-                ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`;
+            feed.innerHTML = isTopics
+                ? renderTenderPanel(items, names, side, arabic)
+                : (items.length
+                    ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
+                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
         }
     }
 
@@ -1132,6 +1266,18 @@
     function bindMomentFeedElement(feedEl) {
         if (!feedEl) return;
         feedEl.addEventListener('click', async (e) => {
+            const back = e.target.closest('[data-topic-back]');
+            if (back) {
+                localState.topicOpenId = null;
+                renderBranchPopover();
+                return;
+            }
+            const cardBtn = e.target.closest('.zk-topic-card');
+            if (cardBtn) {
+                localState.topicOpenId = cardBtn.dataset.topicId;
+                renderBranchPopover();
+                return;
+            }
             // one tap closes it: the sentence is sent as his own words and the
             // note stops counting, so the branch lifts on the same beat
             const acceptBtn = e.target.closest('.zk-ready-btn, .zk-ready-plain');
@@ -1163,10 +1309,45 @@
         });
 
         feedEl.addEventListener('submit', async (e) => {
+            const topicForm = e.target.closest('#zk-topic-form');
+            if (topicForm) {
+                e.preventDefault();
+                const titleEl = topicForm.querySelector('#zk-topic-title');
+                const detailsEl = topicForm.querySelector('#zk-topic-details');
+                const details = detailsEl ? detailsEl.value.trim() : '';
+                // a title left empty takes the first line of what they wrote:
+                // a form is the last thing someone upset wants to fill in
+                let title = titleEl ? titleEl.value.trim() : '';
+                if (!title && details) title = details.split('\n')[0].trim().slice(0, 80);
+                if (!title) return;
+                const fromSide = getActiveSide();
+                const entry = {
+                    id: 'm_' + Date.now(),
+                    fromSide,
+                    toSide: fromSide === 'A' ? 'B' : 'A',
+                    tone: 'tender',
+                    title,
+                    details,
+                    text: details ? title + '\n' + details : title,
+                    timestamp: `Today · ${formatNowTime()}`,
+                    createdAt: Date.now(),
+                    ackText: '', ackTime: '', replyText: '',
+                    acceptText: '', acceptTime: '', acceptedAt: 0
+                };
+                localState.moments = [entry, ...localState.moments];
+                localState.topicOpenId = null;
+                renderBranchPopover();
+                renderSpaceBoard();
+                showPetSpeech('held gently between you');
+                const key = await writeNode('moments_log', entry, 'push');
+                if (key) entry.id = key;
+                await reconcileLightLedger(true);
+                return;
+            }
             const form = e.target.closest('.zk-reply-form');
             if (!form) return;
             e.preventDefault();
-            const inp = form.querySelector('input');
+            const inp = form.querySelector('textarea, input');
             const reply = inp ? inp.value.trim() : '';
             if (!reply) return;
             const entry = localState.moments.find(m => m.id === form.dataset.replyId);
