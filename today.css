@@ -139,3 +139,32 @@ body:not(.zk-index-open) #d-zone {
 }
 
 #app-v #sec-story { margin-bottom: 18px; }
+
+/* --- the empty vault: four ways in, not a mirror -------------------------
+   Nothing here is a card or a pill. One line per action, in the stream's own
+   type, each one doing the thing it says. */
+.zk-today-invite {
+    margin: 4px 0 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.zk-today-invite-line {
+    display: block;
+    width: 100%;
+    padding: 9px 2px;
+    border: 0;
+    background: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: #3A2D28;
+    text-align: start;
+    cursor: pointer;
+}
+
+.zk-today-invite-line:hover { color: var(--zk-rose, #C45173); }
+.zk-today-invite-line:active { opacity: 0.72; }

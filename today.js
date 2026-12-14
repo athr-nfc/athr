@@ -76,6 +76,79 @@
         };
     }
 
+    // A vault with nothing in it yet is the one place on this page that has to
+    // be an invitation rather than a mirror: four real ways in, each one a line
+    // that does the thing. The moment anything exists this block is gone.
+    function hasPhotos() {
+        var imgs = document.querySelectorAll('#sec-gal img');
+        for (var i = 0; i < imgs.length; i++) {
+            var src = imgs[i].getAttribute('src') || '';
+            if (src && src.indexOf('placeholder') === -1 && src.indexOf('data:image') !== 0) return true;
+        }
+        return false;
+    }
+
+    // Each door closes on its own, when that one thing is real. A vault with a
+    // note and no photo keeps the photo door open, because that is the door he
+    // still needs.
+    function invites() {
+        var st = window.vaultState || {};
+        var notes = countIn('zk-branch-count-sunny') + countIn('zk-branch-count-talk');
+        // the page ships with a sample song and a sample date: those are not
+        // something they made, so they do not close their door
+        var songIsSample = !st.s || String(st.s) === 'Lovesong';
+        var dateIsSample = !st.sd || String(st.sd) === '2024-10-10';
+        var list = [];
+        if (!hasPhotos()) {
+            list.push({ text: 'Add the first photo', go: function () {
+                reveal('sec-gal');
+                var f = byId('gal-file');
+                if (f) f.click();
+            } });
+        }
+        if (songIsSample) {
+            list.push({ text: 'Add your song', go: function () { reveal('sec-msc'); } });
+        }
+        if (notes === 0) {
+            list.push({ text: 'Write the first note', go: function () {
+                var b = document.querySelector('[data-zk="toggleNewNoteModal"]');
+                if (b) b.click();
+            } });
+        }
+        if (dateIsSample) {
+            list.push({ text: 'Set your date', go: function () {
+                reveal('sec-first-date');
+                var b = document.querySelector('[data-zk="openFirstDateEditor"]');
+                if (b) b.click();
+            } });
+        }
+        return list;
+    }
+
+    function reveal(id) {
+        var el = byId(id);
+        if (!el) return;
+        document.body.classList.add('zk-index-open');
+        var sc = byId('b-wrap');
+        var top = el.getBoundingClientRect().top + (sc ? sc.scrollTop : 0) - 10;
+        if (sc && sc.scrollHeight > sc.clientHeight + 10) sc.scrollTop = top;
+        window.scrollTo(0, top);
+    }
+
+    function inviteBlock(rows) {
+        var box = document.createElement('div');
+        box.className = 'zk-today-invite';
+        rows.forEach(function (row) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'zk-today-invite-line';
+            b.textContent = row.text;
+            b.addEventListener('click', row.go);
+            box.appendChild(b);
+        });
+        return box;
+    }
+
     function openRoom(after) {
         var pet = byId('zk-floating-pet');
         if (pet) pet.click();
@@ -127,7 +200,10 @@
         host.innerHTML = '';
         items.forEach(function (it) { host.appendChild(item(it)); });
 
-        if (items.length === 1) {
+        var open = invites();
+        if (open.length) {
+            host.appendChild(inviteBlock(open));
+        } else if (items.length === 1) {
             var calm = document.createElement('p');
             calm.className = 'zk-today-calm';
             calm.textContent = 'Nothing waiting today.';
