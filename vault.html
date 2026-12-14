@@ -12909,7 +12909,7 @@ body::before{
                                                 <div>
                                                     <span class="text-[8px] font-black text-blue-500 uppercase block mb-1">Parent A</span>
                                                     <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${nameA}</div>
-                                                    <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${auth.a_p || 'N/A'}</div>
+                                                    <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.a_pv || auth.a_p) ? 'set' : 'N/A'}</div>
                                                     <div class="flex items-center gap-2 mt-2">
                                                         <code class="text-blue-400 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcA}">${nfcA}</code>
                                                         <button data-action="copyNfc" data-val="${nfcA}" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy Link">📋</button>
@@ -12924,7 +12924,7 @@ body::before{
                                                 <div>
                                                     <span class="text-[8px] font-black text-pink-500 uppercase block mb-1">Parent B</span>
                                                     <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${nameB}</div>
-                                                    <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${auth.b_p || 'N/A'}</div>
+                                                    <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.b_pv || auth.b_p) ? 'set' : 'N/A'}</div>
                                                     <div class="flex items-center gap-2 mt-2">
                                                         <code class="text-pink-400 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcB}">${nfcB}</code>
                                                         <button data-action="copyNfc" data-val="${nfcB}" class="bg-pink-500/20 hover:bg-pink-500/40 text-pink-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy Link">📋</button>
@@ -13448,6 +13448,7 @@ body::before{
 
                 const username = userInp.value.trim().toLowerCase();
                 const password = passInp.value.trim();
+                const pvA = (userKey === 'parenta' || userKey === 'parentb') ? await SanctuaryEngine.hashSecret(password) : null;
 
                 try {
                     if (userKey === 'master') {
@@ -13456,32 +13457,35 @@ body::before{
                         const currentUser = firebase.auth().currentUser;
                         if (currentUser) {
                             await currentUser.updatePassword(password);
-                            // Only the identity is stored. The password lives in Firebase Auth.
-                            const cfgSnap = await window.firebaseData.ref('admin_config/master').once('value');
-                            const cfg = cfgSnap.val() || {};
-                            const patch = { u: username };
-                            // If the master email is not configured yet, the app still has
-                            // to be able to sign in, so keep the legacy field until then.
-                            if (cfg.e) patch.p = null; else patch.p = password;
-                            await window.firebaseData.ref('admin_config/master').update(patch);
+                            // Only the identity is written. The password lives in Firebase Auth,
+                            // and the legacy plaintext field is cleared if it is still there.
+                            await window.firebaseData.ref('admin_config/master').update({ u: username, p: null });
                             alert("Master password updated successfully via Firebase Auth!");
                         } else {
-                            // No Firebase Auth session: the password cannot be changed here.
-                            await window.firebaseData.ref('admin_config/master').update({ u: username, p: password });
-                            alert("Firebase Auth user not signed in: only the database config was updated.");
+                            // No Auth session means no password change. Writing the password
+                            // into the database instead is what this pass is undoing.
+                            alert("Sign in with Firebase Auth before changing the master password.");
                         }
                     } else if (userKey === 'parenta') {
                         if (!superAdminTarget) return alert("Error: No remote user selected.");
+                        // A verifier is the only thing stored now, so if this browser cannot
+                        // make one, say so instead of saving nothing.
+                        if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
                             a_u: username,
-                            a_p: password
+                            a_pv: pvA,
+                            a_p: null
                         });
                         alert(`Partner A Auth synced for ${superAdminTarget}!`);
                     } else if (userKey === 'parentb') {
                         if (!superAdminTarget) return alert("Error: No remote user selected.");
+                        // A verifier is the only thing stored now, so if this browser cannot
+                        // make one, say so instead of saving nothing.
+                        if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
                             b_u: username,
-                            b_p: password
+                            b_pv: pvA,
+                            b_p: null
                         });
                         alert(`Partner B Auth synced for ${superAdminTarget}!`);
                     }
@@ -13526,9 +13530,11 @@ body::before{
                 
                 const auth = settings.dualAuth || {};
                 document.getElementById('sup-pa').value = auth.a_u || settings.partnerA || '';
-                document.getElementById('sup-pass-a').value = auth.a_p || val.p || '';
+                document.getElementById('sup-pass-a').value = '';
+                document.getElementById('sup-pass-a').placeholder = (auth.a_pv || auth.a_p) ? 'saved, type a new one to replace' : 'Password';
                 document.getElementById('sup-pb').value = auth.b_u || settings.partnerB || '';
-                document.getElementById('sup-pass-b').value = auth.b_p || val.p || '';
+                document.getElementById('sup-pass-b').value = '';
+                document.getElementById('sup-pass-b').placeholder = (auth.b_pv || auth.b_p) ? 'saved, type a new one to replace' : 'Password';
 
                 const roleSelect = document.getElementById('sup-role');
                 if (roleSelect) {
@@ -13579,9 +13585,11 @@ body::before{
                 
                 const dAuth = settings.dualAuth || {};
                 document.getElementById('admin-parenta-user').value = dAuth.a_u || "";
-                document.getElementById('admin-parenta-pass').value = dAuth.a_p || "";
+                document.getElementById('admin-parenta-pass').value = "";
+                document.getElementById('admin-parenta-pass').placeholder = (dAuth.a_pv || dAuth.a_p) ? 'saved, type a new one to replace' : 'Password';
                 document.getElementById('admin-parentb-user').value = dAuth.b_u || "";
-                document.getElementById('admin-parentb-pass').value = dAuth.b_p || "";
+                document.getElementById('admin-parentb-pass').value = "";
+                document.getElementById('admin-parentb-pass').placeholder = (dAuth.b_pv || dAuth.b_p) ? 'saved, type a new one to replace' : 'Password';
 
                 // Lock toggle logic
                 const lockToggle = document.getElementById('sup-lock-toggle');
@@ -13812,12 +13820,14 @@ body::before{
                     if (newRole) userUpdates['role'] = newRole;
                     userUpdates['settings/locked'] = locked;
                     userUpdates['settings/dualAuth/a_u'] = pa;
-                    userUpdates['settings/dualAuth/a_p'] = passA;
+                    userUpdates['settings/dualAuth/a_pv'] = passA ? await SanctuaryEngine.hashSecret(passA) : null;
+                    userUpdates['settings/dualAuth/a_p'] = null;
                     userUpdates['settings/dualAuth/b_u'] = pb;
-                    userUpdates['settings/dualAuth/b_p'] = passB;
+                    userUpdates['settings/dualAuth/b_pv'] = passB ? await SanctuaryEngine.hashSecret(passB) : null;
+                    userUpdates['settings/dualAuth/b_p'] = null;
                     if (pa) userUpdates['settings/partnerA'] = pa;
                     if (pb) userUpdates['settings/partnerB'] = pb;
-                    if (passA) userUpdates['p'] = passA;
+                    userUpdates['p'] = null;
 
                     // Update Data Object
                     userUpdates['data/longMessage'] = msg;
@@ -14035,15 +14045,19 @@ body::before{
                     const side = String(session.side || window.currentSide || 'A').toUpperCase();
                     const oldName = session.partnerName || '';
                     const updates = {};
+                    const newPv = await SanctuaryEngine.hashSecret(newPass);
+                    if (!newPv) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
                     if (side === 'A') {
                         updates[`users/${cardId}/settings/dualAuth/a_u`] = newName;
-                        updates[`users/${cardId}/settings/dualAuth/a_p`] = newPass;
+                        updates[`users/${cardId}/settings/dualAuth/a_pv`] = newPv;
+                        updates[`users/${cardId}/settings/dualAuth/a_p`] = null;
                         updates[`users/${cardId}/settings/partnerA`] = newName;
                         updates[`users/${cardId}/identity/parentA`] = newName;
                         updates[`users/${cardId}/data/parentA_name`] = newName;
                     } else {
                         updates[`users/${cardId}/settings/dualAuth/b_u`] = newName;
-                        updates[`users/${cardId}/settings/dualAuth/b_p`] = newPass;
+                        updates[`users/${cardId}/settings/dualAuth/b_pv`] = newPv;
+                        updates[`users/${cardId}/settings/dualAuth/b_p`] = null;
                         updates[`users/${cardId}/settings/partnerB`] = newName;
                         updates[`users/${cardId}/identity/parentB`] = newName;
                         updates[`users/${cardId}/data/parentB_name`] = newName;

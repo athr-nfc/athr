@@ -532,9 +532,11 @@
                                 const passA = auth.a_p || '';
                                 const passB = auth.b_p || passA;
                                 const fAuthEmail = Engine.toSafeAuthEmail(fName);
-                                // Verifiers, never the passwords themselves.
-                                const pvA = passA ? await Engine.hashSecret(String(passA)) : null;
-                                const pvB = passB ? await Engine.hashSecret(String(passB)) : null;
+                                // Verifiers, never the passwords themselves. A vault that has
+                                // already been migrated carries the verifier and no password, so
+                                // the verifier is reused rather than dropped.
+                                const pvA = passA ? await Engine.hashSecret(String(passA)) : (auth.a_pv || null);
+                                const pvB = passB ? await Engine.hashSecret(String(passB)) : (auth.b_pv || auth.a_pv || null);
                                 const sidePass = isSideB ? passB : passA;
                                 const otherPass = isSideB ? passA : passB;
                                 const sidePv = isSideB ? pvB : pvA;
@@ -706,6 +708,29 @@
                             }
                         }
                     } catch (migrateErr) { /* non-critical */ }
+
+                    // One-time migration of the couple's own dual-auth record: the first
+                    // time this vault signs in, any plaintext password in dualAuth becomes
+                    // a verifier and the plaintext is dropped. Only ever the vault that is
+                    // signing in right now, and only when a verifier could be made.
+                    try {
+                        const dualRef = firebase.database().ref(`users/${targetFolder}/settings/dualAuth`);
+                        const dualSnap = await dualRef.once('value');
+                        const dual = dualSnap.val() || {};
+                        const dualPatch = {};
+                        if (dual.a_p != null) {
+                            const vA = await Engine.hashSecret(String(dual.a_p));
+                            if (vA) { dualPatch.a_pv = vA; dualPatch.a_p = null; }
+                        }
+                        if (dual.b_p != null) {
+                            const vB = await Engine.hashSecret(String(dual.b_p));
+                            if (vB) { dualPatch.b_pv = vB; dualPatch.b_p = null; }
+                        }
+                        if (Object.keys(dualPatch).length) {
+                            await dualRef.update(dualPatch);
+                            console.log("🔐 Dual-auth record migrated to a password verifier");
+                        }
+                    } catch (dualMigrateErr) { /* non-critical */ }
 
                     return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
                 }
@@ -1108,9 +1133,10 @@
                 // Initialize Dual-Auth Identities
                 const dualAuth = {
                     a_u: u1,
-                    a_p: p1,
+                    // Verifiers, not passwords. Firebase Auth above already holds p1.
+                    a_pv: await Engine.hashSecret(String(p1)),
                     b_u: u2 || "",
-                    b_p: p2 || p1
+                    b_pv: await Engine.hashSecret(String(p2 || p1))
                 };
 
                 await firebase.database().ref(`users/${u1.toLowerCase()}`).set({
@@ -1162,9 +1188,9 @@
                         },
                         dualAuth: {
                             a_u: username,
-                            a_p: password,
+                            a_pv: await Engine.hashSecret(String(password)),
                             b_u: "Partner",
-                            b_p: password
+                            b_pv: await Engine.hashSecret(String(password))
                         }
                     }
                 });
@@ -1259,9 +1285,9 @@
                         },
                         dualAuth: {
                             a_u: userA,
-                            a_p: passA,
+                            a_pv: passA ? await Engine.hashSecret(String(passA)) : null,
                             b_u: userB,
-                            b_p: passB
+                            b_pv: passB ? await Engine.hashSecret(String(passB)) : null
                         }
                     }
                 });
@@ -1465,6 +1491,9 @@
 
             const lowerUser = username.toLowerCase();
             const email = lowerUser.includes('@') ? lowerUser : `${lowerUser}@zekra.app`;
+            // A migrated vault keeps a verifier and no password, so this can no longer
+            // sign in to delete the Firebase Auth account. The database node is still
+            // removed; the Auth account is left for the master.
             const password = data.settings?.dualAuth?.a_p || data.p; 
             
             if (password) {
