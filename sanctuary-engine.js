@@ -842,7 +842,18 @@
             if (directUID) {
                 const targetSide = urlParams.get('side');
                 const targetName = urlParams.get('n');
-                
+
+                // A vault id in a link is not a credential. If this browser is already
+                // signed in to that vault the link just refreshes the side and the name.
+                // Otherwise the vault has to be earned first, in _claimLinkedVault.
+                const already = Engine.getCurrentUser();
+                const sameVault = !!(already && String(already.id) === String(directUID));
+                if (!sameVault) {
+                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+                    Engine._claimLinkedVault(directUID, { adminEdit: adminEdit, targetSide: targetSide, targetName: targetName }, redirectIfFail);
+                    return true;
+                }
+
                 // If the URL has a side parameter, it is an NFC link intended for a user.
                 const role = (adminEdit === 'true' || (!targetSide && Engine.isMaster())) ? 'master' : 'user';
                 
@@ -884,6 +895,55 @@
             // really has somebody signed in, and go back to sign-in if it does not.
             Engine._verifyAuth(redirectIfFail);
             return true;
+        }
+
+        /**
+         * A vault link (?v=<vault id>) used to write a session for whatever id the URL
+         * carried, so any vault id was a way in. Now the vault has to be one this
+         * browser is entitled to: the master, or an account the vault already lists.
+         * Nothing is written until that is known.
+         */
+        static async _claimLinkedVault(vaultId, opts, redirectIfFail) {
+            const o = opts || {};
+            try {
+                const user = await Engine._waitForInitialAuth(4000);
+                let allowed = false;
+                if (user && user.email) {
+                    if (Engine.MASTER_EMAIL && user.email === Engine.MASTER_EMAIL) {
+                        allowed = true;
+                    } else {
+                        try {
+                            const snap = await firebase.database().ref(`users/${vaultId}/settings/authEmails`).once('value');
+                            const emails = snap.val() || {};
+                            allowed = Object.keys(emails).some(function (k) { return emails[k] === user.email; });
+                        } catch (readErr) { allowed = false; }
+                    }
+                }
+                if (!allowed) {
+                    console.warn("🛡️ Vault link refused: this account is not in that vault");
+                    if (redirectIfFail) window.location.replace('login.html');
+                    return false;
+                }
+                const role = (o.adminEdit === 'true' || (!o.targetSide && Engine.isMaster())) ? 'master' : 'user';
+                const sessionData = { id: vaultId, uid: (user && user.uid) || vaultId, role: role, lastLogin: Date.now() };
+                if (o.targetSide) {
+                    sessionData.side = String(o.targetSide).toUpperCase();
+                    localStorage.setItem('zekra_partner_side', sessionData.side);
+                    localStorage.setItem('zekra_user_gender', sessionData.side === 'B' ? 'female' : 'male');
+                }
+                if (o.targetName) {
+                    sessionData.displayName = o.targetName;
+                    sessionData.partnerName = o.targetName;
+                    localStorage.setItem('zekra_partner_name', o.targetName);
+                }
+                localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
+                if (o.adminEdit === 'true') sessionStorage.setItem('zekra_admin_override', 'true');
+                if (window.location && typeof window.location.reload === 'function') window.location.reload();
+                return true;
+            } catch (e) {
+                if (redirectIfFail) window.location.replace('login.html');
+                return false;
+            }
         }
 
         /**
