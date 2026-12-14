@@ -652,7 +652,7 @@
     .mood-emoji {
         font-size: 32px;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         filter: grayscale(1);
         padding: 10px;
         border-radius: 15px;
@@ -721,7 +721,7 @@
     .overlay {
         position: fixed;
         z-index: 1000;
-        transition: all 0.4s ease;
+        transition: transform, opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         display: none;
     }
 
@@ -896,7 +896,7 @@
         gap: 4px;
         color: #64748b;
         text-decoration: none;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         position: relative;
         background: none;
         border: none;
@@ -1086,7 +1086,7 @@
         color: rgba(255, 255, 255, 0.7);
         text-transform: uppercase;
         letter-spacing: 1px;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: -2px 4px 6px rgba(0, 0, 0, 0.2);
         border: 1px solid #78350f;
         border-right: none;
@@ -1126,7 +1126,7 @@
         gap: 12px;
         z-index: 40;
         border: 1px solid #eee;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         opacity: 0;
         pointer-events: none;
     }
@@ -1148,7 +1148,7 @@
         border: 2px solid #f3f4f6;
         cursor: pointer;
         font-size: 14px;
-        transition: all 0.2s;
+        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         color: #6b7280;
     }
 
@@ -1345,7 +1345,7 @@
         font-size: 22px;
         color: #9ca3af;
         flex-shrink: 0;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     }
@@ -1566,7 +1566,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         will-change: transform, opacity;
         transform: translateZ(0);
     }
@@ -1587,7 +1587,7 @@
         flex-direction: column;
         position: relative;
         overflow: hidden;
-        transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform, opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         color: #111;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
@@ -2060,7 +2060,7 @@
         border-radius: 60px;
         padding: 40px;
         transform: translateY(100%);
-        transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform, opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         text-align: left;
     }
 
@@ -2155,7 +2155,7 @@
         padding: 40px 30px;
         text-align: center;
         box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         border: 2px solid transparent;
         position: relative;
     }
@@ -2196,7 +2196,7 @@
         height: 14px;
         background: #373737;
         border-radius: 50%;
-        transition: all 0.3s ease;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2236,7 +2236,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform, opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         user-select: none;
     }
 
@@ -2267,7 +2267,7 @@
         margin-bottom: 5px;
         opacity: 0;
         transform: translateY(10px);
-        transition: all 0.5s ease;
+        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .greeting-msg.show {
@@ -2280,7 +2280,7 @@
         font-size: 14px;
         font-weight: 500;
         opacity: 0;
-        transition: all 0.5s ease 0.1s;
+        transition: transform, opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
     }
 
     .access-granted.show {
@@ -2472,7 +2472,7 @@
         color: #ffffff;
         white-space: nowrap;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         border: 1px solid transparent;
     }
 
@@ -2516,7 +2516,7 @@
         text-align: center;
         border: 1px solid rgba(255, 255, 255, 0.03);
         cursor: pointer;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -2667,7 +2667,7 @@
         font-size: 13px;
         font-weight: 600;
         outline: none;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .m-inp:focus {
@@ -2866,7 +2866,7 @@
         text-transform: uppercase;
         letter-spacing: 0.1em;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .cat-btn.active {
@@ -2894,7 +2894,7 @@
         display: flex;
         align-items: center;
         gap: 24px;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .p-card:hover {
@@ -2969,7 +2969,7 @@
         font-weight: 900;
         text-transform: uppercase;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         z-index: 999999;
     }
 
@@ -2981,7 +2981,7 @@
         color: white;
         font-size: 11px;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         z-index: 999999;
     }
 
@@ -3011,7 +3011,7 @@
         color: #6E6B74;
         cursor: pointer;
         border-radius: 15px;
-        transition: all 0.3s;
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .shop-tab.active {
@@ -3190,7 +3190,7 @@
         font-size: 36px;
         cursor: pointer;
         z-index: 100;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transition: transform, opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         border: 4px solid #FFF1F4;
         will-change: transform;
         box-shadow: 0 20px 40px rgba(236, 72, 153, 0.15);
@@ -17201,6 +17201,102 @@ body::before{
     } catch (e) {}
     setInterval(tick, 1200);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+})();
+</script>
+<!-- Motion polish: the two curves, a light parallax on the corner pot only, and
+     two quiet confirmations. Everything is transform or opacity, and all of it is
+     off for anyone who asked for reduced motion. -->
+<style>
+@media (prefers-reduced-motion: no-preference) {
+    /* panels and drawers settle on their own curve */
+    #sk-d, #jn-d, .drawer, .zk-drawer, .zk-corner-modal, .zk-branch-popover,
+    .zk-dq, #zk-ow-panel, .keypad-container, #modal-custom-mood, #modal-new-note {
+        transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
+    }
+
+    /* an envelope coming out of where it sits, not popping in */
+    .zk-ow-item.zk-letter-out {
+        animation: zkLetterOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes zkLetterOut {
+        from { opacity: 0; transform: scale(0.94) translateY(6px); filter: blur(2px); }
+        60% { filter: blur(0.4px); }
+        to { opacity: 1; transform: none; filter: blur(0); }
+    }
+
+    /* the quiet mark */
+    .zk-quiet-mark {
+        position: fixed;
+        left: 50%;
+        bottom: 84px;
+        width: 10px;
+        height: 10px;
+        margin-left: -5px;
+        border-radius: 999px;
+        background: #E9A7B6;
+        box-shadow: 0 0 0 6px rgba(233, 167, 182, 0.16);
+        pointer-events: none;
+        z-index: 100060;
+        animation: zkQuietMark 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes zkQuietMark {
+        0% { opacity: 0; transform: scale(0.4); }
+        18% { opacity: 1; transform: scale(1); }
+        70% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(0.9); }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .zk-ow-item.zk-letter-out { animation: none !important; }
+    .zk-quiet-mark { display: none !important; }
+}
+</style>
+<script>
+(function () {
+    'use strict';
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+
+    // ---- the corner pot sits on its own layer, two to eight percent of the scroll
+    var pot = null, ticking = false;
+    function potShift() {
+        ticking = false;
+        if (!pot) pot = document.getElementById('zk-floating-pet-orb');
+        if (!pot) return;
+        var max = Math.min(8, Math.max(2, window.innerHeight * 0.02)) / 100;
+        var y = Math.min(1, Math.max(0, (window.scrollY || 0) / Math.max(1, window.innerHeight)));
+        pot.style.transform = 'translate3d(0,' + (y * max * 120).toFixed(2) + 'px,0)';
+    }
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(potShift);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setInterval(function () { if (!pot) pot = document.getElementById('zk-floating-pet-orb'); }, 1500);
+
+    // ---- the quiet mark
+    function mark() {
+        var el = document.createElement('div');
+        el.className = 'zk-quiet-mark';
+        document.body.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2400);
+    }
+
+    // ---- an envelope comes out of the place it sits
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var open = t.closest('.zk-ow-open');
+        if (open) {
+            var item = open.closest('.zk-ow-item');
+            if (item) { item.classList.remove('zk-letter-out'); void item.offsetWidth; item.classList.add('zk-letter-out'); }
+            setTimeout(mark, 220);
+            return;
+        }
+        if (t.closest('#zk-ow-seal') || t.closest('#zk-dq-save')) setTimeout(mark, 120);
+    }, true);
 })();
 </script>
 </body>
