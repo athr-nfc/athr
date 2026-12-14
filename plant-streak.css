@@ -194,6 +194,29 @@
     pointer-events: none;
 }
 
+/* the drawing is cut at the soil row. The pot and its stand are furniture:
+   they are level, they stay level, and they never tip with the plant. Only
+   what is above the soil bends, and it bends from the stem's own foot. */
+.zk-part {
+    position: absolute;
+    inset: 0;
+}
+
+.zk-part-top {
+    clip-path: inset(0 0 calc(100% - var(--soil)) 0);
+    -webkit-clip-path: inset(0 0 calc(100% - var(--soil)) 0);
+    transform-origin: var(--stem) var(--soil);
+    transition: transform 0.9s cubic-bezier(0.22, 0.68, 0.28, 1);
+    will-change: transform;
+}
+
+.zk-part-base {
+    /* a pixel higher than the cut, so the two halves overlap under the join
+       and no hairline of page shows between them */
+    clip-path: inset(calc(var(--soil) - 8px) 0 0 0);
+    -webkit-clip-path: inset(calc(var(--soil) - 8px) 0 0 0);
+}
+
 /* the living plant breathes, a per cent or two, slowly */
 .zk-layer-plant {
     z-index: 2;
@@ -475,17 +498,21 @@
     transition: transform 0.9s cubic-bezier(0.22, 0.68, 0.28, 1), filter 0.9s ease;
 }
 
-/* sleepy: nobody has been here since yesterday. It slows, tilts and dims a
-   little. It is not smaller, and nothing has been lost. */
+/* sleepy: nobody has been here since yesterday. The plant above the soil
+   slumps and dims a little, and the pot it is standing in does not move. It
+   is not smaller, and nothing has been lost. */
+#zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-part-top {
+    transform: rotate(-6deg) skewX(-2.4deg) scale(0.99);
+}
+
 #zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-plant-layers {
-    transform: rotate(-5.5deg) translateY(7px) skewX(-2.2deg) scale(0.985);
     filter: brightness(0.915);
 }
 
-/* anxious: something is still open. It leans toward that branch, and nothing
-   else on the page changes colour or shouts. */
-#zk-corner-modal #zk-plant-svg-host[data-mood="anxious"] .zk-plant-layers {
-    transform: translateX(-10px) rotate(-3.2deg);
+/* anxious: something is still open. The plant leans toward that branch, the
+   pot stays level, and nothing else on the page changes colour or shouts. */
+#zk-corner-modal #zk-plant-svg-host[data-mood="anxious"] .zk-part-top {
+    transform: rotate(-4.6deg);
 }
 
 /* in the anxious state the branch is more present, in his own colour */
@@ -496,26 +523,44 @@
 
 @media (prefers-reduced-motion: no-preference) {
 
-    /* happy: a sweet note just landed. The bud opens a fraction and settles. */
+    /* happy: a sweet note just landed. The plant opens a fraction and settles.
+       The pot takes the breath, level; the bend is the plant's alone. */
     @keyframes zk-rose-happy {
-        0%   { transform: scale(1) rotate(0deg); }
-        38%  { transform: scale(1.035) rotate(1.2deg); }
-        72%  { transform: scale(1.008) rotate(-0.5deg); }
-        100% { transform: scale(1) rotate(0deg); }
+        0%   { transform: scale(1); }
+        38%  { transform: scale(1.035); }
+        72%  { transform: scale(1.008); }
+        100% { transform: scale(1); }
+    }
+    @keyframes zk-rose-happy-bend {
+        0%   { transform: rotate(0deg); }
+        38%  { transform: rotate(1.8deg); }
+        72%  { transform: rotate(-0.6deg); }
+        100% { transform: rotate(0deg); }
     }
     #zk-corner-modal #zk-plant-svg-host.is-happy .zk-plant-layers {
         animation: zk-rose-happy 1.25s cubic-bezier(0.22, 0.68, 0.28, 1) both;
     }
+    #zk-corner-modal #zk-plant-svg-host.is-happy .zk-part-top {
+        animation: zk-rose-happy-bend 1.25s cubic-bezier(0.22, 0.68, 0.28, 1) both;
+    }
 
-    /* relieved: the last thing to talk about is answered. It lifts, and the
-       branch goes with it. */
+    /* relieved: the last thing to talk about is answered. The plant lifts and
+       lets go, and the branch goes with it. */
     @keyframes zk-rose-relieved {
-        0%   { transform: translateY(2px) rotate(-1.5deg); }
-        45%  { transform: translateY(-4px) rotate(0.8deg); }
-        100% { transform: translateY(0) rotate(0deg); }
+        0%   { transform: translateY(2px); }
+        45%  { transform: translateY(-4px); }
+        100% { transform: translateY(0); }
+    }
+    @keyframes zk-rose-relieved-bend {
+        0%   { transform: rotate(-1.8deg); }
+        45%  { transform: rotate(1deg); }
+        100% { transform: rotate(0deg); }
     }
     #zk-corner-modal #zk-plant-svg-host.is-relieved .zk-plant-layers {
         animation: zk-rose-relieved 1.5s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+    }
+    #zk-corner-modal #zk-plant-svg-host.is-relieved .zk-part-top {
+        animation: zk-rose-relieved-bend 1.5s cubic-bezier(0.25, 0.7, 0.3, 1) both;
     }
 
     /* celebrating: a new stage. One full moment, then it settles and stays. */
@@ -641,14 +686,15 @@
     padding: 15px 16px 16px;
 }
 
-/* the face, when his two extra faces arrive. It sits on the pot and its edge
-   is feathered, so a face drawn on the same pink pot lands without a seam. */
+/* his face, on the pot, in the place of the one in the drawing: the size and
+   the drop are worked out from the pot's own eyes, so it lands on the dots
+   rather than near them. It sits level with the pot, never with the plant. */
 #zk-corner-modal #zk-plant-svg-host .zk-face {
     position: absolute;
     width: var(--fw);
-    left: calc(var(--fx) - var(--fw) / 2);
-    top: calc(var(--fy) - var(--fw) * 0.35);
+    height: var(--fh);
+    left: var(--fx);
+    top: var(--fy);
     pointer-events: none;
-    -webkit-mask-image: radial-gradient(closest-side, #000 58%, rgba(0, 0, 0, 0) 100%);
-    mask-image: radial-gradient(closest-side, #000 58%, rgba(0, 0, 0, 0) 100%);
+    z-index: 3;
 }

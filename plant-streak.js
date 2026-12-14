@@ -35,24 +35,42 @@
     // its rim, the rim's centre, the rim's top edge, and the row where the pot
     // meets its stand. Everything else is worked out from those four numbers,
     // so the pot is one size and stands on one line at every stage.
+    //
+    // soil is the row where the plant goes into the soil, which is where it
+    // bends. The pot and its stand are furniture and never move; only what is
+    // above this row does. The seed has no plant above the soil yet, so it has
+    // no row to bend at.
     var ART = [
-        { src: 'plant/1-seed.png',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395 },
-        { src: 'plant/2-sprout.png', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415 },
-        { src: 'plant/3-bud.png',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770 },
-        { src: 'plant/4-buds.png',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800 },
-        { src: 'plant/5-blooms.png', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735 },
-        { src: 'plant/6-fuller.png', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825 },
-        { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740 }
+        { src: 'plant/1-seed.png',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395, soil: 0 },
+        { src: 'plant/2-sprout.png', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415, soil: 173 },
+        { src: 'plant/3-bud.png',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770, soil: 507 },
+        { src: 'plant/4-buds.png',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800, soil: 568 },
+        { src: 'plant/5-blooms.png', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735, soil: 511 },
+        { src: 'plant/6-fuller.png', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825, soil: 585 },
+        { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740, soil: 536 }
     ];
 
-    /* A face that can be laid over the pot on its own, so the mood can change
-       the face without changing the stage. Empty until the drawings arrive:
-       with nothing here the stage's own face shows and nothing is drawn on
-       top of it, so the plant looks exactly as he drew it. */
+    /* The face he drew, laid on the pot in the place of the face already in the
+       drawing. Both are measured off the same pot: the sprite is scaled so its
+       eyes sit where the pot's own dots sit, and dropped so its eye line lands
+       on theirs. The baked face is taken out underneath (the -noface
+       drawings), so one pot never wears two faces.
+
+       w is the sprite's width as a fraction of the pot's rim, ratio its own
+       height over width, anchor where its eye line falls in its own height. */
     var FACES = {
-        sleepy: '',      // e.g. 'plant/face-sleepy.png'
-        anxious: ''      // e.g. 'plant/face-anxious.png'
+        sleepy: 'plant/face-sleepy.png',
+        anxious: 'plant/face-anxious.png'
     };
+
+    var FACE_FIT = {
+        sleepy: { w: 0.7063, ratio: 0.5245, anchor: 0.5556 },
+        anxious: { w: 0.7932, ratio: 0.6065, anchor: 0.4953 }
+    };
+
+    // the pot's own eye line, as a fraction of the pot's height, and the span
+    // between its eyes as a fraction of its rim
+    var POT_EYE = 0.63;
 
     // the dead branch: cut end first, in the image's own pixels
     var DEAD = [
@@ -98,12 +116,26 @@
     function stageBase(a, box) { return PAD_TOP + a.base * layout(a, box).sy; }
 
     // one image, placed so its pot's centre is the box's centre and its pot's
-    // foot is on the line
+    // foot is on the line. Where the drawing has a plant above the soil, the
+    // image goes in twice: once clipped to everything above the soil row and
+    // once to everything below it. The halves are the same picture cut at one
+    // line, and only the stem crosses that line, so they meet with no seam
+    // while the top half bends and the pot stays level.
     function layer(a, box, cls) {
         var l = layout(a, box), base = box === BOXES.room ? stageBase(a, box) : baseline(box);
-        return '<div class="zk-layer ' + cls + '" style="--w:' + px(l.w) + ';--h:' + px(l.h) +
-            ';--dx:' + px(box.w / 2 - a.cx * l.sx) + ';--dy:' + px(base - a.base * l.sy) + '">' +
-            '<img src="' + a.src + '" alt="" draggable="false"></div>';
+        var style = '--w:' + px(l.w) + ';--h:' + px(l.h) +
+            ';--dx:' + px(box.w / 2 - a.cx * l.sx) + ';--dy:' + px(base - a.base * l.sy);
+        // the pot without its face, when a face of his is going on top of it
+        var potSrc = face && FACES[face] ? a.src.replace(/\.png$/, '-noface.png') : a.src;
+        var img = '<img src="' + a.src + '" alt="" draggable="false">';
+        var body = '<img src="' + potSrc + '" alt="" draggable="false">';
+        if (a.soil) {
+            style += ';--soil:' + (a.soil / a.h * 100).toFixed(2) + '%' +
+                ';--stem:' + (a.cx / a.w * 100).toFixed(2) + '%';
+            body = '<div class="zk-part zk-part-top">' + img + '</div>' +
+                '<div class="zk-part zk-part-base"><img src="' + potSrc + '" alt="" draggable="false"></div>';
+        }
+        return '<div class="zk-layer ' + cls + '" style="' + style + '">' + body + '</div>';
     }
 
     // the dead branch, cut end planted in the soil at the pot's left, hanging
@@ -111,15 +143,19 @@
     // the face sits on the pot, placed from the same four numbers the pot is
     // placed from, so it stays on the pot at every stage
     function faceLayer(a, box) {
-        var src = face && FACES[face];
-        if (!src) return '';
+        var fit = face && FACES[face] ? FACE_FIT[face] : null;
+        if (!fit) return '';
         var l = layout(a, box);
-        var fw = box.pot * 0.46;
-        var fx = box.w / 2 + (a.cx - a.w / 2) * l.sx;
-        var fy = stageBase(a, box) - (a.base - a.top) * l.sy * 0.30;
-        return '<img class="zk-face" src="' + src + '" alt="" draggable="false" ' +
-            'style="--fw:' + px(fw) + ';--fx:' + px(fx) + ';--fy:' + px(fy) + '" ' +
-            'onerror="this.parentNode.removeChild(this)">';
+        var rim = a.rim * l.sx;
+        var potH = (a.base - a.top) * l.sy;
+        var fw = fit.w * rim;
+        var fh = fw * fit.ratio;
+        var cx = box.w / 2 + (a.cx - a.w / 2) * l.sx;
+        var rimTop = (box === BOXES.room ? stageBase(a, box) : baseline(box)) - (a.base - a.top) * l.sy;
+        var fy = rimTop + POT_EYE * potH - fit.anchor * fh;
+        return '<img class="zk-face" src="' + FACES[face] + '" alt="" draggable="false" ' +
+            'style="--fw:' + px(fw) + ';--fh:' + px(fh) + ';--fx:' + px(cx - fw / 2) +
+            ';--fy:' + px(fy) + '" onerror="this.parentNode.removeChild(this)">';
     }
 
     function deadLayer(a, box, level, cls) {
@@ -186,11 +222,22 @@
 
     function setResting(v) { resting = !!v; }
 
+    // The face is changed in place, not by drawing the plant again: redrawing
+    // would put the bend back to level and it would snap instead of leaning.
     function setFace(name) {
         var next = FACES[name] ? name : null;
         if (next === face) return;
         face = next;
-        paint(true);
+        var st = stateFor(getCounts());
+        var a = ART[st.stage];
+        var layers = document.querySelector('#zk-plant-svg-host .zk-plant-layers');
+        if (!layers) return;
+        var old = layers.querySelector('.zk-face');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var potImg = layers.querySelector('.zk-part-base img') ||
+            layers.querySelector('.zk-layer-plant > img');
+        if (potImg) potImg.src = face ? a.src.replace(/\.png$/, '-noface.png') : a.src;
+        if (face) layers.insertAdjacentHTML('beforeend', faceLayer(a, BOXES.room));
     }
 
     function syncMeter() {
