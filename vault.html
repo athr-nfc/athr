@@ -16735,8 +16735,15 @@ body::before{
         var me = side();
         var html = "";
         var isSituation = function (l) { return l && l.shape === "situation"; };
+        // The one place that decides which situation letters are open to them right
+        // now: gated by the wilt, and only the ones this side has not opened yet.
+        var eligibleSituation = function () {
+            if (!strainActive()) return [];
+            return all.filter(isSituation).filter(function (l) { return l && !(l.from !== me && l.opened); });
+        };
+        window.ZKLettersWaiting = function () { try { return eligibleSituation().length; } catch (e) { return 0; } };
+        var sit = eligibleSituation();
         if (plantList && plantBox) {
-            var sit = strainActive() ? all.filter(isSituation) : [];
             plantBox.style.display = sit.length ? "block" : "none";
             plantList.innerHTML = sit.map(function (l) {
                 var mine = l.from === me;
@@ -16802,10 +16809,9 @@ body::before{
     var chosen = null;
     // When the branch has wilted and a situation letter is waiting on it, that is
     // what the plant is saying, so that is what carries the frame.
-    if (window.ZKLettersStrainActive && window.ZKLettersStrainActive()) {
-      var pl = document.getElementById("zk-letter-plant-list");
-      if (pl && /Open the letter/.test(pl.innerHTML)) chosen = document.getElementById("zk-ritual-card-letters");
-    }
+    var waiting = 0;
+    try { waiting = (window.ZKLettersWaiting ? window.ZKLettersWaiting() : 0) || 0; } catch (e) { waiting = 0; }
+    if (waiting > 0) chosen = document.getElementById("zk-ritual-card-letters");
     for (var i = 0; i < order.length && !chosen; i++) {
       var el = document.getElementById(order[i]);
       if (!el) continue;
@@ -16817,7 +16823,7 @@ body::before{
     }
     document.querySelectorAll(".zk-ritual-item").forEach(function (el) {
       el.classList.toggle("is-due", el === chosen);
-      if (el === chosen) { el.setAttribute("data-zk-waiting", String(waiting)); } else { el.removeAttribute("data-zk-waiting"); }
+      if (el === chosen && waiting > 0) { el.setAttribute("data-zk-waiting", String(waiting)); } else { el.removeAttribute("data-zk-waiting"); }
     });
   }
   setInterval(tick, 3000);
