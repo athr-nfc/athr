@@ -6569,10 +6569,10 @@
         <section class="w-[85%] mx-auto mb-16 text-center" id="sec-story">
             <div class="flex items-center justify-center mb-3">
                 <button type="button" id="btn-story-switch" data-zk="toggleStorySide" title="Switch story"
-                    class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 hover:bg-pink-50 border border-pink-200/60 text-pink-500 text-[11px] font-bold font-quicksand active:scale-95 transition-all"
+                    class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFCF6] hover:bg-[#FAF4E9] text-[#5B4636] text-[11px] font-bold font-quicksand shadow-[0_1px_2px_rgba(74,58,45,0.07)] active:scale-95 transition-all"
                     style="min-height: 28px; min-width: 28px;">
-                    <span id="story-switch-emoji" class="text-sm leading-none pointer-events-none">💞</span>
                     <span id="story-owner-name" class="pointer-events-none">...</span>
+                    <i class="ri-arrow-left-right-line pointer-events-none text-[13px] leading-none text-[#A08A7C]" aria-hidden="true"></i>
                 </button>
             </div>
             <p id="ui-msg" class="f-pop text-[15px] font-medium leading-[1.8] text-[#8F8F8F] master-editable">
@@ -14914,7 +14914,6 @@ body::before{
             const msgEl = document.getElementById('ui-msg');
             const switchBtn = document.getElementById('btn-story-switch');
             const ownerNameEl = document.getElementById('story-owner-name');
-            const switchEmojiEl = document.getElementById('story-switch-emoji');
             const { a, b } = getStoryPartnerNames();
 
             const textA = window.getStoryTextForSide('A');
@@ -14923,7 +14922,6 @@ body::before{
             const activeAuthorName = activeStorySide === 'A' ? a : b;
             const partnerTargetName = activeStorySide === 'A' ? b : a;
 
-            if (switchEmojiEl) switchEmojiEl.innerText = activeStorySide === 'A' ? '👦' : '👧';
             if (ownerNameEl) ownerNameEl.innerText = activeAuthorName;
             if (switchBtn) {
                 switchBtn.setAttribute('title', `Switch to ${partnerTargetName}`);
