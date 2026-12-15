@@ -450,6 +450,15 @@ input[dir="auto"],textarea[dir="auto"]{text-align:start}
 .vit .mid,.row .mid,.tile .nm,.tile .hd,.att-t,.note,.vfield{min-width:0}
 .vit .t,.vit .s,.row .t,.row .s,.tile .nm,.note,.pid .nm,.pid .bio{overflow-wrap:anywhere}
 .svc .t{font-family:var(--ui)}
+/* one tap: copy, then open the service */
+.tile .tools .op{width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:grid;place-items:center;background:var(--acc-soft);border:1px solid var(--acc-line)}
+.tile .tools .op svg{width:12px;height:12px;fill:none;stroke:var(--acc-dk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vit .ab .op{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--acc-soft);border:1px solid var(--acc-line)}
+.vit .ab .op svg{width:13px;height:13px;fill:none;stroke:var(--acc-dk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:130;
+  max-width:330px;background:var(--ink);color:#fff;font-size:11.5px;line-height:1.5;padding:10px 14px;border-radius:12px;
+  box-shadow:0 10px 28px rgba(16,24,40,.28);display:none;pointer-events:none}
+.toast.on{display:block}
 body.no-scroll{overflow:hidden}
 @media(min-width:640px){.svc-grid{grid-template-columns:repeat(6,1fr)}}
 </style>
@@ -573,6 +582,7 @@ body.no-scroll{overflow:hidden}
               <div class="card-head"><h3>Accounts</h3></div>
               <div class="tiles" id="tiles"></div>
               <div class="vrow" style="margin-top:10px"><button class="vbtn" id="acOpen" style="width:100%">+ Add account</button></div>
+              <p class="note">The arrow on an account copies the username and password and opens the service. The clipboard clears after 30 seconds.</p>
               <p class="note" id="acMsg"></p>
             </div>
 
@@ -634,8 +644,8 @@ body.no-scroll{overflow:hidden}
               <div id="vForm">
               <div class="card-head"><h3>Create vault</h3></div>
               <p class="note" style="margin-top:0">The master password encrypts everything on this device. It is never sent anywhere, and nobody else can read it.</p>
-              <div class="vrow"><input class="vfield" id="vPass1" type="password" placeholder="Master password" autocomplete="new-password"></div>
-              <div class="vrow"><input class="vfield" id="vPass2" type="password" placeholder="Repeat master password" autocomplete="new-password"></div>
+              <div class="vrow"><input class="vfield" id="vPass1" type="password" placeholder="Master password" autocomplete="new-password" name="new-password"></div>
+              <div class="vrow"><input class="vfield" id="vPass2" type="password" placeholder="Repeat master password" autocomplete="new-password" name="new-password-confirm"></div>
               <label class="chk"><input type="checkbox" id="vAck"><span>I understand: if the master password and the recovery code are both lost, the data is gone for good. There is no way back and no support that can open it.</span></label>
               <div class="vrow"><button class="vbtn" id="vCreate">Create vault</button><span class="st" id="vSetupMsg"></span></div>
               </div>
@@ -648,7 +658,7 @@ body.no-scroll{overflow:hidden}
 
             <div id="vLock" hidden>
               <div class="card-head"><h3>Unlock</h3></div>
-              <div class="vrow"><input class="vfield" id="vUnlockPass" type="password" placeholder="Master password"><button class="vbtn" id="vUnlock">Unlock</button></div>
+              <div class="vrow"><input class="vfield" id="vUnlockPass" type="password" placeholder="Master password" autocomplete="current-password" name="vault-password"><button class="vbtn" id="vUnlock">Unlock</button></div>
               <p class="note" id="vLockMsg"></p>
               <p class="note"><button class="linkbtn" id="vUseRc">Forgot the master password? Use the recovery code</button></p>
               <div id="vRcWrap" hidden>
@@ -664,8 +674,9 @@ body.no-scroll{overflow:hidden}
             <div id="vMain" hidden>
               <div class="card-head"><h3>Private Vault</h3></div>
               <div class="vitems" id="vList"></div>
-              <div class="vrow" style="margin-top:12px"><input class="vfield" id="vNewName" placeholder="Name" dir="auto"><input class="vfield" id="vNewUser" placeholder="Username" dir="auto"><input class="vfield" id="vNewPass" placeholder="Password"></div>
+              <div class="vrow" style="margin-top:12px"><input class="vfield" id="vNewName" placeholder="Name" dir="auto"><input class="vfield" id="vNewUser" placeholder="Username" dir="auto" autocomplete="username" name="username"><input class="vfield" id="vNewPass" placeholder="Password" autocomplete="new-password" name="new-password"></div>
               <div class="vrow"><button class="vbtn" id="vAdd">Add item</button><button class="mini-btn" id="vShowCt">Show ciphertext</button></div>
+              <p class="note">The arrow copies the username and password and opens the service. The clipboard clears after 30 seconds.</p>
               <div class="ctbox" id="vCt" hidden></div>
               <div class="vbar">
                 <span class="st">AES-256-GCM · PBKDF2 · <b id="vCount">0</b> items</span>
@@ -721,9 +732,9 @@ body.no-scroll{overflow:hidden}
               <button class="mini-btn" id="setLockNow">Lock now</button>
             </div>
             <div class="setsec">Change master password</div>
-            <div class="vrow"><input class="vfield" id="spOld" type="password" placeholder="Current password"></div>
-            <div class="vrow"><input class="vfield" id="spNew" type="password" placeholder="New password"></div>
-            <div class="vrow"><input class="vfield" id="spNew2" type="password" placeholder="Repeat new password"></div>
+            <div class="vrow"><input class="vfield" id="spOld" type="password" placeholder="Current password" autocomplete="current-password" name="current-password"></div>
+            <div class="vrow"><input class="vfield" id="spNew" type="password" placeholder="New password" autocomplete="new-password" name="new-password"></div>
+            <div class="vrow"><input class="vfield" id="spNew2" type="password" placeholder="Repeat new password" autocomplete="new-password" name="new-password-confirm"></div>
             <div class="vrow"><button class="vbtn" id="spGo" style="width:100%">Change master password</button></div>
             <p class="note" id="spMsg"></p>
             <div class="setsec">Recovery code</div>
@@ -806,17 +817,19 @@ body.no-scroll{overflow:hidden}
         <span class="svc-pick"><span class="ic-b" id="acPickIc"></span><b id="acPickName"></b></span>
         <button class="x" type="button" data-close aria-label="Close">×</button>
       </div>
-      <label class="fl"><span>Username or email</span><input class="vfield" id="acUser" dir="auto" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="fl"><span>Username or email</span><input class="vfield" id="acUser" dir="auto" placeholder="username" autocapitalize="off" spellcheck="false" autocomplete="username" name="username"></label>
       <div class="fl"><span>Public or private?</span>
         <span class="seg" id="acVis"><button type="button" data-v="public" class="on" aria-pressed="true">Public</button><button type="button" data-v="private" aria-pressed="false">Private</button></span>
       </div>
-      <label class="fl"><span>Password</span><input class="vfield" id="acPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="new-password"></label>
+      <label class="fl"><span>Password</span><input class="vfield" id="acPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="new-password" name="password"></label>
       <label class="fl"><span>Recovery method <i>optional</i></span><input class="vfield" id="acRec" placeholder="Email or phone" autocomplete="off" dir="auto"></label>
       <p class="note" id="acNote"></p>
       <button class="vbtn" id="acSave" type="button" style="width:100%">Save account</button>
     </div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="miftah-services.js"></script>
 
@@ -844,11 +857,100 @@ body.no-scroll{overflow:hidden}
   function ub64(str){ var bin=atob(str), a=new Uint8Array(bin.length), i; for(i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
   function te(s){ return new TextEncoder().encode(s); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function legacyCopy(t){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=t; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    }catch(e){ return false; }
+  }
   function copyText(t){
-    if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
-    var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); }catch(e){}
-    document.body.removeChild(ta); return Promise.resolve();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).catch(function(){
+        if(legacyCopy(t)) return;
+        throw new Error('copy failed');
+      });
+    }
+    if(legacyCopy(t)) return Promise.resolve();
+    return Promise.reject(new Error('copy failed'));
+  }
+
+  /* ---------- one tap: copy the credential, then open the service ---------- */
+  var TOAST_T=null, CLIP_T=null;
+  function toast(msg){
+    var t=$('toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('on');
+    clearTimeout(TOAST_T); TOAST_T=setTimeout(hideToast,4800);
+  }
+  /* opening the service puts this page in the background: hold the toast
+     until the page is visible again, then give it a moment to be read */
+  function hideToast(){
+    var t=$('toast'); if(!t) return;
+    if(!document.hidden){ t.classList.remove('on'); return; }
+    var once=function(){
+      document.removeEventListener('visibilitychange',once);
+      if(document.hidden){ document.addEventListener('visibilitychange',once); return; }
+      TOAST_T=setTimeout(function(){ var e=$('toast'); if(e) e.classList.remove('on'); },1800);
+    };
+    document.addEventListener('visibilitychange',once);
+  }
+  function clearClipboardSoon(ms){
+    clearTimeout(CLIP_T);
+    CLIP_T=setTimeout(function(){
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
+      try{
+        var ta=document.createElement('textarea'); ta.value='';
+        ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }catch(e){}
+    }, ms||30000);
+  }
+  function svcUrlFor(name){
+    var n=String(name||'').trim().toLowerCase();
+    for(var i=0;i<SERVICES.length;i++){ if(String(SERVICES[i].n).toLowerCase()===n) return SERVICES[i].u||''; }
+    return '';
+  }
+  function plainForItem(id){
+    for(var i=0;i<D.items.length;i++){ if(D.items[i].id===id) return V.plain[i]||null; }
+    return null;
+  }
+  function passFor(a){
+    if(!V.key) return '';
+    if(a.itemId){ var it=plainForItem(a.itemId); if(it) return it.pass||''; }
+    for(var i=0;i<V.plain.length;i++){
+      var p=V.plain[i]||{};
+      if(String(p.name||'')===String(a.name||'') && String(p.user||'')===String(a.user||'')) return p.pass||'';
+    }
+    return '';
+  }
+  function openCred(name,user,pass){
+    if(!V.key){ toast('Unlock the vault first, then tap again.'); return; }
+    var url=svcUrlFor(name), wrote=[];
+    function report(){
+      var msg;
+      if(wrote.length===2) msg='Username and password copied - the clipboard holds the password now. Clears in 30 seconds.';
+      else if(wrote.length===1) msg=(wrote[0]==='password'?'Password copied':'Username copied')+'. Clears in 30 seconds.';
+      else msg='Nothing to copy on this account yet.';
+      if(url) msg+=' Opening '+name+'.';
+      else msg+=' No site saved for '+name+', so nothing was opened.';
+      toast(msg);
+    }
+    /* copy inside the tap, while the gesture is still ours */
+    if(user && legacyCopy(user)) wrote.push('username');
+    if(pass && legacyCopy(pass)) wrote.push('password');
+    /* the tab opens in the same tap, or the browser blocks it */
+    if(url) window.open(url,'_blank','noopener');
+    if(wrote.length){ clearClipboardSoon(30000); report(); return; }
+    /* execCommand refused: try the async API as a last resort */
+    var chain=Promise.resolve();
+    if(user){ chain=chain.then(function(){ return copyText(user).then(function(){ wrote.push('username'); }); }); }
+    if(pass){ chain=chain.then(function(){ return copyText(pass).then(function(){ wrote.push('password'); }); }); }
+    chain.then(function(){ clearClipboardSoon(30000); report(); })
+      .catch(function(){ toast('The clipboard refused. Tap the copy button on the row instead.'); });
   }
 
   /* ---------- public identity ---------- */
@@ -975,9 +1077,16 @@ body.no-scroll{overflow:hidden}
       row.className='vit';
       row.innerHTML='<span class="ic">'+esc((p.name||'?').slice(0,2).toUpperCase())+'</span>'+
         '<span class="mid"><span class="t">'+esc(p.name||'')+'</span><span class="s">'+esc(p.user||'')+'</span><span class="pw" id="pw'+i+'">••••••••</span></span>'+
-        '<span class="ab"><button data-eye="'+i+'" aria-label="Reveal"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>'+
+        '<span class="ab"><button class="op" data-openitem="'+i+'" aria-label="Open and copy"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></button>'+
+        '<button data-eye="'+i+'" aria-label="Reveal"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>'+
         '<button data-copy="'+i+'" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 6.5A2.5 2.5 0 0 0 12.5 4H6.5A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15"/></svg></button></span>';
       list.appendChild(row);
+    });
+    list.querySelectorAll('[data-openitem]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var p=V.plain[+b.dataset.openitem]||{};
+        openCred(p.name||'',p.user||'',p.pass||'');
+      });
     });
     list.querySelectorAll('[data-eye]').forEach(function(b){
       b.addEventListener('click',function(){
@@ -1388,12 +1497,18 @@ body.no-scroll{overflow:hidden}
     t.dataset.search=((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase();
     var icon=a.svc&&svcById(a.svc)?'<span class="ic ic-b">'+svgFor(a.svc)+'</span>':'<span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>';
     t.innerHTML='<div class="r1">'+icon+
-      '<span class="tools"><button class="cp" data-copy="'+esc(a.id)+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button>'+
+      '<span class="tools"><button class="op" data-open="'+esc(a.id)+'" aria-label="Open and copy"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></button>'+
+      '<button class="cp" data-copy="'+esc(a.id)+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button>'+
       '<button class="del" data-del="'+esc(a.id)+'" aria-label="Delete">×</button></span></div>'+
       '<div class="nm">'+esc(a.name||'—')+'</div><div class="hd">'+esc(a.user||'')+'</div>'+
       '<span class="vis'+(a.vis==='private'?' v-private':'')+'">'+(a.vis==='private'?'Private':'Public')+'</span>';
     t.addEventListener('click',function(e){
-      var del=e.target.closest('[data-del]'), cp=e.target.closest('[data-copy]');
+      var del=e.target.closest('[data-del]'), cp=e.target.closest('[data-copy]'), op=e.target.closest('[data-open]');
+      if(op){
+        openCred(a.name,a.user,passFor(a));
+        if(a.user){ a.usedAt=Date.now(); save(); setTimeout(renderOverview,1200); }
+        return;
+      }
       if(del){ D.accounts=D.accounts.filter(function(x){ return x.id!==del.dataset.del; }); logAct('Removed '+(a.name||'an account')); save(); renderOverview(); return; }
       if(cp){
         copyText(a.user||'').then(function(){
@@ -1548,17 +1663,21 @@ body.no-scroll{overflow:hidden}
     if(pw && !V.key){ if(note){ note.className='note err'; note.textContent='The vault is locked, so the password will not be saved. Unlock it first, then save.'; } return; }
     var s=AC.svc?svcById(AC.svc):null;
     var name=s?s.n:((AC.edit&&AC.edit.name)||'an account');
-    var wasEdit=!!AC.edit, tgt=AC.edit;
+    var wasEdit=!!AC.edit, tgt=AC.edit, made=null;
     if(wasEdit){
       tgt.user=user; tgt.rec=rec; tgt.vis=AC.vis;
       if(AC.svc) tgt.svc=AC.svc;
       logAct('Edited '+tgt.name);
     } else {
-      D.accounts.push({id:'a'+Date.now().toString(36), name:name, svc:AC.svc||'', user:user, vis:AC.vis, rec:rec, addedAt:Date.now()});
+      made={id:'a'+Date.now().toString(36), name:name, svc:AC.svc||'', user:user, vis:AC.vis, rec:rec, addedAt:Date.now()};
+      D.accounts.push(made);
       logAct('Added '+name);
     }
-    var chain = pw ? encItem(V.key,{name:name,user:user,pass:pw,at:Date.now()}).then(function(e){
-      D.items.push({id:'i'+Date.now()+Math.floor(Math.random()*99),ct:e});
+    var chain = pw ? encItem(V.key,{name:name,user:user,pass:pw,at:Date.now(),svc:AC.svc||''}).then(function(e){
+      var iid='i'+Date.now()+Math.floor(Math.random()*99);
+      D.items.push({id:iid,ct:e});
+      /* remember which vault item belongs to this account, so one tap can find it */
+      if(wasEdit&&tgt) tgt.itemId=iid; else if(made) made.itemId=iid;
     }) : Promise.resolve();
     chain.then(function(){
       save(); renderOverview();
