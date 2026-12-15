@@ -353,6 +353,8 @@ window.addEventListener('load',function(){
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
+            /* a buyer who cannot create a vault is the loudest failure there is */
+            try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){}
             btn.disabled=false; btn.textContent='Create our vault';
             say(friendlyError(err),true);
         }
@@ -392,6 +394,7 @@ f.addEventListener('submit',function(e){
     }).catch(function(err){
         if(settled)return;
         done();
+        try{ if(window.zkError) zkError.capture('auth', err, {component:'sign in', severity:'warning'}); }catch(e){}
         showError(friendlyError(err));
     });
 });
@@ -438,6 +441,7 @@ if(window.ZekraAccount){
             if(acc) goVault();
             // Popup blocked: the page is being sent to Google and comes back here.
         }).catch(function(err){
+            try{ if(window.zkError) zkError.capture('auth', err, {component:'google sign in', severity:'warning'}); }catch(e){}
             gbtn.disabled=false;
             showError(window.ZekraAccount.friendlyError(err));
         });
@@ -477,5 +481,6 @@ if(window.ZekraAccount){
     });
 }
 </script>
+<script src="error-collector.js" defer></script>
 </body>
 </html>
