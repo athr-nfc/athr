@@ -970,6 +970,21 @@ body.no-scroll{overflow:hidden}
     if(D.pub.vis.handle!==false && D.pub.handle) q.push('h='+encodeURIComponent(String(D.pub.handle).replace(/^@/,'')));
     if(D.pub.vis.bio!==false && D.pub.bio) q.push('b='+encodeURIComponent(D.pub.bio));
     if(D.pub.vis.link!==false && D.pub.link) q.push('l='+encodeURIComponent(D.pub.link));
+    /* Public accounts, and only the two things a public account is: the username
+       and the picture. This is rebuilt from the accounts every time the link is
+       produced, so an account flipped to Private is not in the next link. A link
+       already in someone's hands cannot be recalled, which is why the card says
+       nothing about a private vault existing. */
+    var pubAcc=(D.accounts||[]).filter(function(a){ return a.vis!=='private'; }).map(function(a){
+      var row={n:String(a.name||''),u:String(a.user||'')};
+      if(a.pic) row.p=a.pic;
+      return row;
+    }).filter(function(r){ return r.u||r.n; });
+    while(pubAcc.length){
+      var enc=encodeURIComponent(JSON.stringify(pubAcc));
+      if(enc.length<1600 || pubAcc.length===1){ q.push('a='+enc); break; }
+      pubAcc.pop();
+    }
     return 'https://yossif94542.github.io/zekra/p.html'+(q.length?'#'+q.join('&'):'');
   }
   function pubLinkShort(){ return 'yossif94542.github.io/zekra/p.html#…'; }
@@ -1753,6 +1768,9 @@ body.no-scroll{overflow:hidden}
       AC.pic=url; acPicRender();
       if(note){ note.className='note'; note.textContent='Picture added.'; }
     }).catch(function(e){
+      /* a failed upload leaves no broken icon behind: no picture, no preview */
+      if(!AC.pic) acPicRender();
+      if($('acPic')) $('acPic').value='';
       if(note){ note.className='note err'; note.textContent=(e&&e.message)||'The picture could not be added.'; }
     });
   });
