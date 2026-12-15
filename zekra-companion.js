@@ -123,8 +123,11 @@
             bestScore: 0,
             lightLedger: {},
             // the room's palette, per room and shared by the two of them;
-            // pink is what the room has always been
-            roomTheme: 'pink'
+            // pink is what the room has always been. The stamp is what keeps a
+            // choice made in this tab from being overwritten by the value the
+            // database still holds from before it.
+            roomTheme: 'pink',
+            roomThemeAt: 0
         },
         rituals: {
             photo: { A: null, B: null },
@@ -240,6 +243,9 @@
                     if (parsed.companions.roomTheme === 'cream' || parsed.companions.roomTheme === 'pink') {
                         localState.companions.roomTheme = parsed.companions.roomTheme;
                     }
+                    if (typeof parsed.companions.roomThemeAt === 'number') {
+                        localState.companions.roomThemeAt = parsed.companions.roomThemeAt;
+                    }
                 }
                 if (parsed.ritualsDate === getTodayKey() && parsed.rituals) {
                     localState.rituals = parsed.rituals;
@@ -274,6 +280,44 @@
         } catch (e) {}
     }
 
+    /* A save that does not land has to say so. Every write used to be fired at
+       two paths and both results were thrown away, so a refused write looked
+       exactly like a saved one: the room showed the note, and the note was gone
+       at the next load. The users path is the one that counts; the cards path is
+       a legacy copy the database no longer accepts, so its failure is not news. */
+    let saveFailing = false;
+
+    function noteSaveResult(ok) {
+        if (ok) {
+            if (saveFailing) {
+                saveFailing = false;
+                renderSaveNotice();
+            }
+            return;
+        }
+        if (saveFailing) return;
+        saveFailing = true;
+        renderSaveNotice();
+        showPetSpeech('not saved - this tab may be signed out');
+    }
+
+    function renderSaveNotice() {
+        const host = document.getElementById('zk-modal-body');
+        if (!host) return;
+        let bar = document.getElementById('zk-save-notice');
+        if (!saveFailing) {
+            if (bar) bar.remove();
+            return;
+        }
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'zk-save-notice';
+            bar.className = 'zk-save-notice';
+            bar.innerHTML = '<b>Not saved.</b> This tab is not signed in to the vault, so anything you add here will disappear when you come back. Sign in again and it will save.';
+            host.insertBefore(bar, host.firstChild);
+        }
+    }
+
     async function writeNode(subPath, payload, method = 'set') {
         const cardId = getCardId();
         saveLocalCaches(cardId);
@@ -281,16 +325,16 @@
         if (method === 'push') {
             const key = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
             const item = { ...payload, id: key };
-            await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/${subPath}/${key}`).set(item),
-                window.firebaseData.ref(`cards/${cardId}/${subPath}/${key}`).set(item)
+            const results = await Promise.allSettled([
+                window.firebaseData.ref(`users/${cardId}/${subPath}/${key}`).set(item)
             ]);
+            noteSaveResult(results[0] && results[0].status === 'fulfilled');
             return key;
         }
-        await Promise.allSettled([
-            window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload),
-            window.firebaseData.ref(`cards/${cardId}/${subPath}`).set(payload)
+        const results = await Promise.allSettled([
+            window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload)
         ]);
+        noteSaveResult(results[0] && results[0].status === 'fulfilled');
         return null;
     }
 
@@ -431,11 +475,11 @@
         if (hasChanges) saveLocalCaches(cardId);
 
         if (persistToFirebase && window.firebaseData && Object.keys(updates).length > 0) {
+            // the light is derived, not something he typed: a refused light write
+            // is not worth a banner in the room. The next real save will say so.
             await Promise.allSettled([
                 window.firebaseData.ref(`users/${cardId}/companions/lightLedger`).update(updates),
-                window.firebaseData.ref(`cards/${cardId}/companions/lightLedger`).update(updates),
-                window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(total),
-                window.firebaseData.ref(`cards/${cardId}/companions/bestScore`).set(total)
+                window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(total)
             ]);
         }
         return total;
@@ -1521,8 +1565,7 @@
         if (window.firebaseData) {
             var cardId = getCardId(), today = getTodayKey();
             await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/daily_rituals/${today}/${kind}/${s}`).remove(),
-                window.firebaseData.ref(`cards/${cardId}/daily_rituals/${today}/${kind}/${s}`).remove()
+                window.firebaseData.ref(`users/${cardId}/daily_rituals/${today}/${kind}/${s}`).remove()
             ]);
         }
         return true;
@@ -1539,8 +1582,7 @@
         if (window.firebaseData) {
             var cardId = getCardId();
             await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove(),
-                window.firebaseData.ref(`cards/${cardId}/moments_log/${id}`).remove()
+                window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove()
             ]);
         }
         return true;
@@ -1668,17 +1710,23 @@
         }
     }
 
-    function setRoomTheme(theme) {
+    async function setRoomTheme(theme) {
         const next = ROOM_THEMES.indexOf(theme) === -1 ? 'pink' : theme;
         localState.companions.roomTheme = next;
+        localState.companions.roomThemeAt = Date.now();
         const cardId = getCardId();
         saveLocalCaches(cardId);
         applyRoomTheme();
         if (window.firebaseData && cardId) {
             try {
-                window.firebaseData.ref(`users/${cardId}/companions/roomTheme`).set(next);
-                window.firebaseData.ref(`cards/${cardId}/companions/roomTheme`).set(next);
-            } catch (e) { /* the room keeps it on this device and syncs when it can */ }
+                const results = await Promise.allSettled([
+                    window.firebaseData.ref(`users/${cardId}/companions/roomTheme`).set(next),
+                    window.firebaseData.ref(`users/${cardId}/companions/roomThemeAt`).set(localState.companions.roomThemeAt)
+                ]);
+                noteSaveResult(results[0] && results[0].status === 'fulfilled');
+            } catch (e) {
+                noteSaveResult(false);
+            }
         }
         return next;
     }
@@ -1705,6 +1753,7 @@
         renderMomentsLog();
         renderBranchPopover();
         applyRoomTheme();
+        renderSaveNotice();
     }
 
     function resizePhotoToDataUrl(file, callback) {
@@ -2382,8 +2431,13 @@
                     merged[k] = Math.max(Number(merged[k]) || 0, Number(val.lightLedger[k]) || 0);
                 });
             }
-            if (val.roomTheme === 'cream' || val.roomTheme === 'pink') {
+            // only a choice newer than the one this tab holds is allowed to win:
+            // a refused write used to let the old value come back and undo the
+            // tap he had just made
+            if ((val.roomTheme === 'cream' || val.roomTheme === 'pink') &&
+                Number(val.roomThemeAt || 0) > Number(localState.companions.roomThemeAt || 0)) {
                 localState.companions.roomTheme = val.roomTheme;
+                localState.companions.roomThemeAt = Number(val.roomThemeAt || 0);
             }
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
             if (typeof val.bestScore === 'number') localState.companions.bestScore = Math.max(localState.companions.bestScore || 0, val.bestScore);
