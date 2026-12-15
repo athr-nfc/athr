@@ -30,6 +30,20 @@
 <link rel="stylesheet" href="arabic.css?v=1">
 <script src="theme-lab.js?v=1"></script>
 <script>
+    /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
+       Remember the side and the partner name before the app reads them, so the
+       card still opens on the right side after signing in. */
+    (function () {
+        try {
+            var p = new URLSearchParams(window.location.search);
+            var side = (p.get('side') || '').toUpperCase();
+            var n = p.get('n');
+            if (side === 'A' || side === 'B') localStorage.setItem('zekra_partner_side', side);
+            if (n) localStorage.setItem('zekra_partner_name', n);
+        } catch (e) { }
+    })();
+</script>
+<script>
     // Suppress Tailwind warning
     const originalWarn = console.warn;
     console.warn = (...args) => {
@@ -8504,7 +8518,8 @@ body::before{
 
             // SESSION GUARD: Force redirect if no session
             if (!currentUserSession || !currentUserSession.id) {
-                window.location.href = 'login.html';
+                // Keep the card link (?v=, side=, n=) so it survives sign-in.
+                window.location.href = 'login.html' + (window.location.search || '');
                 throw new Error("Unauthorized Access Terminated.");
             }
 

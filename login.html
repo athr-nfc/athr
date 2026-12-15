@@ -230,7 +230,7 @@ window.addEventListener('load',function(){
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
         b.disabled=true; b.textContent='Signing in...';
-        SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'}).catch(function(e){
+        SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'+(window.location.search||'')}).catch(function(e){
             b.disabled=false; b.textContent='Enter our world'; s.textContent=e.message;
         });
     }
@@ -256,8 +256,10 @@ f.addEventListener('submit',function(e){
         if(settled)return;
         done();
         s.textContent='Welcome back'; s.style.color='#4caf50';
-        var target = 'vault.html';
-        if (result && result.role === 'master') target = 'vault.html#hq';
+        // Carry any card link (?v=, side=, n=) across sign-in.
+        var carry = window.location.search || '';
+        var target = 'vault.html' + carry;
+        if (result && result.role === 'master') target = 'vault.html' + carry + '#hq';
         setTimeout(function(){window.location.replace(target)},300);
     }).catch(function(err){
         if(settled)return;
@@ -282,7 +284,7 @@ var acctVault=document.getElementById('acct-vault');
 var inviteEmail=document.getElementById('invite-email');
 var inviteBtn=document.getElementById('invite-btn');
 
-function goVault(){ window.location.replace('vault.html'); }
+function goVault(){ window.location.replace('vault.html' + (window.location.search || '')); }
 function showAccount(acc){
     if(!acc) return;
     acctEmail.textContent=acc.email||'';
