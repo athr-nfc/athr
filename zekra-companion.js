@@ -121,7 +121,10 @@
             sharedName: 'Our Rose',
             timeIndex: 0,
             bestScore: 0,
-            lightLedger: {}
+            lightLedger: {},
+            // the room's palette, per room and shared by the two of them;
+            // pink is what the room has always been
+            roomTheme: 'pink'
         },
         rituals: {
             photo: { A: null, B: null },
@@ -233,6 +236,9 @@
                     if (typeof parsed.companions.bestScore === 'number') localState.companions.bestScore = parsed.companions.bestScore;
                     if (parsed.companions.lightLedger && typeof parsed.companions.lightLedger === 'object') {
                         localState.companions.lightLedger = { ...parsed.companions.lightLedger };
+                    }
+                    if (parsed.companions.roomTheme === 'cream' || parsed.companions.roomTheme === 'pink') {
+                        localState.companions.roomTheme = parsed.companions.roomTheme;
                     }
                 }
                 if (parsed.ritualsDate === getTodayKey() && parsed.rituals) {
@@ -660,6 +666,36 @@
         });
     }
 
+    /* The couple's wallpaper, where they actually are.
+
+       The Design tab saves a background onto the page, but the room is a sheet
+       with its own opaque fill, so a wallpaper set in the options never showed
+       anywhere he was looking: the screen dimmed, the sheet stayed open, and
+       the room looked exactly as before. The wallpaper now paints behind the
+       room's cards too, under a soft scrim so the text keeps its contrast, and
+       the page's own Dim setting decides how strong that scrim is. */
+    function applyRoomWallpaper() {
+        const sheet = document.querySelector('#zk-corner-modal .zk-corner-sheet');
+        if (!sheet) return;
+        const vs = window.vaultState || {};
+        const bg = vs.bg ? String(vs.bg) : '';
+        const isImage = bg && (bg.indexOf('http') === 0 || bg.indexOf('https') === 0 || bg.indexOf('base64') > -1 || bg.indexOf('/') > -1);
+        if (!isImage) {
+            sheet.style.backgroundImage = '';
+            sheet.style.backgroundSize = '';
+            sheet.style.backgroundPosition = '';
+            sheet.style.backgroundRepeat = '';
+            return;
+        }
+        const strong = !!vs.dim;
+        const top = strong ? 'rgba(255,253,249,.90)' : 'rgba(255,253,249,.74)';
+        const bot = strong ? 'rgba(253,247,250,.93)' : 'rgba(253,247,250,.82)';
+        sheet.style.backgroundImage = 'linear-gradient(180deg, ' + top + ' 0%, ' + bot + ' 100%), url("' + bg + '")';
+        sheet.style.backgroundSize = 'cover, cover';
+        sheet.style.backgroundPosition = 'center, center';
+        sheet.style.backgroundRepeat = 'no-repeat, no-repeat';
+    }
+
     function openModal(tabName) {
         const modal = document.getElementById('zk-corner-modal');
         const petEl = document.getElementById('zk-floating-pet');
@@ -668,6 +704,7 @@
         else setActiveTab(localState.activeTab);
         localState.modalOpen = true;
         modal.hidden = false;
+        applyRoomWallpaper();
         requestAnimationFrame(() => modal.classList.add('is-open'));
         if (petEl) petEl.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
@@ -1509,7 +1546,157 @@
         return true;
     }
 
+    /* --- the days that came before -----------------------------------------
+       Every check-in is written under its own date (daily_rituals/<day>), and
+       nothing in the room ever read yesterday: the light survived, the entries
+       did not. This reads the days behind today and shows what was done, so
+       yesterday is not lost the moment the clock passes midnight. It reads
+       only; nothing here writes. */
+
+    // The days behind today are read the way the rest of the room is written.
+    // Latin digits: they are the dates he already reads everywhere else.
+    const PAST_DAYS_WORDS = { open: 'Earlier days', close: 'Hide earlier days', photo: 'added a photo', drew: 'drew',
+                              hello: 'said hello', reading: 'Reading the days behind today...',
+                              none: 'No earlier days yet. Today is the first.', offline: 'Earlier days need the cloud to be connected.' };
+    function pastWords() {
+        return PAST_DAYS_WORDS;
+    }
+
+    function pastDayLabel(key) {
+        try {
+            const d = new Date(key + 'T12:00:00');
+            return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        } catch (e) { return key; }
+    }
+
+    function pastDayHtml(key, day) {
+        const names = getPartnerNames();
+        const w = pastWords();
+        const lines = [];
+        const who = (side) => escapeHtml(names[side === 'B' ? 'B' : 'A']);
+        ['photo', 'note', 'doodle', 'voice'].forEach(kind => {
+            const a = day && day[kind] && day[kind].A;
+            const b = day && day[kind] && day[kind].B;
+            [['A', a], ['B', b]].forEach(([side, item]) => {
+                if (!item) return;
+                if (kind === 'photo' && item.dataUrl) {
+                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> ' + escapeHtml(w.photo) + ' <img class="zk-past-thumb" src="' + item.dataUrl + '" alt=""></p>');
+                } else if (kind === 'doodle' && item.dataUrl) {
+                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> ' + escapeHtml(w.drew) + ' <img class="zk-past-thumb" src="' + item.dataUrl + '" alt=""></p>');
+                } else if (kind === 'note' && item.text) {
+                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> · ' + escapeHtml(item.time || '') + ' — ' + escapeHtml(item.text) + '</p>');
+                } else if (kind === 'voice') {
+                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> ' + escapeHtml(w.hello) + (item.durationLabel ? ' · ' + escapeHtml(item.durationLabel) : '') + '</p>');
+                }
+            });
+        });
+        if (!lines.length) return '';
+        return '<div class="zk-past-day"><span class="zk-past-date">' + escapeHtml(pastDayLabel(key)) + '</span>' + lines.join('') + '</div>';
+    }
+
+    async function loadPastDays() {
+        const list = document.getElementById('zk-past-days-list');
+        if (!list) return;
+        const today = getTodayKey();
+        if (!window.firebaseData) {
+            list.innerHTML = '<p class="zk-past-empty">' + escapeHtml(pastWords().offline) + '</p>';
+            return;
+        }
+        const cardId = getCardId();
+        let val = null;
+        try {
+            const snap = await window.firebaseData.ref(`users/${cardId}/daily_rituals`).once('value');
+            val = snap && snap.val ? snap.val() : null;
+        } catch (e) { val = null; }
+        if (!val) {
+            try {
+                const snap2 = await window.firebaseData.ref(`cards/${cardId}/daily_rituals`).once('value');
+                val = snap2 && snap2.val ? snap2.val() : null;
+            } catch (e) { val = null; }
+        }
+        const days = Object.keys(val || {})
+            .filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k < today)
+            .sort()
+            .reverse()
+            .slice(0, 14);
+        const html = days.map(k => pastDayHtml(k, val[k])).filter(Boolean).join('');
+        list.innerHTML = html || '<p class="zk-past-empty">' + escapeHtml(pastWords().none) + '</p>';
+    }
+
+    function bindPastDays() {
+        const btn = document.getElementById('zk-past-days-toggle');
+        const list = document.getElementById('zk-past-days-list');
+        if (!btn || !list || btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
+        const label = document.getElementById('zk-past-days-label');
+        btn.addEventListener('click', async () => {
+            const willOpen = list.classList.contains('hidden');
+            list.classList.toggle('hidden', !willOpen);
+            if (label) label.textContent = pastWords()[willOpen ? 'close' : 'open'];
+            if (willOpen) {
+                list.innerHTML = '<p class="zk-past-empty">' + escapeHtml(pastWords().reading) + '</p>';
+                await loadPastDays();
+            }
+        });
+    }
+
+    /* --- the room's palette ------------------------------------------------
+       Pink is the room as it is: the attribute is only set when the couple has
+       picked Cream, so a room that never touched the setting is untouched.
+       The choice lives with the room, not with the browser, so both of them
+       open the same room. */
+    const ROOM_THEMES = ['pink', 'cream'];
+
+    function roomThemeNow() {
+        const t = localState.companions.roomTheme;
+        return ROOM_THEMES.indexOf(t) === -1 ? 'pink' : t;
+    }
+
+    function applyRoomTheme() {
+        const theme = roomThemeNow();
+        [document.getElementById('zk-corner-modal'), document.getElementById('zk-branch-popover')]
+            .forEach(el => {
+                if (!el) return;
+                if (theme === 'pink') el.removeAttribute('data-zk-room-theme');
+                else el.setAttribute('data-zk-room-theme', theme);
+            });
+        const pick = document.getElementById('zk-room-theme-pick');
+        if (pick) {
+            pick.querySelectorAll('button[data-room-theme]').forEach(b => {
+                b.classList.toggle('on', (b.getAttribute('data-room-theme') || 'pink') === theme);
+            });
+        }
+    }
+
+    function setRoomTheme(theme) {
+        const next = ROOM_THEMES.indexOf(theme) === -1 ? 'pink' : theme;
+        localState.companions.roomTheme = next;
+        const cardId = getCardId();
+        saveLocalCaches(cardId);
+        applyRoomTheme();
+        if (window.firebaseData && cardId) {
+            try {
+                window.firebaseData.ref(`users/${cardId}/companions/roomTheme`).set(next);
+                window.firebaseData.ref(`cards/${cardId}/companions/roomTheme`).set(next);
+            } catch (e) { /* the room keeps it on this device and syncs when it can */ }
+        }
+        return next;
+    }
+
+    function bindRoomThemeAdmin() {
+        const pick = document.getElementById('zk-room-theme-pick');
+        if (!pick || pick.dataset.wired === '1') return;
+        pick.dataset.wired = '1';
+        pick.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-room-theme]');
+            if (!b) return;
+            setRoomTheme(b.getAttribute('data-room-theme') || 'pink');
+        });
+        applyRoomTheme();
+    }
+
     function renderAll() {
+        applyRoomWallpaper();
         reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor));
         renderFloatingPet();
         renderSpaceBoard();
@@ -1517,6 +1704,7 @@
         renderRitualStatuses();
         renderMomentsLog();
         renderBranchPopover();
+        applyRoomTheme();
     }
 
     function resizePhotoToDataUrl(file, callback) {
@@ -2194,6 +2382,9 @@
                     merged[k] = Math.max(Number(merged[k]) || 0, Number(val.lightLedger[k]) || 0);
                 });
             }
+            if (val.roomTheme === 'cream' || val.roomTheme === 'pink') {
+                localState.companions.roomTheme = val.roomTheme;
+            }
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
             if (typeof val.bestScore === 'number') localState.companions.bestScore = Math.max(localState.companions.bestScore || 0, val.bestScore);
             saveLocalCaches(cardId);
@@ -2260,6 +2451,8 @@
         const cardId = getCardId();
         loadLocalCaches(cardId);
         bindEvents();
+        bindPastDays();
+        bindRoomThemeAdmin();
         renderAll();
 
         const tryConnect = () => {
@@ -2290,7 +2483,11 @@
         close: closeModal,
         deleteRitual,
         deleteMoment,
-        questionDoneToday
+        questionDoneToday,
+        applyRoomWallpaper,
+        loadPastDays,
+        setRoomTheme,
+        roomTheme: roomThemeNow
     };
 
     if (document.readyState === 'loading') {

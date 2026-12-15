@@ -4604,6 +4604,69 @@
         display: none !important;
     }
 
+    /* --- the room's second palette -------------------------------------------
+       Pink is the room and stays the room: nothing here applies unless the
+       couple picks Cream in admin, and then the attribute below is set on the
+       sheet itself. Cream is paper, not terracotta: the rose stays the accent
+       it always was, and only the ground, the cards and the paper change. */
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-corner-sheet,
+    #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-card {
+        background: linear-gradient(180deg, #FFFCF1 0%, #F9F0DE 100%);
+        border-color: rgba(168, 136, 92, 0.28);
+    }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-modal-tabs { background: rgba(253, 246, 232, 0.92); border-bottom-color: rgba(168, 136, 92, 0.18); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ritual-item,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-moment-card {
+        background: rgba(255, 252, 241, 0.94);
+        border-color: rgba(168, 136, 92, 0.20);
+    }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ritual-item[data-ritual="photo"] { background: linear-gradient(180deg, #FFFCF6 0%, #FBF2E6 100%); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ritual-item[data-ritual="note"] { background: linear-gradient(180deg, #FFFCF1 0%, #FCF3DE 100%); border-color: rgba(201, 139, 68, 0.26); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ritual-item[data-ritual="doodle"] { background: linear-gradient(180deg, #FDFCF4 0%, #F7F4E6 100%); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ritual-item[data-ritual="voice"] { background: linear-gradient(180deg, #FEFBF3 0%, #FAF3E6 100%); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-btn-cream,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-pill-badge,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-filter-chip,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-studio-preview,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-doodle-pad,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-past-day,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-artifact-tile {
+        background: #FFFCF1;
+        border-color: rgba(168, 136, 92, 0.26);
+    }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-btn-cream:hover { background: #FFFEF8; }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-past-day { border-color: #EADCC2; }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-check-pill.is-pending { background: rgba(255, 252, 241, 0.72); }
+    /* the chosen filter keeps its dark ground: cream cards would otherwise
+       swallow the light label */
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-filter-chip.active { background: #3A2D28; border-color: #3A2D28; color: #FFFCF1; }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-inline-row input,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-moments-composer textarea,
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-dq-input,
+    #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-composer textarea { background: #FFFDF6; border-color: rgba(168, 136, 92, 0.26); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-pinned-note { background: #FDF3D6; border-color: #E7D3A6; }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-ow-item { background: #FDF4E4; border-color: rgba(196, 81, 115, 0.16); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-voice-pill { background: #F6EFE2; }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-artifact-slot { background: #FBF3E3; border-color: rgba(168, 136, 92, 0.30); }
+    #zk-corner-modal[data-zk-room-theme="cream"] .zk-note-tile { background: #FDF6E4; }
+    #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-pop-head.tone-warmth { background: linear-gradient(180deg, #FDF4E1 0%, #FFFCF1 100%); }
+    #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-pop-head.tone-tender { background: linear-gradient(180deg, #F8F4EC 0%, #FFFCF1 100%); }
+    #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-composer { background: #FBF5E7; }
+    .zk-past-days { margin: 14px 0 4px; }
+    .zk-past-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .zk-past-day {
+        background: #FFFDF9; border: 1px solid #F3D9E1; border-radius: 14px;
+        padding: 10px 12px; text-align: left;
+    }
+    .zk-past-date {
+        font-family: 'Quicksand', sans-serif; font-size: 10px; font-weight: 800;
+        letter-spacing: .1em; text-transform: uppercase; color: #B98F84; display: block; margin-bottom: 6px;
+    }
+    .zk-past-line { font-size: 12px; font-weight: 600; color: #4A3A34; line-height: 1.5; margin: 2px 0; unicode-bidi: plaintext; text-align: start; }
+    .zk-past-line b { color: #C45173; font-weight: 800; }
+    .zk-past-thumb { display: inline-block; width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid #F3D9E1; vertical-align: middle; margin-right: 6px; }
+    .zk-past-empty { font-size: 12px; color: #A08B85; text-align: center; padding: 8px 0; }
+
     .zk-corner-modal {
         position: fixed;
         inset: 0;
@@ -6544,6 +6607,15 @@
                             </div>
                         </article>
                     </div>
+                    <!-- Earlier days: the check-ins are kept under their own
+                         date, and until now nothing ever read yesterday. -->
+                    <div class="zk-past-days">
+                        <button type="button" id="zk-past-days-toggle" class="zk-btn-cream" style="width:100%">
+                            <i class="ri-history-line"></i>
+                            <span id="zk-past-days-label">Earlier days</span>
+                        </button>
+                        <div id="zk-past-days-list" class="zk-past-list hidden"></div>
+                    </div>
                 </section>
 
                 <!-- TAB 3: LITTLE MOMENTS -->
@@ -6990,10 +7062,14 @@ body::before{
                     </div>
 
                     <!-- Note Content Body -->
-                    <div class="py-3 px-2 min-h-[82px] flex items-center justify-center text-center">
+                    <div class="py-3 px-2 min-h-[82px] flex flex-col items-center justify-center text-center">
                         <p id="note-display-text" class="text-[15px] font-semibold text-gray-600 leading-relaxed f-qs">
                             No letters yet. Leave a quiet note here.
                         </p>
+                        <!-- The tasks that belong to this letter. Ticking one
+                             saves it for both of them, not just for whoever
+                             pressed it. -->
+                        <div id="note-items" class="hidden mt-3 pt-3 border-t border-dashed border-rose-100 text-left" style="width:100%;align-self:stretch"></div>
                     </div>
 
                     <!-- Navigation Controls & Counter -->
@@ -7489,6 +7565,12 @@ body::before{
                     <button type="button" data-theme-id="night" hidden><span>Night</span><small>dark</small></button>
                     <button type="button" data-theme-id="clay"><span>Clay</span><small>olive</small></button>
                 </div>
+                <span class="text-[10px] font-black text-gray-400 uppercase mt-4 mb-2 block tracking-widest">Between us room</span>
+                <div class="zk-theme-pick" id="zk-room-theme-pick">
+                    <button type="button" data-room-theme="pink"><span>Pink</span><small>default</small></button>
+                    <button type="button" data-room-theme="cream"><span>Cream</span><small>warm paper</small></button>
+                </div>
+                <p class="text-[10px] text-gray-400 mb-6 -mt-2">The room keeps its own palette. Pink is what it has always been; Cream is the same room on warm paper. Both of you see the choice.</p>
                 <label for="float-file" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Floating
                     Trigger Image</label>
                 <div
@@ -8432,7 +8514,7 @@ body::before{
             ];
             const DEF = {
                 n: "", w: "Our Story", m: "Welcome to our sanctuary...",
-                s: "Lovesong", a: "https://open.spotify.com/track/7s25THrKz86PI223H",
+                s: "", a: "",
                 c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
                 ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
                 c1t: "Our First Date", c1s: "October 10, 2024 ♡", c1b: "", c1f: "'Montserrat'",
@@ -8834,6 +8916,17 @@ body::before{
                 const isSpotify = url.includes('spotify.com') && (url.includes('/track/') || url.includes('/playlist/') || url.includes('/album/') || url.includes('/artist/') || url.includes('/embed/'));
 
                 if (isSpotify) {
+                    // A real Spotify id is 22 characters. A half-copied link, or the
+                    // placeholder a new room is seeded with, is not - and Spotify
+                    // answers those inside the card with "Page not available" and a
+                    // Home button, which reads as the site being broken. Nothing to
+                    // play is the honest answer, so the card stays quiet.
+                    const spotId = (url.split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/) || [])[2];
+                    if (!spotId || spotId.length !== 22) {
+                        spr.classList.add('hidden');
+                        vpl.classList.add('hidden');
+                        return;
+                    }
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -12154,6 +12247,11 @@ body::before{
             const HOLD_MS = 600;
             window.addEventListener('pointerdown', e => {
                 if (e.target.closest('#sk-d, #jn-d, canvas, .journal-outer, .journal-inner, #master-hq-admin, #keypad-overlay, #admin-panel, #zekra-logo, #profile-overlay, #modal-custom-mood, #modal-new-note, #modal-first-date, #modal-story-editor, [data-zk], .vibe-btn, .nf-btn, .plan-cat-btn, input, textarea, select, button, a')) return;
+                // The room has its own hold, and it deletes a note. The chat opens
+                // from the page itself: never from the plant, a branch, a card or
+                // anything inside Between us, or one long press would do two
+                // different things at once.
+                if (e.target.closest('#zk-corner-modal, #zk-branch-popover, #zk-floating-pet, #zk-plant-svg-host, #zk-hold-sheet, #sec-love-notes, #sec-moments-log, #sk-h, #journal-main, #journal-page-num, #zk-ow-panel, #zk-ow-shelf, .zk-moment-card, .zk-pinned-note, .zk-doodle-mini, .zk-voice-pill, .zk-ow-item')) return;
 
                 _startX = e.clientX;
                 _startY = e.clientY;
@@ -14868,7 +14966,7 @@ body::before{
 
             <div class="mb-3">
                 <label for="new-note-author" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Author Name:</label>
-                <input type="text" id="new-note-author" placeholder="Your name..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input type="text" id="new-note-author" dir="auto" placeholder="Your name..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <div class="mb-3">
@@ -14878,7 +14976,18 @@ body::before{
 
             <div class="mb-5">
                 <label for="new-note-content" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Your Message:</label>
-                <textarea id="new-note-content" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
+                <textarea id="new-note-content" dir="auto" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
+            </div>
+
+            <div class="mb-5">
+                <label for="new-note-task" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Tasks in this note (optional):</label>
+                <div id="new-note-task-list" class="space-y-1.5 mb-2"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="new-note-task" dir="auto" maxlength="120" placeholder="A small thing to do together..."
+                        class="flex-1 bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                    <button type="button" id="new-note-task-add"
+                        class="px-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-black active:scale-95 transition-all">Add</button>
+                </div>
             </div>
 
             <button type="button" onclick="submitNewNote()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3 rounded-2xl text-xs font-quicksand shadow-md active:scale-95 transition-all cursor-pointer">
@@ -15735,6 +15844,75 @@ body::before{
             } catch (e) {}
         }
 
+        /* --- tasks inside a letter ---------------------------------------
+           A letter can carry a few things to do. They live on the note itself,
+           so they reach the other side with the letter, and a tick is written
+           back to both database paths the letter came from. */
+
+        let draftNoteTasks = [];
+
+        function noteEsc(t) {
+            return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+            });
+        }
+
+        function renderDraftNoteTasks() {
+            const box = document.getElementById('new-note-task-list');
+            if (!box) return;
+            box.innerHTML = draftNoteTasks.map(function (t, i) {
+                return '<div class="flex items-center gap-2 bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2">'
+                    + '<span class="text-[12px] font-bold text-gray-700 flex-1 text-left f-qs">' + noteEsc(t.text) + '</span>'
+                    + '<button type="button" data-draft-task="' + i + '" class="w-6 h-6 rounded-full bg-white border border-rose-200 text-rose-400 text-[11px] leading-none active:scale-90">&times;</button>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function addDraftNoteTask() {
+            const inp = document.getElementById('new-note-task');
+            if (!inp) return;
+            const text = String(inp.value || '').trim();
+            if (!text) return;
+            draftNoteTasks.push({ id: 't_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 999), text: text, done: false });
+            inp.value = '';
+            renderDraftNoteTasks();
+        }
+
+        function renderNoteItems(note) {
+            const box = document.getElementById('note-items');
+            if (!box) return;
+            const items = (note && Array.isArray(note.items)) ? note.items : [];
+            if (!items.length) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = items.map(function (it) {
+                const done = !!it.done;
+                return '<label style="display:flex;width:100%;align-items:flex-start;gap:8px;padding:4px 0;cursor:pointer">'
+                    + '<input type="checkbox" data-note-item="' + noteEsc(it.id) + '"' + (done ? ' checked' : '')
+                    + ' style="margin-top:3px;width:16px;height:16px;flex:0 0 16px;accent-color:#e65c87">'
+                    + '<span style="flex:1;min-width:0;text-align:left;font-size:12.5px;font-weight:600;line-height:1.45;'
+                    + (done ? 'text-decoration:line-through;color:#9ca3af' : 'color:#374151') + '">'
+                    + noteEsc(it.text) + '</span></label>';
+            }).join('');
+        }
+
+        async function persistNoteItems(note) {
+            if (!note || !window.firebaseData) return;
+            const cardId = getFeatureCardId();
+            const payload = { items: Array.isArray(note.items) ? note.items : [] };
+            const uKeys = (note._userKeys && note._userKeys.length) ? note._userKeys : (note.id ? [note.id] : []);
+            const cKeys = (note._cardKeys && note._cardKeys.length) ? note._cardKeys : (note.id ? [note.id] : []);
+            for (const k of uKeys) {
+                try { await window.firebaseData.ref(`users/${cardId}/notes/${k}`).update(payload); } catch (e) { /* the other path may carry it */ }
+            }
+            for (const k of cKeys) {
+                try { await window.firebaseData.ref(`cards/${cardId}/notes/${k}`).update(payload); } catch (e) { /* refused, nothing to do */ }
+            }
+        }
+
         window.submitNewNote = async function() {
             const author = document.getElementById('new-note-author').value.trim() || 'Anonymous';
             const date = document.getElementById('new-note-date').value || new Date().toISOString().split('T')[0];
@@ -15748,7 +15926,8 @@ body::before{
                 date,
                 text: content,
                 side,
-                timestamp: Date.now()
+                timestamp: Date.now(),
+                items: draftNoteTasks.map(function (t) { return { id: t.id, text: t.text, done: false }; })
             };
 
             // Optimistically show immediately
@@ -15765,6 +15944,8 @@ body::before{
             }
 
             document.getElementById('new-note-content').value = '';
+            draftNoteTasks = [];
+            renderDraftNoteTasks();
             toggleNewNoteModal(false);
             if (navigator.vibrate) navigator.vibrate(10);
         };
@@ -15821,6 +16002,7 @@ body::before{
                 if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>Our Memories</span>`;
                 if (dateBadge) dateBadge.innerText = "Today";
                 if (counterEl) counterEl.innerText = "0 / 0";
+                renderNoteItems(null);
                 if (delBtn) { delBtn.classList.add('hidden'); delBtn.style.display = 'none'; }
                 return;
             }
@@ -15828,11 +16010,47 @@ body::before{
             if (currentNoteIndex >= list.length || currentNoteIndex < 0) currentNoteIndex = 0;
             const note = list[currentNoteIndex];
             if (textEl) textEl.innerText = note.text || '';
+            renderNoteItems(note);
             if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>${note.author || 'Sweetheart'}</span>`;
             if (dateBadge) dateBadge.innerText = note.date || '';
             if (counterEl) counterEl.innerText = `${currentNoteIndex + 1} / ${list.length}`;
             if (delBtn) { delBtn.classList.remove('hidden'); delBtn.style.display = 'flex'; }
         }
+
+        // The composer's task field and the card's ticks. Delegated, so they
+        // keep working however often the card is redrawn.
+        document.addEventListener('click', function (e) {
+            const add = e.target && e.target.closest && e.target.closest('#new-note-task-add');
+            if (add) { e.preventDefault(); addDraftNoteTask(); return; }
+            const rm = e.target && e.target.closest && e.target.closest('[data-draft-task]');
+            if (rm) {
+                e.preventDefault();
+                const i = parseInt(rm.getAttribute('data-draft-task'), 10);
+                if (!isNaN(i)) { draftNoteTasks.splice(i, 1); renderDraftNoteTasks(); }
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target && e.target.id === 'new-note-task') {
+                e.preventDefault();
+                addDraftNoteTask();
+            }
+        });
+        document.addEventListener('change', function (e) {
+            const cb = e.target;
+            if (!cb || !cb.matches || !cb.matches('#note-items input[data-note-item]')) return;
+            const list = currentFilteredNotes();
+            const note = list[currentNoteIndex];
+            if (!note) return;
+            const id = cb.getAttribute('data-note-item');
+            const items = Array.isArray(note.items) ? note.items : [];
+            const item = items.find(function (x) { return x && x.id === id; });
+            if (!item) return;
+            item.done = !!cb.checked;
+            note.items = items;
+            renderCurrentNote();
+            persistNoteItems(note);
+            if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no motor */ } }
+        });
 
         function initNotesListener() {
             if (!window.firebaseData) return;
@@ -16655,6 +16873,48 @@ body::before{
     </script>
 
     <script src="zekra-companion.js"></script>
+    <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
+         run fell through to the browser's generic sans and its metrics collided
+         with themselves - in the composer while typing, and on the cards once
+         saved. The Arabic face now sits directly behind Quicksand, so Latin keeps
+         its look and Arabic always lands on a font built for it. User-written
+         text also loses tracking: letter-spacing pulls joined Arabic apart. -->
+    <style id="zk-arabic-room">
+        #zk-corner-modal p, #zk-corner-modal span, #zk-corner-modal div,
+        #zk-corner-modal label, #zk-corner-modal h3, #zk-corner-modal button,
+        #zk-corner-modal input, #zk-corner-modal textarea,
+        #sec-love-notes p, #sec-love-notes span, #sec-love-notes div,
+        #sec-love-notes button, #sec-love-notes label,
+        #modal-new-note input, #modal-new-note textarea, #modal-new-note label,
+        #modal-new-note span, #modal-new-note button, #modal-new-note h3,
+        #journal-typearea, #zk-dq-answer, #zk-input-moment-text, #zk-input-daily-note,
+        #zk-ow-text, #zk-ow-panel p, #zk-ow-panel div, #zk-ow-panel b,
+        .zk-pinned-note p, .zk-moment-card p, .zk-ow-item, .zk-voice-pill,
+        #note-display-text, #note-items span, #new-note-content, #new-note-task {
+            font-family: 'Quicksand', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        #note-display-text, #note-items span, #new-note-content, #new-note-task,
+        #new-note-author, #zk-input-moment-text, #zk-input-daily-note, #zk-dq-answer,
+        #journal-typearea, .zk-moment-card p, .zk-pinned-note p, .zk-ow-item, #zk-ow-text {
+            letter-spacing: normal;
+            word-spacing: normal;
+            text-transform: none;
+        }
+
+        /* A name reads as it was written. The sender filter inherited the pill's
+           uppercase, so Aya showed as AYA and an Arabic name got nothing from it
+           at all. */
+        #nf-a-name, #nf-b-name, #nf-all-name { text-transform: none; }
+
+        /* What is typed decides the direction of its own line, so Arabic starts
+           from the right in a field that was built for English. */
+        #new-note-content, #new-note-task, #new-note-author, #zk-input-moment-text,
+        #zk-input-daily-note, #zk-dq-answer, #journal-typearea, #zk-ow-text {
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
+    </style>
     <script src="zk-notes.js"></script>
     <script src="plant-streak.js"></script>
 
