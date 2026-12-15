@@ -127,7 +127,10 @@
             // choice made in this tab from being overwritten by the value the
             // database still holds from before it.
             roomTheme: 'pink',
-            roomThemeAt: 0
+            roomThemeAt: 0,
+            // when the plant was last reset: nothing before this moment counts
+            lightResetAt: 0,
+            lightPoints: 0
         },
         rituals: {
             photo: { A: null, B: null },
@@ -412,73 +415,123 @@
         return Object.keys(ledger).reduce((sum, k) => sum + (Number(ledger[k]) || 0), 0);
     }
 
-    /**
-     * Deterministically assigns each unique activity ID a fixed Light score once:
-     * - mem_<id>: +2 per saved memory
-     * - plan_<id>: +2 per shared plan
-     * - rit_<YYYY-MM-DD>_<type>: +3 once per day per ritual type (shared, never doubled)
-     * - mom_<id>: +1 per Little Moment
-     * - care_<YYYY-MM-DD>: +1 once per day via Give Light / plant tap
-     */
+    /* --- what light is, and what it is not ---------------------------------
+       Light is the plant's size, and it is earned only by what he does:
+       a task he ticks, a day he actually showed up, and opening the room on a
+       day he had not opened it. Touching the plant moves nothing - it sways,
+       it says a line, and the number stays where it is.
+
+       It is also not a high-water mark any more. The old score was Math.max of
+       everything ever counted, so it could only climb and a reset could never
+       take it down. This one is the sum of what the data can prove right now,
+       capped at the last stage. */
+
+    const LIGHT = {
+        task: 3,        // one task ticked inside a note
+        day: 5,         // a day with at least one real thing done
+        visit: 1,       // opening the room on a new day
+        ceiling: 110    // full bloom: past this the plant is done growing
+    };
+
+    // what the database can prove, read once and kept for the session
+    let provedDays = null;
+    let provedTasks = null;
+
+    function dayOfStamp(ts) {
+        try {
+            const d2 = new Date(Number(ts));
+            if (!isFinite(d2.getTime())) return null;
+            return d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0');
+        } catch (e) { return null; }
+    }
+
+    async function loadProvedActivity() {
+        const cardId = getCardId();
+        const days = new Set();
+        const tasks = new Map();
+        if (window.firebaseData && cardId) {
+            try {
+                const snap = await window.firebaseData.ref(`users/${cardId}/daily_rituals`).once('value');
+                const val = snap && snap.val ? snap.val() : null;
+                Object.keys(val || {}).forEach(day => {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+                    const entry = val[day] || {};
+                    const done = ['photo', 'note', 'doodle', 'voice'].some(k => entry[k] && (entry[k].A || entry[k].B));
+                    if (done) days.add(day);
+                });
+            } catch (e) { /* nothing proved from here */ }
+            try {
+                const snap = await window.firebaseData.ref(`users/${cardId}/notes`).once('value');
+                const val = snap && snap.val ? snap.val() : null;
+                Object.keys(val || {}).forEach(key => {
+                    const note = val[key] || {};
+                    const day = dayOfStamp(note.timestamp) || (typeof note.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(note.date) ? note.date : null);
+                    if (day) days.add(day);
+                    (Array.isArray(note.items) ? note.items : []).forEach(item => {
+                        if (item && item.done && item.id) {
+                            tasks.set(`task_${sanitizeLedgerKey(key)}_${sanitizeLedgerKey(item.id)}`, Number(item.doneAt) || 0);
+                        }
+                    });
+                });
+            } catch (e) { /* nothing proved from here */ }
+        }
+        // the moments the room already holds carry their own stamps
+        (localState.moments || []).forEach(m => {
+            const day = dayOfStamp(m && (m.updatedAt || m.createdAt));
+            if (day) days.add(day);
+        });
+        provedDays = days;
+        provedTasks = tasks;
+        return { days, tasks };
+    }
+
     async function reconcileLightLedger(persistToFirebase = false) {
         const ledger = localState.companions.lightLedger || (localState.companions.lightLedger = {});
+        const today = getTodayKey();
+
+        if (!provedDays || !provedTasks) await loadProvedActivity();
+        const days = provedDays || new Set();
+        const tasks = provedTasks || new Set();
+
+        // after a reset only what happened since then counts: a reset that let
+        // the old activity walk straight back in would look like it did nothing
+        const resetAt = Number(localState.companions.lightResetAt || 0);
+        const resetDay = resetAt ? dayOfStamp(resetAt) : null;
         const eligible = {};
-
-        const memoriesList = (window.vaultState && Array.isArray(window.vaultState.g)) ? window.vaultState.g : [];
-        memoriesList.forEach((m, idx) => {
-            if (!m) return;
-            const rawId = m.id || m.ts || m.timestamp || (m.d ? `${m.d}_${m.t || idx}` : `idx_${idx}`);
-            eligible[`mem_${sanitizeLedgerKey(rawId)}`] = 2;
+        tasks.forEach((doneAt, k) => {
+            if (!resetAt || doneAt > resetAt) eligible[k] = LIGHT.task;
         });
-
-        const plansDom = document.querySelectorAll('#plans-list-container > div');
-        const hasEmptyPlaceholder = document.querySelector('#plans-list-container')?.textContent?.includes('No plans added yet');
-        if (!hasEmptyPlaceholder && plansDom.length > 0) {
-            plansDom.forEach((node, idx) => {
-                const rawPlan = node.dataset.planId || (node.textContent || '').trim().slice(0, 32) || `plan_${idx}`;
-                eligible[`plan_${sanitizeLedgerKey(rawPlan)}`] = 2;
-            });
-        }
-
-        const todayKey = getTodayKey();
-        ['photo', 'note', 'doodle', 'voice'].forEach(k => {
-            if (localState.rituals[k] && (localState.rituals[k].A || localState.rituals[k].B)) {
-                eligible[`rit_${todayKey}_${k}`] = 3;
-            }
+        days.forEach(k => {
+            if (!resetDay || k > resetDay) eligible[`day_${k}`] = LIGHT.day;
         });
-        if (questionDoneToday()) eligible[`rit_${todayKey}_question`] = 3;
-
-        (localState.moments || []).forEach(m => {
-            if (m && m.id) {
-                eligible[`mom_${sanitizeLedgerKey(m.id)}`] = 1;
-            }
-        });
+        // a visit counts once, on the day he opens the room - unless he reset
+        // the plant today, in which case today's visit went with the reset
+        if (!resetDay || today > resetDay) eligible[`visit_${today}`] = LIGHT.visit;
 
         const updates = {};
-        let hasChanges = false;
         Object.keys(eligible).forEach(key => {
-            const pts = eligible[key];
-            if ((Number(ledger[key]) || 0) < pts) {
-                ledger[key] = pts;
-                updates[key] = pts;
-                hasChanges = true;
+            if ((Number(ledger[key]) || 0) !== eligible[key]) {
+                ledger[key] = eligible[key];
+                updates[key] = eligible[key];
             }
         });
+        // anything the old rules awarded (memories, plans, moments, check-ins,
+        // taps) no longer counts, and neither does a score that only climbed
+        Object.keys(ledger).forEach(key => {
+            if (!(key in eligible)) delete ledger[key];
+        });
 
-        const total = Math.max(localState.companions.bestScore || 0, getLedgerTotal());
-        if (total > (localState.companions.bestScore || 0)) {
-            localState.companions.bestScore = total;
-            hasChanges = true;
-        }
+        const total = Math.min(LIGHT.ceiling, getLedgerTotal());
+        localState.companions.lightPoints = total;
+        localState.companions.bestScore = total;
 
         const cardId = getCardId();
-        if (hasChanges) saveLocalCaches(cardId);
+        saveLocalCaches(cardId);
 
-        if (persistToFirebase && window.firebaseData && Object.keys(updates).length > 0) {
-            // the light is derived, not something he typed: a refused light write
-            // is not worth a banner in the room. The next real save will say so.
+        if (persistToFirebase && window.firebaseData && cardId) {
             await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/companions/lightLedger`).update(updates),
+                window.firebaseData.ref(`users/${cardId}/companions/lightLedger`).set(ledger),
+                window.firebaseData.ref(`users/${cardId}/companions/lightPoints`).set(total),
                 window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(total)
             ]);
         }
@@ -486,7 +539,7 @@
     }
 
     function getSharedGrowthPoints() {
-        return Math.max(localState.companions.bestScore || 0, getLedgerTotal());
+        return Math.min(LIGHT.ceiling, getLedgerTotal());
     }
 
     function getPetStageInfo() {
@@ -1743,6 +1796,34 @@
         applyRoomTheme();
     }
 
+    /* The plant's own reset, separate from the note wipe on purpose: it clears
+       the light and nothing else, so reaching for it cannot cost him a note. */
+    async function resetPlantLight(label) {
+        const target = label || getCardId();
+        if (!target) return false;
+        const db = window.firebaseData;
+        if (db) {
+            await Promise.allSettled([
+                db.ref(`users/${target}/companions/lightLedger`).remove(),
+                db.ref(`users/${target}/companions/lightPoints`).set(0),
+                db.ref(`users/${target}/companions/bestScore`).set(0),
+                db.ref(`users/${target}/companions/lightResetAt`).set(Date.now())
+            ]);
+        }
+        if (target === getCardId()) {
+            localState.companions.lightLedger = {};
+            localState.companions.lightPoints = 0;
+            localState.companions.bestScore = 0;
+            localState.companions.lightResetAt = Date.now();
+            provedDays = null;
+            provedTasks = null;
+            saveLocalCaches(target);
+            await reconcileLightLedger(true);
+            renderAll();
+        }
+        return true;
+    }
+
     function renderAll() {
         applyRoomWallpaper();
         reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor));
@@ -2073,26 +2154,12 @@
         targetPet.pats = (targetPet.pats || 0) + 1;
         targetPet.lastActiveDate = todayKey;
 
-        const ledger = localState.companions.lightLedger || (localState.companions.lightLedger = {});
-        const careKey = `care_${todayKey}`;
-        const gainedDailyLight = !ledger[careKey];
-        if (gainedDailyLight) {
-            ledger[careKey] = 1;
-        }
-        const updatedPts = await reconcileLightLedger(true);
-        const cardId = getCardId();
-        if (gainedDailyLight && window.firebaseData) {
-            await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/companions/lightLedger/${careKey}`).set(1),
-                window.firebaseData.ref(`cards/${cardId}/companions/lightLedger/${careKey}`).set(1),
-                window.firebaseData.ref(`users/${cardId}/companions/bestScore`).set(updatedPts),
-                window.firebaseData.ref(`cards/${cardId}/companions/bestScore`).set(updatedPts)
-            ]);
-        }
+        // touching the plant is a hello, not a payment: it sways, it says a
+        // line, and the number does not move
         renderAll();
-        showPetSpeech(gainedDailyLight
-            ? `+1 daily Light added ✨`
-            : (targetOther ? `sunlight shared with ${names[targetSide]} 🌱` : `warm sunlight ✨`));
+        showPetSpeech(targetOther
+            ? `${names[targetSide]} feels that 🌱`
+            : 'it sways, happy you are here 🌱');
         await writeNode(`companions/${targetSide}`, targetPet);
     }
 
@@ -2440,7 +2507,10 @@
                 localState.companions.roomThemeAt = Number(val.roomThemeAt || 0);
             }
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
-            if (typeof val.bestScore === 'number') localState.companions.bestScore = Math.max(localState.companions.bestScore || 0, val.bestScore);
+            // the old score only ever climbed; it is not a floor any more, or a
+            // reset could never take the plant back down
+            if (typeof val.lightPoints === 'number') localState.companions.lightPoints = val.lightPoints;
+            if (typeof val.lightResetAt === 'number') localState.companions.lightResetAt = val.lightResetAt;
             saveLocalCaches(cardId);
             renderAll();
         };
@@ -2541,7 +2611,9 @@
         applyRoomWallpaper,
         loadPastDays,
         setRoomTheme,
-        roomTheme: roomThemeNow
+        roomTheme: roomThemeNow,
+        resetPlant: resetPlantLight,
+        lightTable: () => ({ ...LIGHT })
     };
 
     if (document.readyState === 'loading') {
