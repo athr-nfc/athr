@@ -17241,8 +17241,11 @@ body::before{
         };
         // Published by the same pass that renders the letters, so the count and what
         // is on the branch cannot drift. Only their unopened ones are unresolved.
-        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
+        // sit has to exist before it is counted: it was counted one line above
+        // its own declaration, so the count threw, and everything after it in
+        // this render pass - the letter list included - never ran
         var sit = eligibleSituation();
+        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
         if (plantList && plantBox) {
             plantBox.style.display = sit.length ? "block" : "none";
             plantList.innerHTML = sit.map(function (l) {
@@ -17407,6 +17410,17 @@ body::before{
         var t = e.target;
         if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
     }, true);
+    /* Whether what he just touched belongs to "To talk about": the two fields of
+       its composer, or anything he types inside that panel while it is open. It
+       was called in the two listeners below and defined nowhere, so every focus
+       and every keystroke on the page threw a ReferenceError before the letter
+       could arm or the empty line could hush. */
+    function isTalkField(el) {
+        if (!el || !el.closest) return false;
+        if (!isTalkOpen()) return false;
+        if (el.id === 'zk-topic-title' || el.id === 'zk-topic-details') return true;
+        return Boolean(el.closest('#zk-branch-popover') && el.matches && el.matches('input, textarea, [contenteditable="true"]'));
+    }
     document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
     setInterval(function () { if (isTalkOpen()) hush(); }, 350);
     // The calm "nothing open between you" line is only true when the panel is

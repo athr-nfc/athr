@@ -2090,7 +2090,9 @@
             originLeft = rect.left;
             originTop = rect.top;
             petEl.classList.add('is-dragging');
-            petEl.setPointerCapture(e.pointerId);
+            // a pointer the browser does not know cannot be captured, and an
+            // error here would stop the drag before it starts
+            try { petEl.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
         });
 
         petEl.addEventListener('pointermove', (e) => {
