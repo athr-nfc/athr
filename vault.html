@@ -4652,6 +4652,13 @@
     #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-pop-head.tone-warmth { background: linear-gradient(180deg, #FDF4E1 0%, #FFFCF1 100%); }
     #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-pop-head.tone-tender { background: linear-gradient(180deg, #F8F4EC 0%, #FFFCF1 100%); }
     #zk-branch-popover[data-zk-room-theme="cream"] .zk-branch-composer { background: #FBF5E7; }
+    /* a save that could not land: said in the room, not swallowed */
+    .zk-save-notice {
+        margin: 0 0 12px; padding: 10px 12px; border-radius: 14px;
+        background: #FDECEC; border: 1px solid #E8B4B4; color: #7A3B3B;
+        font-family: 'Quicksand', 'IBM Plex Sans Arabic', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.45;
+    }
+    .zk-save-notice b { display: block; font-weight: 800; margin-bottom: 2px; color: #8E3B3B; }
     .zk-past-days { margin: 14px 0 4px; }
     .zk-past-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .zk-past-day {
@@ -6174,6 +6181,7 @@
                             <h4 class="text-red-500 font-black text-[15px] mb-4 text-center tracking-widest"> DANGER ZONE</h4>
                             <div class="space-y-3">
                                 <button onclick="resetNoteData()" class="w-full bg-red-900/40 hover:bg-red-900 border border-red-400/40 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Reset Note Data (Letters, Moments, Check-ins)</button>
+                                <button onclick="resetPlantOnly()" class="w-full bg-amber-900/30 hover:bg-amber-900/60 border border-amber-400/40 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Reset the Plant Only (light and size, nothing else)</button>
                                 <button onclick="wipeVault()" class="w-full bg-red-900/50 hover:bg-red-900 border border-red-500/30 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Wipe User Content (Gallery & Cards)</button>
                                 <button onclick="deleteSuperAdminUser()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Permanently Delete User</button>
                             </div>
@@ -6438,7 +6446,7 @@
                             5 more sweet notes to Sprout.
                         </p>
                         <p class="zk-rule-note" id="zk-rule-note">
-                            Light grows the plant: +2 per memory · +2 per plan · +3 per daily ritual (once a day) · +1 per sweet note · +1 daily light
+                            Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it
                         </p>
                     </div>
 
@@ -6446,7 +6454,7 @@
                     <div class="zk-action-row">
                         <button type="button" id="zk-btn-pocket-hug" class="zk-btn-rose-soft">
                             <i class="ri-sun-line"></i>
-                            <span>Give Light</span>
+                            <span>Say hello</span>
                         </button>
                         <button type="button" id="zk-btn-toggle-studio" class="zk-btn-cream">
                             <i class="ri-palette-line"></i>
@@ -13956,6 +13964,33 @@ body::before{
                 alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
             };
 
+            /* The plant's reset: light and size only. The label on the button and
+               the question it asks both say what it does not touch, so nobody
+               reaches for this and loses a letter. */
+            window.resetPlantOnly = async function () {
+                if (!superAdminTarget) return alert('Pick a vault first.');
+                const label = superAdminTarget;
+                const ok = confirm(
+                    'Reset the plant for ' + label + '?\n\n' +
+                    'The light goes to zero and the plant goes back to its smallest size.\n\n' +
+                    'Nothing else is touched: notes, tasks, moments, photos, the song and the names all stay.'
+                );
+                if (!ok) return;
+                if (window.ZekraCompanion && window.ZekraCompanion.resetPlant) {
+                    await window.ZekraCompanion.resetPlant(label);
+                    alert('Plant reset. It grows again from what you do next.');
+                    return;
+                }
+                const db = window.firebaseData;
+                if (!db) return alert('Not connected.');
+                await Promise.allSettled([
+                    db.ref(`users/${label}/companions/lightLedger`).remove(),
+                    db.ref(`users/${label}/companions/lightPoints`).set(0),
+                    db.ref(`users/${label}/companions/bestScore`).set(0)
+                ]);
+                alert('Plant reset. It grows again from what you do next.');
+            };
+
             window.resetNoteData = async function () {
                 if (!superAdminTarget) return alert('Pick a vault first.');
                 const label = superAdminTarget;
@@ -16046,6 +16081,9 @@ body::before{
             const item = items.find(function (x) { return x && x.id === id; });
             if (!item) return;
             item.done = !!cb.checked;
+            // when it was ticked, so the plant can count what happened after a
+            // reset and nothing that happened before it
+            item.doneAt = item.done ? (item.doneAt || Date.now()) : 0;
             note.items = items;
             renderCurrentNote();
             persistNoteItems(note);

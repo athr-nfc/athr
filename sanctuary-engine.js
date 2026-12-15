@@ -237,11 +237,17 @@
                     //    that password was sitting in localStorage. Firebase Auth keeps
                     //    its own session; if it has none, this tab has none, and the page
                     //    sends the user back to sign-in rather than guessing.
-                    // 2. Try anonymous sign-in (works for NFC links / token links / fallback)
-                    try {
-                        const anon = await firebase.auth().signInAnonymously();
-                        if (anon && anon.user) return anon.user;
-                    } catch (e) {}
+                    // 2. A visitor with no session of their own - an NFC link, a token
+                    //    link - can read with an anonymous sign-in. A tab that carries a
+                    //    session is not anonymous: an anonymous user has no email, every
+                    //    rule on the vault tree requires one, and the result is a page
+                    //    that looks signed in while every write is refused.
+                    if (!session || !session.role) {
+                        try {
+                            const anon = await firebase.auth().signInAnonymously();
+                            if (anon && anon.user) return anon.user;
+                        } catch (e) {}
+                    }
                     // 4. A master session signs in only with a password this tab already
                     //    holds (typed at login). Nothing is read from the page.
                     if (session && session.role === 'master') {
