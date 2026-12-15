@@ -6110,6 +6110,7 @@
                         <div class="bg-red-500/10 border border-red-500/30 p-6 rounded-[32px] shadow-lg mt-8">
                             <h4 class="text-red-500 font-black text-[15px] mb-4 text-center tracking-widest"> DANGER ZONE</h4>
                             <div class="space-y-3">
+                                <button onclick="resetNoteData()" class="w-full bg-red-900/40 hover:bg-red-900 border border-red-400/40 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Reset Note Data (Letters, Moments, Check-ins)</button>
                                 <button onclick="wipeVault()" class="w-full bg-red-900/50 hover:bg-red-900 border border-red-500/30 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Wipe User Content (Gallery & Cards)</button>
                                 <button onclick="deleteSuperAdminUser()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Permanently Delete User</button>
                             </div>
@@ -6374,7 +6375,7 @@
                             5 more sweet notes to Sprout.
                         </p>
                         <p class="zk-rule-note" id="zk-rule-note">
-                            Light: +2 per memory · +2 per plan · +3 daily ritual (once/day) · +1 daily light
+                            Light grows the plant: +2 per memory · +2 per plan · +3 per daily ritual (once a day) · +1 per sweet note · +1 daily light
                         </p>
                     </div>
 
@@ -13831,6 +13832,62 @@ body::before{
 
             // SUPER ADMIN CONTROL MODE 👑
             let superAdminTarget = null;
+
+            /* The two Danger Zone buttons that had no function behind them.
+
+               wipeVault was called by the page and defined nowhere, so the
+               button threw and did nothing. It does what its label says now:
+               the gallery and the memory cards built from it, and nothing
+               else - no letters, no moments, no check-ins.
+
+               resetNoteData is the separate one he asked for: the room's own
+               writing, cleared so he can start it from scratch. It touches
+               notes only, and it asks first. */
+            window.wipeVault = async function () {
+                if (!superAdminTarget) return alert('Pick a vault first.');
+                const label = superAdminTarget;
+                if (!confirm('Wipe the gallery and its memory cards for ' + label + '?\n\nLetters, moments and daily check-ins stay.')) return;
+                const db = window.firebaseData;
+                if (!db) return alert('Not connected.');
+                const results = await Promise.allSettled([
+                    db.ref(`users/${label}/data/g`).remove(),
+                    db.ref(`users/${label}/gallery`).remove(),
+                    db.ref(`cards/${label}/gallery`).remove()
+                ]);
+                const failed = results.filter(r => r.status === 'rejected').length;
+                alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
+            };
+
+            window.resetNoteData = async function () {
+                if (!superAdminTarget) return alert('Pick a vault first.');
+                const label = superAdminTarget;
+                const ok = confirm(
+                    'Clear every note for ' + label + '?\n\n' +
+                    'Love letters, moments (sweet notes and to-talk-about), sealed letters, ' +
+                    'and the daily check-ins including today\'s answers.\n\n' +
+                    'The gallery, the song, the plan list and the couple\'s names stay. This cannot be undone.'
+                );
+                if (!ok) return;
+                const db = window.firebaseData;
+                if (!db) return alert('Not connected.');
+                const paths = [
+                    `users/${label}/notes`,
+                    `users/${label}/moments_log`,
+                    `users/${label}/daily_rituals`,
+                    `users/${label}/journal`,
+                    `users/${label}/data/ow`,
+                    `cards/${label}/notes`,
+                    `cards/${label}/moments_log`,
+                    `cards/${label}/daily_rituals`,
+                    `cards/${label}/journal`,
+                    `dq/${label}`
+                ];
+                const results = await Promise.allSettled(paths.map(p => db.ref(p).remove()));
+                const failed = results.filter(r => r.status === 'rejected').length;
+                alert(failed
+                    ? `Notes cleared, ${failed} path(s) refused by the database rules.`
+                    : 'Notes cleared. The room starts empty for them.');
+            };
             let superAdminOriginalData = {};
 
 
@@ -16598,6 +16655,7 @@ body::before{
     </script>
 
     <script src="zekra-companion.js"></script>
+    <script src="zk-notes.js"></script>
     <script src="plant-streak.js"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
@@ -16736,6 +16794,11 @@ body::before{
         // Prefer the private path; the shared document is only a fallback for
         // answers saved before the move.
         var mine = dqRemote[me] || rec[me] || "", theirs = dqRemote[other] || rec[other] || "";
+        // The question is one of the five daily check-ins, so the room has to be
+        // able to see whether it is done: it reads these two flags when it counts
+        // the day and when it works out the light.
+        window.ZKQuestionDone = !!(mine || theirs);
+        window.ZKQuestionMine = !!mine;
         var ta = document.getElementById("zk-dq-answer");
         if (ta && document.activeElement !== ta) ta.value = mine;
         if (ta) {
@@ -16786,6 +16849,7 @@ body::before{
         var base = dqBase(), db = dqDb();
         dqRemote[me] = text;
         render();
+        try { if (window.ZekraCompanion && window.ZekraCompanion.refresh) window.ZekraCompanion.refresh(); } catch (e) { /* the room repaints on its own too */ }
         if (!base || !db) { dqLegacySave(text); return; }
         db.ref(base + "/" + me).set({ t: text, at: Date.now() }).then(function () {
             // Our own answer is in, so the other side is readable now.
@@ -16882,16 +16946,16 @@ body::before{
             plantBox.style.display = sit.length ? "block" : "none";
             plantList.innerHTML = sit.map(function (l) {
                 var mine = l.from === me;
-                return "<div class=\"zk-ow-item\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
+                return "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
             }).join("");
         }
         all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
             html += l.opened
-                ? "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
-                : "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
+                ? "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
+                : "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
         });
         all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from === me; }).forEach(function (l) {
-            html += "<div class=\"zk-ow-item\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
+            html += "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
         });
         list.innerHTML = html;
     }
