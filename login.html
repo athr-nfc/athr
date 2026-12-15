@@ -348,6 +348,7 @@ window.addEventListener('load',function(){
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
             ]);
             localStorage.setItem('zekra_session_id',JSON.stringify({id:folder,uid:uid,role:'user',side:'A',partnerName:partner,lastLogin:Date.now()}));
+            try{ SanctuaryEngine.recordSession(folder,'A'); }catch(e){}
             localStorage.setItem('userRole','user');
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
@@ -379,6 +380,10 @@ f.addEventListener('submit',function(e){
         if(settled)return;
         done();
         s.textContent='Welcome back'; s.style.color='#4caf50';
+        try{
+            var _sess=(window.SanctuaryEngine&&SanctuaryEngine.getCurrentUser)?SanctuaryEngine.getCurrentUser():null;
+            if(_sess&&_sess.id&&_sess.role!=='master') SanctuaryEngine.recordSession(_sess.id,_sess.side);
+        }catch(e){}
         // Carry any card link (?v=, side=, n=) across sign-in.
         var carry = window.location.search || '';
         var target = 'vault.html' + carry;
