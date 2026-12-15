@@ -13153,6 +13153,66 @@ body::before{
                 }
             };
 
+            /* The numbers the console opens on, each read from the database rather
+               than kept as a tally that can drift. A node this console cannot read
+               says so instead of showing a zero that looks like an answer. */
+            window.loadOverviewCounts = async function () {
+                const grid = document.getElementById('ov-grid');
+                const note = document.getElementById('ov-note');
+                if (!grid) return;
+                const db = firebase.database();
+                const cell = function (label, value, tone) {
+                    return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4">' +
+                        '<p class="text-2xl font-black ' + (tone || 'text-white') + '">' + value + '</p>' +
+                        '<p class="text-[9px] font-black uppercase tracking-widest text-gray-500 mt-1">' + label + '</p></div>';
+                };
+                const unreadable = [];
+                const count = async function (path, filter) {
+                    try {
+                        const snap = await db.ref(path).once('value');
+                        let n = 0;
+                        snap.forEach(function (c) { if (!filter || filter(c.val() || {})) n++; });
+                        return n;
+                    } catch (e) { unreadable.push(path); return null; }
+                };
+                const show = function (n) { return n === null ? '—' : String(n); };
+                const now = Date.now();
+
+                const vaults = await count('users');
+                let devices = null, online = 0;
+                try {
+                    const snap = await db.ref('users').once('value');
+                    devices = 0;
+                    snap.forEach(function (c) {
+                        const sess = ((c.val() || {}).settings || {}).sessions || {};
+                        Object.keys(sess).forEach(function (k) {
+                            devices++;
+                            const seen = Number((sess[k] || {}).lastSeen) || 0;
+                            if (seen && now - seen < 15 * 60000) online++;
+                        });
+                    });
+                } catch (e) { if (unreadable.indexOf('users') === -1) unreadable.push('users'); }
+
+                const invitesOpen = await count('invites', function (v) { return (v.state || 'open') === 'open'; });
+                const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
+                const errorsOpen = await count('errors', function (v) { return (v.status || 'open') !== 'resolved'; });
+                const feedback = await count('feedback');
+
+                grid.innerHTML =
+                    cell('Vaults', show(vaults)) +
+                    cell('Devices', show(devices)) +
+                    cell('Online now', show(devices === null ? null : online), 'text-emerald-300') +
+                    cell('Invites open', show(invitesOpen)) +
+                    cell('Invites claimed', show(invitesClaimed)) +
+                    cell('Open errors', show(errorsOpen), (errorsOpen ? 'text-amber-300' : 'text-white')) +
+                    cell('Feedback', show(feedback));
+                if (note) {
+                    note.textContent = unreadable.length
+                        ? ('not readable yet: ' + unreadable.join(', ') + ' - that node may not exist until its first write')
+                        : '';
+                }
+            };
+
             /* Every device this vault has been opened on: what it is, when it first
                signed in, when it was last here. Revoking one needs the Admin SDK,
                which this project does not have, so there is no button that lies. */
@@ -13281,6 +13341,7 @@ body::before{
                 if (typeof loadMasterFeedback === 'function') loadMasterFeedback();
                 if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 if (typeof loadMasterVaults === 'function') loadMasterVaults();
+                if (typeof loadOverviewCounts === 'function') loadOverviewCounts();
                 if (typeof loadErrors === 'function') loadErrors();
             };
 
