@@ -772,6 +772,16 @@ body.no-scroll{overflow:hidden}
             <p class="note" style="margin-top:0" id="ownNote">—</p>
           </div>
           <div class="card">
+            <div class="card-head"><h3>Report a problem</h3></div>
+            <p class="note" style="margin-top:0">Say what went wrong. It goes to the support list Yossif reads; nothing replies on its own.</p>
+            <div class="vrow"><textarea class="vfield" id="supText" rows="3" maxlength="1200" placeholder="What happened?"></textarea></div>
+            <div class="vrow"><label class="note" style="margin:0;display:block;width:100%">Screenshot (optional)
+              <input type="file" id="supShot" accept="image/*" style="display:block;margin-top:6px;width:100%">
+            </label></div>
+            <div class="vrow"><button class="vbtn" id="supGo" style="width:100%">Send report</button></div>
+            <p class="note" id="supMsg"></p>
+          </div>
+          <div class="card">
             <div class="card-head"><h3>Interface</h3></div>
             <p class="note" style="margin-top:0">One light interface, no dark mode and no theme switch. That is a deliberate choice in Maftah.</p>
           </div>
@@ -1981,6 +1991,69 @@ body.no-scroll{overflow:hidden}
 
 <!-- room switcher: the same two doors as the front door, reachable from inside -->
 
+<script>
+/* Report a problem. This page carries no Firebase SDK on purpose, so a report is
+   one REST write into feedback, the same list the console reads. The state of a
+   ticket is never written from here. */
+(function () {
+  var DB = 'https://zekra-9454-default-rtdb.europe-west1.firebasedatabase.app';
+  var CLOUD = 'https://api.cloudinary.com/v1_1/dtxzjtlju/auto/upload';
+  function say(text, tone) {
+    var el = document.getElementById('supMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = tone === 'bad' ? '#B4432F' : (tone === 'ok' ? '#2F7D4F' : '');
+  }
+  function ticketKey() {
+    return 'zk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  async function uploadShot(file) {
+    var fd = new FormData();
+    fd.append('file', file, file.name || 'screenshot.jpg');
+    fd.append('upload_preset', 'zekra_vault_media');
+    var r = await fetch(CLOUD, { method: 'POST', body: fd });
+    if (!r.ok) throw new Error('the picture could not be uploaded');
+    var j = await r.json();
+    return j.secure_url || j.url || '';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var go = document.getElementById('supGo');
+    if (!go) return;
+    go.addEventListener('click', async function () {
+      var ta = document.getElementById('supText');
+      var f = document.getElementById('supShot');
+      var text = ((ta && ta.value) || '').trim();
+      if (text.length < 4) { say('Write what happened first.', 'bad'); return; }
+      go.disabled = true;
+      var label = go.textContent;
+      go.textContent = 'Sending...';
+      try {
+        var shot = '';
+        var file = f && f.files && f.files[0];
+        if (file) { try { shot = await uploadShot(file); } catch (e) { shot = ''; } }
+        var row = { t: text.slice(0, 1200), at: Date.now(), page: 'miftah.html · settings', kind: 'support', screen: 'miftah.html · settings' };
+        if (shot) row.shot = shot;
+        /* the database answers the preflight for PUT from this origin, so the
+           header stays on and the row is sent as the JSON it is */
+        var res = await fetch(DB + '/feedback/' + ticketKey() + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(row)
+        });
+        if (!res.ok) throw new Error('the database refused it (' + res.status + ')');
+        say('Sent. It is in the support list now.', 'ok');
+        if (ta) ta.value = '';
+        if (f) f.value = '';
+      } catch (e) {
+        say('Could not send it: ' + ((e && e.message) || 'unknown'), 'bad');
+      } finally {
+        go.disabled = false;
+        go.textContent = label;
+      }
+    });
+  });
+})();
+</script>
 <script src="error-collector.js" defer></script>
 </body>
 
