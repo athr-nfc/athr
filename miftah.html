@@ -582,7 +582,7 @@ body.no-scroll{overflow:hidden}
               <div class="card-head"><h3>Accounts</h3></div>
               <div class="tiles" id="tiles"></div>
               <div class="vrow" style="margin-top:10px"><button class="vbtn" id="acOpen" style="width:100%">+ Add account</button></div>
-              <p class="note">The arrow on an account copies the username and password and opens the service. The clipboard clears after 30 seconds.</p>
+              <p class="note">Tap the arrow to copy and open the site. Clipboard clears in 30s.</p>
               <p class="note" id="acMsg"></p>
             </div>
 
@@ -676,7 +676,7 @@ body.no-scroll{overflow:hidden}
               <div class="vitems" id="vList"></div>
               <div class="vrow" style="margin-top:12px"><input class="vfield" id="vNewName" placeholder="Name" dir="auto"><input class="vfield" id="vNewUser" placeholder="Username" dir="auto" autocomplete="username" name="username"><input class="vfield" id="vNewPass" placeholder="Password" autocomplete="new-password" name="new-password"></div>
               <div class="vrow"><button class="vbtn" id="vAdd">Add item</button><button class="mini-btn" id="vShowCt">Show ciphertext</button></div>
-              <p class="note">The arrow copies the username and password and opens the service. The clipboard clears after 30 seconds.</p>
+              <p class="note">Tap the arrow to copy and open the site. Clipboard clears in 30s.</p>
               <div class="ctbox" id="vCt" hidden></div>
               <div class="vbar">
                 <span class="st">AES-256-GCM · PBKDF2 · <b id="vCount">0</b> items</span>
@@ -1682,7 +1682,7 @@ body.no-scroll{overflow:hidden}
     chain.then(function(){
       save(); renderOverview();
       if(V.key && typeof decryptAll==='function') decryptAll().then(renderItems);
-      var m=$('acMsg'); if(m){ m.className='st'; m.textContent=wasEdit?'Saved.':('Added '+name+'.'); }
+      var m=$('acMsg'); if(m){ m.className='note'; m.textContent=''; }
       if(wasEdit){ closeAc(); return; }
       /* straight back to the list, so the next account is one tap away */
       if($('acSearch')) $('acSearch').value='';
