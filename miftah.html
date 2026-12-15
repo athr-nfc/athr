@@ -69,7 +69,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .who{display:flex;align-items:center;gap:8px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm)}
 .who .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px;
   background:linear-gradient(140deg,var(--acc-lt),var(--acc-dk))}
-.who .tx{display:flex;flex-direction:column;line-height:1.15}
+.who .tx{display:flex;flex-direction:column;line-height:1.15;min-width:0;max-width:132px}
+.who .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:start}
 .who .tx b{font-family:var(--en);font-size:11.5px;font-weight:600}
 .who .tx span{font-size:9.5px;color:var(--ink3)}
 .mode-pill{
@@ -217,6 +219,18 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .map-note{display:flex;align-items:center;gap:6px;margin-top:8px;font-family:var(--en);font-size:10px;color:var(--ink2);direction:ltr}
 .map-note .pip{width:6px;height:6px;border-radius:50%;background:var(--amber)}
 .map-lg svg{max-height:186px}
+.tile .del{width:18px;height:18px;border-radius:6px;border:0;
+  background:#F4F1EC;color:var(--ink3);font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.tile .r1 .tools{display:flex;gap:4px;align-items:center}
+.tile .del:hover{background:#FBE3DA;color:var(--acc-dk)}
+.tile{position:relative}
+.empty-sm{padding:14px 2px;text-align:center;color:var(--ink3);font-size:11px;line-height:1.7}
+.empty-sm b{display:block;color:var(--ink2);font-size:12px;font-weight:600;margin-bottom:3px}
+[hidden]{display:none!important}
+.pid-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pid-foot .acts{display:flex;gap:6px;flex-wrap:wrap}
+.live.off{background:#F4F1EC;color:var(--ink3)}
+.live.off .pip{background:var(--ink3)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .setrow:last-of-type{border-bottom:0}
 .setrow .sl{display:flex;flex-direction:column;font-size:11.5px;font-weight:600;color:var(--ink)}
@@ -438,11 +452,10 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
         <span class="nm"><b dir="ltr">MUFTAH</b><span>أثر · مفتاح</span></span>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" aria-label="التنبيهات">
-          <svg viewBox="0 0 24 24"><path d="M18 8.6a6 6 0 1 0-12 0c0 5.2-2 6.4-2 6.4h16s-2-1.2-2-6.4"/><path d="M13.7 19a2 2 0 0 1-3.4 0"/></svg>
-          <span class="dot"></span>
+        <button class="icon-btn" id="toBaynna" aria-label="بيننا" title="بيننا">
+          <svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg>
         </button>
-        <div class="who"><span class="av">Y</span><span class="tx"><b>Youssef</b><span>تيتو</span></span></div>
+        <div class="who"><span class="av" id="whoAv">·</span><span class="tx"><b id="whoName">—</b><span id="whoSub">مفتاح</span></span></div>
       </div>
     </div>
 
@@ -461,18 +474,17 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
           <input id="qd" type="search" dir="ltr" placeholder="Search accounts, platforms, or keys..." autocomplete="off">
         </label>
         <span class="mode-pill"><span class="pip"></span> Private / Public</span>
-        <button class="icon-btn" aria-label="التنبيهات">
-          <svg viewBox="0 0 24 24"><path d="M18 8.6a6 6 0 1 0-12 0c0 5.2-2 6.4-2 6.4h16s-2-1.2-2-6.4"/><path d="M13.7 19a2 2 0 0 1-3.4 0"/></svg>
-          <span class="dot"></span>
+        <button class="icon-btn" id="toBaynna" aria-label="بيننا" title="بيننا">
+          <svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg>
         </button>
-        <div class="who"><span class="av">Y</span><span class="tx"><b>Youssef (Tito)</b><span>يوسف</span></span></div>
+        <div class="who"><span class="av" id="whoAv2">·</span><span class="tx"><b id="whoName2">—</b><span id="whoSub2">مفتاح</span></span></div>
       </div>
 
       <div class="greet">
         <div class="sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></div>
         <div class="tx">
-          <h1 dir="ltr">Good Morning, Youssef! 👋</h1>
-          <div class="ar">صباح الخير، يوسف (تيتو) · الثلاثاء ١٥ ديسمبر</div>
+          <h1 id="gHello" dir="auto">—</h1>
+          <div class="ar" id="gSub">—</div>
         </div>
         <div class="right">
           <span class="chip" id="chipVault"><span class="pip" id="chipPip"></span> <b id="chipVaultTxt">Personal Vault Active</b></span>
@@ -486,127 +498,60 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 
             <div class="card c-pid">
               <div class="card-head"><h3>Public Identity</h3><span class="ar">البطاقة العامة</span></div>
-              <div class="pid">
-                <div class="av">Y</div>
-                <div>
-                  <div class="nm">Youssef Tito</div>
-                  <div class="bio">Gamer &amp; Creator · @tito_99</div>
-                </div>
-                <div class="qr"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.4"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.4"/><path d="M14.5 14.5h2.5v2.5h-2.5zM20.5 14.5v2.5M14.5 20.5h2.5M20.5 20.5h.01"/></svg></div>
-              </div>
+              <div class="pid" id="pidCard"></div>
               <div class="pid-foot">
-                <span class="live"><span class="pip"></span> Public Live</span>
+                <span class="live" id="pidLive" hidden><span class="pip"></span> Public Live</span>
+                <span class="live off" id="pidDraft"><span class="pip"></span> Not published</span>
                 <div class="acts">
-                  <button class="mini-btn">View Public Link</button>
-                  <button class="mini-btn">My QR</button>
+                  <button class="mini-btn" id="btnPublish">Publish</button>
+                  <button class="mini-btn" id="btnOpenPublic">Open public card</button>
                 </div>
               </div>
             </div>
 
             <div class="card c-foot">
               <div class="card-head"><h3>Digital Footprint</h3><span class="ar">إحصائيات الحسابات</span></div>
-              <div class="stats">
-                <div class="stat"><div class="v">42</div><div class="k">Total Accounts</div></div>
-                <div class="stat"><div class="v">18</div><div class="k">Connected Platforms</div></div>
-                <div class="stat warn"><div class="v">3 ⚠</div><div class="k">Needs Attention</div></div>
-              </div>
-              <div class="rings">
-                <span class="ring">
-                  <svg class="dial" viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15"/><circle class="b" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="5.6"/></svg>
-                  Security Health: <b>94%</b>
-                </span>
-                <span class="ring">
-                  <svg class="dial" viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15"/><circle class="b" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="0"/></svg>
-                  Recovery Coverage: <b>100%</b>
-                </span>
-              </div>
+              <div class="stats" id="statRow"></div>
+              <div class="rings" id="ringRow"></div>
             </div>
 
             <div class="card c-att">
               <div class="card-head"><h3>Needs Attention</h3><span class="ar">محتاج مراجعة</span></div>
-              <div class="att">
-                <div class="att-n">3</div>
-                <div class="att-t">Accounts need update<br><span>Passwords older than 180 days</span></div>
-              </div>
-              <div class="rings" style="border-top:0;padding-top:6px;margin-top:4px">
-                <span class="chip" style="height:24px;font-size:9.5px">TikTok</span>
-                <span class="chip" style="height:24px;font-size:9.5px">Steam</span>
-                <span class="chip" style="height:24px;font-size:9.5px">Epic</span>
-              </div>
+              <div id="attBox"></div>
             </div>
 
             <div class="card c-quick">
-              <div class="card-head"><h3>Quick Access</h3><span class="ar">الوصول السريع</span></div>
-              <div class="tiles" id="tiles">
-                <div class="tile" data-copy="@tito.gg" data-search="discord tito.gg"><div class="r1"><span class="ic" style="background:#5865F2">D</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">Discord</div><div class="hd">@tito.gg</div></div>
-                <div class="tile" data-copy="Tito_PSN" data-search="playstation psn tito_psn"><div class="r1"><span class="ic" style="background:#0070D1">PS</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">PlayStation</div><div class="hd">Tito_PSN</div></div>
-                <div class="tile" data-copy="@tito.gg" data-search="instagram tito.gg"><div class="r1"><span class="ic" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">Instagram</div><div class="hd">@tito.gg</div></div>
-                <div class="tile" data-copy="@youssef_tito" data-search="tiktok youssef_tito"><div class="r1"><span class="ic" style="background:#111">TT</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">TikTok</div><div class="hd">@youssef_tito</div></div>
-                <div class="tile" data-copy="Tito_Play" data-search="facebook tito_play"><div class="r1"><span class="ic" style="background:#1877F2">f</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">Facebook</div><div class="hd">Tito_Play</div></div>
-                <div class="tile" data-copy="tito_99" data-search="steam tito_99"><div class="r1"><span class="ic" style="background:#1B2838">ST</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">Steam</div><div class="hd">tito_99</div></div>
-                <div class="tile" data-copy="tito-dev" data-search="github tito-dev"><div class="r1"><span class="ic" style="background:#181717">GH</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">GitHub</div><div class="hd">tito-dev</div></div>
-                <div class="tile" data-copy="tito.gg" data-search="snapchat tito.gg"><div class="r1"><span class="ic" style="background:#FFFC00;color:#111">SC</span><button class="cp" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button></div><div class="nm">Snapchat</div><div class="hd">tito.gg</div></div>
+              <div class="card-head"><h3>Accounts</h3><span class="ar">الحسابات</span></div>
+              <div class="tiles" id="tiles"></div>
+              <div class="vrow" style="margin-top:10px">
+                <input class="vfield" id="acName" placeholder="Platform" autocomplete="off">
+                <input class="vfield" id="acUser" placeholder="Username" autocomplete="off">
               </div>
+              <div class="vrow">
+                <input class="vfield" id="acRec" placeholder="Recovery email or phone (optional)" autocomplete="off">
+              </div>
+              <div class="vrow"><button class="vbtn" id="acAdd" style="width:100%">Add account</button></div>
+              <p class="note" id="acMsg"></p>
             </div>
 
             <div class="card c-recent">
               <div class="card-head"><h3>Recently Used</h3><span class="ar">آخر استخدام</span></div>
-              <div class="rows">
-                <div class="row">
-                  <span class="ic" style="background:#5865F2">D</span>
-                  <div class="mid"><div class="t">Discord</div><div class="s">@tito.gg</div></div>
-                  <span class="time">Copied 4m ago <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
-                </div>
-                <div class="row">
-                  <span class="ic" style="background:#0070D1">PS</span>
-                  <div class="mid"><div class="t">PlayStation</div><div class="s">Tito_PSN</div></div>
-                  <span class="time">Opened 18m ago</span>
-                </div>
-                <div class="row">
-                  <span class="ic" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">IG</span>
-                  <div class="mid"><div class="t">Instagram</div><div class="s">@youssef_tito</div></div>
-                  <span class="time">Accessed 1h ago</span>
-                </div>
-                <div class="row">
-                  <span class="ic" style="background:#1B2838">ST</span>
-                  <div class="mid"><div class="t">Steam</div><div class="s">Tito_Play</div></div>
-                  <span class="time">Copied 3h ago <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
-                </div>
-              </div>
+              <div class="rows" id="recentRows"></div>
             </div>
 
             <div class="card c-map">
               <div class="card-head"><h3>Recovery Map</h3><span class="ar">خريطة الاسترجاع</span></div>
-              <div class="map">
-                <svg viewBox="0 0 340 118" preserveAspectRatio="xMidYMid meet">
-                  <path class="edge" d="M170 40V56M170 56H70V66M170 56V66M170 56h100v10"/>
-                  <circle class="node hub" cx="170" cy="26" r="17"/>
-                  <g transform="translate(170 26)"><rect class="ic" x="-7" y="-5.5" width="14" height="11" rx="2"/><path class="ic" d="M-7-4.5 0 1 7-4.5"/></g>
-                  <circle class="node" cx="70" cy="80" r="14"/>
-                  <g transform="translate(70 80)"><rect class="ic" x="-4.5" y="-6.5" width="9" height="13" rx="2"/><path class="ic" d="M-1.5 4.5h3"/></g>
-                  <circle class="node" cx="170" cy="80" r="14"/>
-                  <g transform="translate(170 80)"><path class="ic" d="M-6-5.5a6 6 0 0 1 6 6c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 6-6z" transform="scale(.9)"/></g>
-                  <circle class="node" cx="270" cy="80" r="14"/>
-                  <g transform="translate(270 80)"><path class="ic" d="M-7-3.5h4.5a3.5 3.5 0 0 1 0 7H-5v3M1.5-3.5H5"/></g>
-                  <text class="cap" x="70" y="108" text-anchor="middle">Phone</text>
-                  <text class="cap" x="170" y="108" text-anchor="middle">Backup</text>
-                  <text class="cap" x="270" y="108" text-anchor="middle">Recovery</text>
-                </svg>
-              </div>
-              <div class="map-note"><span class="pip"></span> <span id="ovRisk">If the primary email is lost, 5 accounts are at risk.</span></div>
+              <div class="map" id="ovMap"></div>
+              <div class="map-note"><span class="pip"></span> <span id="ovRisk"></span></div>
             </div>
 
             <div class="card c-act">
               <div class="card-head"><h3>Recent Activity</h3><span class="ar">آخر نشاط</span></div>
-              <div class="tl">
-                <div class="it"><span class="dot"></span><div><div class="t">Security checked</div><div class="d">Today · 09:12</div></div></div>
-                <div class="it"><span class="dot"></span><div><div class="t">Password updated for Discord</div><div class="d">Yesterday · 23:40</div></div></div>
-                <div class="it dim"><span class="dot"></span><div><div class="t">New login approved</div><div class="d">Yesterday · 19:05</div></div></div>
-              </div>
+              <div class="tl" id="actList"></div>
             </div>
 
           </div>
-          <p class="demo-note">Demo data — the numbers above are placeholders until the vault is wired in the next stage.</p>
+          <p class="demo-note" id="ovNote">Nothing here is pre-filled. Everything on this page comes from what you add.</p>
         </section>
 
         <section class="pane" id="pane-public">
@@ -641,15 +586,17 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
         <section class="pane" id="pane-vault">
           <div class="card">
             <div class="demo-line" id="vaultDemoLine"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8.5v5M12 17h.01"/></svg>
-              <span class="dtxt"><span class="dar">وضع تجريبي: التشفير حقيقي، والتخزين في هذا المتصفح لحد ما تتفتح قواعد الحفظ.</span><span class="den" dir="ltr">Demo storage: encryption is real, nothing leaves this browser yet.</span></span></div>
+              <span class="dtxt"><span class="dar">التشفير حقيقي، والخزنة محفوظة على الجهاز ده بس. لو مسحت بيانات المتصفح، ملف النسخة الاحتياطية هو الطريق الوحيد لرجوعها.</span><span class="den" dir="ltr">Encryption is real. This vault is stored on this device only; if the browser is cleared, the backup file is the only way back.</span></span></div>
 
             <div id="vSetup">
+              <div id="vForm">
               <div class="card-head"><h3>Create vault</h3><span class="ar">إنشاء الخزنة</span></div>
               <p class="note" style="margin-top:0">كلمة السر الرئيسية تشفّر كل حاجة على الجهاز. مش بتتبعت لأي سيرفر ومحدش يقدر يقراها.</p>
               <div class="vrow"><input class="vfield" id="vPass1" type="password" placeholder="Master password" autocomplete="new-password"></div>
               <div class="vrow"><input class="vfield" id="vPass2" type="password" placeholder="Repeat master password" autocomplete="new-password"></div>
               <label class="chk"><input type="checkbox" id="vAck"><span>فهمت: لو ضاعت كلمة السر وكود الاسترداد، البيانات تضيع نهائي. مفيش طريق للرجوع، ومفيش دعم يقدر يفتحها.</span></label>
               <div class="vrow"><button class="vbtn" id="vCreate">Create vault</button><span class="st" id="vSetupMsg"></span></div>
+              </div>
               <div id="vRecovery" hidden>
                 <p class="note" style="margin-top:12px">ده كود الاسترداد. اكتبه في مكان آمن دلوقتي، مش هيتعرض تاني.</p>
                 <div class="rcbox" id="vRcCode">—</div>
@@ -748,7 +695,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
           <div class="card">
             <div class="card-head"><h3>Backup</h3><span class="ar">نسخة احتياطية</span></div>
             <p class="note" style="margin-top:0">بينزّل ملف فيه الخزنة مشفّرة زي ما هي. من غير كلمة السر أو كود الاسترداد الملف ده مش بيتفتح، ومحدش يقدر يقراه.</p>
-            <div class="vrow"><button class="mini-btn" id="setExport">Export encrypted backup</button><span class="st" id="setExportMsg"></span></div>
+            <div class="vrow"><button class="mini-btn" id="setExport">Export encrypted backup</button><button class="mini-btn" id="setRestore">Restore from backup</button></div>
+            <div class="vrow"><span class="st" id="setExportMsg"></span></div>
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+            <div id="restoreBox" hidden>
+              <p class="note" id="restoreMsg"></p>
+              <div class="vrow"><input class="vfield" id="restorePw" type="password" placeholder="Password of that backup"><button class="vbtn" id="restoreGo">Restore</button></div>
+            </div>
+            <p class="note">الخزنة على الجهاز ده بس. مسح بيانات المتصفح بيمسحها، وملف النسخة الاحتياطية هو الطريق الوحيد لرجوعها.</p>
           </div>
           <div class="card">
             <div class="card-head"><h3>Owner key</h3><span class="ar">مفتاح المالك</span></div>
@@ -784,51 +738,23 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   var h=(location.hash||'').replace('#','');
   if(h && document.getElementById('pane-'+h)) show(h);
 
-  document.querySelectorAll('.tile').forEach(function(tile){
-    tile.addEventListener('click', function(){
-      var v = tile.dataset.copy || '';
-      var done = function(){
-        tile.classList.add('copied');
-        var hd = tile.querySelector('.hd'), old = hd.textContent;
-        hd.textContent = 'Copied';
-        setTimeout(function(){ tile.classList.remove('copied'); hd.textContent = old; }, 1100);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(v).then(done, done);
-      } else { done(); }
-    });
-  });
-
-  function wire(input){
-    if (!input) return;
-    input.addEventListener('input', function(){
-      var q = input.value.trim().toLowerCase();
-      document.querySelectorAll('.tile').forEach(function(t){
-        var hay = (t.dataset.search || '') + ' ' + t.textContent.toLowerCase();
-        t.style.display = (!q || hay.indexOf(q) > -1) ? '' : 'none';
-      });
-    });
-  }
-  wire(document.getElementById('qm'));
-  wire(document.getElementById('qd'));
 })();
 </script>
 
 <script>
 (function(){
   var KEY='maftah.v1', ITER=600000, IDLE=300;
-  /* Storage switch. 'local' writes only to this browser. Flip to 'firebase' after the
-     maftah rules block is deployed; that is also the only thing that makes the sidebar
-     chip say Connected, and it hides the demo-storage line. */
-  var STORAGE='local';
   var OWNER_PUBLIC_KEY=''; /* SPKI base64 of the owner public key. Stays empty until the offline key page generates it. */
   var AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} }
   var D=load();
-  if(!D.pub) D.pub={name:'Youssef Tito',handle:'@tito_99',bio:'Gamer & Creator',link:'tito.gg',vis:{}};
+  if(!D.pub) D.pub={name:'',handle:'',bio:'',link:'',vis:{}};
   if(!D.pub.vis) D.pub.vis={};
+  if(!('published' in D.pub)) D.pub.published=false;
+  if(!D.accounts) D.accounts=[];
+  if(!D.activity) D.activity=[];
   if(!D.items) D.items=[];
   if(!('vault' in D)) D.vault=null;
   if(D.idle) IDLE=D.idle;
@@ -874,7 +800,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   }
   Object.keys(FIELDS).forEach(function(k){
     var inp=$(FIELDS[k][0]);
-    if(inp) inp.addEventListener('input',function(){ D.pub[k]=inp.value; save(); renderPub(); });
+    if(inp) inp.addEventListener('input',function(){
+      D.pub[k]=inp.value; save(); renderPub();
+      if(typeof renderWho==='function') renderWho();
+      if(typeof renderIdentityCard==='function') renderIdentityCard();
+    });
     var sw=document.querySelector('.sw[data-f="'+k+'"]');
     if(sw) sw.addEventListener('click',function(){ D.pub.vis[k]=!(D.pub.vis[k]!==false); save(); renderPub(); });
   });
@@ -930,9 +860,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   }
   function storageCopy(){
     var st=$('vaultChipState');
-    if(st) st.textContent = STORAGE==='firebase' ? 'Connected · AES-256' : 'On this device · AES-256';
+    if(st) st.textContent='On this device · AES-256';
     var dl=$('vaultDemoLine');
-    if(dl) dl.hidden = STORAGE==='firebase';
+    if(dl) dl.hidden=false;
   }
   function chips(){
     storageCopy();
@@ -944,7 +874,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     if(lock) lock.style.display = D.vault ? '' : 'none';
     var cn=$('chipLockNum'); if(cn) cn.textContent=Math.round(IDLE/60)+'m';
   }
-  function setState(){ if(!D.vault) show('setup'); else if(V.key) show('main'); else show('lock'); if(typeof chips==='function') chips(); }
+  function setState(){
+    if(!D.vault) show('setup'); else if(V.key) show('main'); else show('lock');
+    if(typeof chips==='function') chips();
+    if(typeof renderOverview==='function') renderOverview();
+  }
 
   function decryptAll(){
     return Promise.all(D.items.map(function(it){
@@ -1026,6 +960,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
             save();
             V.key=vk; V.plain=[];
             chips();
+            var vf=$('vForm'); if(vf) vf.hidden=true;
             $('vRcCode').textContent=code;
             $('vRecovery').hidden=false;
             $('vPass1').value=''; $('vPass2').value=''; $('vAck').checked=false;
@@ -1041,6 +976,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   });
   if($('vRcDone')) $('vRcDone').addEventListener('click',function(){
     $('vRecovery').hidden=true;
+    var vf=$('vForm'); if(vf) vf.hidden=true;
     show('main'); chips(); decryptAll().then(renderItems); startIdle();
   });
 
@@ -1222,11 +1158,294 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     msg.textContent='اتنزّل. الملف مشفّر، ومن غير كلمة السر مش بيتفتح.';
   });
 
+  /* ---------- restore ---------- */
+  var PENDING_BACKUP=null;
+  function validBackup(b){
+    return !!(b && b.app==='maftah' && b.vault && b.vault.salt && b.vault.wrapPw
+      && b.vault.wrapPw.iv && b.vault.wrapPw.ct && typeof b.vault.iter==='number'
+      && Array.isArray(b.items));
+  }
+  if($('setRestore')) $('setRestore').addEventListener('click',function(){
+    var f=$('restoreFile'); if(f) f.click();
+  });
+  if($('restoreFile')) $('restoreFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var msg=$('restoreMsg'), box=$('restoreBox');
+    var r=new FileReader();
+    r.onload=function(){
+      var b=null;
+      try{ b=JSON.parse(String(r.result)); }catch(e){}
+      if(!validBackup(b)){
+        box.hidden=true; PENDING_BACKUP=null;
+        errMsg($('setExportMsg'),'الملف ده مش نسخة مفتاح صالحة.');
+        return;
+      }
+      PENDING_BACKUP=b;
+      $('setExportMsg').className='st'; $('setExportMsg').textContent='';
+      box.hidden=false;
+      msg.className='note';
+      msg.textContent=(D.vault?'النسخة دي هتستبدل الخزنة اللي على الجهاز ده. ':'')+'اكتب كلمة السر بتاعة النسخة دي.';
+    };
+    r.readAsText(f);
+  });
+  if($('restoreGo')) $('restoreGo').addEventListener('click',function(){
+    var btn=this, b=PENDING_BACKUP, pw=$('restorePw').value, msg=$('restoreMsg');
+    if(!b){ errMsg(msg,'اختار ملف النسخة الأول.'); return; }
+    if(!pw){ errMsg(msg,'اكتب كلمة السر.'); return; }
+    btn.disabled=true; msg.className='note'; msg.textContent='Deriving key…';
+    deriveKEK(pw,ub64(b.vault.salt),b.vault.iter).then(function(kek){
+      return unwrapKey(kek,b.vault.wrapPw);
+    }).then(function(raw){
+      return importVaultKey(raw).then(function(vk){
+        D.vault=b.vault; D.items=(b.items||[]).slice(); save();
+        V.key=vk; V.plain=[];
+        setState();
+        return decryptAll().then(function(){
+          renderItems(); startIdle();
+          btn.disabled=false;
+          msg.className='st';
+          msg.textContent='اترجعت. '+D.items.length+' عناصر على الجهاز ده.';
+          $('restorePw').value=''; PENDING_BACKUP=null;
+        });
+      });
+    }).catch(function(){
+      btn.disabled=false;
+      errMsg(msg,'كلمة السر دي مش بتاعة النسخة. جرّب تاني.');
+    });
+  });
+
   if($('recToVault')) $('recToVault').addEventListener('click',function(){
     var t=document.querySelector('[data-tab="vault"]'); if(t) t.click();
   });
 
   renderRec(); idleRender(); idleBind(); ownNote();
+
+  /* ---------- the dashboard is built from what is actually here ---------- */
+  var EDIT_ID=null;
+  function ago(ts){
+    ts=Number(ts)||0;
+    var d=Date.now()-ts, m=Math.round(d/60000);
+    if(d<0 || m<1) return 'just now';
+    if(m<60) return m+'m ago';
+    var h=Math.round(m/60); if(h<24) return h+'h ago';
+    var days=Math.round(h/24);
+    if(days<=30) return days+'d ago';
+    var dt=new Date(ts);
+    return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  }
+  function logAct(t){ D.activity.unshift({t:t,at:Date.now()}); D.activity=D.activity.slice(0,12); save(); }
+  function initials(n){ return (String(n||'').trim().slice(0,2)||'·').toUpperCase(); }
+  function colourFor(n){
+    var pal=['#B4552D','#8F3F1C','#6B6259','#1B2838','#2F5D50','#5B4B8A'];
+    var h=0,i; for(i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%997;
+    return pal[h%pal.length];
+  }
+
+  function renderWho(){
+    var name=(D.pub.name||'').trim();
+    var av=name?name.trim().charAt(0).toUpperCase():'·';
+    [['whoAv','whoName','whoSub'],['whoAv2','whoName2','whoSub2']].forEach(function(ids){
+      var a=$(ids[0]), n=$(ids[1]), su=$(ids[2]);
+      if(a) a.textContent=av;
+      if(n) n.textContent=name||'مفتاح';
+      if(su) su.textContent=(D.pub.handle||'').trim();
+    });
+  }
+  function renderGreeting(){
+    var h=new Date().getHours();
+    var en=h<12?'Good morning':(h<17?'Good afternoon':'Good evening');
+    var ar=h<12?'صباح الخير':(h<17?'مساء الخير':'مساء الخير');
+    var name=(D.pub.name||'').trim();
+    var el=$('gHello'), sub=$('gSub');
+    if(el) el.textContent=name?(en+', '+name):en;
+    if(sub){
+      var d=new Date();
+      var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      sub.textContent=ar+(name?'، '+name:'')+' · '+days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()];
+    }
+  }
+  function renderIdentityCard(){
+    var box=$('pidCard'); if(!box) return;
+    var name=(D.pub.name||'').trim(), handle=(D.pub.handle||'').trim(), bio=(D.pub.bio||'').trim();
+    if(!name && !handle){
+      box.innerHTML='<div class="empty-sm"><b>مفيش هوية لسه</b>اكتب اسمك ومعرّفك في صفحة الهوية، وهيظهروا هنا وفي الهيدر.</div>';
+    } else {
+      box.innerHTML='<div class="av">'+esc(name?name.charAt(0).toUpperCase():'@')+'</div>'+
+        '<div><div class="nm">'+esc(name||'—')+'</div><div class="bio">'+esc((bio?bio+' · ':'')+(handle||''))+'</div></div>';
+    }
+    var live=$('pidLive'), draft=$('pidDraft');
+    if(live) live.hidden=!D.pub.published;
+    if(draft) draft.hidden=!!D.pub.published;
+    var b=$('btnPublish');
+    if(b) b.textContent=D.pub.published?'Unpublish':'Publish';
+  }
+  function renderStats(){
+    var row=$('statRow'), rings=$('ringRow');
+    if(!row) return;
+    var total=D.accounts.length;
+    var platforms={};
+    D.accounts.forEach(function(a){ platforms[String(a.name||'').trim().toLowerCase()]=1; });
+    var noRec=D.accounts.filter(function(a){ return !String(a.rec||'').trim(); }).length;
+    var covered=total-noRec;
+    row.innerHTML=
+      '<div class="stat"><div class="v">'+total+'</div><div class="k">Total Accounts</div></div>'+
+      '<div class="stat"><div class="v">'+Object.keys(platforms).length+'</div><div class="k">Platforms</div></div>'+
+      '<div class="stat'+(noRec?' warn':'')+'"><div class="v">'+noRec+(noRec?' ⚠':'')+'</div><div class="k">No recovery set</div></div>';
+    var pct=total?Math.round(covered/total*100):0;
+    var dash=94.2, off=94.2-94.2*pct/100;
+    if(rings) rings.innerHTML=
+      '<span class="ring"><svg class="dial" viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15"/><circle class="b" cx="18" cy="18" r="15" stroke-dasharray="'+dash+'" stroke-dashoffset="'+off+'"/></svg>Recovery coverage: <b>'+pct+'%</b></span>'+
+      '<span class="ring">Vault items: <b>'+D.items.length+'</b></span>';
+  }
+  function renderAttention(){
+    var box=$('attBox'); if(!box) return;
+    var missing=D.accounts.filter(function(a){ return !String(a.rec||'').trim(); });
+    if(!D.accounts.length){ box.innerHTML='<div class="empty-sm"><b>مفيش حسابات لسه</b>ضيف أول حساب تحت، وبعدين هنقولك إيه اللي ناقصه.</div>'; return; }
+    if(!missing.length){ box.innerHTML='<div class="empty-sm"><b>كل حساب ليه استرجاع</b>مفيش حاجة محتاجة مراجعة دلوقتي.</div>'; return; }
+    box.innerHTML='<div class="att"><div class="att-n">'+missing.length+'</div><div class="att-t">No recovery method<br><span>Add an email or phone to these</span></div></div>'+
+      '<div class="rings" style="border-top:0;padding-top:6px;margin-top:4px">'+
+      missing.slice(0,4).map(function(a){ return '<span class="chip" style="height:24px;font-size:9.5px">'+esc(a.name||'—')+'</span>'; }).join('')+
+      '</div>';
+  }
+  function tileEl(a){
+    var t=document.createElement('div');
+    t.className='tile';
+    t.dataset.search=((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase();
+    t.innerHTML='<div class="r1"><span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>'+
+      '<span class="tools"><button class="cp" data-copy="'+esc(a.id)+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button>'+
+      '<button class="del" data-del="'+esc(a.id)+'" aria-label="Delete">×</button></span></div>'+
+      '<div class="nm">'+esc(a.name||'—')+'</div><div class="hd">'+esc(a.user||'')+'</div>';
+    t.addEventListener('click',function(e){
+      var del=e.target.closest('[data-del]'), cp=e.target.closest('[data-copy]');
+      if(del){ D.accounts=D.accounts.filter(function(x){ return x.id!==del.dataset.del; }); logAct('Removed '+(a.name||'an account')); save(); renderOverview(); return; }
+      if(cp){
+        copyText(a.user||'').then(function(){
+          var hd=t.querySelector('.hd'), old=hd.textContent;
+          t.classList.add('copied'); hd.textContent='Copied';
+          a.usedAt=Date.now(); save();
+          setTimeout(function(){ t.classList.remove('copied'); hd.textContent=old; renderOverview(); },900);
+        });
+        return;
+      }
+      EDIT_ID=a.id;
+      $('acName').value=a.name||''; $('acUser').value=a.user||''; $('acRec').value=a.rec||'';
+      $('acAdd').textContent='Save';
+      $('acMsg').className='note'; $('acMsg').textContent='بتعدّل '+a.name+'. عدّل وبعدين Save.';
+    });
+    return t;
+  }
+  function renderTiles(){
+    var box=$('tiles'); if(!box) return;
+    box.innerHTML='';
+    var q=((($('qm')&&$('qm').value)||($('qd')&&$('qd').value)||'')).trim().toLowerCase();
+    var list=D.accounts.filter(function(a){
+      return !q || ((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase().indexOf(q)>-1;
+    });
+    if(!D.accounts.length){
+      box.innerHTML='<div class="empty-sm" style="grid-column:1/-1"><b>مفيش حسابات لسه</b>ضيف أول حساب من تحت: اسم المنصة، والمعرّف، وطريقة الاسترجاع لو موجودة.</div>';
+      return;
+    }
+    if(!list.length){
+      box.innerHTML='<div class="empty-sm" style="grid-column:1/-1"><b>مفيش نتائج</b>مفيش حساب فيه "'+esc(q)+'".</div>';
+      return;
+    }
+    list.forEach(function(a){ box.appendChild(tileEl(a)); });
+  }
+  function renderRecent(){
+    var box=$('recentRows'); if(!box) return;
+    var used=D.accounts.filter(function(a){ return a.usedAt; }).sort(function(a,b){ return b.usedAt-a.usedAt; }).slice(0,4);
+    if(!used.length){
+      box.innerHTML='<div class="empty-sm"><b>لسه محدش اتنسخ</b>أول ما تنسخ معرّف من حساب، هيظهر هنا.</div>';
+      return;
+    }
+    box.innerHTML=used.map(function(a){
+      return '<div class="row"><span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>'+
+        '<div class="mid"><div class="t">'+esc(a.name||'—')+'</div><div class="s">'+esc(a.user||'')+'</div></div>'+
+        '<span class="time">Copied '+ago(a.usedAt)+'</span></div>';
+    }).join('');
+  }
+  function renderOvMap(){
+    var box=$('ovMap'), note=$('ovRisk'); if(!box) return;
+    var withRec=D.accounts.filter(function(a){ return String(a.rec||'').trim(); });
+    if(!D.accounts.length || !withRec.length){
+      box.innerHTML='<div class="empty-sm"><b>مفيش خريطة لسه</b>الخريطة بتترسم لما يكون فيه حسابات مربوطة بإيميل أو رقم استرجاع.</div>';
+      if(note) note.textContent=D.accounts.length?('No recovery method is set on '+D.accounts.length+' accounts yet.'):'Nothing to map yet.';
+      return;
+    }
+    var targets={};
+    withRec.forEach(function(a){ var k=String(a.rec).trim(); targets[k]=(targets[k]||0)+1; });
+    var keys=Object.keys(targets).slice(0,3);
+    var risk=withRec.length;
+    box.innerHTML='<svg viewBox="0 0 340 118" preserveAspectRatio="xMidYMid meet">'+
+      '<path class="edge" d="M170 40V56M170 56H70V66M170 56V66M170 56h100v10"/>'+
+      '<circle class="node hub" cx="170" cy="26" r="17"/>'+
+      '<g transform="translate(170 26)"><rect class="ic" x="-7" y="-5.5" width="14" height="11" rx="2"/><path class="ic" d="M-7-4.5 0 1 7-4.5"/></g>'+
+      keys.map(function(k,i){
+        var x=[70,170,270][i];
+        return '<circle class="node" cx="'+x+'" cy="80" r="14"/>'+
+          '<text class="cap" x="'+x+'" y="84" text-anchor="middle" style="font-size:11px;font-weight:700">'+targets[k]+'</text>'+
+          '<text class="cap" x="'+x+'" y="108" text-anchor="middle" style="direction:ltr;unicode-bidi:isolate">'+esc(String(k).slice(0,16))+'</text>';
+      }).join('')+
+      '</svg>';
+    if(note) note.textContent='If a recovery target is lost, '+risk+' account'+(risk===1?'':'s')+' lose'+(risk===1?'s':'')+' their way back.';
+  }
+  function renderActivity(){
+    var box=$('actList'); if(!box) return;
+    if(!D.activity.length){
+      box.innerHTML='<div class="empty-sm"><b>مفيش نشاط لسه</b>أي حاجة تعملها هنا هتتسجل: حساب، خزنة، نشر.</div>';
+      return;
+    }
+    box.innerHTML=D.activity.slice(0,6).map(function(x){
+      return '<div class="it"><span class="dot"></span><div><div class="t">'+esc(x.t)+'</div><div class="d">'+ago(x.at)+'</div></div></div>';
+    }).join('');
+  }
+  function renderOverview(){
+    renderWho(); renderGreeting(); renderIdentityCard(); renderStats();
+    renderAttention(); renderTiles(); renderRecent(); renderOvMap(); renderActivity();
+    var f=$('vForm'); if(f) f.hidden=!!D.vault;
+  }
+
+  if($('acAdd')) $('acAdd').addEventListener('click',function(){
+    var name=($('acName').value||'').trim(), user=($('acUser').value||'').trim(), rec=($('acRec').value||'').trim();
+    var msg=$('acMsg');
+    if(!name){ msg.className='err'; msg.textContent='اكتب اسم المنصة الأول.'; return; }
+    if(EDIT_ID){
+      var a=D.accounts.filter(function(x){ return x.id===EDIT_ID; })[0];
+      if(a){ a.name=name; a.user=user; a.rec=rec; logAct('Edited '+name); }
+      EDIT_ID=null; $('acAdd').textContent='Add account';
+      msg.className='st'; msg.textContent='اتحفظ.';
+    } else {
+      D.accounts.push({id:'a'+Date.now().toString(36), name:name, user:user, rec:rec, addedAt:Date.now()});
+      logAct('Added '+name);
+      msg.className='st'; msg.textContent='اتضاف.';
+    }
+    save(); $('acName').value=''; $('acUser').value=''; $('acRec').value='';
+    renderOverview();
+  });
+
+  if($('btnPublish')) $('btnPublish').addEventListener('click',function(){
+    if(!D.pub.published && !(D.pub.name||'').trim() && !(D.pub.handle||'').trim()){
+      var n=$('acMsg'); if(n){ n.className='err'; n.textContent='اكتب اسمك أو معرّفك في صفحة الهوية الأول.'; }
+      return;
+    }
+    D.pub.published=!D.pub.published;
+    logAct(D.pub.published?'Published the public card':'Unpublished the public card');
+    save(); renderOverview();
+  });
+  if($('btnOpenPublic')) $('btnOpenPublic').addEventListener('click',function(){
+    window.open(pubLink(),'_blank','noopener');
+  });
+  if($('toBaynna')) $('toBaynna').addEventListener('click',function(){
+    try{ localStorage.setItem('athar.room','baynna'); }catch(e){}
+    location.href='index.html';
+  });
+  ['qm','qd'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.addEventListener('input',function(){ renderTiles(); });
+  });
+
+  renderOverview();
   chips();
   setState();
 })();
