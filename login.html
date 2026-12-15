@@ -80,6 +80,20 @@
         .btn:active { transform: scale(0.96); }
         .btn:disabled { opacity: 0.6; }
         .st { min-height: 20px; margin-top: 15px; font-size: 12px; font-weight: 700; color: var(--color-accent); }
+        .seg {
+            display: flex; gap: 4px; background: rgba(233,30,99,0.07); border-radius: 999px;
+            padding: 4px; margin: 2px 0 20px;
+        }
+        .seg button {
+            flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 10px 0;
+            font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+            text-transform: uppercase; color: #b9a29c; cursor: pointer;
+        }
+        .seg button.on { background: var(--color-accent); color: #fff; }
+        .fieldmsg {
+            min-height: 16px; margin: 6px 0 0 12px; font-size: 11.5px; font-weight: 700;
+            line-height: 1.4; color: var(--color-accent); text-align: left;
+        }
         .shake { animation: s 0.4s; }
         @keyframes s { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
         @keyframes fi { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
@@ -183,27 +197,28 @@
         <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
     </div>
 
-    <div class="ordivider">or your name and password</div>
+    <div class="seg" id="authseg" role="tablist" aria-label="Sign in or create">
+        <button type="button" data-mode="signin" class="on" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" data-mode="create" role="tab" aria-selected="false">Create</button>
+    </div>
 
     <form id="f">
-        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i"></div>
+        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i">
+            <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
+        </div>
         <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
     </form>
-    <div id="s" class="st"></div>
-    <p class="acct-note" id="su-open-line"><button type="button" id="su-open" class="linkbtn">New here? Create your vault</button></p>
 
-    <div id="signup" style="display:none;">
-        <p class="ordivider">make a vault of your own</p>
-        <form id="su-f" autocomplete="off">
-            <div class="w"><span class="lbl">YOUR NAME</span><input type="text" id="su-him" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-            <div class="w"><span class="lbl">YOUR PARTNER'S NAME</span><input type="text" id="su-partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-            <div class="w"><span class="lbl">THE NAME OF YOUR VAULT</span><input type="text" id="su-vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-            <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="su-pass" class="i" autocomplete="new-password" maxlength="72"></div>
-            <button type="submit" id="su-b" class="btn">Create our vault</button>
-        </form>
-        <div id="su-msg" class="st"></div>
-    </div>
+    <form id="su-f" autocomplete="off" hidden>
+        <div class="w"><span class="lbl">YOUR NAME</span><input type="text" id="su-him" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">YOUR PARTNER'S NAME</span><input type="text" id="su-partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">THE NAME OF YOUR VAULT</span><input type="text" id="su-vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="su-pass" class="i" autocomplete="new-password" maxlength="72"></div>
+        <button type="submit" id="su-b" class="btn">Create our vault</button>
+        <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
+    </form>
+
     <div class="join" id="join-block" style="display:none;">
         <span class="lbl">YOUR PARTNER'S VAULT CODE</span>
         <input type="text" id="join-code" class="i" placeholder="the code they sent you">
@@ -211,7 +226,7 @@
     </div>
 </div>
 <script>
-var f=document.getElementById('f'),s=document.getElementById('s'),c=document.querySelector('.c'),b=document.getElementById('b');
+var f=document.getElementById('f'),s=document.getElementById('u-msg'),c=document.querySelector('.c'),b=document.getElementById('b');
 var busy=false,slowTimer=null;
 function setButton(on){
     b.disabled=on;
@@ -222,12 +237,40 @@ function showError(msg){
     c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     setTimeout(function(){c.classList.remove('shake')},500);
 }
+/* One card, one form: the switch decides which one is on screen. */
+function authMode(mode){
+    var create=(mode==='create');
+    var seg=document.getElementById('authseg');
+    if(seg){
+        Array.prototype.forEach.call(seg.querySelectorAll('button'),function(btn){
+            var on=(btn.dataset.mode===(create?'create':'signin'));
+            btn.classList.toggle('on',on);
+            btn.setAttribute('aria-selected',on?'true':'false');
+        });
+    }
+    if(f) f.hidden=create;
+    var su=document.getElementById('su-f');
+    if(su) su.hidden=!create;
+    if(s) s.textContent='';
+    var suMsg=document.getElementById('su-msg');
+    if(suMsg) suMsg.textContent='';
+    var focusEl=create?document.getElementById('su-him'):document.getElementById('u');
+    if(focusEl){ try{ focusEl.focus(); }catch(e){} }
+}
+(function(){
+    var seg=document.getElementById('authseg');
+    if(!seg) return;
+    seg.addEventListener('click',function(e){
+        var btn=e.target.closest('[data-mode]');
+        if(btn) authMode(btn.dataset.mode);
+    });
+})();
 function friendlyError(err){
     // Nothing the provider says ever reaches the screen: its strings carry account
     // existence and raw JSON, and neither belongs under the button.
     var code=(err&&err.code)?String(err.code):'';
     var m=(err&&err.message)?String(err.message):'';
-    if(err&&err.noAccount) return 'That name does not have a vault yet. Create one below and you are in.';
+    if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
     if(err&&err.masterAuthFailed) return 'That is the master name, but the password was not accepted.';
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
     if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
@@ -263,21 +306,7 @@ window.addEventListener('load',function(){
    mistyped, because with enumeration protection a missing account and a wrong
    password are the same answer, and guessing between them is how typos become
    accounts. */
-function suShow(show){
-    var box=document.getElementById('signup');
-    var line=document.getElementById('su-open-line');
-    if(box) box.style.display = show ? '' : 'none';
-    if(line) line.style.display = show ? 'none' : '';
-    if(show){
-        var u=document.getElementById('u');
-        var him=document.getElementById('su-him');
-        if(u&&him&&!him.value) him.value=u.value.trim();
-        if(him) him.focus();
-    }
-}
 (function(){
-    var open=document.getElementById('su-open');
-    if(open) open.addEventListener('click',function(){ suShow(true); });
     var form=document.getElementById('su-f');
     if(!form) return;
     form.addEventListener('submit',async function(e){
