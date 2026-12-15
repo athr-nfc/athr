@@ -7797,9 +7797,12 @@ body::before{
                     html = html.split(`___ZKTAG_${i}___`).join(t);
                 });
 
-                // If input had no HTML tags originally, convert \n to <br>
-                if (tags.length === 0) {
-                    html = html.replace(/\n/g, '<br>');
+                // A newline is a line break in a story whether or not the text
+                // carries markup. Only skip this when block-level tags are already
+                // there, or every line would get a double break.
+                const hasBlockTags = /<(br|div|p|li|ul|ol|h[1-6]|table)\b/i.test(String(text));
+                if (!hasBlockTags) {
+                    html = html.replace(/\r?\n/g, '<br>');
                 }
 
                 return html;
@@ -8073,6 +8076,27 @@ body::before{
                         await SanctuaryEngine.ensureAuth(vaultId);
                     }
                     const payload = JSON.parse(JSON.stringify(window.vaultState || vaultState));
+                    // The story's real home is stories/A and stories/B. The copies
+                    // under data are mirrors for the screens that still read them, so
+                    // take the newest text from the story cache and never let a device
+                    // holding an old copy write it back over newer words.
+                    try {
+                        const storySnap = (typeof window.getStorySnapshot === 'function') ? window.getStorySnapshot() : null;
+                        if (storySnap) {
+                            const sideA = storySnap.A || {};
+                            const sideAAt = Number(sideA.updatedAt || 0) || 0;
+                            const mirrorAt = Number(payload.longMessageAt || 0) || 0;
+                            if (typeof sideA.text === 'string' && sideA.text.trim() && sideAAt >= mirrorAt) {
+                                payload.longMessage = sideA.text;
+                                payload.dm_large = sideA.text;
+                                payload.storyA = sideA.text;
+                                payload.longMessageAt = sideAAt;
+                                payload.dmLargeAt = sideAAt;
+                            }
+                            const sideB = storySnap.B || {};
+                            if (typeof sideB.text === 'string' && sideB.text.trim()) payload.storyB = sideB.text;
+                        }
+                    } catch (storyErr) { console.warn('story mirror skipped:', storyErr && storyErr.message); }
                     await firebase.database().ref(`users/${vaultId}/data`).set(payload);
                     await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
@@ -15113,6 +15137,29 @@ body::before{
             } catch(e) {}
         }
 
+        // pushToCloud runs in an earlier script block and needs the freshest
+        // story it can get, so it asks for this snapshot instead of reading the
+        // mirrors it is about to write.
+        window.getStorySnapshot = function() { return storyCache; };
+
+        // A story written before the canonical key existed only lives in the
+        // mirrors. Copy it into stories/A once so it can never be lost to a
+        // later mirror write.
+        function migrateMirrorStory() {
+            const vs = window.vaultState || {};
+            const legacy = vs.longMessage || vs.dm_large || vs.storyA || '';
+            const cur = storyCache.A || {};
+            if (!legacy || String(cur.text || '').trim()) return;
+            const at = storyMirrorStamp(vs) || Date.now();
+            const payload = { text: String(legacy), side: 'A', by: getStoryPartnerNames().a, updatedAt: at };
+            storyCache.A = payload;
+            saveLocalStories();
+            if (window.__zkStoryMigrated) return;
+            window.__zkStoryMigrated = true;
+            safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set');
+        }
+        window.migrateMirrorStory = migrateMirrorStory;
+
         function cleanStoryName(val) {
             if (!val) return '';
             const s = String(val).trim();
@@ -15191,17 +15238,28 @@ body::before{
             return activeStorySide;
         };
 
+        // A story has one home: stories/A and stories/B, each stamped with the
+        // moment it was written. longMessage, dm_large and storyA are older
+        // mirrors that other screens still read, so they are kept in step but
+        // never trusted over a newer canonical entry.
+        function storyMirrorStamp(vs) {
+            return Number((vs && (vs.longMessageAt || vs.dmLargeAt)) || 0) || 0;
+        }
         window.getStoryTextForSide = function(side) {
             const s = (side === 'B') ? 'B' : 'A';
             const vs = window.vaultState || {};
-            const entry = storyCache[s];
-            if (entry && typeof entry.text === 'string' && (entry.updatedAt || entry.text)) {
-                return entry.text;
+            const entry = storyCache[s] || {};
+            const entryText = (typeof entry.text === 'string') ? entry.text : '';
+            const entryAt = Number(entry.updatedAt || 0) || 0;
+            if (s === 'B') {
+                if (entryText.trim() || entryAt) return entryText;
+                return vs.storyB || '';
             }
-            if (s === 'A') {
-                return vs.storyA || vs.longMessage || vs.dm_large || '';
-            }
-            return vs.storyB || '';
+            const mirrorText = vs.longMessage || vs.dm_large || vs.storyA || '';
+            const mirrorAt = storyMirrorStamp(vs);
+            if (!entryText.trim() && !entryAt) return mirrorText;
+            if (mirrorAt > entryAt) return mirrorText;
+            return entryText;
         };
 
         // The admin holds one story field: the signed-in person's own. The other
@@ -15250,6 +15308,8 @@ body::before{
                     window.vaultState.storyA = payload.text;
                     window.vaultState.longMessage = payload.text;
                     window.vaultState.dm_large = payload.text;
+                    window.vaultState.longMessageAt = payload.updatedAt;
+                    window.vaultState.dmLargeAt = payload.updatedAt;
                 } else {
                     window.vaultState.storyB = payload.text;
                 }
@@ -15337,9 +15397,15 @@ body::before{
                         storyCache[side] = entry;
                         if (window.vaultState) {
                             if (side === 'A') {
-                                window.vaultState.storyA = entry.text;
-                                window.vaultState.longMessage = entry.text;
-                                window.vaultState.dm_large = entry.text;
+                                const entryAt = Number(entry.updatedAt || 0) || 0;
+                                const localAt = Number(window.vaultState.longMessageAt || 0) || 0;
+                                if (entryAt >= localAt) {
+                                    window.vaultState.storyA = entry.text;
+                                    window.vaultState.longMessage = entry.text;
+                                    window.vaultState.dm_large = entry.text;
+                                    window.vaultState.longMessageAt = entryAt;
+                                    window.vaultState.dmLargeAt = entryAt;
+                                }
                             } else {
                                 window.vaultState.storyB = entry.text;
                             }
@@ -15347,6 +15413,7 @@ body::before{
                     }
                 });
                 saveLocalStories();
+                try { migrateMirrorStory(); } catch (migErr) { }
                 window.renderDualStory();
                 window.syncAdminStoryFields();
             };
