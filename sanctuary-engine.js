@@ -791,6 +791,43 @@
             return raw ? JSON.parse(raw) : null;
         }
 
+        /* One row per device, under the vault's own folder: who signed in, from
+           what, and when they were last here. The signed-in vault writes it, so
+           the existing rules already allow it; the console reads it as master. */
+        static deviceId() {
+            try {
+                const k = 'zekra_device_id';
+                let v = localStorage.getItem(k);
+                if (!v) {
+                    v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+                    localStorage.setItem(k, v);
+                }
+                return v;
+            } catch (e) { return 'unknown'; }
+        }
+
+        static recordSession(folder, side) {
+            try {
+                if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
+                const u = firebase.auth().currentUser;
+                if (!u) return Promise.resolve(false);
+                const ua = navigator.userAgent || '';
+                const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
+                    : (/Android/.test(ua) ? 'Android'
+                    : (/Macintosh/.test(ua) ? 'Mac'
+                    : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
+                const now = Date.now();
+                return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
+                    at: now,
+                    lastSeen: now,
+                    side: String(side || 'A').toUpperCase(),
+                    device: device,
+                    ua: ua.slice(0, 120),
+                    email: u.email || ''
+                }).then(function () { return true; }).catch(function () { return false; });
+            } catch (e) { return Promise.resolve(false); }
+        }
+
         static setActiveUID(uid) {
             sessionStorage.setItem('zekra_master_view_uid', uid);
         }
