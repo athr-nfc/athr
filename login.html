@@ -80,6 +80,20 @@
         .btn:active { transform: scale(0.96); }
         .btn:disabled { opacity: 0.6; }
         .st { min-height: 20px; margin-top: 15px; font-size: 12px; font-weight: 700; color: var(--color-accent); }
+        .seg {
+            display: flex; gap: 4px; background: rgba(233,30,99,0.07); border-radius: 999px;
+            padding: 4px; margin: 2px 0 20px;
+        }
+        .seg button {
+            flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 10px 0;
+            font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+            text-transform: uppercase; color: #b9a29c; cursor: pointer;
+        }
+        .seg button.on { background: var(--color-accent); color: #fff; }
+        .fieldmsg {
+            min-height: 16px; margin: 6px 0 0 12px; font-size: 11.5px; font-weight: 700;
+            line-height: 1.4; color: var(--color-accent); text-align: left;
+        }
         .shake { animation: s 0.4s; }
         @keyframes s { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
         @keyframes fi { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
@@ -183,14 +197,28 @@
         <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
     </div>
 
-    <div class="ordivider">or your name and password</div>
+    <div class="seg" id="authseg" role="tablist" aria-label="Sign in or create">
+        <button type="button" data-mode="signin" class="on" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" data-mode="create" role="tab" aria-selected="false">Create</button>
+    </div>
 
     <form id="f">
-        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i"></div>
+        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i">
+            <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
+        </div>
         <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
     </form>
-    <div id="s" class="st"></div>
+
+    <form id="su-f" autocomplete="off" hidden>
+        <div class="w"><span class="lbl">YOUR NAME</span><input type="text" id="su-him" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">YOUR PARTNER'S NAME</span><input type="text" id="su-partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">THE NAME OF YOUR VAULT</span><input type="text" id="su-vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="su-pass" class="i" autocomplete="new-password" maxlength="72"></div>
+        <button type="submit" id="su-b" class="btn">Create our vault</button>
+        <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
+    </form>
+
     <div class="join" id="join-block" style="display:none;">
         <span class="lbl">YOUR PARTNER'S VAULT CODE</span>
         <input type="text" id="join-code" class="i" placeholder="the code they sent you">
@@ -198,7 +226,7 @@
     </div>
 </div>
 <script>
-var f=document.getElementById('f'),s=document.getElementById('s'),c=document.querySelector('.c'),b=document.getElementById('b');
+var f=document.getElementById('f'),s=document.getElementById('u-msg'),c=document.querySelector('.c'),b=document.getElementById('b');
 var busy=false,slowTimer=null;
 function setButton(on){
     b.disabled=on;
@@ -209,13 +237,51 @@ function showError(msg){
     c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     setTimeout(function(){c.classList.remove('shake')},500);
 }
+/* One card, one form: the switch decides which one is on screen. */
+function authMode(mode){
+    var create=(mode==='create');
+    var seg=document.getElementById('authseg');
+    if(seg){
+        Array.prototype.forEach.call(seg.querySelectorAll('button'),function(btn){
+            var on=(btn.dataset.mode===(create?'create':'signin'));
+            btn.classList.toggle('on',on);
+            btn.setAttribute('aria-selected',on?'true':'false');
+        });
+    }
+    if(f) f.hidden=create;
+    var su=document.getElementById('su-f');
+    if(su) su.hidden=!create;
+    if(s) s.textContent='';
+    var suMsg=document.getElementById('su-msg');
+    if(suMsg) suMsg.textContent='';
+    var focusEl=create?document.getElementById('su-him'):document.getElementById('u');
+    if(focusEl){ try{ focusEl.focus(); }catch(e){} }
+}
+(function(){
+    var seg=document.getElementById('authseg');
+    if(!seg) return;
+    seg.addEventListener('click',function(e){
+        var btn=e.target.closest('[data-mode]');
+        if(btn) authMode(btn.dataset.mode);
+    });
+})();
 function friendlyError(err){
+    // Nothing the provider says ever reaches the screen: its strings carry account
+    // existence and raw JSON, and neither belongs under the button.
+    var code=(err&&err.code)?String(err.code):'';
     var m=(err&&err.message)?String(err.message):'';
-    if(/invalid password|wrong-password|invalid-credential|user-not-found|no user record|auth\/invalid|auth\/wrong/i.test(m)){
+    if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
+    if(err&&err.masterAuthFailed) return 'That is the master name, but the password was not accepted.';
+    if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
+    if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
+    if(code==='auth/weak-password') return 'That password is short. Use at least 8 characters.';
+    if(code==='auth/email-already-in-use') return 'That name already has a vault. Sign in instead.';
+    if(code==='auth/invalid-email') return 'That name cannot be used. Try letters and numbers.';
+    if(code==='auth/user-disabled') return 'That account is switched off.';
+    if(/invalid password|wrong-password|invalid-credential|invalid-login-credentials|user-not-found|no user record|INVALID_LOGIN_CREDENTIALS|auth\/invalid|auth\/wrong/i.test(code+' '+m)){
         return 'That name or password didn\'t work. Check it and try again.';
     }
-    m=m.replace(/^[❌\s]+/,'').trim();
-    return m?m.slice(0,140):'Sign-in failed. Please try again.';
+    return 'Sign-in did not go through. Try again in a moment.';
 }
 window.addEventListener('load',function(){
     localStorage.removeItem('zekra_lock_status');
@@ -235,6 +301,63 @@ window.addEventListener('load',function(){
         });
     }
 });
+/* --- CREATE ACCOUNT ------------------------------------------------------
+   An explicit door. Sign-in no longer invents an account when a password is
+   mistyped, because with enumeration protection a missing account and a wrong
+   password are the same answer, and guessing between them is how typos become
+   accounts. */
+(function(){
+    var form=document.getElementById('su-f');
+    if(!form) return;
+    form.addEventListener('submit',async function(e){
+        e.preventDefault();
+        var him=document.getElementById('su-him').value.trim();
+        var partner=document.getElementById('su-partner').value.trim();
+        var vault=document.getElementById('su-vault').value.trim();
+        var pass=document.getElementById('su-pass').value;
+        var msg=document.getElementById('su-msg');
+        var btn=document.getElementById('su-b');
+        var say=function(t,bad){ msg.textContent=t; msg.style.color= bad ? 'var(--color-accent)' : '#4caf50'; };
+        if(!him||!partner||!vault||!pass) return say('All four are needed.',true);
+        if(him.toLowerCase()===partner.toLowerCase()) return say('Those are the same name. Two different people, please.',true);
+        if(pass.length<8) return say('Use at least 8 characters.',true);
+        btn.disabled=true; btn.textContent='Creating...'; say('',false);
+        var email=him.toLowerCase()+'@zekra.app';
+        var folder=him.toLowerCase();
+        try{
+            var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
+            var uid=cred.user.uid;
+            var pv=await SanctuaryEngine.hashSecret(pass);
+            await firebase.database().ref('users/'+folder).set({
+                u: him, uid: uid, role: 'user', created: Date.now(),
+                settings: {
+                    partnerA: him, partnerB: partner, locked: false, sd: '',
+                    ownerUid: uid,
+                    /* the account names its own address as the owner, which is what
+                       the create rule checks; 'a' is the slot the rules read, 'google'
+                       keeps the older deployed rule working too */
+                    authEmails: { a: email, google: email },
+                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
+                }
+            });
+            /* both names resolve to this vault, so either partner can sign in by name */
+            var lk=function(x){ return SanctuaryEngine.toLookupKey(x); };
+            var rec=function(name,side){ return { folder: folder, side: side, name: name, authEmail: email, owner: email, pv: pv }; };
+            await Promise.all([
+                firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
+                firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
+            ]);
+            localStorage.setItem('zekra_session_id',JSON.stringify({id:folder,uid:uid,role:'user',side:'A',partnerName:partner,lastLogin:Date.now()}));
+            localStorage.setItem('userRole','user');
+            say('Vault created. Opening it...',false);
+            setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
+        }catch(err){
+            btn.disabled=false; btn.textContent='Create our vault';
+            say(friendlyError(err),true);
+        }
+    });
+})();
+
 f.addEventListener('submit',function(e){
     e.preventDefault();
     if(busy)return;

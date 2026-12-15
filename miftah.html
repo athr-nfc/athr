@@ -822,7 +822,14 @@ body.no-scroll{overflow:hidden}
         <span class="seg" id="acVis"><button type="button" data-v="public" class="on" aria-pressed="true">Public</button><button type="button" data-v="private" aria-pressed="false">Private</button></span>
       </div>
       <label class="fl"><span>Password</span><input class="vfield" id="acPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="new-password" name="password"></label>
-      <label class="fl"><span>Recovery method <i>optional</i></span><input class="vfield" id="acRec" placeholder="Email or phone" autocomplete="off" dir="auto"></label>
+      <div class="fl" id="acPicWrap" hidden><span>Picture <i>optional</i></span>
+        <div class="vrow" style="margin-top:6px">
+          <input type="file" id="acPic" accept="image/*" class="vfield" style="padding:9px 10px">
+          <img id="acPicPrev" alt="" hidden style="width:40px;height:40px;border-radius:12px;object-fit:cover;border:1px solid var(--line)">
+          <button type="button" class="mini-btn" id="acPicClear" hidden>Remove</button>
+        </div>
+      </div>
+      <label class="fl" id="acRecWrap"><span>Recovery method <i>optional</i></span><input class="vfield" id="acRec" placeholder="Email or phone" autocomplete="off" dir="auto"></label>
       <p class="note" id="acNote"></p>
       <button class="vbtn" id="acSave" type="button" style="width:100%">Save account</button>
     </div>
@@ -898,15 +905,17 @@ body.no-scroll{overflow:hidden}
     };
     document.addEventListener('visibilitychange',once);
   }
+  /* Chrome will not empty the clipboard from execCommand with an empty
+     selection, so the fallback writes a single space: the password is gone
+     either way. */
+  function wipeClipboard(){
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
+    legacyCopy(' ');
+  }
   function clearClipboardSoon(ms){
     clearTimeout(CLIP_T);
     CLIP_T=setTimeout(function(){
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
-      try{
-        var ta=document.createElement('textarea'); ta.value='';
-        ta.style.position='fixed'; ta.style.opacity='0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-      }catch(e){}
+      wipeClipboard();
     }, ms||30000);
   }
   function svcUrlFor(name){
@@ -961,6 +970,21 @@ body.no-scroll{overflow:hidden}
     if(D.pub.vis.handle!==false && D.pub.handle) q.push('h='+encodeURIComponent(String(D.pub.handle).replace(/^@/,'')));
     if(D.pub.vis.bio!==false && D.pub.bio) q.push('b='+encodeURIComponent(D.pub.bio));
     if(D.pub.vis.link!==false && D.pub.link) q.push('l='+encodeURIComponent(D.pub.link));
+    /* Public accounts, and only the two things a public account is: the username
+       and the picture. This is rebuilt from the accounts every time the link is
+       produced, so an account flipped to Private is not in the next link. A link
+       already in someone's hands cannot be recalled, which is why the card says
+       nothing about a private vault existing. */
+    var pubAcc=(D.accounts||[]).filter(function(a){ return a.vis!=='private'; }).map(function(a){
+      var row={n:String(a.name||''),u:String(a.user||'')};
+      if(a.pic) row.p=a.pic;
+      return row;
+    }).filter(function(r){ return r.u||r.n; });
+    while(pubAcc.length){
+      var enc=encodeURIComponent(JSON.stringify(pubAcc));
+      if(enc.length<1600 || pubAcc.length===1){ q.push('a='+enc); break; }
+      pubAcc.pop();
+    }
     return 'https://yossif94542.github.io/zekra/p.html'+(q.length?'#'+q.join('&'):'');
   }
   function pubLinkShort(){ return 'yossif94542.github.io/zekra/p.html#…'; }
@@ -1049,7 +1073,8 @@ body.no-scroll{overflow:hidden}
     storageCopy();
     var t=$('chipVaultTxt'), pip=$('chipPip'), lock=$('chipLock');
     if(t&&pip){
-      if(D.vault){ t.textContent='Private Vault Active'; pip.className='pip'; }
+      if(D.vault && V.key){ t.textContent='Vault unlocked'; pip.className='pip'; }
+      else if(D.vault){ t.textContent='Vault locked'; pip.className='pip b'; }
       else { t.textContent='No vault yet'; pip.className='pip b'; }
     }
     if(lock) lock.style.display = D.vault ? '' : 'none';
@@ -1122,12 +1147,37 @@ body.no-scroll{overflow:hidden}
     V.timer=setInterval(tick,1000);
   }
   function lockVault(){
-    V.key=null; V.plain=[]; clearInterval(V.timer); if(typeof closeAc==='function') closeAc();
+    V.key=null; V.plain=[];
+    clearInterval(V.timer);
+    if(typeof closeAc==='function') closeAc();
     if($('vCt')) $('vCt').hidden=true;
+    /* a locked vault does not leave the password sitting on the clipboard */
+    clearTimeout(CLIP_T);
+    wipeClipboard();
+    if($('vList')) $('vList').innerHTML='';
+    if($('vUnlockPass')) $('vUnlockPass').value='';
+    if($('vLockMsg')) { $('vLockMsg').className='note'; $('vLockMsg').textContent=''; }
     show('lock');
+    chips();
+    if(typeof renderOverview==='function') renderOverview();
+    /* take the person to the lock screen so the app cannot look unlocked */
+    var vt=document.querySelector('[data-tab="vault"]'); if(vt) vt.click();
+    toast('Vault locked.');
   }
   ['pointerdown','keydown'].forEach(function(ev){
     document.addEventListener(ev,function(){ if(V.key) V.left=IDLE; },true);
+  });
+  /* Background tabs throttle timers, so the countdown alone would let a phone
+     sit unlocked in a pocket far past the idle limit. When the page comes back,
+     lock if the time away already covers the limit. */
+  var HIDDEN_AT=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ HIDDEN_AT=Date.now(); return; }
+    if(!V.key){ HIDDEN_AT=0; return; }
+    var away=Math.floor((Date.now()-HIDDEN_AT)/1000);
+    if(HIDDEN_AT && away>=IDLE){ lockVault(); }
+    else if(HIDDEN_AT){ V.left=Math.max(1,V.left-away); }
+    HIDDEN_AT=0;
   });
 
   if($('vCreate')) $('vCreate').addEventListener('click',function(){
@@ -1403,6 +1453,15 @@ body.no-scroll{overflow:hidden}
 
   renderRec(); idleRender(); idleBind(); ownNote();
 
+  /* Coming back to the page with a vault on this device and no key in memory
+     means locked: open on the unlock screen rather than on a dashboard that
+     looks open. */
+  if(D.vault && !V.key){
+    show('lock');
+    chips();
+    var _vt=document.querySelector('[data-tab="vault"]'); if(_vt) _vt.click();
+  }
+
   /* ---------- the dashboard is built from what is actually here ---------- */
   var EDIT_ID=null;
   function ago(ts){
@@ -1483,7 +1542,9 @@ body.no-scroll{overflow:hidden}
   }
   function renderAttention(){
     var box=$('attBox'); if(!box) return;
-    var missing=D.accounts.filter(function(a){ return !String(a.rec||'').trim(); });
+    /* a public account is a username and a picture, so it is never "missing" a
+       recovery method; only private ones can be */
+    var missing=D.accounts.filter(function(a){ return a.vis==='private' && !String(a.rec||'').trim(); });
     if(!D.accounts.length){ box.innerHTML='<div class="empty-sm"><b>No accounts yet</b>Add the first one below and we will tell you what it is missing.</div>'; return; }
     if(!missing.length){ box.innerHTML='<div class="empty-sm"><b>Every account has a way back</b>Nothing needs attention right now.</div>'; return; }
     box.innerHTML='<div class="att"><div class="att-n">'+missing.length+'</div><div class="att-t">No recovery method<br><span>Add an email or phone to these</span></div></div>'+
@@ -1495,7 +1556,9 @@ body.no-scroll{overflow:hidden}
     var t=document.createElement('div');
     t.className='tile';
     t.dataset.search=((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase();
-    var icon=a.svc&&svcById(a.svc)?'<span class="ic ic-b">'+svgFor(a.svc)+'</span>':'<span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>';
+    var icon = a.pic
+      ? '<img class="ic" src="'+esc(a.pic)+'" alt="" style="object-fit:cover;border-radius:12px">'
+      : (a.svc&&svcById(a.svc)?'<span class="ic ic-b">'+svgFor(a.svc)+'</span>':'<span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>');
     t.innerHTML='<div class="r1">'+icon+
       '<span class="tools"><button class="op" data-open="'+esc(a.id)+'" aria-label="Open and copy"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></button>'+
       '<button class="cp" data-copy="'+esc(a.id)+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button>'+
@@ -1597,7 +1660,7 @@ body.no-scroll{overflow:hidden}
 
   /* ---------- service catalogue ---------- */
   var SERVICES=(window.MIFTAH_SERVICES||[]);
-  var AC={svc:null,edit:null,vis:'public'};
+  var AC={svc:null,edit:null,vis:'public',pic:''};
   function svcById(id){ for(var i=0;i<SERVICES.length;i++){ if(SERVICES[i].id===id) return SERVICES[i]; } return null; }
   function svgFor(id){ var s=svcById(id); return s?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+s.d+'"/></svg>':''; }
 
@@ -1617,13 +1680,102 @@ body.no-scroll{overflow:hidden}
   }
   function setVis(v){
     AC.vis=(v==='private')?'private':'public';
-    var seg=$('acVis'); if(!seg) return;
-    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
-      var on=(b.dataset.v===AC.vis);
-      b.classList.toggle('on',on);
-      b.setAttribute('aria-pressed',on?'true':'false');
+    var isPrivate = AC.vis==='private';
+    var seg=$('acVis');
+    if(seg){
+      Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+        var on=(b.dataset.v===AC.vis);
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    /* Public is the card anyone can open: the username and nothing secret. The
+       password field goes away with it, and whatever was typed in it goes too, so
+       a value meant for a private account cannot be saved as a public one. */
+    var pass=$('acPass');
+    var passWrap=pass?pass.closest('label'):null;
+    if(passWrap) passWrap.hidden=!isPrivate;
+    if(!isPrivate && pass) pass.value='';
+    /* the recovery method is private too: a public account is a username and a
+       picture, and nothing else */
+    var rec=$('acRec');
+    var recWrap=$('acRecWrap');
+    if(recWrap) recWrap.hidden=!isPrivate;
+    if(!isPrivate && rec) rec.value='';
+    var picWrap=$('acPicWrap');
+    if(picWrap) picWrap.hidden=isPrivate;
+    if(isPrivate){ AC.pic=''; acPicRender(); }
+    var note=$('acNote');
+    if(note && !isPrivate){
+      note.className='note';
+      note.textContent='Public carries the username and a picture only. Passwords, notes and recovery stay in the private vault.';
+    }
+  }
+  /* One picture per public account, uploaded the same way the room uploads its
+     wallpaper: compressed here, then posted to the same unsigned preset. */
+  function acPicRender(){
+    var prev=$('acPicPrev'), clr=$('acPicClear');
+    if(prev){ if(AC.pic){ prev.src=AC.pic; prev.hidden=false; } else { prev.hidden=true; prev.removeAttribute('src'); } }
+    if(clr) clr.hidden=!AC.pic;
+  }
+  function compressPicture(file){
+    return new Promise(function(resolve,reject){
+      var r=new FileReader();
+      r.onload=function(e){
+        var img=new Image();
+        img.onload=function(){
+          var maxW=256, w=img.width, h=img.height;
+          if(w>maxW){ h=Math.round(maxW/w*h); w=maxW; }
+          var c=document.createElement('canvas'); c.width=w; c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          resolve(c.toDataURL('image/jpeg',0.75));
+        };
+        img.onerror=function(){ reject(new Error('That file is not an image.')); };
+        img.src=e.target.result;
+      };
+      r.onerror=function(){ reject(new Error('That file could not be read.')); };
+      r.readAsDataURL(file);
     });
   }
+  /* the page's CSP allows https: for connect-src but not data:, so the picture is
+     turned into a Blob here instead of being fetched back */
+  function dataUrlToBlob(dataUrl){
+    var parts=String(dataUrl).split(','), mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/jpeg';
+    var bin=atob(parts[1]||''), u8=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    return new Blob([u8],{type:mime});
+  }
+  function uploadPicture(dataUrl){
+    return Promise.resolve().then(function(){
+      var blob=dataUrlToBlob(dataUrl);
+      var fd=new FormData();
+      fd.append('file', blob, 'miftah-avatar.jpg');
+      fd.append('upload_preset','zekra_vault_media');
+      return fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload',{method:'POST',body:fd});
+    }).then(function(res){
+      if(!res.ok) throw new Error('The picture could not be uploaded.');
+      return res.json();
+    }).then(function(data){
+      if(!data || !data.secure_url) throw new Error('The picture could not be uploaded.');
+      return data.secure_url;
+    });
+  }
+  if($('acPic')) $('acPic').addEventListener('change',function(){
+    var f=this.files&&this.files[0], note=$('acNote');
+    if(!f) return;
+    if(note){ note.className='note'; note.textContent='Uploading the picture…'; }
+    compressPicture(f).then(uploadPicture).then(function(url){
+      AC.pic=url; acPicRender();
+      if(note){ note.className='note'; note.textContent='Picture added.'; }
+    }).catch(function(e){
+      /* a failed upload leaves no broken icon behind: no picture, no preview */
+      if(!AC.pic) acPicRender();
+      if($('acPic')) $('acPic').value='';
+      if(note){ note.className='note err'; note.textContent=(e&&e.message)||'The picture could not be added.'; }
+    });
+  });
+  if($('acPicClear')) $('acPicClear').addEventListener('click',function(){ AC.pic=''; if($('acPic')) $('acPic').value=''; acPicRender(); });
+
   function closeAc(){
     var sh=$('acSheet'); if(sh) sh.hidden=true;
     document.body.classList.remove('no-scroll');
@@ -1646,17 +1798,22 @@ body.no-scroll{overflow:hidden}
     if($('acUser')) $('acUser').value=a?(a.user||''):'';
     if($('acPass')) $('acPass').value='';
     if($('acRec')) $('acRec').value=a?(a.rec||''):'';
-    setVis(a&&a.vis?a.vis:'public');
+    AC.pic=(a&&a.pic)?a.pic:'';
+    if($('acPic')) $('acPic').value='';
+    acPicRender();
     var note=$('acNote');
     if(note){
       if(!V.key){ note.className='note'; note.textContent='The vault is locked. Passwords are stored encrypted inside it, so unlock it first - or save the account without a password.'; }
       else { note.className='note'; note.textContent='The password is encrypted on this device before it is stored. No readable copy is kept anywhere.'; }
     }
+    /* last, so a public account keeps its own line rather than the private one */
+    setVis(a&&a.vis?a.vis:'public');
     acStep(2);
   }
   function saveAc(){
     var user=(($('acUser')&&$('acUser').value)||'').trim();
-    var pw=($('acPass')&&$('acPass').value)||'';
+    /* a public account never reads the password field, even if something filled it */
+    var pw=(AC.vis==='private') ? (($('acPass')&&$('acPass').value)||'') : '';
     var rec=(($('acRec')&&$('acRec').value)||'').trim();
     var note=$('acNote');
     if(!user && !pw){ if(note){ note.className='note err'; note.textContent='Type the username first.'; } return; }
@@ -1665,11 +1822,20 @@ body.no-scroll{overflow:hidden}
     var name=s?s.n:((AC.edit&&AC.edit.name)||'an account');
     var wasEdit=!!AC.edit, tgt=AC.edit, made=null;
     if(wasEdit){
-      tgt.user=user; tgt.rec=rec; tgt.vis=AC.vis;
+      tgt.user=user; tgt.rec=AC.vis==='private'?rec:''; tgt.vis=AC.vis;
+      if(AC.vis==='private'){ delete tgt.pic; } else if(AC.pic){ tgt.pic=AC.pic; } else { delete tgt.pic; }
+      /* going public takes the stored password with it, so the record cannot keep
+         a secret the person just said should not be public */
+      if(AC.vis!=='private' && tgt.itemId){
+        D.items=D.items.filter(function(x){ return x.id!==tgt.itemId; });
+        delete tgt.itemId;
+        V.plain=[];
+      }
       if(AC.svc) tgt.svc=AC.svc;
       logAct('Edited '+tgt.name);
     } else {
-      made={id:'a'+Date.now().toString(36), name:name, svc:AC.svc||'', user:user, vis:AC.vis, rec:rec, addedAt:Date.now()};
+      made={id:'a'+Date.now().toString(36), name:name, svc:AC.svc||'', user:user, vis:AC.vis, rec:AC.vis==='private'?rec:'', addedAt:Date.now()};
+      if(AC.vis!=='private' && AC.pic) made.pic=AC.pic;
       D.accounts.push(made);
       logAct('Added '+name);
     }

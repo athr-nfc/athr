@@ -757,35 +757,18 @@
                 localStorage.setItem('userRole', 'user');
                 return { success: true, user: sessionId, role: role, side: side };
             } catch (authError) {
-                // If account doesn't exist, auto-create it
-                if (authError.code === 'auth/user-not-found' || authError.code === 'auth/invalid-credential') {
-                    console.warn("🛡️ Account not found, auto-creating:", email);
-                    
-                    const secondary = firebase.initializeApp(firebaseConfig, "LoginProvision_" + Date.now());
-                    try {
-                        const cred = await secondary.auth().createUserWithEmailAndPassword(email, safePass);
-                        const user = cred.user;
-                        const role = 'user';
-
-                        // Use folder name for auto-created accounts too
-                        const sessionId = targetFolder || username;
-
-                        localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
-                            id: sessionId, uid: user.uid, role: role, lastLogin: Date.now()
-                        }));
-                        if (side) {
-                            const s = JSON.parse(localStorage.getItem(Engine.SESSION_KEY));
-                            s.side = side;
-                            localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(s));
-                        }
-                        localStorage.setItem('userRole', 'user');
-                        return { success: true, user: sessionId, role: role, side: side, note: "Account was auto-created." };
-                    } catch (createError) {
-                        console.error("🛡️ Auto-creation failed:", createError.message);
-                        throw new Error("❌ Authentication failed: Account not found and auto-creation failed. (" + createError.message + ")");
-                    } finally {
-                        await secondary.delete();
-                    }
+                /* With email-enumeration protection on, a missing account and a wrong
+                   password come back as the same answer, so this cannot tell them
+                   apart. Inventing an account here is how a mistyped password becomes
+                   a new vault, so it does not happen: the person is pointed at the
+                   create-account door instead. */
+                const code = String(authError && authError.code || '');
+                const msg = String(authError && authError.message || '');
+                if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || /INVALID_LOGIN_CREDENTIALS/i.test(msg)) {
+                    const noAccount = new Error('That name does not have a vault yet.');
+                    noAccount.noAccount = true;
+                    noAccount.code = 'auth/invalid-credential';
+                    throw noAccount;
                 }
                 throw authError;
             }

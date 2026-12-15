@@ -15,6 +15,7 @@
   --en:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;padding:0}
 body{
   min-height:100dvh; background:var(--paper); color:var(--ink);
@@ -65,6 +66,13 @@ body{
 .miss{
   text-align:center;font-size:12.5px;color:var(--ink2);line-height:1.7;
 }
+/* public accounts: a picture and a username, nothing else */
+.accs{display:flex;flex-direction:column;gap:8px;margin:18px 0 4px}
+.acc{display:flex;align-items:center;gap:10px;background:#FBFAF7;border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.acc img,.acc .ph{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:0 0 34px}
+.acc .ph{display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-dk);font-weight:700;font-size:13px}
+.acc .u{min-width:0;font-size:13.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.acc .u small{display:block;font-size:11px;font-weight:500;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -78,6 +86,7 @@ body{
       <svg viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>
       <span id="lkt"></span>
     </a>
+    <div class="accs" id="accs" hidden></div>
     <p class="sec">البطاقة دي معمولة من الحقول اللي صاحبها اختار ينشرها بنفسه. خزنته وكلمات السر عنده مشفّرة على جهازه هو، ومش بتوصل هنا.</p>
     <div class="brand">
       <span class="k"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/></svg></span>
@@ -95,7 +104,21 @@ body{
   var bio=(q.get('b')||'').trim().slice(0,140);
   var link=(q.get('l')||'').trim().slice(0,120);
 
-  if(!name && !handle){
+  /* Only what a public account is: a username and a picture. No recovery, no
+     note, and nothing that hints at a private vault behind it. */
+  var accounts=[];
+  try{
+    var raw=JSON.parse(q.get('a')||'[]');
+    if(Array.isArray(raw)) accounts=raw.slice(0,20).map(function(r){
+      return {
+        n:String((r&&r.n)||'').slice(0,40),
+        u:String((r&&r.u)||'').slice(0,60),
+        p:/^https:\/\//i.test(String((r&&r.p)||''))?String(r.p).slice(0,300):''
+      };
+    }).filter(function(r){ return r.u||r.n; });
+  }catch(e){ accounts=[]; }
+
+  if(!name && !handle && !accounts.length){
     $('card').innerHTML='<p class="miss">البطاقة دي مش مكتملة. صاحبها لازم يبعت الرابط كامل من صفحة الهوية في مفتاح.</p>';
     return;
   }
@@ -116,7 +139,38 @@ body{
       $('lk').hidden=false;
     }
   }
-  document.title=(name||('@'+handle))+' · مفتاح';
+  if(accounts.length){
+    var box=$('accs');
+    box.innerHTML='';
+    accounts.forEach(function(r){
+      var row=document.createElement('div');
+      row.className='acc';
+      if(r.p){
+        var img=document.createElement('img');
+        img.src=r.p; img.alt=''; img.loading='lazy';
+        /* a picture that does not load leaves a plain slot, not a broken icon */
+        img.addEventListener('error',function(){
+          var ph=document.createElement('span');
+          ph.className='ph'; ph.textContent=(r.n||r.u||'?').trim().charAt(0).toUpperCase();
+          if(img.parentNode) img.parentNode.replaceChild(ph,img);
+        });
+        row.appendChild(img);
+      } else {
+        var ph=document.createElement('span');
+        ph.className='ph'; ph.textContent=(r.n||r.u||'?').trim().charAt(0).toUpperCase();
+        row.appendChild(ph);
+      }
+      var u=document.createElement('span');
+      u.className='u'; u.setAttribute('dir','auto');
+      u.textContent=r.u||r.n;
+      if(r.n && r.u){ var sm=document.createElement('small'); sm.textContent=r.n; u.appendChild(sm); }
+      row.appendChild(u);
+      box.appendChild(row);
+    });
+    box.hidden=false;
+  }
+
+  document.title=(name||('@'+handle)||'مفتاح')+' · مفتاح';
 })();
 </script>
 </body>
