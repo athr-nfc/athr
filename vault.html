@@ -510,7 +510,10 @@
         body, html, #b-wrap, #d-zone {
             overflow-x: hidden !important;
             max-width: 100vw !important;
-            background-image: none !important;
+            /* the wallpaper the room sets on #b-wrap must survive here; the
+               decorative pixel-heart pattern is body::before and is killed
+               separately, so forcing background-image:none hid every
+               wallpaper the user picked on a phone */
         }
         #smart-player-container {
             box-shadow: none !important;
@@ -6132,8 +6135,13 @@ body::before{
   background:radial-gradient(120% 80% at 50% 0%,#F7EDE6 0%,var(--bg) 55%) !important;
 }
 
-/* no glass anywhere */
-*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+/* no glass by default; the room's blur control (fx.blur) turns it on */
+body:not(.fx-blur) *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+body.fx-blur .g-card,body.fx-blur .g-pink,body.fx-blur .scard,body.fx-blur .capsule-content,
+body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-pad{
+  backdrop-filter:blur(var(--blur)) !important;
+  -webkit-backdrop-filter:blur(var(--blur)) !important;
+}
 
 /* cards: solid surface, hairline border, tight shadow */
 .g-card,.g-pink{
@@ -8533,6 +8541,10 @@ body::before{
                         }
                     }
                     if (vaultState.dim) bWrap.classList.add('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm'); else bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm');
+                    // the blur control in the control panel is stored in
+                    // settings/globalControls/fx but nothing ever read it here,
+                    // so the slider moved and the room never changed
+                    try { applyRoomFx(); } catch (e) { }
                     const isMob = window.innerWidth <= 768;
                     document.querySelectorAll('.bg-heart').forEach(h => h.style.display = (!isMob && vaultState.pixel) ? 'block' : 'none');
 
@@ -8713,6 +8725,20 @@ body::before{
             }
 
             window.buildUI = buildUI;
+            // Reads the FX block the control panel writes and paints it.
+            // Blur: 0 means the calmer theme's no-glass look stays exactly as
+            // it is; anything above 0 frosts the cards over the wallpaper.
+            function applyRoomFx() {
+                const fx = (vaultState && vaultState.globalControls && vaultState.globalControls.fx)
+                    || (vaultState && vaultState.settings && vaultState.settings.globalControls && vaultState.settings.globalControls.fx)
+                    || null;
+                if (!fx) { document.documentElement.style.setProperty('--blur', '0px'); document.body.classList.remove('fx-blur'); return; }
+                let b = parseInt(fx.blur, 10); if (isNaN(b) || b < 0) b = 0; if (b > 40) b = 40;
+                document.documentElement.style.setProperty('--blur', b + 'px');
+                document.body.classList.toggle('fx-blur', b > 0);
+            }
+            window.applyRoomFx = applyRoomFx;
+
             window.buildUINow = () => buildUI(true);
 
             function renderJourney(force) {
