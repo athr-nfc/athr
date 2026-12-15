@@ -21,7 +21,10 @@
         ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
         "$key": {
           ".read": true,
-          ".write": "auth != null && auth.token.email != null && ((data.exists() && data.child('owner').val() === auth.token.email) || (data.exists() && data.child('authEmail').val() === auth.token.email) || (!data.exists() && newData.child('owner').val() === auth.token.email) || (auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)))"
+          ".write": "auth != null && auth.token.email != null && ((data.exists() && data.child('owner').val() === auth.token.email) || (data.exists() && data.child('authEmail').val() === auth.token.email) || (!data.exists() && newData.child('owner').val() === auth.token.email) || (auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)))",
+          "pass": { ".validate": "newData.val() === null" },
+          "altPass": { ".validate": "newData.val() === null" },
+          "authPass": { ".validate": "newData.val() === null" }
         }
       }
     },
@@ -44,6 +47,10 @@
               ".write": "auth != null && auth.token.email != null && ($slot === 'google' || $slot === 'googleB') && !data.exists() && root.child('users').child($folder).child('settings').child('invite').child('email').val() === auth.token.email",
               ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (!data.exists()) || (newData.val() === data.val())"
             }
+          },
+          "dualAuth": {
+            "a_p": { ".validate": "newData.val() === null" },
+            "b_p": { ".validate": "newData.val() === null" }
           },
           "invite": {
             ".validate": "newData.hasChildren(['email','at']) && newData.child('email').isString() && newData.child('email').val().length > 5 && newData.child('email').val().length <= 120 && newData.child('at').isNumber()"

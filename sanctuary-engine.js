@@ -64,6 +64,64 @@
          * a Firebase Auth session whose email is the master email, which the
          * database rules check for themselves on every admin path.
          */
+        /**
+         * One pass over every record that can still hold a plaintext password: the
+         * public partner lookup, and each couple's own dualAuth node. Master only.
+         * Every plaintext becomes a PBKDF2 verifier and the plaintext field is
+         * deleted, so a record that is already migrated is left untouched.
+         */
+        static async migratePlaintextSecrets() {
+            if (!Engine.isMaster()) return { users: 0, lookups: 0 };
+            const done = { users: 0, lookups: 0 };
+            try {
+                const usersSnap = await firebase.database().ref('users').once('value');
+                const users = usersSnap.val() || {};
+                for (const folder of Object.keys(users)) {
+                    const settings = (users[folder] && users[folder].settings) || {};
+                    const dual = settings.dualAuth || {};
+                    const patch = {};
+                    if (dual.a_p != null) {
+                        const v = await Engine.hashSecret(String(dual.a_p));
+                        if (v) { patch.a_pv = v; patch.a_p = null; }
+                    }
+                    if (dual.b_p != null) {
+                        const v = await Engine.hashSecret(String(dual.b_p));
+                        if (v) { patch.b_pv = v; patch.b_p = null; }
+                    }
+                    if (Object.keys(patch).length) {
+                        try {
+                            await firebase.database().ref('users/' + folder + '/settings/dualAuth').update(patch);
+                            done.users++;
+                        } catch (e) { /* rules or a concurrent write; the next pass retries */ }
+                    }
+                }
+            } catch (e) { /* /users unreadable: nothing to migrate from here */ }
+            try {
+                const lookSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                const look = lookSnap.val() || {};
+                for (const key of Object.keys(look)) {
+                    const rec = look[key] || {};
+                    const patch = {};
+                    if (rec.pass != null) {
+                        const v = await Engine.hashSecret(String(rec.pass));
+                        if (v) { patch.pv = rec.pv || v; patch.pass = null; }
+                    }
+                    if (rec.altPass != null) {
+                        const v = await Engine.hashSecret(String(rec.altPass));
+                        if (v) { patch.altPv = rec.altPv || v; patch.altPass = null; }
+                    }
+                    if (rec.authPass != null) patch.authPass = null;
+                    if (Object.keys(patch).length) {
+                        try {
+                            await firebase.database().ref('admin_recovery/partner_lookup/' + key).update(patch);
+                            done.lookups++;
+                        } catch (e) { /* same */ }
+                    }
+                }
+            } catch (e) { /* whole-node read is master-only */ }
+            return done;
+        }
+
         static isMaster() {
             try {
                 const user = firebase.auth().currentUser;
@@ -428,7 +486,10 @@
                         localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                         sessionStorage.setItem('zekra_admin_override', 'true');
                         localStorage.setItem('userRole', 'master');
-                        console.log("🛡️ MASTER LOGIN: signed in through Firebase Auth");
+                        // Clear any plaintext password material left in the database: one
+                        // idempotent pass that needs nothing from the master beyond being
+                        // signed in.
+                        Engine.migratePlaintextSecrets().catch(function () {});
                         return { success: true, user: Engine.MASTER_USERNAME || 'master', role: 'master', uid: masterCred.user.uid };
                     }
                 } catch (masterAuthErr) {
@@ -537,8 +598,13 @@
                                     name: isSideB ? pB : (isSideA && pA ? pA : username),
                                     authEmail: fAuthEmail
                                 };
-                                if (sidePv) rec.pv = sidePv; else if (sidePass) rec.pass = sidePass;
-                                if (otherPv) rec.altPv = otherPv; else if (otherPass) rec.altPass = otherPass;
+                                // Verifiers only. A legacy plaintext password in /users is
+                                // turned into one here rather than copied into the public
+                                // lookup, so this index never carries a usable password.
+                                const sidePvW = sidePv || (sidePass ? await Engine.hashSecret(String(sidePass)) : null);
+                                const otherPvW = otherPv || (otherPass ? await Engine.hashSecret(String(otherPass)) : null);
+                                if (sidePvW) rec.pv = sidePvW;
+                                if (otherPvW) rec.altPv = otherPvW;
 
                                 // Auto-index to partner_lookup so future logins are instant
                                 try {
