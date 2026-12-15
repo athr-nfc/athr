@@ -171,10 +171,37 @@
             '<img src="' + d.src + '" alt="" draggable="false"></div>';
     }
 
-    // what the two counts mean for the drawing
-    function stageOf(sunny) {
+    // The plant grows on the room's light: every memory, plan, daily ritual,
+    // sweet note and daily light the two of them earn. Sweet notes used to be
+    // the only thing it read, which made the five daily check-ins move a number
+    // beside the plant and never the plant itself. One table now, and the light
+    // is what it is measured in. The old table stays exported for anything that
+    // still asks for the note count.
+    var GROWTH_AT = [0, 6, 16, 30, 50, 75, 110];
+
+    // null until the room hands over the couple's light; until then the plant
+    // reads the sweet-note count, so a page without the companion still draws.
+    var growth = null;
+
+    function setGrowth(points) {
+        var n = Number(points);
+        var next = isFinite(n) ? Math.max(0, Math.round(n)) : null;
+        if (next === growth) return;
+        growth = next;
+        paint(true);
+    }
+
+    function growthTable() { return growth == null ? STAGE_AT : GROWTH_AT; }
+
+    function growthValue() {
+        return growth == null ? Math.max(0, Math.round(getCounts().sunny || 0)) : growth;
+    }
+
+    // what the growth number means for the drawing
+    function stageOf(points) {
+        var t = growthTable();
         var i = 0;
-        while (i < STAGE_AT.length - 1 && sunny >= STAGE_AT[i + 1]) i++;
+        while (i < t.length - 1 && points >= t[i + 1]) i++;
         return i;
     }
 
@@ -184,31 +211,36 @@
 
     // The room's meter and the drawing are the same table read the same way, so
     // the label cannot say one thing while the plant shows another.
-    function meterFor(sunny) {
-        var n = Math.max(0, Math.round(sunny || 0));
+    function meterFor(points) {
+        var t = growthTable();
+        var n = Math.max(0, Math.round(points || 0));
         var i = stageOf(n);
-        var nextAt = i < STAGE_AT.length - 1 ? STAGE_AT[i + 1] : null;
+        var nextAt = i < t.length - 1 ? t[i + 1] : null;
         var pct = 100;
         if (nextAt !== null) {
-            var span = Math.max(1, nextAt - STAGE_AT[i]);
-            pct = Math.max(14, Math.min(96, Math.round(((n - STAGE_AT[i]) / span) * 100)));
+            var span = Math.max(1, nextAt - t[i]);
+            pct = Math.max(14, Math.min(96, Math.round(((n - t[i]) / span) * 100)));
         }
         var hint;
+        var unit = growth == null ? 'sweet note' : 'light';
+        var unitPlural = growth == null ? 'sweet notes' : 'light';
         if (nextAt === null) {
-            hint = 'Full bloom \u00b7 ' + STAGE_AT[STAGE_AT.length - 1] + ' sweet notes.';
+            hint = 'Full bloom \u00b7 ' + t[t.length - 1] + ' ' + unit + '.';
         } else {
             var left = nextAt - n;
-            hint = left + (left === 1 ? ' more sweet note to ' : ' more sweet notes to ') + STAGE_NAMES[i + 1] + '.';
+            hint = left + ' more ' + (left === 1 ? unit : unitPlural) + ' to ' + STAGE_NAMES[i + 1] + '.';
         }
         return {
             stage: i,
             level: i + 1,
-            of: STAGE_AT.length,
+            of: t.length,
             name: STAGE_NAMES[i],
-            at: STAGE_AT[i],
+            at: t[i],
             nextAt: nextAt,
             pct: pct,
             sunny: n,
+            points: n,
+            unit: unit,
             hint: hint
         };
     }
@@ -239,7 +271,7 @@
     }
 
     function syncMeter() {
-        var m = meterFor(getCounts().sunny);
+        var m = meterFor(growthValue());
         var label = document.getElementById('zk-pet-stage-label');
         if (label) label.textContent = 'Stage ' + m.level + ' of ' + m.of + ' \u00b7 ' + m.name;
         var fill = document.getElementById('zk-pet-growth-fill');
@@ -250,7 +282,9 @@
     }
 
     function stateFor(opts) {
-        var sunny = Math.max(0, Math.round(opts.sunny || 0));
+        var sunny = Math.max(0, Math.round(
+            (opts && typeof opts.light === 'number') ? opts.light : (opts.sunny || 0)
+        ));
         var hanging = Math.max(0, Math.round(opts.hanging || 0));
         var stage = stageOf(sunny);
         return {
@@ -293,7 +327,10 @@
         setFace: setFace,
         FACES: FACES,
         counts: getCounts,
-        stateFor: stateFor
+        stateFor: stateFor,
+        setGrowth: setGrowth,
+        growthValue: growthValue,
+        GROWTH_AT: GROWTH_AT
     };
 
 
@@ -383,7 +420,8 @@
         try {
             var c = getCounts();
             var now = Date.now();
-            var stateKey = c.sunny + '/' + c.hanging;
+            var g = growthValue();
+            var stateKey = g + '/' + c.hanging;
 
             // nothing has changed since the drawing went in: leave it alone,
             // so an animation that is still playing is not cut off
@@ -421,7 +459,7 @@
                 deadCls = 'is-retract';
             }
 
-            var leaves = stageOf(c.sunny);
+            var leaves = stageOf(g);
             var newLeaf = last && leaves > last.leaves ? leaves - 1 : -1;
             var bloomNew = !!(last && leaves >= LEAF_MAX && !last.flower);
 
@@ -448,10 +486,10 @@
             var stageChanged = !!(last && leaves !== last.leaves);
 
             ensure(document.getElementById('zk-floating-pet-emoji'),
-                drawPlant({ sunny: c.sunny, mode: 'orb' }), 'orb');
+                drawPlant({ sunny: g, mode: 'orb' }), 'orb');
             ensure(document.getElementById('zk-plant-svg-host'),
                 drawPlant({
-                    sunny: c.sunny,
+                    sunny: g,
                     hanging: c.hanging,
                     mode: 'room',
                     deadLevel: drawDead,
@@ -463,7 +501,7 @@
             // from, so the room cannot show two different plants
             syncMeter();
 
-            last = { sunny: c.sunny, leaves: leaves, flower: leaves >= LEAF_MAX, dead: Math.min(DEAD_MAX, c.hanging) };
+            last = { sunny: g, leaves: leaves, flower: leaves >= LEAF_MAX, dead: Math.min(DEAD_MAX, c.hanging) };
             lastKey = stateKey;
 
             // and once more when a retraction has finished

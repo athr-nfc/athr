@@ -36,12 +36,18 @@
     // Light's own scale, not the plant's stages. The plant's seven stages come
     // from the sweet notes and live in plant-streak.js, which draws them; this
     // table is only how light levels its score, and it never names the plant.
+    // The plant's seven stages, measured in the room's light. The drawing
+    // module reads the same seven thresholds, so the picture, the label and the
+    // bar cannot disagree. Change a number here and change it in
+    // plant-streak.js (GROWTH_AT) in the same breath.
     const PLANT_STAGES = [
-        { level: 1, key: 'seed', short: 'Seed', title: 'Seed', min: 0, next: 4, emoji: '🌰' },
-        { level: 2, key: 'sprout', short: 'Sprout', title: 'Sprout', min: 4, next: 9, emoji: '🌱' },
-        { level: 3, key: 'heartleaf', short: 'Leafy', title: 'Leafy', min: 9, next: 15, emoji: '🌿' },
-        { level: 4, key: 'blooming', short: 'Budding', title: 'Budding', min: 15, next: 22, emoji: '🌷' },
-        { level: 5, key: 'keepsake', short: 'In bloom', title: 'In bloom', min: 22, next: null, emoji: '🌸' }
+        { level: 1, key: 'seed', short: 'Seed', title: 'Seed', min: 0, next: 6, emoji: '🌰' },
+        { level: 2, key: 'sprout', short: 'Sprout', title: 'Sprout', min: 6, next: 16, emoji: '🌱' },
+        { level: 3, key: 'heartleaf', short: 'Leafy', title: 'Leafy', min: 16, next: 30, emoji: '🌿' },
+        { level: 4, key: 'blooming', short: 'Budding', title: 'Budding', min: 30, next: 50, emoji: '🌷' },
+        { level: 5, key: 'roses', short: 'First roses', title: 'First roses', min: 50, next: 75, emoji: '🌹' },
+        { level: 6, key: 'inbloom', short: 'In bloom', title: 'In bloom', min: 75, next: 110, emoji: '🌸' },
+        { level: 7, key: 'fullbloom', short: 'Full bloom', title: 'Full bloom', min: 110, next: null, emoji: '🌺' }
     ];
 
     const TIME_MODES = [
@@ -124,6 +130,7 @@
             voice: { A: null, B: null }
         },
         moments: [],
+        momentSources: { users: {}, cards: {} },
         studioOpen: false,
         modalOpen: false,
         activeTab: 'space',
@@ -317,12 +324,24 @@
         return Math.max(stage.level, 1 + Math.floor(points / 40));
     }
 
+    // The five check-ins the Today tab shows. The question was the one that
+    // never counted and never lit the plant; it does now, so "five" is true.
+    function questionDoneToday() {
+        try {
+            if (window.ZKQuestionDone === true) return true;
+            const state = document.getElementById('zk-dq-state');
+            if (state && /answered|Both answers|Answer too|One side/i.test(state.textContent || '')) return true;
+        } catch (e) { /* nothing to read yet */ }
+        return false;
+    }
+
     function getCompletedRitualCount() {
         let count = 0;
         if (localState.rituals.photo.A || localState.rituals.photo.B) count++;
         if (localState.rituals.note.A || localState.rituals.note.B) count++;
         if (localState.rituals.doodle.A || localState.rituals.doodle.B) count++;
         if (localState.rituals.voice.A || localState.rituals.voice.B) count++;
+        if (questionDoneToday()) count++;
         return count;
     }
 
@@ -377,6 +396,7 @@
                 eligible[`rit_${todayKey}_${k}`] = 3;
             }
         });
+        if (questionDoneToday()) eligible[`rit_${todayKey}_question`] = 3;
 
         (localState.moments || []).forEach(m => {
             if (m && m.id) {
@@ -785,6 +805,9 @@
         if (ptsEl) ptsEl.textContent = `${stage.pts} light`;
         if (window.ZKPlant && window.ZKPlant.syncMeter) {
             window.ZKPlant.setResting(resting);
+            // the plant grows on light, so the drawing has to know the light
+            // before it draws; without this the picture read sweet notes only
+            if (window.ZKPlant.setGrowth) window.ZKPlant.setGrowth(stage.pts);
             window.ZKPlant.syncMeter();
         }
 
@@ -862,7 +885,7 @@
         const names = getPartnerNames();
         const doneCount = getCompletedRitualCount();
         const badge = document.getElementById('zk-ritual-progress-badge');
-        if (badge) badge.textContent = `${doneCount}/4`;
+        if (badge) badge.textContent = `${doneCount}/5`;
 
         const statusHints = {
             photo:  { none: 'Open for a photo', one: 'Your turn for a snap', both: 'Both snapped' },
@@ -914,7 +937,7 @@
                 const item = localState.rituals.note[s];
                 if (!item) return '';
                 return `
-                    <div class="zk-pinned-note">
+                    <div class="zk-pinned-note" data-side="${s}">
                         <span>${escapeHtml(names[s])} · ${escapeHtml(item.time)}</span>
                         <p>${escapeHtml(item.text)}</p>
                     </div>
@@ -928,7 +951,7 @@
                 const item = localState.rituals.doodle[s];
                 if (!item) return '';
                 return `
-                    <div class="zk-doodle-mini">
+                    <div class="zk-doodle-mini" data-side="${s}">
                         <img src="${item.dataUrl}" alt="Doodle by ${escapeHtml(names[s])}">
                         <span>${escapeHtml(names[s])} · ${escapeHtml(item.time)}</span>
                     </div>
@@ -1022,7 +1045,7 @@
             : '';
 
         return `
-            <article class="zk-moment-card tone-${m.tone}">
+            <article class="zk-moment-card tone-${m.tone}" data-moment-id="${escapeHtml(m.id)}">
                 ${whoHtml}
                 <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
                 ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp)}</span>` : ''}
@@ -1442,6 +1465,48 @@
             renderBranchPopover();
             await writeNode(`moments_log/${entry.id}`, entry);
         });
+    }
+
+    /* --- deleting one thing ------------------------------------------------
+       The room's own deletes, kept here so the hold sheet has one call per
+       kind and nothing has to reach into the page. Each one clears the local
+       copy first so the card goes at once, then clears both database paths;
+       the listeners then agree with what is left. */
+
+    async function deleteRitual(kind, side) {
+        if (['photo', 'note', 'doodle', 'voice'].indexOf(kind) < 0) return false;
+        if (!localState.rituals[kind]) return false;
+        var s = side === 'B' ? 'B' : 'A';
+        if (!localState.rituals[kind][s]) return false;
+        localState.rituals[kind][s] = null;
+        saveLocalCaches(getCardId());
+        renderAll();
+        if (window.firebaseData) {
+            var cardId = getCardId(), today = getTodayKey();
+            await Promise.allSettled([
+                window.firebaseData.ref(`users/${cardId}/daily_rituals/${today}/${kind}/${s}`).remove(),
+                window.firebaseData.ref(`cards/${cardId}/daily_rituals/${today}/${kind}/${s}`).remove()
+            ]);
+        }
+        return true;
+    }
+
+    async function deleteMoment(id) {
+        if (!id) return false;
+        localState.moments = (localState.moments || []).filter(function (m) { return m && m.id !== id; });
+        var src = localState.momentSources || { users: {}, cards: {} };
+        if (src.users) delete src.users[id];
+        if (src.cards) delete src.cards[id];
+        saveLocalCaches(getCardId());
+        renderAll();
+        if (window.firebaseData) {
+            var cardId = getCardId();
+            await Promise.allSettled([
+                window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove(),
+                window.firebaseData.ref(`cards/${cardId}/moments_log/${id}`).remove()
+            ]);
+        }
+        return true;
     }
 
     function renderAll() {
@@ -2157,7 +2222,7 @@
             if (s.val()) mergeRituals(s.val());
         }, () => {});
 
-        const momentSources = { users: {}, cards: {} };
+        const momentSources = localState.momentSources;
         const mergeMoments = () => {
             const byId = new Map();
             const collect = (obj) => {
@@ -2222,7 +2287,10 @@
         init,
         refresh: renderAll,
         open: openModal,
-        close: closeModal
+        close: closeModal,
+        deleteRitual,
+        deleteMoment,
+        questionDoneToday
     };
 
     if (document.readyState === 'loading') {
