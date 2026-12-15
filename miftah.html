@@ -1654,12 +1654,27 @@ body.no-scroll{overflow:hidden}
   }
   function setVis(v){
     AC.vis=(v==='private')?'private':'public';
-    var seg=$('acVis'); if(!seg) return;
-    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
-      var on=(b.dataset.v===AC.vis);
-      b.classList.toggle('on',on);
-      b.setAttribute('aria-pressed',on?'true':'false');
-    });
+    var isPrivate = AC.vis==='private';
+    var seg=$('acVis');
+    if(seg){
+      Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+        var on=(b.dataset.v===AC.vis);
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    /* Public is the card anyone can open: the username and nothing secret. The
+       password field goes away with it, and whatever was typed in it goes too, so
+       a value meant for a private account cannot be saved as a public one. */
+    var pass=$('acPass');
+    var passWrap=pass?pass.closest('label'):null;
+    if(passWrap) passWrap.hidden=!isPrivate;
+    if(!isPrivate && pass) pass.value='';
+    var note=$('acNote');
+    if(note && !isPrivate){
+      note.className='note';
+      note.textContent='Public carries the username only. Passwords and notes stay in the private vault.';
+    }
   }
   function closeAc(){
     var sh=$('acSheet'); if(sh) sh.hidden=true;
@@ -1693,7 +1708,8 @@ body.no-scroll{overflow:hidden}
   }
   function saveAc(){
     var user=(($('acUser')&&$('acUser').value)||'').trim();
-    var pw=($('acPass')&&$('acPass').value)||'';
+    /* a public account never reads the password field, even if something filled it */
+    var pw=(AC.vis==='private') ? (($('acPass')&&$('acPass').value)||'') : '';
     var rec=(($('acRec')&&$('acRec').value)||'').trim();
     var note=$('acNote');
     if(!user && !pw){ if(note){ note.className='note err'; note.textContent='Type the username first.'; } return; }
@@ -1703,6 +1719,13 @@ body.no-scroll{overflow:hidden}
     var wasEdit=!!AC.edit, tgt=AC.edit, made=null;
     if(wasEdit){
       tgt.user=user; tgt.rec=rec; tgt.vis=AC.vis;
+      /* going public takes the stored password with it, so the record cannot keep
+         a secret the person just said should not be public */
+      if(AC.vis!=='private' && tgt.itemId){
+        D.items=D.items.filter(function(x){ return x.id!==tgt.itemId; });
+        delete tgt.itemId;
+        V.plain=[];
+      }
       if(AC.svc) tgt.svc=AC.svc;
       logAct('Edited '+tgt.name);
     } else {
