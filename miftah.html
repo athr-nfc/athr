@@ -216,6 +216,17 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .map .cap{font-family:var(--en);font-size:9px;fill:var(--ink3)}
 .map-note{display:flex;align-items:center;gap:6px;margin-top:8px;font-family:var(--en);font-size:10px;color:var(--ink2);direction:ltr}
 .map-note .pip{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.map-lg svg{max-height:186px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.setrow:last-of-type{border-bottom:0}
+.setrow .sl{display:flex;flex-direction:column;font-size:11.5px;font-weight:600;color:var(--ink)}
+.setrow .sl i{font-style:normal;font-size:9.5px;color:var(--ink3);font-weight:400}
+.seg{display:inline-flex;background:#F4F1EC;border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;font-family:var(--en);font-size:10.5px;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--acc);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.setsec{margin:16px 0 8px;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-family:var(--en)}
+.rec-chip{font-size:9.5px;padding:3px 8px;border-radius:999px;background:#F4F1EC;color:var(--ink2);white-space:nowrap;flex:0 0 auto}
+.rec-chip.warn{background:#FDF1E7;color:#8A5B12}
 
 /* activity */
 .tl{display:flex;flex-direction:column;gap:9px}
@@ -250,7 +261,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 }
 .tabbar button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-selected="true"]{color:var(--acc);background:var(--acc-soft);font-weight:600}
-body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:104px}
 
 @media (min-width:640px){
   .tiles{grid-template-columns:repeat(4,1fr)}
@@ -465,7 +476,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
         </div>
         <div class="right">
           <span class="chip" id="chipVault"><span class="pip" id="chipPip"></span> <b id="chipVaultTxt">Personal Vault Active</b></span>
-          <span class="chip" id="chipLock">🔒 Auto-lock <b class="num">5m</b></span>
+          <span class="chip" id="chipLock">🔒 Auto-lock <b class="num" id="chipLockNum">5m</b></span>
         </div>
       </div>
 
@@ -582,7 +593,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
                   <text class="cap" x="270" y="108" text-anchor="middle">Recovery</text>
                 </svg>
               </div>
-              <div class="map-note"><span class="pip"></span> If the primary email is lost, 14 accounts are at risk.</div>
+              <div class="map-note"><span class="pip"></span> <span id="ovRisk">If the primary email is lost, 5 accounts are at risk.</span></div>
             </div>
 
             <div class="card c-act">
@@ -676,16 +687,77 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
           </div>
         </section>
         <section class="pane" id="pane-recovery">
-          <div class="card"><div class="empty">
-            <div class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.4 7.7c3 1 5.2 2.2 7.2 3.4M8.4 16.3c3-1 5.2-2.2 7.2-3.4"/></svg></div>
-            <h3>Recovery Map</h3><p>خريطة الاسترجاع — الخطوة الجاية</p>
-          </div></div>
+          <div class="card">
+            <div class="card-head"><h3>Recovery Map</h3><span class="ar">خريطة الاسترجاع</span></div>
+            <div class="map map-lg">
+              <svg viewBox="0 0 340 132" preserveAspectRatio="xMidYMid meet">
+                <path class="edge" d="M170 42V60M170 60H64V74M170 60V74M170 60h106v14"/>
+                <circle class="node hub" cx="170" cy="26" r="17"/>
+                <g transform="translate(170 26)"><rect class="ic" x="-7" y="-5.5" width="14" height="11" rx="2"/><path class="ic" d="M-7-4.5 0 1 7-4.5"/></g>
+                <circle class="node" cx="64" cy="88" r="14"/>
+                <g transform="translate(64 88)"><rect class="ic" x="-4.5" y="-6.5" width="9" height="13" rx="2"/><path class="ic" d="M-1.5 4.5h3"/></g>
+                <circle class="node" cx="170" cy="88" r="14"/>
+                <g transform="translate(170 88)"><path class="ic" d="M-6-5.5a6 6 0 0 1 6 6c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 6-6z" transform="scale(.9)"/></g>
+                <circle class="node" cx="276" cy="88" r="14"/>
+                <g transform="translate(276 88)"><path class="ic" d="M-3.2-3.8-6.6 0l3.4 3.8M3.2-3.8 6.6 0l-3.4 3.8"/></g>
+                <text class="cap" x="64" y="116" text-anchor="middle">Phone</text>
+                <text class="cap" x="170" y="116" text-anchor="middle">Backup</text>
+                <text class="cap" x="276" y="116" text-anchor="middle">Code</text>
+              </svg>
+            </div>
+            <div class="map-note"><span class="pip"></span> <span id="riskLine">If the primary email is lost, 5 accounts are at risk.</span></div>
+            <p class="note">الخريطة دي بتوضح إيه اللي بيتوقف لو الإيميل الأساسي ضاع. كل اللي تحته بيعتمد عليه في الاسترجاع.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Linked accounts</h3><span class="ar">الحسابات المربوطة</span></div>
+            <div class="vitems" id="recList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Backup codes</h3><span class="ar">أكواد الاسترجاع</span></div>
+            <p class="note" id="recCodesNote">أكواد الاسترجاع بتتخزن في الخزنة مشفّرة، زي أي حاجة تانية. مفيش نسخة مقروءة على السيرفر.</p>
+            <div class="vrow"><button class="mini-btn" id="recToVault">افتح الخزنة</button></div>
+          </div>
         </section>
         <section class="pane" id="pane-settings">
-          <div class="card"><div class="empty">
-            <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.4M12 18.4v2.4M3.2 12h2.4M18.4 12h2.4M5.9 5.9l1.7 1.7M16.4 16.4l1.7 1.7M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7"/></svg></div>
-            <h3>Settings</h3><p>الإعدادات — الخطوة الجاية</p>
-          </div></div>
+          <div class="card">
+            <div class="card-head"><h3>Security</h3><span class="ar">الأمان</span></div>
+            <div class="setrow">
+              <span class="sl">Auto-lock <i>القفل التلقائي</i></span>
+              <span class="seg" id="segIdle">
+                <button data-idle="180">3m</button><button data-idle="300">5m</button><button data-idle="600">10m</button>
+              </span>
+            </div>
+            <div class="setrow">
+              <span class="sl">Session <i>الجلسة</i></span>
+              <button class="mini-btn" id="setLockNow">Lock now</button>
+            </div>
+            <div class="setsec">Change master password · تغيير كلمة السر</div>
+            <div class="vrow"><input class="vfield" id="spOld" type="password" placeholder="Current password"></div>
+            <div class="vrow"><input class="vfield" id="spNew" type="password" placeholder="New password"></div>
+            <div class="vrow"><input class="vfield" id="spNew2" type="password" placeholder="Repeat new password"></div>
+            <div class="vrow"><button class="vbtn" id="spGo" style="width:100%">Change master password</button></div>
+            <p class="note" id="spMsg"></p>
+            <div class="setsec">Recovery code · كود الاسترداد</div>
+            <p class="note" style="margin-top:0">لو نسيت كلمة السر، الكود ده هو الطريق الوحيد. لو عملت كود جديد، القديم بيبطّل شغل في نفس اللحظة.</p>
+            <div class="vrow"><button class="mini-btn" id="setNewRc">Generate a new code</button></div>
+            <div id="setRcBox" hidden>
+              <div class="rcbox" id="setRcCode">—</div>
+              <div class="vrow"><button class="mini-btn" id="setRcCopy">Copy code</button><button class="vbtn" id="setRcDone">I saved it</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Backup</h3><span class="ar">نسخة احتياطية</span></div>
+            <p class="note" style="margin-top:0">بينزّل ملف فيه الخزنة مشفّرة زي ما هي. من غير كلمة السر أو كود الاسترداد الملف ده مش بيتفتح، ومحدش يقدر يقراه.</p>
+            <div class="vrow"><button class="mini-btn" id="setExport">Export encrypted backup</button><span class="st" id="setExportMsg"></span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Owner key</h3><span class="ar">مفتاح المالك</span></div>
+            <p class="note" style="margin-top:0" id="ownNote">—</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Interface</h3><span class="ar">الواجهة</span></div>
+            <p class="note" style="margin-top:0">واجهة واحدة فاتحة، من غير وضع ليلي ومن غير مفتاح تبديل. ده اختيار مقصود في مفتاح.</p>
+          </div>
         </section>
       </main>
     </div>
@@ -759,6 +831,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   if(!D.pub.vis) D.pub.vis={};
   if(!D.items) D.items=[];
   if(!('vault' in D)) D.vault=null;
+  if(D.idle) IDLE=D.idle;
   save();
 
   var $=function(id){ return document.getElementById(id); };
@@ -869,6 +942,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
       else { t.textContent='No vault yet'; pip.className='pip b'; }
     }
     if(lock) lock.style.display = D.vault ? '' : 'none';
+    var cn=$('chipLockNum'); if(cn) cn.textContent=Math.round(IDLE/60)+'m';
   }
   function setState(){ if(!D.vault) show('setup'); else if(V.key) show('main'); else show('lock'); if(typeof chips==='function') chips(); }
 
@@ -1029,6 +1103,130 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   });
   if($('vLockNow')) $('vLockNow').addEventListener('click',lockVault);
 
+
+  /* ---------- recovery map ---------- */
+  var ACCTS=[
+    {n:'Discord',h:'tito.gg',rec:'gmail'},
+    {n:'PlayStation',h:'Tito_PSN',rec:'gmail'},
+    {n:'Instagram',h:'@youssef_tito',rec:'phone'},
+    {n:'Steam',h:'Tito_Play',rec:'gmail'},
+    {n:'TikTok',h:'@youssef_tito',rec:'phone'},
+    {n:'Facebook',h:'Tito_Play',rec:'gmail'},
+    {n:'Snapchat',h:'tito.gg',rec:'none'},
+    {n:'GitHub',h:'tito-dev',rec:'none'}
+  ];
+  function renderRec(){
+    var list=$('recList'); if(!list) return;
+    var risk=0; list.innerHTML='';
+    ACCTS.forEach(function(a){
+      var lbl = a.rec==='gmail' ? 'Main Gmail' : (a.rec==='phone' ? 'Phone' : 'No recovery');
+      if(a.rec==='gmail') risk++;
+      var row=document.createElement('div');
+      row.className='vit';
+      row.innerHTML='<span class="ic">'+esc(a.n.slice(0,2).toUpperCase())+'</span>'+
+        '<span class="mid"><span class="t">'+esc(a.n)+'</span><span class="s">'+esc(a.h)+'</span></span>'+
+        '<span class="rec-chip'+(a.rec==='none'?' warn':'')+'">'+esc(lbl)+'</span>';
+      list.appendChild(row);
+    });
+    var line='If the primary email is lost, '+risk+' accounts are at risk.';
+    var r1=$('riskLine'), r2=$('ovRisk');
+    if(r1) r1.textContent=line;
+    if(r2) r2.textContent=line;
+  }
+
+  /* ---------- settings ---------- */
+  function idleRender(){
+    var seg=$('segIdle'); if(!seg) return;
+    seg.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(+b.dataset.idle===IDLE));
+    });
+  }
+  function idleBind(){
+    var seg=$('segIdle'); if(!seg) return;
+    seg.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){
+        IDLE=+b.dataset.idle; D.idle=IDLE; save(); idleRender(); chips();
+        var l=$('vIdle'); if(l) l.textContent='Auto-lock '+Math.floor(IDLE/60)+':00';
+        if(V.key) startIdle();
+      });
+    });
+  }
+  function ownNote(){
+    var el=$('ownNote'); if(!el) return;
+    el.textContent = OWNER_PUBLIC_KEY
+      ? 'المفتاح العام للمالك متسجل، فالنسخة المشفّرة بتتكتب مع كل خزنة جديدة.'
+      : 'المفتاح العام للمالك لسه مش متسجل، فمفيش نسخة مالك بتتكتب. الصفحة اللي بتولّد المفتاح على جهازك بتتبني، ومش هتتضاف هنا قبل ما تكون جاهزة ومتجرّبة.';
+  }
+  function errMsg(el,t){ el.className='err'; el.textContent=t; }
+
+  if($('setLockNow')) $('setLockNow').addEventListener('click',function(){
+    var b=$('vLockNow'); if(b) b.click();
+  });
+
+  if($('spGo')) $('spGo').addEventListener('click',function(){
+    var btn=this, msg=$('spMsg'), o=$('spOld').value, n1=$('spNew').value, n2=$('spNew2').value;
+    msg.className='note'; msg.textContent='';
+    if(!D.vault){ errMsg(msg,'مفيش خزنة لسه. اعمل خزنة الأول.'); return; }
+    if(n1.length<8){ errMsg(msg,'كلمة السر الجديدة ٨ حروف على الأقل.'); return; }
+    if(n1!==n2){ errMsg(msg,'الكلمتين مش زي بعض.'); return; }
+    btn.disabled=true; msg.textContent='Deriving key…';
+    deriveKEK(o,ub64(D.vault.salt),D.vault.iter).then(function(kek){
+      return unwrapKey(kek,D.vault.wrapPw);
+    }).then(function(raw){
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      return deriveKEK(n1,salt,D.vault.iter).then(function(k2){
+        return wrapKey(k2,raw).then(function(w){
+          D.vault.salt=b64(salt); D.vault.wrapPw=w; save();
+          return importVaultKey(raw).then(function(vk){ V.key=vk; });
+        });
+      });
+    }).then(function(){
+      btn.disabled=false; msg.textContent='اتغيّرت. الخزنة زي ما هي، والمفتاح اتغلّف من جديد.';
+      $('spOld').value=''; $('spNew').value=''; $('spNew2').value='';
+    }).catch(function(){ btn.disabled=false; errMsg(msg,'كلمة السر الحالية غلط.'); });
+  });
+
+  if($('setNewRc')) $('setNewRc').addEventListener('click',function(){
+    var btn=this, msg=$('spMsg');
+    if(!D.vault){ errMsg(msg,'مفيش خزنة لسه. اعمل خزنة الأول.'); return; }
+    if(!V.key){ errMsg(msg,'افتح الخزنة الأول، وبعدين اعمل كود جديد.'); return; }
+    btn.disabled=true;
+    crypto.subtle.exportKey('raw',V.key).then(function(raw){
+      var code=newRC(), rsalt=crypto.getRandomValues(new Uint8Array(16));
+      return deriveKEK(code,rsalt,D.vault.iter).then(function(k){
+        return wrapKey(k,raw).then(function(w){
+          D.vault.rsalt=b64(rsalt); D.vault.wrapRc=w; save();
+          btn.disabled=false;
+          $('setRcCode').textContent=code;
+          $('setRcBox').hidden=false;
+          msg.className='note';
+          msg.textContent='الكود القديم بطّل شغل. اكتب الجديد ده في مكان آمن، مش هيتعرض تاني.';
+        });
+      });
+    }).catch(function(e){ btn.disabled=false; errMsg(msg,'حصل خطأ: '+e.message); });
+  });
+  if($('setRcCopy')) $('setRcCopy').addEventListener('click',function(){
+    var b=this; copyText($('setRcCode').textContent).then(function(){ flash(b,'Copied'); });
+  });
+  if($('setRcDone')) $('setRcDone').addEventListener('click',function(){ $('setRcBox').hidden=true; });
+
+  if($('setExport')) $('setExport').addEventListener('click',function(){
+    var msg=$('setExportMsg'); msg.className='st'; msg.textContent='';
+    if(!D.vault){ errMsg(msg,'مفيش خزنة لسه. اعمل خزنة الأول.'); return; }
+    var blob={app:'maftah',v:1,exportedAt:new Date().toISOString(),vault:D.vault,items:D.items};
+    var url=URL.createObjectURL(new Blob([JSON.stringify(blob)],{type:'application/json'}));
+    var a=document.createElement('a');
+    a.href=url; a.download='maftah-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    msg.textContent='اتنزّل. الملف مشفّر، ومن غير كلمة السر مش بيتفتح.';
+  });
+
+  if($('recToVault')) $('recToVault').addEventListener('click',function(){
+    var t=document.querySelector('[data-tab="vault"]'); if(t) t.click();
+  });
+
+  renderRec(); idleRender(); idleBind(); ownNote();
   chips();
   setState();
 })();
