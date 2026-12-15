@@ -47,6 +47,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
    a tap, not the start of a text selection. Fields and the few places where
    copying is the point keep their own selection. */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* the fields themselves stay selectable and pasteable: a password manager and a
+   person both need to put text in them */
+input,textarea,select{-webkit-user-select:text;user-select:text}
 input,textarea,select,[contenteditable="true"],.selectable,.ctbox,.sel{-webkit-user-select:text;user-select:text}
 
 /* ---------- shell ---------- */
@@ -634,7 +637,7 @@ body.no-scroll{overflow:hidden}
           <div class="card">
             <div class="card-head"><h3>Fields</h3></div>
             <div class="fields">
-              <div class="fld"><span class="lb">Name</span><input id="fName" value="Youssef Tito" dir="auto"><button class="sw" data-f="name" aria-pressed="true" aria-label="Name visible in public"><span></span></button></div>
+              <div class="fld"><span class="lb">Name</span><input id="fName" name="name" autocomplete="name" value="Youssef Tito" dir="auto" aria-label="Your name"><button class="sw" data-f="name" aria-pressed="true" aria-label="Name visible in public"><span></span></button></div>
               <div class="fld"><span class="lb">Handle</span><input id="fHandle" value="@tito_99" dir="auto"><button class="sw" data-f="handle" aria-pressed="true" aria-label="Handle visible in public"><span></span></button></div>
               <div class="fld"><span class="lb">Bio</span><input id="fBio" value="Gamer &amp; Creator" dir="auto"><button class="sw" data-f="bio" aria-pressed="true" aria-label="Bio visible in public"><span></span></button></div>
               <div class="fld"><span class="lb">Link</span><input id="fLink" value="tito.gg" dir="auto"><button class="sw" data-f="link" aria-pressed="true" aria-label="Link visible in public"><span></span></button></div>
@@ -651,8 +654,8 @@ body.no-scroll{overflow:hidden}
               <div id="vForm">
               <div class="card-head"><h3>Create vault</h3></div>
               <p class="note" style="margin-top:0">The master password encrypts everything on this device. It is never sent anywhere, and nobody else can read it.</p>
-              <div class="vrow"><input class="vfield" id="vPass1" type="password" placeholder="Master password" autocomplete="new-password" name="new-password"></div>
-              <div class="vrow"><input class="vfield" id="vPass2" type="password" placeholder="Repeat master password" autocomplete="new-password" name="new-password-confirm"></div>
+              <div class="vrow"><input class="vfield" id="vPass1" type="password" placeholder="Master password" autocomplete="new-password" name="new-password" aria-label="Master password"></div>
+              <div class="vrow"><input class="vfield" id="vPass2" type="password" placeholder="Repeat master password" autocomplete="new-password" name="new-password-confirm" aria-label="Repeat master password"></div>
               <label class="chk"><input type="checkbox" id="vAck"><span>I understand: if the master password and the recovery code are both lost, the data is gone for good. There is no way back and no support that can open it.</span></label>
               <div class="vrow"><button class="vbtn" id="vCreate">Create vault</button><span class="st" id="vSetupMsg"></span></div>
               </div>
@@ -665,7 +668,7 @@ body.no-scroll{overflow:hidden}
 
             <div id="vLock" hidden>
               <div class="card-head"><h3>Unlock</h3></div>
-              <div class="vrow"><input class="vfield" id="vUnlockPass" type="password" placeholder="Master password" autocomplete="current-password" name="vault-password"><button class="vbtn" id="vUnlock">Unlock</button></div>
+              <div class="vrow"><input class="vfield" id="vUnlockPass" type="password" placeholder="Master password" autocomplete="current-password" name="vault-password" aria-label="Master password"><button class="vbtn" id="vUnlock">Unlock</button></div>
               <p class="note" id="vLockMsg"></p>
               <p class="note"><button class="linkbtn" id="vUseRc">Forgot the master password? Use the recovery code</button></p>
               <div id="vRcWrap" hidden>
@@ -673,7 +676,7 @@ body.no-scroll{overflow:hidden}
               </div>
               <div id="vReWrap" hidden>
                 <p class="note">The code is right. Choose a new master password.</p>
-                <div class="vrow"><input class="vfield" id="vNewPw1" type="password" placeholder="New master password"><input class="vfield" id="vNewPw2" type="password" placeholder="Repeat"></div>
+                <div class="vrow"><input class="vfield" id="vNewPw1" type="password" name="new-password" autocomplete="new-password" placeholder="New master password" aria-label="New master password"><input class="vfield" id="vNewPw2" type="password" name="new-password-confirm" autocomplete="new-password" placeholder="Repeat" aria-label="Repeat new master password"></div>
                 <div class="vrow"><button class="vbtn" id="vSetPw">Set new password</button></div>
               </div>
             </div>
@@ -681,7 +684,7 @@ body.no-scroll{overflow:hidden}
             <div id="vMain" hidden>
               <div class="card-head"><h3>Private Vault</h3></div>
               <div class="vitems" id="vList"></div>
-              <div class="vrow" style="margin-top:12px"><input class="vfield" id="vNewName" placeholder="Name" dir="auto"><input class="vfield" id="vNewUser" placeholder="Username" dir="auto" autocomplete="username" name="username"><input class="vfield" id="vNewPass" placeholder="Password" autocomplete="new-password" name="new-password"></div>
+              <div class="vrow" style="margin-top:12px"><input class="vfield" id="vNewName" placeholder="Name" dir="auto" name="account-name" autocomplete="off" aria-label="Name of this account"><input class="vfield" id="vNewUser" placeholder="Username" dir="auto" autocomplete="username" name="username" aria-label="Username or email"><input class="vfield" id="vNewPass" type="password" placeholder="Password" autocomplete="new-password" name="password" aria-label="Password"></div>
               <div class="vrow"><button class="vbtn" id="vAdd">Add item</button><button class="mini-btn" id="vShowCt">Show ciphertext</button></div>
               <p class="note">Tap the arrow to copy and open the site. Clipboard clears in 30s.</p>
               <div class="ctbox" id="vCt" hidden></div>
@@ -739,9 +742,9 @@ body.no-scroll{overflow:hidden}
               <button class="mini-btn" id="setLockNow">Lock now</button>
             </div>
             <div class="setsec">Change master password</div>
-            <div class="vrow"><input class="vfield" id="spOld" type="password" placeholder="Current password" autocomplete="current-password" name="current-password"></div>
-            <div class="vrow"><input class="vfield" id="spNew" type="password" placeholder="New password" autocomplete="new-password" name="new-password"></div>
-            <div class="vrow"><input class="vfield" id="spNew2" type="password" placeholder="Repeat new password" autocomplete="new-password" name="new-password-confirm"></div>
+            <div class="vrow"><input class="vfield" id="spOld" type="password" placeholder="Current password" autocomplete="current-password" name="current-password" aria-label="Current password"></div>
+            <div class="vrow"><input class="vfield" id="spNew" type="password" placeholder="New password" autocomplete="new-password" name="new-password" aria-label="New password"></div>
+            <div class="vrow"><input class="vfield" id="spNew2" type="password" placeholder="Repeat new password" autocomplete="new-password" name="new-password-confirm" aria-label="Repeat new password"></div>
             <div class="vrow"><button class="vbtn" id="spGo" style="width:100%">Change master password</button></div>
             <p class="note" id="spMsg"></p>
             <div class="setsec">Recovery code</div>
@@ -760,7 +763,7 @@ body.no-scroll{overflow:hidden}
             <input type="file" id="restoreFile" accept=".json,application/json" hidden>
             <div id="restoreBox" hidden>
               <p class="note" id="restoreMsg"></p>
-              <div class="vrow"><input class="vfield" id="restorePw" type="password" placeholder="Password of that backup" dir="ltr"><button class="vbtn" id="restoreGo">Restore</button></div>
+              <div class="vrow"><input class="vfield" id="restorePw" type="password" name="current-password" autocomplete="current-password" placeholder="Password of that backup" dir="ltr" aria-label="Password of that backup"><button class="vbtn" id="restoreGo">Restore</button></div>
             </div>
             <p class="note">The vault lives on this device only. Clearing browser data wipes it, and the backup file is the only way back.</p>
           </div>
@@ -830,7 +833,7 @@ body.no-scroll{overflow:hidden}
       </div>
       <div id="acLock" hidden>
         <p class="note" id="acLockMsg"></p>
-        <div class="vrow" id="acUnlockRow"><input class="vfield" id="acUnlockPass" type="password" dir="ltr" placeholder="Master password" autocomplete="current-password" name="ac-unlock"><button class="mini-btn" type="button" id="acUnlockBtn">Unlock</button></div>
+        <div class="vrow" id="acUnlockRow"><input class="vfield" id="acUnlockPass" type="password" dir="ltr" placeholder="Master password" autocomplete="current-password" name="ac-unlock" aria-label="Master password"><button class="mini-btn" type="button" id="acUnlockBtn">Unlock</button></div>
         <label class="chk"><input type="checkbox" id="acNoPass"><span>Save this account without a password</span></label>
       </div>
       <label class="fl"><span>Password</span><input class="vfield" id="acPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="new-password" name="password"></label>
@@ -841,7 +844,7 @@ body.no-scroll{overflow:hidden}
           <button type="button" class="mini-btn" id="acPicClear" hidden>Remove</button>
         </div>
       </div>
-      <label class="fl" id="acRecWrap"><span>Recovery method <i>optional</i></span><input class="vfield" id="acRec" placeholder="Email or phone" autocomplete="off" dir="auto"></label>
+      <label class="fl" id="acRecWrap"><span>Recovery method <i>optional</i></span><input class="vfield" id="acRec" name="recovery-code" placeholder="Email or phone" autocomplete="off" dir="auto"></label>
       <p class="note" id="acNote"></p>
       <button class="vbtn" id="acSave" type="button" style="width:100%">Save account</button>
     </div>
