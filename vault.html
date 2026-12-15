@@ -12803,29 +12803,62 @@ body::before{
                 }
             };
 
-            window.createInviteLink = async function () {
+            /* One link or two: one opens both accounts, two give each partner their
+               own so each claims with their own name. One is the default. */
+            window.createInviteLink = function () {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
-                const token = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
-                    return ('0' + b.toString(16)).slice(-2);
-                }).join('');
                 box.classList.remove('hidden');
+                box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
+                    '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">How many links?</p>' +
+                    '<p class="text-white/60 text-[11px] leading-relaxed mb-3">One link opens both accounts. Two links give each partner their own, so each one fills it with their own name. Either way a link works once and expires in seven days.</p>' +
+                    '<div class="flex flex-wrap gap-2">' +
+                    '<button onclick="makeInvite(1)" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">One link for both</button>' +
+                    '<button onclick="makeInvite(2)" class="bg-white/5 text-white/70 border border-white/15 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Two links, one each</button>' +
+                    '</div></div>';
+            };
+
+            window.makeInvite = async function (count) {
+                const box = document.getElementById('invite-new');
+                if (!box) return;
                 box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
+                const makeToken = function () {
+                    return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
+                        return ('0' + b.toString(16)).slice(-2);
+                    }).join('');
+                };
+                const base = location.href.split('#')[0].replace(/[^/]*$/, '');
+                const ttl = 7 * 24 * 3600 * 1000;
                 try {
                     const user = firebase.auth().currentUser;
-                    await firebase.database().ref('invites/' + token).set({
-                        state: 'open',
-                        createdAt: Date.now(),
-                        by: (user && user.email) || 'master'
-                    });
-                    const base = location.href.split('#')[0].replace(/[^/]*$/, '');
-                    const link = base + 'invite.html?t=' + token;
+                    const by = (user && user.email) || 'master';
+                    const group = makeToken().slice(0, 8);
+                    const sides = (count === 2) ? ['A', 'B'] : ['both'];
+                    const links = [];
+                    for (const side of sides) {
+                        const token = makeToken();
+                        await firebase.database().ref('invites/' + token).set({
+                            state: 'open',
+                            createdAt: Date.now(),
+                            expiresAt: Date.now() + ttl,
+                            by: by,
+                            group: group,
+                            mode: (count === 2) ? 'side' : 'both',
+                            side: (count === 2) ? side : 'both'
+                        });
+                        links.push({ side: side, link: base + 'invite.html?t=' + token });
+                    }
+                    window.__lastInviteLink = links[0].link;
                     box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
-                        '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">Send this to your friend</p>' +
-                        '<p class="text-white/80 text-[12px] break-all mb-3" id="invite-link-text">' + link + '</p>' +
-                        '<button onclick="copyInviteLink()" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy link</button>' +
+                        '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">' +
+                        (count === 2 ? 'Send each one to its own person' : 'Send this to your friend') + '</p>' +
+                        links.map(function (l) {
+                            return '<p class="text-[10px] font-black uppercase tracking-widest text-white/40 mt-2">' + (count === 2 ? ('side ' + l.side) : 'both') + '</p>' +
+                                '<p class="text-white/80 text-[12px] break-all mb-1" dir="ltr">' + l.link + '</p>';
+                        }).join('') +
+                        '<p class="text-white/40 text-[10px] mt-2">Expires in 7 days. Copy the link you need from above.</p>' +
+                        '<button onclick="copyInviteLink()" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest mt-2">Copy ' + (count === 2 ? 'first' : '') + ' link</button>' +
                         '</div>';
-                    window.__lastInviteLink = link;
                     if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 } catch (e) {
                     box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not create the link. Try again.</p>';
