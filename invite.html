@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>أثر · You are invited</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FDFCF0;--card:#FFFFFF;--ink:#2A211C;--ink2:#4A423D;--ink3:#8A8179;--line:#E9ECF1;--acc:#B4552D;--acc-dk:#8F3F1C;--acc-soft:#FBEFE8}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100dvh;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(16,24,40,.08)}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-dk);margin:0 0 18px}
+h1{font-size:22px;line-height:1.35;margin:0 0 8px;font-weight:700}
+p.sub{margin:0 0 20px;color:var(--ink2);font-size:13.5px;line-height:1.6}
+label{display:block;margin:0 0 14px}
+label span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 6px}
+input{width:100%;border:1px solid var(--line);background:#FBFAF7;border-radius:14px;padding:13px 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;min-width:0}
+input:focus{border-color:var(--acc);background:#fff}
+button{width:100%;border:0;border-radius:14px;padding:15px 16px;font:inherit;font-size:14px;font-weight:700;background:var(--acc);color:#fff;margin-top:6px;cursor:pointer}
+button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
+.msg{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.msg.err{color:#B42318}
+.msg.ok{color:#2E7D5B;font-weight:700}
+.hide{display:none}
+.foot{margin:22px 0 0;font-size:11px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="brand">أثر</p>
+
+  <div id="view-loading">
+    <h1>One moment</h1>
+    <p class="sub">Checking your invitation.</p>
+  </div>
+
+  <div id="view-form" class="hide">
+    <h1>You are invited</h1>
+    <p class="sub">Your names, and the name of your vault. That is all we need to open it for you.</p>
+    <form id="invite-form" autocomplete="off">
+      <label><span>Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
+      <label><span>Your partner's name</span><input id="f-partner" name="partner" dir="auto" maxlength="40" autocapitalize="words" required></label>
+      <label><span>The name of your vault</span><input id="f-vault" name="vault" dir="auto" maxlength="40" autocapitalize="words" required></label>
+      <button id="f-send" type="submit">Open our vault</button>
+      <p class="msg" id="f-msg"></p>
+    </form>
+  </div>
+
+  <div id="view-done" class="hide">
+    <h1>That is us</h1>
+    <p class="sub" id="d-line"></p>
+    <p class="foot">You can close this page.</p>
+  </div>
+
+  <div id="view-bad" class="hide">
+    <h1 id="b-title">This link is not valid</h1>
+    <p class="sub" id="b-line"></p>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function () {
+  var show = function (id) {
+    ['view-loading', 'view-form', 'view-done', 'view-bad'].forEach(function (v) {
+      var el = document.getElementById(v);
+      if (el) el.classList.toggle('hide', v !== id);
+    });
+  };
+  var bad = function (title, line) {
+    document.getElementById('b-title').textContent = title;
+    document.getElementById('b-line').textContent = line;
+    show('view-bad');
+  };
+
+  var token = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9]/g, '');
+  if (!token) { bad('This link is not valid', 'The invitation link is incomplete. Ask for a fresh one.'); return; }
+  if (!window.firebase) { bad('Nothing came through', 'The page could not reach the vault service. Try again in a moment.'); return; }
+  if (!firebase.apps.length) { bad('Nothing came through', 'The page could not reach the vault service. Try again in a moment.'); return; }
+
+  var ref = firebase.database().ref('invites/' + token);
+  var current = null;
+
+  ref.once('value').then(function (snap) {
+    current = snap.val();
+    if (!current) return bad('This link is not valid', 'The invitation was not found. Ask for a fresh one.');
+    if (current.state === 'done') return bad('This link has been used', 'The vault is already open. Sign in the usual way.');
+    if (current.state === 'claimed') {
+      document.getElementById('d-line').textContent = 'We have your names. Your vault is being opened; you will sign in with your name and the name of your vault.';
+      return show('view-done');
+    }
+    show('view-form');
+  }).catch(function () {
+    bad('Nothing came through', 'The page could not reach the vault service. Try again in a moment.');
+  });
+
+  var form = document.getElementById('invite-form');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var him = document.getElementById('f-him').value.trim();
+    var partner = document.getElementById('f-partner').value.trim();
+    var vault = document.getElementById('f-vault').value.trim();
+    var msg = document.getElementById('f-msg');
+    var btn = document.getElementById('f-send');
+    if (!him || !partner || !vault) { msg.className = 'msg err'; msg.textContent = 'All three are needed.'; return; }
+    if (him.toLowerCase() === partner.toLowerCase()) { msg.className = 'msg err'; msg.textContent = 'Those are the same name. Two different people, please.'; return; }
+    btn.disabled = true;
+    msg.className = 'msg';
+    msg.textContent = 'Opening...';
+    ref.once('value').then(function (snap) {
+      var fresh = snap.val();
+      if (!fresh || fresh.state !== 'open') throw new Error('used');
+      return ref.child('claim').set({ him: him, partner: partner, vault: vault, at: Date.now() })
+        .then(function () { return ref.child('state').set('claimed'); })
+        .then(function () {
+          document.getElementById('d-line').textContent = 'We have your names, ' + him + '. Your vault is being opened; you will sign in with your name and the name of your vault.';
+          show('view-done');
+        });
+    }).catch(function (err) {
+      btn.disabled = false;
+      if (err && err.message === 'used') { bad('This link has been used', 'Someone already opened this invitation. Ask for a fresh one.'); return; }
+      msg.className = 'msg err';
+      msg.textContent = 'That did not go through. Try again.';
+    });
+  });
+})();
+</script>
+</body>
+</html>

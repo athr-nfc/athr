@@ -2,6 +2,25 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "invites": {
+      ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      "$token": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+        "state": {
+          ".write": "(data.parent().child('state').val() === 'open' && newData.val() === 'claimed') || auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+          ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'claimed' || newData.val() === 'done')"
+        },
+        "claim": {
+          ".write": "!data.exists() && data.parent().child('state').val() === 'open'",
+          ".validate": "newData.hasChildren(['him','partner','vault','at']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('partner').isString() && newData.child('partner').val().length > 0 && newData.child('partner').val().length <= 40 && newData.child('vault').isString() && newData.child('vault').val().length > 0 && newData.child('vault').val().length <= 40 && newData.child('at').isNumber()"
+        },
+        "doneAt": {
+          ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
     "feedback": {
       ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       "$key": {

@@ -5630,6 +5630,21 @@
                 </details>
             </div>
 
+            <!-- ✉️ INVITATIONS -->
+            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-mail-add-line text-[#FFD700] text-lg"></i>
+                        <h3 class="text-white font-black text-sm !mb-0">Invitations</h3>
+                    </div>
+                    <button onclick="createInviteLink()" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create an invite link</button>
+                </div>
+                <div id="invite-new" class="hidden mb-4"></div>
+                <div id="invite-list" class="space-y-3">
+                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No invitations yet.</p>
+                </div>
+            </div>
+
             <!-- 💬 WHAT CUSTOMERS SAID -->
             <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
@@ -13473,6 +13488,111 @@ body::before{
                 }
             };
 
+            window.createInviteLink = async function () {
+                const box = document.getElementById('invite-new');
+                if (!box) return;
+                const token = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
+                    return ('0' + b.toString(16)).slice(-2);
+                }).join('');
+                box.classList.remove('hidden');
+                box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
+                try {
+                    const user = firebase.auth().currentUser;
+                    await firebase.database().ref('invites/' + token).set({
+                        state: 'open',
+                        createdAt: Date.now(),
+                        by: (user && user.email) || 'master'
+                    });
+                    const base = location.href.split('#')[0].replace(/[^/]*$/, '');
+                    const link = base + 'invite.html?t=' + token;
+                    box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
+                        '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">Send this to your friend</p>' +
+                        '<p class="text-white/80 text-[12px] break-all mb-3" id="invite-link-text">' + link + '</p>' +
+                        '<button onclick="copyInviteLink()" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy link</button>' +
+                        '</div>';
+                    window.__lastInviteLink = link;
+                    if (typeof loadMasterInvites === 'function') loadMasterInvites();
+                } catch (e) {
+                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not create the link. Try again.</p>';
+                }
+            };
+
+            window.copyInviteLink = function () {
+                const link = window.__lastInviteLink || '';
+                if (!link) return;
+                const done = function () {
+                    const btn = document.querySelector('#invite-new button');
+                    if (btn) { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1600); }
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(function () {});
+                else done();
+            };
+
+            window.loadMasterInvites = async function () {
+                const box = document.getElementById('invite-list');
+                if (!box) return;
+                const clean = function (v) {
+                    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+                        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+                    });
+                };
+                try {
+                    const snap = await firebase.database().ref('invites').once('value');
+                    const rows = [];
+                    snap.forEach(function (child) {
+                        const v = child.val() || {};
+                        rows.push({ token: child.key, state: String(v.state || 'open'), at: Number(v.createdAt) || 0, claim: v.claim || {} });
+                    });
+                    rows.sort(function (a, b) { return b.at - a.at; });
+                    if (!rows.length) {
+                        box.innerHTML = '<p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No invitations yet.</p>';
+                        return;
+                    }
+                    box.innerHTML = rows.slice(0, 20).map(function (r) {
+                        const c = r.claim || {};
+                        const names = c.him ? (clean(c.him) + ' and ' + clean(c.partner) + ' - vault ' + clean(c.vault)) : 'Waiting for a friend to open it';
+                        let action = '';
+                        if (r.state === 'claimed') {
+                            action = '<button onclick="openInviteVault(\'' + r.token + '\')" class="mt-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create their vault</button>' +
+                                     '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest mt-2 hidden" id="inv-' + r.token + '-err"></p>';
+                        } else if (r.state === 'done') {
+                            action = '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-2">Vault opened</p>';
+                        }
+                        return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4" id="inv-' + r.token + '">' +
+                            '<div class="flex items-center justify-between gap-3 mb-1">' +
+                            '<span class="text-[10px] font-black uppercase tracking-widest text-white/50">' + clean(r.state) + '</span>' +
+                            '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">' + (r.at ? new Date(r.at).toLocaleDateString() : '') + '</span>' +
+                            '</div>' +
+                            '<p class="text-white/90 text-[13px] break-words" dir="auto">' + names + '</p>' + action +
+                            '</div>';
+                    }).join('');
+                } catch (e) {
+                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not load invitations.</p>';
+                }
+            };
+
+            window.openInviteVault = async function (token) {
+                const row = document.getElementById('inv-' + token);
+                const err = document.getElementById('inv-' + token + '-err');
+                const say = function (text) {
+                    if (!err) return;
+                    err.textContent = text;
+                    err.classList.remove('hidden');
+                };
+                if (err) err.classList.add('hidden');
+                const btn = row && row.querySelector('button');
+                if (btn) { btn.disabled = true; btn.textContent = 'Opening...'; }
+                try {
+                    const out = await SanctuaryEngine.createVaultFromInvite(token);
+                    if (typeof loadMasterInvites === 'function') loadMasterInvites();
+                    if (typeof loadMasterUsers === 'function') loadMasterUsers();
+                    return out;
+                } catch (e) {
+                    say((e && e.message) ? e.message : 'That did not work. Nothing was spent; try again.');
+                    if (btn) { btn.disabled = false; btn.textContent = 'Create their vault'; }
+                }
+            };
+
             window.loadMasterFeedback = async function () {
                 const box = document.getElementById('feedback-list');
                 if (!box) return;
@@ -13510,7 +13630,7 @@ body::before{
                             '<span class="text-[10px] font-black uppercase tracking-widest text-emerald-300">' + clean(r.page || 'site') + '</span>' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-gray-500">' + clean(when(r.at)) + '</span>' +
                             '</div>' +
-                            '<p class="text-white/90 text-[13px] leading-relaxed whitespace-pre-wrap break-words">' + clean(r.t) + '</p>' +
+                            '<p class="text-white/90 text-[13px] leading-relaxed whitespace-pre-wrap break-words" dir="auto">' + clean(r.t) + '</p>' +
                             '<p class="text-[9px] font-black uppercase tracking-widest text-gray-600 mt-2">' + clean(who) + '</p>' +
                             '</div>';
                     }).join('');
@@ -13529,6 +13649,7 @@ body::before{
                 if (typeof loadMasterOrders === 'function') loadMasterOrders();
                 if (typeof loadTopupRequests === 'function') loadTopupRequests();
                 if (typeof loadMasterFeedback === 'function') loadMasterFeedback();
+                if (typeof loadMasterInvites === 'function') loadMasterInvites();
             };
 
             window.viewUserSide = function(user, side) {

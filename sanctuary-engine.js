@@ -1211,6 +1211,45 @@
             await secondary.delete();
         }
 
+        /**
+         * Opens the vault an invitation asked for. The invitation carries the two
+         * names and the vault name; the couple signs in with their own name and the
+         * vault name, so nothing has to be handed over out of band.
+         *
+         * The invitation is only marked done after the vault is verified to exist,
+         * because provisioning reports its own failures quietly: a spent token with
+         * no vault behind it would leave the friend with a dead link.
+         */
+        static async createVaultFromInvite(token) {
+            if (!Engine.isMaster()) throw new Error('Only the master can open an invited vault.');
+            const key = String(token || '').replace(/[^A-Za-z0-9]/g, '');
+            if (!key) throw new Error('That invitation link is not valid.');
+            const ref = firebase.database().ref('invites/' + key);
+            const snap = await ref.once('value');
+            const inv = snap.val();
+            if (!inv) throw new Error('That invitation was not found.');
+            if (inv.state === 'done') throw new Error('That vault is already open.');
+            const claim = inv.claim || {};
+            const him = String(claim.him || '').trim();
+            const partner = String(claim.partner || '').trim();
+            const vault = String(claim.vault || '').trim();
+            if (!him || !partner || !vault) throw new Error('The friend has not sent their names yet.');
+            const taken = await Engine.isIdentityTaken(vault, him, partner);
+            if (taken === 'folder') throw new Error('A vault called "' + vault + '" already exists.');
+            if (taken === 'username') throw new Error('One of those names is already taken.');
+
+            await Engine.provisionPair(him, vault, partner, vault, true, '');
+
+            const check = await firebase.database().ref('users/' + him.toLowerCase()).once('value');
+            const node = check.val();
+            if (!node || !node.uid) {
+                throw new Error('The vault was not created. The invitation is still open; try again.');
+            }
+            await ref.child('state').set('done');
+            await ref.child('doneAt').set(Date.now());
+            return { him: him, partner: partner, vault: vault };
+        }
+
         static async createNewUser(username, password) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const taken = await Engine.isIdentityTaken(username, username, "");
