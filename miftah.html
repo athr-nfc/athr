@@ -69,7 +69,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .who{display:flex;align-items:center;gap:8px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm)}
 .who .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px;
   background:linear-gradient(140deg,var(--acc-lt),var(--acc-dk))}
-.who .tx{display:flex;flex-direction:column;line-height:1.15}
+.who .tx{display:flex;flex-direction:column;line-height:1.15;min-width:0;max-width:132px}
+.who .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:start}
 .who .tx b{font-family:var(--en);font-size:11.5px;font-weight:600}
 .who .tx span{font-size:9.5px;color:var(--ink3)}
 .mode-pill{
@@ -1221,11 +1223,15 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   /* ---------- the dashboard is built from what is actually here ---------- */
   var EDIT_ID=null;
   function ago(ts){
+    ts=Number(ts)||0;
     var d=Date.now()-ts, m=Math.round(d/60000);
-    if(m<1) return 'just now';
+    if(d<0 || m<1) return 'just now';
     if(m<60) return m+'m ago';
     var h=Math.round(m/60); if(h<24) return h+'h ago';
-    return Math.round(h/24)+'d ago';
+    var days=Math.round(h/24);
+    if(days<=30) return days+'d ago';
+    var dt=new Date(ts);
+    return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   }
   function logAct(t){ D.activity.unshift({t:t,at:Date.now()}); D.activity=D.activity.slice(0,12); save(); }
   function initials(n){ return (String(n||'').trim().slice(0,2)||'·').toUpperCase(); }
@@ -1242,7 +1248,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
       var a=$(ids[0]), n=$(ids[1]), su=$(ids[2]);
       if(a) a.textContent=av;
       if(n) n.textContent=name||'مفتاح';
-      if(su) su.textContent=(D.pub.handle||'').trim()||'مفتاح';
+      if(su) su.textContent=(D.pub.handle||'').trim();
     });
   }
   function renderGreeting(){
