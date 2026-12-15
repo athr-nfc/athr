@@ -2,6 +2,13 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "feedback": {
+      ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
+      "$key": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['t','at','page']) && newData.child('t').isString() && newData.child('t').val().length > 0 && newData.child('t').val().length <= 1200 && newData.child('at').isNumber() && newData.child('page').isString() && newData.child('page').val().length <= 120 && (!newData.child('uid').exists() || (newData.child('uid').isString() && newData.child('uid').val().length <= 128))"
+      }
+    },
     "admin_config": {
       ".read": false,
       ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
