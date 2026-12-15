@@ -13210,6 +13210,8 @@ body::before{
                     note.textContent = unreadable.length
                         ? ('not readable yet: ' + unreadable.join(', ') + ' - that node may not exist until its first write')
                         : '';
+                }
+            };
 
             /* Every device this vault has been opened on: what it is, when it first
                signed in, when it was last here. Revoking one needs the Admin SDK,
