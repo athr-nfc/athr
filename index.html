@@ -1194,6 +1194,7 @@
                 </a>
             </div>
 
+            <a href="#zk-doors" id="header-doors-link" class="zk-doors-link">الأبواب</a>
             <div id="header-auth-buttons" class="flex items-center gap-3">
                 <a id="btn-login-redirect" href="login.html" class="btn-minimal">
                     <i class="ri-lock-2-line mr-2 text-[var(--color-accent)]"></i> LOGIN
@@ -1211,28 +1212,6 @@
     <!-- HOME VIEW WRAPPER -->
     <div id="home-view">
 
-        <!-- THE DOORS: home is the front door to every room -->
-        <section class="zk-doors" aria-label="أبواب أثر">
-            <h2>من فين داخل؟</h2>
-            <p class="lead">ده بيت أثر. اختار الباب، ومن جوه أي باب تقدر ترجع هنا تاني.</p>
-            <div class="list">
-                <a class="zk-door" href="index.html">
-                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg></span>
-                    <span class="tx"><span class="nm">بيننا</span><span class="sub">الموقع والمعرض والطلبات</span><span class="en">Baynna · the site</span></span>
-                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
-                </a>
-                <a class="zk-door" href="miftah.html">
-                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg></span>
-                    <span class="tx"><span class="nm">مفتاح</span><span class="sub">خزنتك وهويّتك</span><span class="en">Miftah · your vault</span></span>
-                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
-                </a>
-                <div class="zk-door zk-door--soon" aria-disabled="true">
-                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/></svg></span>
-                    <span class="tx"><span class="nm">الدايرة</span><span class="sub">لسه بتتبني</span><span class="en">El-Dayra · not open yet</span></span>
-                    <span class="tag">قريبًا</span>
-                </div>
-            </div>
-        </section>
         <!-- HERO SECTION -->
         <header class="max-w-7xl mx-auto text-center py-48 px-8 relative z-10 hero-header">
             <h1 class="hero-title text-7xl md:text-[8rem] mb-12">
@@ -1242,6 +1221,29 @@
 
             <button onclick="toggleStudio(true, 'soulmate_fixed')" class="btn-3d text-4xl py-8 px-20">اعمل الكارت</button>
         </header>
+        <!-- THE DOORS: home is the front door to every room -->
+        <section class="zk-doors" id="zk-doors" aria-label="أبواب أثر">
+            <h2>من فين داخل؟</h2>
+            <p class="lead">كل باب وراه حاجة مختلفة. اختار اللي انت رايحله، وتقدر ترجع هنا في أي وقت.</p>
+            <div class="list">
+                <a class="zk-door" href="index.html">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg></span>
+                    <span class="tx"><span class="nm">بيننا</span><span class="desc">الموقع بتاعكم انتوا الاتنين. صور، لحظات، رسايل، خطط، وعداد أيام.</span></span>
+                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+                </a>
+                <a class="zk-door" href="miftah.html">
+                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg></span>
+                    <span class="tx"><span class="nm">مفتاح</span><span class="desc">خزنتك لوحدك. حساباتك وهويتك، ومحدش يفتحها غيرك.</span></span>
+                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+                </a>
+                <div class="zk-door zk-door--soon" aria-disabled="true">
+                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/></svg></span>
+                    <span class="tx"><span class="nm">الدايرة</span><span class="desc">لأصحابك. لسه بتتبني.</span></span>
+                    <span class="tag">قريبًا</span>
+                </div>
+            </div>
+        </section>
+
 
         <div class="blob-divider">
             <svg viewBox="0 0 1440 320" class="absolute w-full h-full fill-white">
@@ -4385,10 +4387,13 @@
 .zk-brand .brand-wordmark{font-size:30px;font-weight:700;letter-spacing:-.01em;color:var(--color-ink)}
 .zk-brand .zk-brand-sub{font-size:11px;color:#9A9086;letter-spacing:.02em}
 #global-header{padding-inline:22px;direction:rtl}
+.zk-doors-link{font-size:11px;color:#8A8179;text-decoration:none;padding:6px 10px;border-radius:999px;
+  border:1px solid #EFE7DC;background:#fff;white-space:nowrap}
+.zk-doors-link:hover{color:var(--color-accent);border-color:#E4C4AE}
 html,body{-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
-.zk-doors{max-width:760px;margin:0 auto;padding:96px 20px 8px;position:relative;z-index:10;text-align:center}
+.zk-doors{max-width:760px;margin:-30px auto 0;padding:0 20px 40px;position:relative;z-index:10;text-align:center}
 .zk-doors .word{display:inline-block;font-size:17px;font-weight:700;color:var(--color-accent);
   letter-spacing:.04em;padding:5px 16px;border-radius:999px;background:#fff;border:1px solid #EFE7DC}
 .zk-doors h2{margin:16px 0 0;font-size:24px;font-weight:700;color:#2A211C;letter-spacing:-.01em}
@@ -4403,7 +4408,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .zk-door .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .zk-door .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .zk-door .nm{font-size:16px;font-weight:700}
-.zk-door .sub{font-size:11px;color:#6B6259}
+.zk-door .desc{font-size:11.5px;color:#6B6259;line-height:1.6}
 .zk-door .en{font-size:9px;letter-spacing:.09em;color:#A99F94;text-transform:uppercase;direction:ltr;text-align:start}
 .zk-door .go{flex:0 0 20px;color:#B4552D;opacity:.5}
 .zk-door .go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
