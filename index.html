@@ -431,9 +431,10 @@
         }
 
         /* SOULMATE TEMPLATE FALLBACK CARD
-           The template art (assets/bf_front.png and friends) is not in the repo.
-           When it is missing, draw the card in CSS instead of leaving a
-           transparent face with white text, which reads as a blank white card. */
+           The template art ships in assets/ (bf_front.png and friends). This
+           rule is only a safety net: if a face ever fails to load, draw the
+           card in CSS instead of leaving a transparent face with white text,
+           which reads as a blank white card. */
         .is-template-mode #live-canvas.template-fallback,
         .is-template-mode #live-canvas-back.template-fallback {
             background-color: #ffffff !important;
@@ -444,6 +445,12 @@
             background-repeat: repeat, no-repeat !important;
             border: 4px solid #0f172a !important;
             border-radius: 18px;
+        }
+
+        /* The decorative sparkle sits on top of the card back. Over the printed
+           template art it reads as a smudge on the paper, so hide it there. */
+        .is-template-mode #card-back-decoration {
+            display: none !important;
         }
 
         /* STUDIO TAB STRIP: wrap instead of scrolling with hidden scrollbars */
@@ -1740,7 +1747,7 @@
             </div>
 
             <!-- Back Decoration -->
-            <div class="absolute inset-0 z-5 pointer-events-none opacity-10">
+            <div id="card-back-decoration" class="absolute inset-0 z-5 pointer-events-none opacity-10">
             <i
             class="ri-sparkling-2-line text-blue-300 text-[12rem] absolute -bottom-10 -right-10"></i>
             </div>
@@ -2556,6 +2563,21 @@
             updateFont(state.inputs.font);
         }
 
+        // The printed label follows the card you are designing.
+        function defaultHeaderLabel(ver) {
+            return ver === 'gf' ? 'GIRLFRIEND ID' : 'BOYFRIEND ID';
+        }
+
+        function syncHeaderLabel(ver) {
+            const inp = document.getElementById('studio-header-label');
+            if (!inp) return;
+            const next = defaultHeaderLabel(ver);
+            const other = defaultHeaderLabel(ver === 'gf' ? 'bf' : 'gf');
+            inp.placeholder = next;
+            const now = (inp.value || '').trim().toUpperCase();
+            if (!now || now === other) inp.value = next;
+        }
+
         function switchVersion(newVer) {
             if (activeVersion === newVer) return;
 
@@ -2579,6 +2601,7 @@
 
             // 3. Switch UI
             activeVersion = newVer;
+            syncHeaderLabel(newVer);
             document.querySelectorAll('.version-btn').forEach(btn => {
                 const isActive = btn.id === 'btn-version-' + newVer;
                 btn.classList.toggle('opacity-60', !isActive);
@@ -3221,7 +3244,7 @@
 
                 if (isTemplateMode) {
                     const labelEl = document.getElementById('studio-header-label');
-                    const label = labelEl ? (labelEl.value || 'BOYFRIEND ID') : 'BOYFRIEND ID';
+                    const label = labelEl ? (labelEl.value || defaultHeaderLabel(activeVersion)) : defaultHeaderLabel(activeVersion);
                     
                     const headerR = document.getElementById('canvas-header-render');
                     const nameR = document.getElementById('canvas-name-render');
@@ -3611,7 +3634,7 @@
                     isTemplateMode = true;
                     document.body.classList.add('is-template-mode');
                     // Set defaults for Soulmate mode
-                    document.getElementById('studio-header-label').value = 'BOYFRIEND ID';
+                    document.getElementById('studio-header-label').value = defaultHeaderLabel(activeVersion);
                     updateTextColor('#ffffff'); // Force white default
                 } else {
                     isTemplateMode = false;
