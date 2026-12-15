@@ -4334,3 +4334,114 @@
         Keep Editing My Design
     </button>
 </div>
+<!-- ===== ATHAR ENTRY: choose a room before you go in ===== -->
+<div id="athar-room" dir="rtl" role="dialog" aria-modal="true" aria-label="اختار الباب" hidden>
+  <div class="ar-bg" aria-hidden="true"></div>
+  <div class="ar-in">
+    <div class="ar-top">
+      <span class="ar-word">أثر</span>
+    </div>
+    <h2 class="ar-h">من فين داخل؟</h2>
+    <p class="ar-p">أثر فيه بابين. اختار اللي انت رايحله، وتقدر تغيّر بعدين.</p>
+
+    <div class="ar-cards">
+      <button class="ar-card" id="ar-baynna" type="button">
+        <span class="ar-ic">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/><circle cx="12" cy="11.6" r=".9"/></svg>
+        </span>
+        <span class="ar-tx">
+          <span class="ar-nm">بيننا</span>
+          <span class="ar-sub">الموقع والمعرض والطلبات</span>
+          <span class="ar-en" dir="ltr">BAYNNA · the site</span>
+        </span>
+        <span class="ar-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </span>
+      </button>
+
+      <button class="ar-card ar-card--acc" id="ar-miftah" type="button">
+        <span class="ar-ic">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg>
+        </span>
+        <span class="ar-tx">
+          <span class="ar-nm">مفتاح</span>
+          <span class="ar-sub">خزنتك وهويّتك</span>
+          <span class="ar-en" dir="ltr">MUFTAH · your vault</span>
+        </span>
+        <span class="ar-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </span>
+      </button>
+    </div>
+
+    <p class="ar-foot">بتتختار مرة واحدة على الجهاز ده، ومفيش حاجة بتضيع لو غيّرت.</p>
+  </div>
+</div>
+<style>
+#athar-room{position:fixed;inset:0;z-index:99999;display:none;place-items:center;
+  background:#FDFCF0;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif;color:#2A211C;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+#athar-room[data-open="1"]{display:grid}
+#athar-room .ar-bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 82% -8%, rgba(180,85,45,.10), transparent 70%),
+    radial-gradient(520px 360px at 4% 106%, rgba(180,85,45,.07), transparent 70%)}
+#athar-room .ar-in{position:relative;width:100%;max-width:560px;text-align:center}
+#athar-room .ar-top{display:flex;justify-content:center;margin-bottom:18px}
+#athar-room .ar-word{font-size:19px;font-weight:700;color:#B4552D;letter-spacing:.04em;
+  padding:6px 16px;border-radius:999px;background:#fff;border:1px solid #EFE7DC}
+#athar-room .ar-h{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
+#athar-room .ar-p{margin:9px 0 0;font-size:13px;line-height:1.7;color:#6B6259}
+#athar-room .ar-cards{display:grid;gap:12px;margin:24px 0 0}
+@media(min-width:620px){#athar-room .ar-cards{grid-template-columns:1fr 1fr;gap:14px}}
+#athar-room .ar-card{display:flex;align-items:center;gap:13px;width:100%;text-align:right;
+  padding:16px 15px;border-radius:18px;background:#fff;border:1px solid #EFE7DC;
+  box-shadow:0 16px 34px -30px rgba(42,33,28,.55);cursor:pointer;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;font-family:inherit}
+#athar-room .ar-card:hover{transform:translateY(-2px);border-color:#E4C4AE;
+  box-shadow:0 20px 40px -28px rgba(180,85,45,.5)}
+#athar-room .ar-card:active{transform:scale(.99)}
+#athar-room .ar-card--acc{background:#FBEFE8;border-color:#F2D8C9}
+#athar-room .ar-ic{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;
+  background:#F6F1EA;color:#8F3F1C}
+#athar-room .ar-card--acc .ar-ic{background:#B4552D;color:#fff}
+#athar-room .ar-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+#athar-room .ar-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#athar-room .ar-nm{font-size:17px;font-weight:700}
+#athar-room .ar-sub{font-size:11.5px;color:#6B6259}
+#athar-room .ar-en{font-size:9.5px;letter-spacing:.09em;color:#A99F94;text-transform:uppercase}
+#athar-room .ar-go{flex:0 0 22px;color:#B4552D;opacity:.55}
+#athar-room .ar-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+#athar-room .ar-foot{margin:20px 0 0;font-size:10.5px;color:#9A9086}
+</style>
+<script>
+(function(){
+  var KEY='athar.room';
+  var el=document.getElementById('athar-room');
+  if(!el) return;
+  var force=/[?&]room=1/.test(location.search);
+  var saved=null;
+  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  if(saved && !force) return;
+
+  el.hidden=false; el.setAttribute('data-open','1');
+  var root=document.documentElement, prevOverflow=root.style.overflow;
+  root.style.overflow='hidden';
+
+  function close(){
+    el.removeAttribute('data-open'); el.hidden=true;
+    root.style.overflow=prevOverflow;
+  }
+  function pick(v){ try{ localStorage.setItem(KEY,v); }catch(e){} }
+
+  document.getElementById('ar-baynna').addEventListener('click',function(){
+    pick('baynna'); close();
+  });
+  document.getElementById('ar-miftah').addEventListener('click',function(){
+    pick('miftah'); location.href='miftah.html';
+  });
+})();
+</script>
+<!-- ===== /ATHAR ENTRY ===== -->
