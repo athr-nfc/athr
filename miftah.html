@@ -584,7 +584,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
         <section class="pane" id="pane-vault">
           <div class="card">
             <div class="demo-line" id="vaultDemoLine"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8.5v5M12 17h.01"/></svg>
-              <span class="dtxt"><span class="dar">وضع تجريبي: التشفير حقيقي، والتخزين في هذا المتصفح لحد ما تتفتح قواعد الحفظ.</span><span class="den" dir="ltr">Demo storage: encryption is real, nothing leaves this browser yet.</span></span></div>
+              <span class="dtxt"><span class="dar">التشفير حقيقي، والخزنة محفوظة على الجهاز ده بس. لو مسحت بيانات المتصفح، ملف النسخة الاحتياطية هو الطريق الوحيد لرجوعها.</span><span class="den" dir="ltr">Encryption is real. This vault is stored on this device only; if the browser is cleared, the backup file is the only way back.</span></span></div>
 
             <div id="vSetup">
               <div id="vForm">
@@ -693,7 +693,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
           <div class="card">
             <div class="card-head"><h3>Backup</h3><span class="ar">نسخة احتياطية</span></div>
             <p class="note" style="margin-top:0">بينزّل ملف فيه الخزنة مشفّرة زي ما هي. من غير كلمة السر أو كود الاسترداد الملف ده مش بيتفتح، ومحدش يقدر يقراه.</p>
-            <div class="vrow"><button class="mini-btn" id="setExport">Export encrypted backup</button><span class="st" id="setExportMsg"></span></div>
+            <div class="vrow"><button class="mini-btn" id="setExport">Export encrypted backup</button><button class="mini-btn" id="setRestore">Restore from backup</button></div>
+            <div class="vrow"><span class="st" id="setExportMsg"></span></div>
+            <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+            <div id="restoreBox" hidden>
+              <p class="note" id="restoreMsg"></p>
+              <div class="vrow"><input class="vfield" id="restorePw" type="password" placeholder="Password of that backup"><button class="vbtn" id="restoreGo">Restore</button></div>
+            </div>
+            <p class="note">الخزنة على الجهاز ده بس. مسح بيانات المتصفح بيمسحها، وملف النسخة الاحتياطية هو الطريق الوحيد لرجوعها.</p>
           </div>
           <div class="card">
             <div class="card-head"><h3>Owner key</h3><span class="ar">مفتاح المالك</span></div>
@@ -735,10 +742,6 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 <script>
 (function(){
   var KEY='maftah.v1', ITER=600000, IDLE=300;
-  /* Storage switch. 'local' writes only to this browser. Flip to 'firebase' after the
-     maftah rules block is deployed; that is also the only thing that makes the sidebar
-     chip say Connected, and it hides the demo-storage line. */
-  var STORAGE='local';
   var OWNER_PUBLIC_KEY=''; /* SPKI base64 of the owner public key. Stays empty until the offline key page generates it. */
   var AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -855,9 +858,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   }
   function storageCopy(){
     var st=$('vaultChipState');
-    if(st) st.textContent = STORAGE==='firebase' ? 'Connected · AES-256' : 'On this device · AES-256';
+    if(st) st.textContent='On this device · AES-256';
     var dl=$('vaultDemoLine');
-    if(dl) dl.hidden = STORAGE==='firebase';
+    if(dl) dl.hidden=false;
   }
   function chips(){
     storageCopy();
@@ -1151,6 +1154,62 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); },4000);
     msg.textContent='اتنزّل. الملف مشفّر، ومن غير كلمة السر مش بيتفتح.';
+  });
+
+  /* ---------- restore ---------- */
+  var PENDING_BACKUP=null;
+  function validBackup(b){
+    return !!(b && b.app==='maftah' && b.vault && b.vault.salt && b.vault.wrapPw
+      && b.vault.wrapPw.iv && b.vault.wrapPw.ct && typeof b.vault.iter==='number'
+      && Array.isArray(b.items));
+  }
+  if($('setRestore')) $('setRestore').addEventListener('click',function(){
+    var f=$('restoreFile'); if(f) f.click();
+  });
+  if($('restoreFile')) $('restoreFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var msg=$('restoreMsg'), box=$('restoreBox');
+    var r=new FileReader();
+    r.onload=function(){
+      var b=null;
+      try{ b=JSON.parse(String(r.result)); }catch(e){}
+      if(!validBackup(b)){
+        box.hidden=true; PENDING_BACKUP=null;
+        errMsg($('setExportMsg'),'الملف ده مش نسخة مفتاح صالحة.');
+        return;
+      }
+      PENDING_BACKUP=b;
+      $('setExportMsg').className='st'; $('setExportMsg').textContent='';
+      box.hidden=false;
+      msg.className='note';
+      msg.textContent=(D.vault?'النسخة دي هتستبدل الخزنة اللي على الجهاز ده. ':'')+'اكتب كلمة السر بتاعة النسخة دي.';
+    };
+    r.readAsText(f);
+  });
+  if($('restoreGo')) $('restoreGo').addEventListener('click',function(){
+    var btn=this, b=PENDING_BACKUP, pw=$('restorePw').value, msg=$('restoreMsg');
+    if(!b){ errMsg(msg,'اختار ملف النسخة الأول.'); return; }
+    if(!pw){ errMsg(msg,'اكتب كلمة السر.'); return; }
+    btn.disabled=true; msg.className='note'; msg.textContent='Deriving key…';
+    deriveKEK(pw,ub64(b.vault.salt),b.vault.iter).then(function(kek){
+      return unwrapKey(kek,b.vault.wrapPw);
+    }).then(function(raw){
+      return importVaultKey(raw).then(function(vk){
+        D.vault=b.vault; D.items=(b.items||[]).slice(); save();
+        V.key=vk; V.plain=[];
+        setState();
+        return decryptAll().then(function(){
+          renderItems(); startIdle();
+          btn.disabled=false;
+          msg.className='st';
+          msg.textContent='اترجعت. '+D.items.length+' عناصر على الجهاز ده.';
+          $('restorePw').value=''; PENDING_BACKUP=null;
+        });
+      });
+    }).catch(function(){
+      btn.disabled=false;
+      errMsg(msg,'كلمة السر دي مش بتاعة النسخة. جرّب تاني.');
+    });
   });
 
   if($('recToVault')) $('recToVault').addEventListener('click',function(){
