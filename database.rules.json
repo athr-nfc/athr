@@ -13,7 +13,7 @@
         },
         "claim": {
           ".write": "!data.exists() && data.parent().child('state').val() === 'open'",
-          ".validate": "newData.hasChildren(['him','partner','vault','at']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('partner').isString() && newData.child('partner').val().length > 0 && newData.child('partner').val().length <= 40 && newData.child('vault').isString() && newData.child('vault').val().length > 0 && newData.child('vault').val().length <= 40 && newData.child('at').isNumber()"
+          ".validate": "newData.hasChildren(['him','partner','vault','at','pv','uid']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('partner').isString() && newData.child('partner').val().length > 0 && newData.child('partner').val().length <= 40 && newData.child('vault').isString() && newData.child('vault').val().length > 0 && newData.child('vault').val().length <= 40 && newData.child('at').isNumber() && newData.child('pv').isString() && newData.child('pv').val().length > 20 && newData.child('pv').val().length <= 200 && newData.child('uid').isString() && newData.child('uid').val().length > 5 && newData.child('uid').val().length <= 128 && !newData.child('pass').exists() && !newData.child('password').exists()"
         },
         "doneAt": {
           ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",

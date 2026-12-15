@@ -1233,17 +1233,36 @@
             const him = String(claim.him || '').trim();
             const partner = String(claim.partner || '').trim();
             const vault = String(claim.vault || '').trim();
+            const pv = String(claim.pv || '');
+            const uid = String(claim.uid || '');
             if (!him || !partner || !vault) throw new Error('The friend has not sent their names yet.');
+            if (!pv || !uid) throw new Error('The friend has not finished their part yet.');
+
             const taken = await Engine.isIdentityTaken(vault, him, partner);
             if (taken === 'folder') throw new Error('A vault called "' + vault + '" already exists.');
             if (taken === 'username') throw new Error('One of those names is already taken.');
 
-            await Engine.provisionPair(him, vault, partner, vault, true, '');
+            /* The friend already created their own Firebase Auth account and left
+               only a verifier behind, so no password is written here or anywhere
+               else: this writes the vault node and nothing more. */
+            await firebase.database().ref('users/' + him.toLowerCase()).set({
+                u: him,
+                uid: uid,
+                role: 'user',
+                created: Date.now(),
+                settings: {
+                    partnerA: him,
+                    partnerB: partner,
+                    locked: false,
+                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv },
+                    sd: ''
+                }
+            });
 
             const check = await firebase.database().ref('users/' + him.toLowerCase()).once('value');
             const node = check.val();
-            if (!node || !node.uid) {
-                throw new Error('The vault was not created. The invitation is still open; try again.');
+            if (!node || node.uid !== uid) {
+                throw new Error('The vault was not written. The invitation is still open; try again.');
             }
             await ref.child('state').set('done');
             await ref.child('doneAt').set(Date.now());
