@@ -16087,6 +16087,9 @@ body::before{
             note.items = items;
             renderCurrentNote();
             persistNoteItems(note);
+            // a tick is real activity: the room's plant has to hear about it
+            // now, not at the next reload
+            try { document.dispatchEvent(new CustomEvent('zk:note-changed', { detail: { note: note } })); } catch (err) { /* no CustomEvent */ }
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no motor */ } }
         });
 

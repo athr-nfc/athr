@@ -1824,6 +1824,21 @@
         return true;
     }
 
+    /* A task ticked while the room is open used to be invisible until the next
+       reload, because what the database can prove was read once and kept. The
+       page says when a note changed; the plant reads the notes again. */
+    let noteChangeBound = false;
+    function bindNoteChanges() {
+        if (noteChangeBound) return;
+        noteChangeBound = true;
+        document.addEventListener('zk:note-changed', async () => {
+            provedDays = null;
+            provedTasks = null;
+            await reconcileLightLedger(true);
+            renderAll();
+        });
+    }
+
     function renderAll() {
         applyRoomWallpaper();
         reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor));
@@ -2577,6 +2592,7 @@
         bindEvents();
         bindPastDays();
         bindRoomThemeAdmin();
+        bindNoteChanges();
         renderAll();
 
         const tryConnect = () => {
