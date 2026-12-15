@@ -898,15 +898,17 @@ body.no-scroll{overflow:hidden}
     };
     document.addEventListener('visibilitychange',once);
   }
+  /* Chrome will not empty the clipboard from execCommand with an empty
+     selection, so the fallback writes a single space: the password is gone
+     either way. */
+  function wipeClipboard(){
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
+    legacyCopy(' ');
+  }
   function clearClipboardSoon(ms){
     clearTimeout(CLIP_T);
     CLIP_T=setTimeout(function(){
-      try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
-      try{
-        var ta=document.createElement('textarea'); ta.value='';
-        ta.style.position='fixed'; ta.style.opacity='0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-      }catch(e){}
+      wipeClipboard();
     }, ms||30000);
   }
   function svcUrlFor(name){
@@ -1049,7 +1051,8 @@ body.no-scroll{overflow:hidden}
     storageCopy();
     var t=$('chipVaultTxt'), pip=$('chipPip'), lock=$('chipLock');
     if(t&&pip){
-      if(D.vault){ t.textContent='Private Vault Active'; pip.className='pip'; }
+      if(D.vault && V.key){ t.textContent='Vault unlocked'; pip.className='pip'; }
+      else if(D.vault){ t.textContent='Vault locked'; pip.className='pip b'; }
       else { t.textContent='No vault yet'; pip.className='pip b'; }
     }
     if(lock) lock.style.display = D.vault ? '' : 'none';
@@ -1122,12 +1125,37 @@ body.no-scroll{overflow:hidden}
     V.timer=setInterval(tick,1000);
   }
   function lockVault(){
-    V.key=null; V.plain=[]; clearInterval(V.timer); if(typeof closeAc==='function') closeAc();
+    V.key=null; V.plain=[];
+    clearInterval(V.timer);
+    if(typeof closeAc==='function') closeAc();
     if($('vCt')) $('vCt').hidden=true;
+    /* a locked vault does not leave the password sitting on the clipboard */
+    clearTimeout(CLIP_T);
+    wipeClipboard();
+    if($('vList')) $('vList').innerHTML='';
+    if($('vUnlockPass')) $('vUnlockPass').value='';
+    if($('vLockMsg')) { $('vLockMsg').className='note'; $('vLockMsg').textContent=''; }
     show('lock');
+    chips();
+    if(typeof renderOverview==='function') renderOverview();
+    /* take the person to the lock screen so the app cannot look unlocked */
+    var vt=document.querySelector('[data-tab="vault"]'); if(vt) vt.click();
+    toast('Vault locked.');
   }
   ['pointerdown','keydown'].forEach(function(ev){
     document.addEventListener(ev,function(){ if(V.key) V.left=IDLE; },true);
+  });
+  /* Background tabs throttle timers, so the countdown alone would let a phone
+     sit unlocked in a pocket far past the idle limit. When the page comes back,
+     lock if the time away already covers the limit. */
+  var HIDDEN_AT=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){ HIDDEN_AT=Date.now(); return; }
+    if(!V.key){ HIDDEN_AT=0; return; }
+    var away=Math.floor((Date.now()-HIDDEN_AT)/1000);
+    if(HIDDEN_AT && away>=IDLE){ lockVault(); }
+    else if(HIDDEN_AT){ V.left=Math.max(1,V.left-away); }
+    HIDDEN_AT=0;
   });
 
   if($('vCreate')) $('vCreate').addEventListener('click',function(){
@@ -1402,6 +1430,15 @@ body.no-scroll{overflow:hidden}
   });
 
   renderRec(); idleRender(); idleBind(); ownNote();
+
+  /* Coming back to the page with a vault on this device and no key in memory
+     means locked: open on the unlock screen rather than on a dashboard that
+     looks open. */
+  if(D.vault && !V.key){
+    show('lock');
+    chips();
+    var _vt=document.querySelector('[data-tab="vault"]'); if(_vt) _vt.click();
+  }
 
   /* ---------- the dashboard is built from what is actually here ---------- */
   var EDIT_ID=null;
