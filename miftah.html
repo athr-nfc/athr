@@ -495,7 +495,10 @@ body.no-scroll{overflow:hidden}
         <span class="nm"><b dir="ltr">MUFTAH</b><span>أثر · مفتاح</span></span>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="toBaynna" aria-label="بيننا" title="بيننا">
+        <button class="icon-btn" data-room="baynna" aria-label="بيننا" title="بيننا">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.7-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15 14.6c2.6-.4 4.6 1 5.2 3.6"/></svg>
+        </button>
+        <button class="icon-btn" data-room="doors" aria-label="الأبواب" title="الأبواب">
           <svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg>
         </button>
         <div class="who"><span class="av" id="whoAv">·</span><span class="tx"><b id="whoName">—</b><span id="whoSub">Vault</span></span></div>
@@ -517,7 +520,10 @@ body.no-scroll{overflow:hidden}
           <input id="qd" type="search" dir="auto" placeholder="Search accounts, platforms, or keys..." autocomplete="off">
         </label>
         <span class="mode-pill"><span class="pip"></span> Private / Public</span>
-        <button class="icon-btn" id="toBaynna" aria-label="بيننا" title="بيننا">
+        <button class="icon-btn" data-room="baynna" aria-label="بيننا" title="بيننا">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.7-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15 14.6c2.6-.4 4.6 1 5.2 3.6"/></svg>
+        </button>
+        <button class="icon-btn" data-room="doors" aria-label="الأبواب" title="الأبواب">
           <svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg>
         </button>
         <div class="who"><span class="av" id="whoAv2">·</span><span class="tx"><b id="whoName2">—</b><span id="whoSub2">Vault</span></span></div>
@@ -1594,7 +1600,8 @@ body.no-scroll{overflow:hidden}
   if($('btnOpenPublic')) $('btnOpenPublic').addEventListener('click',function(){
     window.open(pubLink(),'_blank','noopener');
   });
-  if($('toBaynna')) $('toBaynna').addEventListener('click',function(){ location.href='index.html'; });
+  document.querySelectorAll('[data-room="baynna"]').forEach(function(b){ b.addEventListener('click',function(){ location.href='vault.html'; }); });
+  document.querySelectorAll('[data-room="doors"]').forEach(function(b){ b.addEventListener('click',function(){ location.href='index.html'; }); });
   ['qm','qd'].forEach(function(id){
     var el=$(id); if(!el) return;
     el.addEventListener('input',function(){ renderTiles(); });
