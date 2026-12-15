@@ -1436,10 +1436,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   if($('btnOpenPublic')) $('btnOpenPublic').addEventListener('click',function(){
     window.open(pubLink(),'_blank','noopener');
   });
-  if($('toBaynna')) $('toBaynna').addEventListener('click',function(){
-    try{ localStorage.setItem('athar.room','baynna'); }catch(e){}
-    location.href='index.html';
-  });
+  if($('toBaynna')) $('toBaynna').addEventListener('click',function(){ location.href='index.html'; });
   ['qm','qd'].forEach(function(id){
     var el=$(id); if(!el) return;
     el.addEventListener('input',function(){ renderTiles(); });
@@ -1450,6 +1447,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
   setState();
 })();
 </script>
+
+
+<!-- room switcher: the same two doors as the front door, reachable from inside -->
 
 </body>
 

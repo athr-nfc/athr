@@ -1181,9 +1181,10 @@
 
     <!-- GLOBAL STICKY HEADER -->
     <header id="global-header">
-        <div class="flex items-center gap-4 cursor-pointer" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
+        <div class="flex items-center gap-4 cursor-pointer zk-brand" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
             ontouchstart="startAdminHold()" ontouchend="endAdminHold()" onclick="handleLogoClick()">
             <span class="brand-wordmark"></span>
+            <span class="zk-brand-sub">مفتاح و بيننا</span>
         </div>
 
         <div class="flex items-center gap-6">
@@ -1209,15 +1210,37 @@
 
     <!-- HOME VIEW WRAPPER -->
     <div id="home-view">
+
+        <!-- THE DOORS: home is the front door to every room -->
+        <section class="zk-doors" aria-label="أبواب أثر">
+            <h2>من فين داخل؟</h2>
+            <p class="lead">ده بيت أثر. اختار الباب، ومن جوه أي باب تقدر ترجع هنا تاني.</p>
+            <div class="list">
+                <a class="zk-door" href="index.html">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg></span>
+                    <span class="tx"><span class="nm">بيننا</span><span class="sub">الموقع والمعرض والطلبات</span><span class="en">Baynna · the site</span></span>
+                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+                </a>
+                <a class="zk-door" href="miftah.html">
+                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg></span>
+                    <span class="tx"><span class="nm">مفتاح</span><span class="sub">خزنتك وهويّتك</span><span class="en">Miftah · your vault</span></span>
+                    <span class="go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+                </a>
+                <div class="zk-door zk-door--soon" aria-disabled="true">
+                    <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/></svg></span>
+                    <span class="tx"><span class="nm">الدايرة</span><span class="sub">لسه بتتبني</span><span class="en">El-Dayra · not open yet</span></span>
+                    <span class="tag">قريبًا</span>
+                </div>
+            </div>
+        </section>
         <!-- HERO SECTION -->
         <header class="max-w-7xl mx-auto text-center py-48 px-8 relative z-10 hero-header">
             <h1 class="hero-title text-7xl md:text-[8rem] mb-12">
-                Craft your personal love story in minutes </h1>
-            <p class="text-3xl text-gray-400 mb-16 max-w-3xl mx-auto font-medium">Create your own interactive love card
-                and
-                share your most precious memories with a single tap.</p>
+                احكوا حكايتكم في كام دقيقة </h1>
+            <p class="text-3xl text-gray-400 mb-16 max-w-3xl mx-auto font-medium">اعملوا كارت حب تفاعلي،
+                وحطوا فيه أحلى لحظاتكم، وشاركوه بضغطة واحدة.</p>
 
-            <button onclick="toggleStudio(true, 'soulmate_fixed')" class="btn-3d text-4xl py-8 px-20">Design your card</button>
+            <button onclick="toggleStudio(true, 'soulmate_fixed')" class="btn-3d text-4xl py-8 px-20">اعمل الكارت</button>
         </header>
 
         <div class="blob-divider">
@@ -4036,7 +4059,7 @@
                 if (user) {
                     if (authBtn) {
                         authBtn.href = "vault.html";
-                        authBtn.innerHTML = `<i class="ri-safe-2-line mr-2 text-pink-500"></i> MY VAULT`;
+                        authBtn.innerHTML = `<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT`;
                     }
 
                     // Load Identity Data
@@ -4112,7 +4135,7 @@
                             btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-pink-500"></i> MASTER HQ';
                             btn.href = 'vault.html';
                         } else {
-                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-pink-500"></i> MY VAULT';
+                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT';
                             btn.href = 'vault.html';
                         }
                     }
@@ -4357,112 +4380,38 @@
         Keep Editing My Design
     </button>
 </div>
-<!-- ===== ATHAR ENTRY: choose a room before you go in ===== -->
-<div id="athar-room" dir="rtl" role="dialog" aria-modal="true" aria-label="اختار الباب" hidden>
-  <div class="ar-bg" aria-hidden="true"></div>
-  <div class="ar-in">
-    <div class="ar-top">
-      <span class="ar-word">أثر</span>
-    </div>
-    <h2 class="ar-h">من فين داخل؟</h2>
-    <p class="ar-p">أثر فيه بابين. اختار اللي انت رايحله، وتقدر تغيّر بعدين.</p>
-
-    <div class="ar-cards">
-      <button class="ar-card" id="ar-baynna" type="button">
-        <span class="ar-ic">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/><circle cx="12" cy="11.6" r=".9"/></svg>
-        </span>
-        <span class="ar-tx">
-          <span class="ar-nm">بيننا</span>
-          <span class="ar-sub">الموقع والمعرض والطلبات</span>
-          <span class="ar-en" dir="ltr">BAYNNA · the site</span>
-        </span>
-        <span class="ar-go" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
-        </span>
-      </button>
-
-      <button class="ar-card" id="ar-miftah" type="button">
-        <span class="ar-ic">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg>
-        </span>
-        <span class="ar-tx">
-          <span class="ar-nm">مفتاح</span>
-          <span class="ar-sub">خزنتك وهويّتك</span>
-          <span class="ar-en" dir="ltr">MUFTAH · your vault</span>
-        </span>
-        <span class="ar-go" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
-        </span>
-      </button>
-    </div>
-
-    <p class="ar-foot">بتتختار مرة واحدة على الجهاز ده، ومفيش حاجة بتضيع لو غيّرت.</p>
-  </div>
-</div>
+<!-- ===== ATHAR DOORS: the home page is the front door to every room ===== -->
 <style>
-#athar-room{position:fixed;inset:0;z-index:99999;display:none;place-items:center;
-  background:#FDFCF0;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif;color:#2A211C;
-  padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
-#athar-room[data-open="1"]{display:grid}
-#athar-room .ar-bg{position:absolute;inset:0;pointer-events:none;
-  background:
-    radial-gradient(680px 420px at 82% -8%, rgba(180,85,45,.10), transparent 70%),
-    radial-gradient(520px 360px at 4% 106%, rgba(180,85,45,.07), transparent 70%)}
-#athar-room .ar-in{position:relative;width:100%;max-width:560px;text-align:center}
-#athar-room .ar-top{display:flex;justify-content:center;margin-bottom:18px}
-#athar-room .ar-word{font-size:19px;font-weight:700;color:#B4552D;letter-spacing:.04em;
-  padding:6px 16px;border-radius:999px;background:#fff;border:1px solid #EFE7DC}
-#athar-room .ar-h{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}
-#athar-room .ar-p{margin:9px 0 0;font-size:13px;line-height:1.7;color:#6B6259}
-#athar-room .ar-cards{display:grid;gap:12px;margin:24px 0 0}
-@media(min-width:620px){#athar-room .ar-cards{grid-template-columns:1fr 1fr;gap:14px}}
-#athar-room .ar-card{display:flex;align-items:center;gap:13px;width:100%;text-align:right;
-  padding:16px 15px;border-radius:18px;background:#fff;border:1px solid #EFE7DC;
-  box-shadow:0 16px 34px -30px rgba(42,33,28,.55);cursor:pointer;
-  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;font-family:inherit}
-#athar-room .ar-card:hover{transform:translateY(-2px);border-color:#E4C4AE;
-  box-shadow:0 20px 40px -28px rgba(180,85,45,.5)}
-#athar-room .ar-card:active{transform:scale(.99)}
-#athar-room .ar-ic{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;
+.zk-brand .brand-wordmark{font-size:30px;font-weight:700;letter-spacing:-.01em;color:var(--color-ink)}
+.zk-brand .zk-brand-sub{font-size:11px;color:#9A9086;letter-spacing:.02em}
+#global-header{padding-inline:22px;direction:rtl}
+html,body{-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+.zk-doors{max-width:760px;margin:0 auto;padding:96px 20px 8px;position:relative;z-index:10;text-align:center}
+.zk-doors .word{display:inline-block;font-size:17px;font-weight:700;color:var(--color-accent);
+  letter-spacing:.04em;padding:5px 16px;border-radius:999px;background:#fff;border:1px solid #EFE7DC}
+.zk-doors h2{margin:16px 0 0;font-size:24px;font-weight:700;color:#2A211C;letter-spacing:-.01em}
+.zk-doors .lead{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:#6B6259}
+.zk-doors .list{display:grid;gap:10px;margin:22px 0 0;text-align:start}
+@media(min-width:700px){.zk-doors .list{grid-template-columns:1fr 1fr}}
+.zk-door{display:flex;align-items:center;gap:12px;padding:15px 14px;border-radius:16px;background:#fff;
+  border:1px solid #EFE7DC;box-shadow:0 16px 34px -30px rgba(42,33,28,.55);text-decoration:none;color:inherit}
+.zk-door:hover{border-color:#E4C4AE}
+.zk-door .ic{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;
   background:#B4552D;color:#fff}
-#athar-room .ar-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;
-  stroke-linecap:round;stroke-linejoin:round}
-#athar-room .ar-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-#athar-room .ar-nm{font-size:17px;font-weight:700}
-#athar-room .ar-sub{font-size:11.5px;color:#6B6259}
-#athar-room .ar-en{font-size:9.5px;letter-spacing:.09em;color:#A99F94;text-transform:uppercase}
-#athar-room .ar-go{flex:0 0 22px;color:#B4552D;opacity:.55}
-#athar-room .ar-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;
-  stroke-linecap:round;stroke-linejoin:round}
-#athar-room .ar-foot{margin:20px 0 0;font-size:10.5px;color:#9A9086}
+.zk-door .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zk-door .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.zk-door .nm{font-size:16px;font-weight:700}
+.zk-door .sub{font-size:11px;color:#6B6259}
+.zk-door .en{font-size:9px;letter-spacing:.09em;color:#A99F94;text-transform:uppercase;direction:ltr;text-align:start}
+.zk-door .go{flex:0 0 20px;color:#B4552D;opacity:.5}
+.zk-door .go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zk-door--soon{background:#FAF7F2;border-style:dashed;box-shadow:none;cursor:default}
+.zk-door--soon .ic{background:#E7DFD4;color:#8A8179}
+.zk-door--soon .nm{color:#6B6259}
+.zk-door--soon .go{display:none}
+.zk-door .tag{font-size:9px;font-weight:600;color:#8A5B12;background:#FDF1E7;border:1px solid #F6E3BE;
+  border-radius:999px;padding:2px 7px;align-self:center;white-space:nowrap}
 </style>
-<script>
-(function(){
-  var KEY='athar.room';
-  var el=document.getElementById('athar-room');
-  if(!el) return;
-  var force=/[?&]room=1/.test(location.search);
-  var saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(e){}
-  if(saved && !force) return;
-
-  el.hidden=false; el.setAttribute('data-open','1');
-  var root=document.documentElement, prevOverflow=root.style.overflow;
-  root.style.overflow='hidden';
-
-  function close(){
-    el.removeAttribute('data-open'); el.hidden=true;
-    root.style.overflow=prevOverflow;
-  }
-  function pick(v){ try{ localStorage.setItem(KEY,v); }catch(e){} }
-
-  document.getElementById('ar-baynna').addEventListener('click',function(){
-    pick('baynna'); close();
-  });
-  document.getElementById('ar-miftah').addEventListener('click',function(){
-    pick('miftah'); location.href='miftah.html';
-  });
-})();
-</script>
-<!-- ===== /ATHAR ENTRY ===== -->
+<!-- ===== /ATHAR DOORS ===== -->
