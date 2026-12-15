@@ -5992,12 +5992,6 @@
                         </button>
                     </div>
 
-                    <div class="bg-[#151319] p-4 rounded-2xl mb-8 border border-white/5">
-                        <p id="m-gal-limit-display"
-                            class="text-[10px] font-black text-[#FF7096] uppercase tracking-widest text-center">Gallery
-                            Limit: 5
-                        </p>
-                    </div>
 
                     <h3 class="m-sec-title">Inventory Override </h3>
                     <div id="m-inventory-list" class="grid grid-cols-2 gap-3 mb-10">
@@ -8459,13 +8453,11 @@ body::before{
                 anniversary: "2023-01-01",
                 // ECONOMY UPDATE V1
                 coins_marium: 100,
-                galleryLimit: 5,
+                galleryLimit: 5, // no longer enforced anywhere; kept so old vaults and the master reset still carry a value
                 storyUnlocked: false,
                 musicSwitches: 0,
                 ownedItems: {},
                 products: [
-                    { id: 'extra_photo_1', name: '1 Extra Photo Slot', icon: '🖼️', cost: 100, type: 'upgrade', cat: 'Upgrades' },
-                    { id: 'extra_photo_10', name: 'Mega Photo Pack (+10)', icon: '📸', cost: 1000, type: 'upgrade', cat: 'Upgrades' },
                     { id: 'music_switcher', name: 'Music Switcher', icon: '🎵', cost: 100, type: 'consumable', cat: 'Upgrades' },
                     { id: 'story_editor', name: 'Story Editor Access', icon: '✍️', cost: 200, type: 'unlock', cat: 'Upgrades' },
                     { id: 'msg_editor', name: 'Premium Message Edit', icon: '📝', cost: 100, type: 'action', cat: 'Upgrades' }
@@ -9343,12 +9335,11 @@ body::before{
 
             function renderAdminGallery() {
                 const list = document.getElementById('adm-gal-list'); if (!list) return;
-                const max = vaultState.galleryLimit || 5;
                 const curr = (vaultState.g || []).length;
                 list.innerHTML = `
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-[10px] font-black text-pink-400 uppercase tracking-widest">Vault Media</h3>
-                        <span class="text-[10px] font-black ${curr >= max ? 'text-red-400' : 'text-gray-400'} uppercase tracking-widest">Items: ${curr}/${max}</span>
+                        <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Items: ${curr}</span>
                     </div>`;
                 vaultState.g.forEach((p, i) => {
                     const rawUrl = p.url;
@@ -9412,6 +9403,32 @@ body::before{
             window.compressToBase64 = compressToBase64;
 
             // CLOUDINARY UPLOADER 🛡️ (Replaces Firebase Storage)
+            // Photos are compressed before they leave the browser, so they are
+            // never too big. Video and audio are sent exactly as they are, so
+            // they are the only uploads that need a ceiling, and the only ones
+            // that used to fail with a message about the connection.
+            var MEDIA_LIMITS = { video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 };
+
+            function mediaLimitFor(file) {
+                var t = (file && file.type) ? String(file.type) : '';
+                if (t.indexOf('video/') === 0) return MEDIA_LIMITS.video;
+                if (t.indexOf('audio/') === 0) return MEDIA_LIMITS.audio;
+                return 0;
+            }
+
+            function mediaMb(bytes) {
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+
+            function mediaTooBig(file) {
+                var limit = mediaLimitFor(file);
+                if (!limit || !file || !file.size || file.size <= limit) return false;
+                var kind = String(file.type).indexOf('audio/') === 0 ? 'audio' : 'video';
+                alert('That ' + kind + ' file is ' + mediaMb(file.size) + '. The limit here is ' + mediaMb(limit) +
+                    '. Try a shorter clip or a smaller file.');
+                return true;
+            }
+
             async function uploadToStorage(file, path, resourceType = null) {
                 try {
                     console.log("🚀 Starting Cloudinary Upload...");
@@ -9608,11 +9625,6 @@ body::before{
 
             if (btnAddGal) {
                 btnAddGal.onclick = async () => {
-                    const maxGallery = vaultState.galleryLimit || 5;
-                    if (vaultState.g && vaultState.g.length >= maxGallery) {
-                        return alert(`Limit Reached! Buy more slots in the Store 🛒 (Current: ${vaultState.g.length}/${maxGallery})`);
-                    }
-
                     const galUrlEl = document.getElementById('gal-url');
                     const urlVal = galUrlEl ? galUrlEl.value.trim() : "";
                     const file = galFile ? galFile.files[0] : null;
@@ -9624,6 +9636,7 @@ body::before{
                     const date = dateEl ? dateEl.value.trim() : "";
 
                     if (!file && !urlVal) return alert("Please select a file or enter a URL!");
+                    if (file && mediaTooBig(file)) return;
 
                     triggerGlobalLoading(true);
                     try {
@@ -11805,6 +11818,7 @@ body::before{
                 fileIn.onchange = async (e) => {
                     const file = e.target.files[0];
                     if (!file) return;
+                    if (mediaTooBig(file)) { fileIn.value = ''; return; }
                     triggerGlobalLoading(true);
                     try {
                         // VIDEO / AUDIO: Skip image compression, upload raw file to Cloudinary /video/upload
@@ -12286,8 +12300,6 @@ body::before{
                 // Store
                 const mCon = document.getElementById('marium-coins');
                 if (mCon) mCon.innerText = (vaultState.coins_marium || 0) + " 💎";
-                const galLimitEl = document.getElementById('m-gal-limit-display');
-                if (galLimitEl) galLimitEl.innerText = `Gallery Limit: ${vaultState.galleryLimit || 5}`;
                 renderProductEditor();
 
                 // Mount Operational Feeds (Orders & Top-ups)
@@ -12495,6 +12507,7 @@ body::before{
                     return;
                 }
                 const p = vaultState.products.find(x => x.id === id);
+                if (RETIRED_PRODUCTS[id]) return alert("That item is no longer sold.");
                 if (!p) return;
 
                 const finalCost = Math.floor(p.cost * (1 - (p.discount || 0) / 100));
@@ -12531,8 +12544,6 @@ body::before{
                 vaultState[coinsKey] -= finalCost;
 
                 // --- EFFECT PAYLOADS ---
-                if (id === 'extra_photo_1') vaultState.galleryLimit = (vaultState.galleryLimit || 5) + 1;
-                if (id === 'extra_photo_10') vaultState.galleryLimit = (vaultState.galleryLimit || 5) + 10;
                 if (id === 'music_switcher') vaultState.musicSwitches = (vaultState.musicSwitches || 0) + 1;
                 if (id === 'story_editor') vaultState.storyUnlocked = true;
 
@@ -12597,11 +12608,20 @@ body::before{
             };
 
             // 4. UI Rendering
+
+            // Photo slots went away with the gallery limit. Older vaults still
+            // have them saved in their own product list, so they are filtered
+            // out wherever products are read, rather than migrated away.
+            const RETIRED_PRODUCTS = { extra_photo_1: true, extra_photo_10: true };
+            function shopProducts() {
+                return (vaultState.products || []).filter(function (p) { return !RETIRED_PRODUCTS[p.id]; });
+            }
+
             function renderShopProducts() {
                 const list = document.getElementById('shop-product-list');
                 if (!vaultState.products) return list.innerHTML = "<p class='text-center py-10 opacity-30'>Loading products...</p>";
 
-                const filtered = vaultState.products.filter(p => !window.currentShopCat || window.currentShopCat === 'All' || p.cat === window.currentShopCat);
+                const filtered = shopProducts().filter(p => !window.currentShopCat || window.currentShopCat === 'All' || p.cat === window.currentShopCat);
 
                 list.innerHTML = filtered.map(p => {
                     const discount = p.discount || 0;
@@ -12823,8 +12843,6 @@ body::before{
             function renderProductEditor() {
                 const list = document.getElementById('product-editor-list');
                 const initialProducts = [
-                    { id: 'extra_photo_1', name: '1 Extra Photo Slot', cost: 100, type: 'upgrade', cat: 'Upgrades', icon: '🖼️' },
-                    { id: 'extra_photo_10', name: 'Mega Photo Pack (+10)', cost: 1000, type: 'upgrade', cat: 'Upgrades', icon: '📸' },
                     { id: 'music_switcher', name: 'Music Switcher', cost: 100, type: 'consumable', cat: 'Upgrades', icon: '🎵' },
                     { id: 'story_editor', name: 'Story Editor Access', cost: 200, type: 'unlock', cat: 'Upgrades', icon: '✍️' },
                     { id: 'p1', name: 'Midnight Rose', cost: 500, type: 'theme', cat: 'Themes', category: 'Themes', icon: '🌹' },
@@ -12836,7 +12854,7 @@ body::before{
                 ];
                 if (!vaultState.products || vaultState.products.length < 5) vaultState.products = initialProducts;
 
-                list.innerHTML = vaultState.products.map(p => `
+                list.innerHTML = shopProducts().map(p => `
                 <div class= "bg-[#1C1821] p-4 rounded-3xl border border-white/5 flex items-center justify-between" >
                         <div class="flex items-center gap-3">
                             <span class="text-xl">${p.icon}</span>
@@ -12858,7 +12876,7 @@ body::before{
                 const inv = document.getElementById('m-inventory-list');
                 if (!inv) return;
 
-                const allItems = vaultState.products || [];
+                const allItems = shopProducts();
                 inv.innerHTML = allItems.map(p => {
                     const isOwned = vaultState.ownedItems && vaultState.ownedItems[p.id];
                     return `
