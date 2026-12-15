@@ -329,7 +329,10 @@ window.addEventListener('load',function(){
             var uid=cred.user.uid;
             var pv=await SanctuaryEngine.hashSecret(pass);
             await firebase.database().ref('users/'+folder).set({
-                u: him, uid: uid, role: 'user', created: Date.now(),
+                /* no role here: the rules only let the master write a role, and a
+                   vault without one is an ordinary vault everywhere. Writing it was
+                   what made every sign-up fail with permission_denied. */
+                u: him, uid: uid, created: Date.now(),
                 settings: {
                     partnerA: him, partnerB: partner, locked: false, sd: '',
                     ownerUid: uid,
