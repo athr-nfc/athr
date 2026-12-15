@@ -409,6 +409,41 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 
 .linkbtn{color:var(--acc);font-size:10.5px;font-weight:600;background:none;border:0;padding:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tile .ic-b{background:#F8F6F3;border:1px solid var(--line)}
+.tile .ic-b svg{width:15px;height:15px;fill:var(--ink)}
+.tile .vis{display:inline-block;margin-top:4px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--acc-soft);color:var(--acc-dk);font-family:var(--ar)}
+.tile .vis.v-private{background:var(--panel);color:var(--ink2)}
+.sheet-wrap{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(15,23,42,.4)}
+.sheet{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(16,24,40,.2);padding:8px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet-grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:4px auto 8px}
+.sheet-head{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.sheet-head h3{font-size:16px;margin:0;flex:1}
+.sheet .x,.sheet .back{width:34px;height:34px;flex:0 0 34px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:18px;color:var(--ink2);font-family:var(--en)}
+.sheet .back{font-size:16px}
+.search-wrap{position:sticky;top:0;background:var(--card);padding-bottom:8px;z-index:2}
+.search-wrap input{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-family:var(--ar);font-size:14px;color:var(--ink)}
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.svc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 3px;border-radius:14px;border:1px solid transparent;background:transparent;min-height:78px}
+.svc:active{background:var(--acc-soft);border-color:var(--acc-line)}
+.svc .ic-b{width:42px;height:42px;border-radius:13px;background:#F8F6F3;border:1px solid var(--line);display:grid;place-items:center}
+.svc .ic-b svg{width:21px;height:21px;fill:var(--ink)}
+.svc .t{font-family:var(--en);font-size:9.5px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.svc-pick{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.svc-pick .ic-b{width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#F8F6F3;border:1px solid var(--line);display:grid;place-items:center}
+.svc-pick .ic-b svg{width:17px;height:17px;fill:var(--ink)}
+.svc-pick b{font-family:var(--en);font-size:14px}
+.fl{display:block;margin:12px 0}
+.fl>span{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:6px}
+.fl>span i{font-style:normal;color:var(--ink3)}
+.fl .vfield{width:100%}
+.note.err{color:var(--red)}
+#acVis{display:flex;width:100%}
+#acVis button{flex:1;font-family:var(--ar);font-size:13px;padding:9px 0}
+#acNote{margin:8px 0 12px}
+body.no-scroll{overflow:hidden}
+@media(min-width:640px){.svc-grid{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
@@ -523,14 +558,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
             <div class="card c-quick">
               <div class="card-head"><h3>Accounts</h3><span class="ar">الحسابات</span></div>
               <div class="tiles" id="tiles"></div>
-              <div class="vrow" style="margin-top:10px">
-                <input class="vfield" id="acName" placeholder="Platform" autocomplete="off">
-                <input class="vfield" id="acUser" placeholder="Username" autocomplete="off">
-              </div>
-              <div class="vrow">
-                <input class="vfield" id="acRec" placeholder="Recovery email or phone (optional)" autocomplete="off">
-              </div>
-              <div class="vrow"><button class="vbtn" id="acAdd" style="width:100%">Add account</button></div>
+              <div class="vrow" style="margin-top:10px"><button class="vbtn" id="acOpen" style="width:100%">+ Add account</button></div>
               <p class="note" id="acMsg"></p>
             </div>
 
@@ -741,6 +769,43 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 })();
 </script>
 
+<!-- add account: pick a service, then answer three things -->
+<div class="sheet-wrap" id="acSheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab"></div>
+
+    <div id="acStep1">
+      <div class="sheet-head"><h3 id="sheetTitle">Add account</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>
+      <p class="note st" id="svcHint" hidden></p>
+      <div class="search-wrap">
+        <input id="acSearch" type="search" placeholder="دوّر على المنصة…" autocomplete="off" aria-label="Search services">
+      </div>
+      <div class="svc-grid" id="svcGrid"></div>
+      <p class="note" id="svcEmpty" hidden>مفيش منصة بالاسم ده. جرّب كلمة تانية.</p>
+      <p class="note" id="svcCount"></p>
+    </div>
+
+    <div id="acStep2" hidden>
+      <div class="sheet-head">
+        <button class="back" type="button" id="acBack" aria-label="Back">→</button>
+        <span class="svc-pick"><span class="ic-b" id="acPickIc"></span><b id="acPickName"></b></span>
+        <button class="x" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <label class="fl"><span>اسم المستخدم أو الإيميل</span><input class="vfield" id="acUser" dir="ltr" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="fl"><span>الحساب عام ولا خاص؟</span>
+        <span class="seg" id="acVis"><button type="button" data-v="public" class="on" aria-pressed="true">عام</button><button type="button" data-v="private" aria-pressed="false">خاص</button></span>
+      </div>
+      <label class="fl"><span>كلمة السر</span><input class="vfield" id="acPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="new-password"></label>
+      <label class="fl"><span>طريقة الاسترجاع <i>اختياري</i></span><input class="vfield" id="acRec" placeholder="إيميل أو رقم" autocomplete="off"></label>
+      <p class="note" id="acNote"></p>
+      <button class="vbtn" id="acSave" type="button" style="width:100%">حفظ الحساب</button>
+    </div>
+  </div>
+</div>
+
+<script src="miftah-services.js"></script>
+
 <script>
 (function(){
   var KEY='maftah.v1', ITER=600000, IDLE=300;
@@ -934,7 +999,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     V.timer=setInterval(tick,1000);
   }
   function lockVault(){
-    V.key=null; V.plain=[]; clearInterval(V.timer);
+    V.key=null; V.plain=[]; clearInterval(V.timer); if(typeof closeAc==='function') closeAc();
     if($('vCt')) $('vCt').hidden=true;
     show('lock');
   }
@@ -1312,10 +1377,12 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     var t=document.createElement('div');
     t.className='tile';
     t.dataset.search=((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase();
-    t.innerHTML='<div class="r1"><span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>'+
+    var icon=a.svc&&svcById(a.svc)?'<span class="ic ic-b">'+svgFor(a.svc)+'</span>':'<span class="ic" style="background:'+colourFor(String(a.name||'x'))+'">'+esc(initials(a.name))+'</span>';
+    t.innerHTML='<div class="r1">'+icon+
       '<span class="tools"><button class="cp" data-copy="'+esc(a.id)+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5H6.5A2.5 2.5 0 0 0 4 8v8.5"/></svg></button>'+
       '<button class="del" data-del="'+esc(a.id)+'" aria-label="Delete">×</button></span></div>'+
-      '<div class="nm">'+esc(a.name||'—')+'</div><div class="hd">'+esc(a.user||'')+'</div>';
+      '<div class="nm">'+esc(a.name||'—')+'</div><div class="hd">'+esc(a.user||'')+'</div>'+
+      '<span class="vis'+(a.vis==='private'?' v-private':'')+'">'+(a.vis==='private'?'خاص':'عام')+'</span>';
     t.addEventListener('click',function(e){
       var del=e.target.closest('[data-del]'), cp=e.target.closest('[data-copy]');
       if(del){ D.accounts=D.accounts.filter(function(x){ return x.id!==del.dataset.del; }); logAct('Removed '+(a.name||'an account')); save(); renderOverview(); return; }
@@ -1328,10 +1395,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
         });
         return;
       }
-      EDIT_ID=a.id;
-      $('acName').value=a.name||''; $('acUser').value=a.user||''; $('acRec').value=a.rec||'';
-      $('acAdd').textContent='Save';
-      $('acMsg').className='note'; $('acMsg').textContent='بتعدّل '+a.name+'. عدّل وبعدين Save.';
+      openAc(a);
     });
     return t;
   }
@@ -1343,7 +1407,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
       return !q || ((a.name||'')+' '+(a.user||'')+' '+(a.rec||'')).toLowerCase().indexOf(q)>-1;
     });
     if(!D.accounts.length){
-      box.innerHTML='<div class="empty-sm" style="grid-column:1/-1"><b>مفيش حسابات لسه</b>ضيف أول حساب من تحت: اسم المنصة، والمعرّف، وطريقة الاسترجاع لو موجودة.</div>';
+      box.innerHTML='<div class="empty-sm" style="grid-column:1/-1"><b>مفيش حسابات لسه</b>اضغط Add account، اختار المنصة من القايمة، واكتب المعرّف وكلمة السر. عشر حسابات = عشر لمسات.</div>';
       return;
     }
     if(!list.length){
@@ -1406,23 +1470,113 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
     var f=$('vForm'); if(f) f.hidden=!!D.vault;
   }
 
-  if($('acAdd')) $('acAdd').addEventListener('click',function(){
-    var name=($('acName').value||'').trim(), user=($('acUser').value||'').trim(), rec=($('acRec').value||'').trim();
-    var msg=$('acMsg');
-    if(!name){ msg.className='err'; msg.textContent='اكتب اسم المنصة الأول.'; return; }
-    if(EDIT_ID){
-      var a=D.accounts.filter(function(x){ return x.id===EDIT_ID; })[0];
-      if(a){ a.name=name; a.user=user; a.rec=rec; logAct('Edited '+name); }
-      EDIT_ID=null; $('acAdd').textContent='Add account';
-      msg.className='st'; msg.textContent='اتحفظ.';
-    } else {
-      D.accounts.push({id:'a'+Date.now().toString(36), name:name, user:user, rec:rec, addedAt:Date.now()});
-      logAct('Added '+name);
-      msg.className='st'; msg.textContent='اتضاف.';
+  /* ---------- service catalogue ---------- */
+  var SERVICES=(window.MIFTAH_SERVICES||[]);
+  var AC={svc:null,edit:null,vis:'public'};
+  function svcById(id){ for(var i=0;i<SERVICES.length;i++){ if(SERVICES[i].id===id) return SERVICES[i]; } return null; }
+  function svgFor(id){ var s=svcById(id); return s?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+s.d+'"/></svg>':''; }
+
+  function renderSvcGrid(){
+    var box=$('svcGrid'); if(!box) return;
+    var q=(($('acSearch')&&$('acSearch').value)||'').trim().toLowerCase();
+    var list=SERVICES.filter(function(s){ return !q || s.n.toLowerCase().indexOf(q)>-1 || s.id.indexOf(q)>-1; });
+    if($('svcEmpty')) $('svcEmpty').hidden=!!list.length;
+    if($('svcCount')) $('svcCount').textContent=q?(list.length+' منصة'):(SERVICES.length+' منصة معروفة');
+    box.innerHTML=list.map(function(s){
+      return '<button type="button" class="svc" data-svc="'+s.id+'"><span class="ic-b">'+svgFor(s.id)+'</span><span class="t">'+esc(s.n)+'</span></button>';
+    }).join('');
+  }
+  function acStep(n){
+    if($('acStep1')) $('acStep1').hidden=n!==1;
+    if($('acStep2')) $('acStep2').hidden=n!==2;
+  }
+  function setVis(v){
+    AC.vis=(v==='private')?'private':'public';
+    var seg=$('acVis'); if(!seg) return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(b){
+      var on=(b.dataset.v===AC.vis);
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  function closeAc(){
+    var sh=$('acSheet'); if(sh) sh.hidden=true;
+    document.body.classList.remove('no-scroll');
+    AC.edit=null; AC.svc=null;
+  }
+  function openAc(a){
+    var sh=$('acSheet'); if(!sh) return;
+    AC.edit=a||null; AC.svc=(a&&a.svc)?a.svc:null;
+    sh.hidden=false; document.body.classList.add('no-scroll');
+    var m=$('acMsg'); if(m) m.textContent='';
+    var hint=$('svcHint'); if(hint){ hint.hidden=true; hint.textContent=''; }
+    if(a){ startStep2(); }
+    else { if($('acSearch')) $('acSearch').value=''; renderSvcGrid(); acStep(1); }
+  }
+  function startStep2(){
+    var s=AC.svc?svcById(AC.svc):null;
+    if($('acPickIc')) $('acPickIc').innerHTML=AC.svc?svgFor(AC.svc):'';
+    if($('acPickName')) $('acPickName').textContent=s?s.n:(AC.edit?AC.edit.name:'');
+    var a=AC.edit;
+    if($('acUser')) $('acUser').value=a?(a.user||''):'';
+    if($('acPass')) $('acPass').value='';
+    if($('acRec')) $('acRec').value=a?(a.rec||''):'';
+    setVis(a&&a.vis?a.vis:'public');
+    var note=$('acNote');
+    if(note){
+      if(!V.key){ note.className='note'; note.textContent='الخزنة مقفولة. كلمة السر بتتخزن مشفّرة جوه الخزنة، فافتحها الأول — أو احفظ الحساب من غير كلمة سر.'; }
+      else { note.className='note'; note.textContent='كلمة السر بتتشفّر على الجهاز قبل ما تتخزن، ومفيش نسخة مقروءة بتتحفظ في أي مكان.'; }
     }
-    save(); $('acName').value=''; $('acUser').value=''; $('acRec').value='';
-    renderOverview();
+    acStep(2);
+  }
+  function saveAc(){
+    var user=(($('acUser')&&$('acUser').value)||'').trim();
+    var pw=($('acPass')&&$('acPass').value)||'';
+    var rec=(($('acRec')&&$('acRec').value)||'').trim();
+    var note=$('acNote');
+    if(!user && !pw){ if(note){ note.className='note err'; note.textContent='اكتب اسم المستخدم الأول.'; } return; }
+    if(pw && !V.key){ if(note){ note.className='note err'; note.textContent='الخزنة مقفولة، فكلمة السر مش هتتخزن. افتح الخزنة الأول وبعدين احفظ.'; } return; }
+    var s=AC.svc?svcById(AC.svc):null;
+    var name=s?s.n:((AC.edit&&AC.edit.name)||'حساب');
+    var wasEdit=!!AC.edit, tgt=AC.edit;
+    if(wasEdit){
+      tgt.user=user; tgt.rec=rec; tgt.vis=AC.vis;
+      if(AC.svc) tgt.svc=AC.svc;
+      logAct('Edited '+tgt.name);
+    } else {
+      D.accounts.push({id:'a'+Date.now().toString(36), name:name, svc:AC.svc||'', user:user, vis:AC.vis, rec:rec, addedAt:Date.now()});
+      logAct('Added '+name);
+    }
+    var chain = pw ? encItem(V.key,{name:name,user:user,pass:pw,at:Date.now()}).then(function(e){
+      D.items.push({id:'i'+Date.now()+Math.floor(Math.random()*99),ct:e});
+    }) : Promise.resolve();
+    chain.then(function(){
+      save(); renderOverview();
+      if(V.key && typeof decryptAll==='function') decryptAll().then(renderItems);
+      var m=$('acMsg'); if(m){ m.className='st'; m.textContent=wasEdit?'اتحفظ.':('اتضاف '+name+'.'); }
+      if(wasEdit){ closeAc(); return; }
+      /* straight back to the list, so the next account is one tap away */
+      if($('acSearch')) $('acSearch').value='';
+      renderSvcGrid(); acStep(1);
+      var hint=$('svcHint');
+      if(hint){ hint.hidden=false; hint.textContent='اتضاف '+name+'. اختار اللي بعده.'; }
+    }).catch(function(){ if(note){ note.className='note err'; note.textContent='حصلت مشكلة في التشفير. الحساب مااتحفظش.'; } });
+  }
+
+  if($('acOpen')) $('acOpen').addEventListener('click',function(){ openAc(null); });
+  if($('acSearch')) $('acSearch').addEventListener('input',renderSvcGrid);
+  if($('acBack')) $('acBack').addEventListener('click',function(){ renderSvcGrid(); acStep(1); });
+  if($('acSave')) $('acSave').addEventListener('click',saveAc);
+  if($('acVis')) $('acVis').addEventListener('click',function(e){
+    var b=e.target.closest('[data-v]'); if(b) setVis(b.dataset.v);
   });
+  document.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    var svc=e.target.closest('[data-svc]');
+    if(svc){ AC.svc=svc.dataset.svc; startStep2(); return; }
+    if(e.target.closest('[data-close]')){ closeAc(); }
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAc(); });
 
   if($('btnPublish')) $('btnPublish').addEventListener('click',function(){
     if(!D.pub.published && !(D.pub.name||'').trim() && !(D.pub.handle||'').trim()){
