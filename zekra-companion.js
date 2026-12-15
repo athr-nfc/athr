@@ -2629,6 +2629,7 @@
         applyRoomWallpaper,
         loadPastDays,
         setRoomTheme,
+        applyRoomTheme,
         roomTheme: roomThemeNow,
         resetPlant: resetPlantLight,
         lightTable: () => ({ ...LIGHT })

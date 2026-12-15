@@ -4659,6 +4659,36 @@
         font-family: 'Quicksand', 'IBM Plex Sans Arabic', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.45;
     }
     .zk-save-notice b { display: block; font-weight: 800; margin-bottom: 2px; color: #8E3B3B; }
+    /* The theme cards show which one is in force. The stylesheet's own .on rule
+       was being outranked here, so a couple could not tell what was selected -
+       which is also why changing the theme looked like it did nothing. */
+    #admin-panel #zk-theme-pick button.on,
+    #admin-panel #zk-room-theme-pick button.on,
+    #zk-theme-pick button.on,
+    #zk-room-theme-pick button.on {
+        background: #C45173 !important;
+        border-color: #C45173 !important;
+        color: #fff !important;
+        box-shadow: 0 6px 16px rgba(196, 81, 115, 0.28) !important;
+    }
+    #admin-panel #zk-theme-pick button.on small,
+    #admin-panel #zk-room-theme-pick button.on small,
+    #zk-theme-pick button.on small,
+    #zk-room-theme-pick button.on small {
+        color: rgba(255, 255, 255, 0.88) !important;
+        opacity: 1 !important;
+    }
+    #admin-panel #zk-theme-pick button.on::after,
+    #admin-panel #zk-room-theme-pick button.on::after,
+    #zk-theme-pick button.on::after,
+    #zk-room-theme-pick button.on::after {
+        content: '\2713';
+        display: block;
+        margin-top: 3px;
+        font-size: 11px;
+        font-weight: 900;
+        line-height: 1;
+    }
     .zk-past-days { margin: 14px 0 4px; }
     .zk-past-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .zk-past-day {
@@ -8986,6 +9016,15 @@ body::before{
                         }
 
                         vaultState[dbField] = url;
+                        // the URL field that the Save buttons read has to carry the
+                        // new image too, or the next Save writes an empty value over
+                        // it and the wallpaper he just added disappears
+                        const mirrorId = (dbField === 'moodImg') ? 'vaultState-emg' : ('vaultState-' + dbField);
+                        const mirror = document.getElementById(mirrorId);
+                        if (mirror) mirror.value = url;
+                        // and the page repaints now: before this, the file name
+                        // changed and nothing else did until a reload
+                        try { if (window.buildUINow) window.buildUINow(); } catch (e) { /* paint on the next render */ }
                         svDB(); // Save & Sync
                     } catch (err) {
                         console.error("Upload error:", err);
@@ -10587,6 +10626,16 @@ body::before{
             };
 
             async function openAdminSheet() {
+                // both theme rows have to show the theme in force right now: the
+                // cards are marked once at load, and a choice made since then - or
+                // a stored choice the page had not read yet - would read as "none
+                // selected", which is what made every tap look like it did nothing
+                try {
+                    if (window.zkChooseTheme) window.zkChooseTheme(localStorage.getItem('zk_theme_choice') || '');
+                } catch (e) { /* nothing chosen yet */ }
+                try {
+                    if (window.ZekraCompanion && window.ZekraCompanion.applyRoomTheme) window.ZekraCompanion.applyRoomTheme();
+                } catch (e) { /* the room is not loaded */ }
                 const motionSel = document.getElementById('motion-style-select');
                 if (motionSel && vaultState.motionStyle) motionSel.value = vaultState.motionStyle;
                 const map = {
