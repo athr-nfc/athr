@@ -1824,6 +1824,21 @@
         return true;
     }
 
+    /* A task ticked while the room is open used to be invisible until the next
+       reload, because what the database can prove was read once and kept. The
+       page says when a note changed; the plant reads the notes again. */
+    let noteChangeBound = false;
+    function bindNoteChanges() {
+        if (noteChangeBound) return;
+        noteChangeBound = true;
+        document.addEventListener('zk:note-changed', async () => {
+            provedDays = null;
+            provedTasks = null;
+            await reconcileLightLedger(true);
+            renderAll();
+        });
+    }
+
     function renderAll() {
         applyRoomWallpaper();
         reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor));
@@ -2075,7 +2090,9 @@
             originLeft = rect.left;
             originTop = rect.top;
             petEl.classList.add('is-dragging');
-            petEl.setPointerCapture(e.pointerId);
+            // a pointer the browser does not know cannot be captured, and an
+            // error here would stop the drag before it starts
+            try { petEl.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
         });
 
         petEl.addEventListener('pointermove', (e) => {
@@ -2577,6 +2594,7 @@
         bindEvents();
         bindPastDays();
         bindRoomThemeAdmin();
+        bindNoteChanges();
         renderAll();
 
         const tryConnect = () => {
@@ -2611,6 +2629,7 @@
         applyRoomWallpaper,
         loadPastDays,
         setRoomTheme,
+        applyRoomTheme,
         roomTheme: roomThemeNow,
         resetPlant: resetPlantLight,
         lightTable: () => ({ ...LIGHT })

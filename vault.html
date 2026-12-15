@@ -4659,6 +4659,36 @@
         font-family: 'Quicksand', 'IBM Plex Sans Arabic', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.45;
     }
     .zk-save-notice b { display: block; font-weight: 800; margin-bottom: 2px; color: #8E3B3B; }
+    /* The theme cards show which one is in force. The stylesheet's own .on rule
+       was being outranked here, so a couple could not tell what was selected -
+       which is also why changing the theme looked like it did nothing. */
+    #admin-panel #zk-theme-pick button.on,
+    #admin-panel #zk-room-theme-pick button.on,
+    #zk-theme-pick button.on,
+    #zk-room-theme-pick button.on {
+        background: #C45173 !important;
+        border-color: #C45173 !important;
+        color: #fff !important;
+        box-shadow: 0 6px 16px rgba(196, 81, 115, 0.28) !important;
+    }
+    #admin-panel #zk-theme-pick button.on small,
+    #admin-panel #zk-room-theme-pick button.on small,
+    #zk-theme-pick button.on small,
+    #zk-room-theme-pick button.on small {
+        color: rgba(255, 255, 255, 0.88) !important;
+        opacity: 1 !important;
+    }
+    #admin-panel #zk-theme-pick button.on::after,
+    #admin-panel #zk-room-theme-pick button.on::after,
+    #zk-theme-pick button.on::after,
+    #zk-room-theme-pick button.on::after {
+        content: '\2713';
+        display: block;
+        margin-top: 3px;
+        font-size: 11px;
+        font-weight: 900;
+        line-height: 1;
+    }
     .zk-past-days { margin: 14px 0 4px; }
     .zk-past-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .zk-past-day {
@@ -5550,715 +5580,10 @@
     <!-- LEGACY MASTER HQ LOGIN MODAL REMOVED - SECURED BY SANCTUARY ENGINE -->
 
     <!-- 🛠️ MASTER HQ MAIN UI CONTAINER -->
-    <div id="master-hq-admin" class="locked-full-overlay">
-        <div class="m-header">
-            <div class="flex flex-col">
-                <span class="m-title-pk">Master Control</span>
-                <span class="m-title-lg">أثر HQ v2 🔑</span>
-            </div>
-            <div class="flex gap-3">
-                <div onclick="toggleAdminSettings()"
-                    class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform border border-white/10 hover:bg-white/10">
-                    <i class="ri-settings-4-line text-white/50 text-lg"></i>
-                </div>
-                <div onclick="SanctuaryEngine.logout()"
-                    class="h-10 px-4 bg-red-600 rounded-full flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform shadow-lg border border-red-500/30">
-                    <i class="ri-logout-box-line text-white text-lg"></i>
-                    <span class="text-white text-[10px] font-black uppercase tracking-widest">Logout</span>
-                </div>
-                <div onclick="gs('master-hq-admin','display','none')"
-                    class="w-10 h-10 bg-[#FF7096] rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform shadow-lg">
-                    <i class="ri-close-line text-white text-xl"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- 🛰️ UNIFIED MASTER DASHBOARD (SINGLE VIEW) -->
-        <div id="m-tp-users" class="m-content active relative z-10 pt-6">
-            <!-- ⚡ LIVE ORDER FEED: Unified at the top -->
-            <div id="dashboard-live-orders" class="mb-10 hidden relative z-20">
-                <div class="flex items-center gap-3 mb-4">
-                    <span class="w-3 h-3 bg-green-500 rounded-full md:animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span>
-                    <h3 class="text-[11px] font-black text-white uppercase tracking-widest">Active أثر Production Orders</h3>
-                </div>
-                <div id="active-orders-feed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Populated via loadMasterOrders() logic -->
-                </div>
-            </div>
-
-            <!-- 🚀 QUICK PROVISIONING (Merged as requested) -->
-            <div class="mb-10 relative z-20">
-                <details class="group bg-gradient-to-br from-green-500/5 to-emerald-500/5 border border-green-500/20 rounded-[32px] overflow-hidden transition-all">
-                    <summary class="flex justify-between items-center p-6 cursor-pointer list-none">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 bg-green-500/10 rounded-2xl flex items-center justify-center text-green-400">
-                                <i class="ri-add-circle-line text-2xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-white font-black text-sm !mb-0">Establish New Vault Identity </h3>
-                                <p class="text-[9px] text-green-500/60 uppercase tracking-widest font-bold">Quick Provisioning System</p>
-                            </div>
-                        </div>
-                        <i class="ri-arrow-down-s-line text-green-500 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <div class="p-8 pt-0 space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Client Username</span>
-                                <input type="text" id="prov-u1" placeholder="e.g. soulmates3" class="m-inp !bg-black/40">
-                            </div>
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Initial Key</span>
-                                <input type="text" id="prov-p1" placeholder="e.g. 123456" class="m-inp !bg-black/40">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Partner A Name</span>
-                                <input type="text" id="prov-pa" placeholder="Yossif" class="m-inp !bg-black/40">
-                            </div>
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Partner B Name</span>
-                                <input type="text" id="prov-pb" placeholder="Partner B" class="m-inp !bg-black/40">
-                            </div>
-                        </div>
-                        <button onclick="execAdminProvision()" id="btn-provision-user"
-                            class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-black rounded-2xl py-4 text-[12px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
-                            Generate Vault & Authenticate 🚀
-                        </button>
-                    </div>
-                </details>
-            </div>
-
-            <!-- 🛰️ THE MASTER TREE (THE LIST) -->
-            <div id="users-list-header" class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center mb-6 bg-purple-500/10 p-6 rounded-[32px] border border-purple-500/20 relative z-20">
-                <div class="flex flex-col min-w-0">
-                    <h3 class="text-white font-black text-lg !mb-0 break-words">Global أثر Registry </h3>
-                    <p class="text-[10px] text-purple-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] font-black break-words">Hierarchical Account Matrix</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="createNewSoulmatePrompt()" class="flex-1 min-w-[140px] sm:flex-none bg-[#FF7096] text-white px-4 sm:px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
-                        <i class="ri-user-add-line"></i> [+ New Soulmate]
-                    </button>
-                    <button onclick="loadMasterUsers()" 
-                        class="flex-1 min-w-[140px] sm:flex-none bg-purple-600/20 text-purple-400 border border-purple-500/30 font-black px-4 sm:px-6 py-3 rounded-2xl text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
-                        <i class="ri-refresh-line"></i> Re-Sync Directory
-                    </button>
-                </div>
-            </div>
-            
-            <div id="users-tree-container" class="space-y-4 min-h-[500px] relative z-20 pb-20">
-                <div class="text-center py-20">
-                    <div class="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin mx-auto mb-4"></div>
-                    <p class="text-gray-500 font-black uppercase text-[10px] tracking-widest">Awaiting Identity Signal...</p>
-                </div>
-            </div>
-
-            <!-- 🔒 SYSTEM SETTINGS MODAL (GEAR ICON ONLY) -->
-            <div id="admin-settings-panel" style="display: none;" class="hidden fixed inset-0 z-[100000] bg-black/95 backdrop-blur-sm md:backdrop-blur-2xl p-8 overflow-y-auto">
-                <div class="max-w-2xl mx-auto py-10">
-                    <div class="flex justify-between items-center mb-12">
-                        <div class="flex flex-col">
-                            <h2 class="text-3xl font-black text-white uppercase tracking-tighter">System Console </h2>
-                            <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.3em]">Identity & Configuration</p>
-                        </div>
-                        <button onclick="toggleAdminSettings()" class="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-white/50 hover:text-white transition-colors text-3xl"><i class="ri-close-line"></i></button>
-                    </div>
-                    
-                    <div class="space-y-8">
-                        <!-- Credentials Moved Here -->
-                        <div class="bg-gradient-to-br from-pink-500/10 to-purple-500/10 p-8 rounded-[40px] border border-white/10 shadow-2xl">
-                            <div class="flex items-center gap-3 mb-6">
-                                <i class="ri-key-2-line text-pink-500 text-xl"></i>
-                                <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Master Root Credentials</h4>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="m-inp-grp mb-0">
-                                    <span class="m-inp-label">Admin Username</span>
-                                    <input id="admin-master-user" type="text" class="m-inp !bg-black/60" placeholder="Master username">
-                                </div>
-                                <div class="m-inp-grp mb-0">
-                                    <span class="m-inp-label">Secret Root Key</span>
-                                    <input id="admin-master-pass" type="password" class="m-inp !bg-black/60" placeholder="New master password">
-                                </div>
-                            </div>
-                            <button onclick="updateAdminCreds('master')" class="w-full mt-6 bg-white/5 border border-white/10 py-4 rounded-2xl text-[10px] font-black uppercase text-white hover:bg-white/10 transition-all">Update Encryption Keys</button>
-                        </div>
-
-                        <div id="system-nodes-container" class="space-y-3">
-                            <h4 class="text-gray-500 font-black text-[10px] uppercase tracking-widest mb-6">Legacy / System Identity Nodes</h4>
-                            <!-- Populated via loadMasterUsers() -->
-                            <div class="mt-8 pt-8 border-t border-white/5">
-                                <!-- The "rescue core accounts" button was removed: it called
-                                     rescueCoreAccounts(), which is defined nowhere in the
-                                     project, so it only ever threw. -->
-                        <!-- 📢 GLOBAL BROADCAST -->
-                        <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 p-8 rounded-[40px] border border-white/10 shadow-2xl">
-                            <div class="flex items-center gap-3 mb-6">
-                                <i class="ri-megaphone-fill text-amber-500 text-xl"></i>
-                                <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Global Broadcast </h4>
-                            </div>
-                            <div class="flex gap-3">
-                                <input id="global-broadcast-input" type="text" class="flex-1 m-inp !bg-black/60" placeholder="Enter broadcast message for all users...">
-                                <button onclick="pushGlobalBroadcast()" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/30 transition-all flex items-center gap-2">
-                                    <i class="ri-send-plane-fill"></i> Push
-                                </button>
-                            </div>
-                        </div>
-
-
-                            <!-- 🗑️ PURGE ALL USERS -->
-                            <div class="bg-gradient-to-br from-red-500/10 to-orange-500/10 p-8 rounded-[40px] border border-red-500/30 shadow-2xl mt-6">
-                                <div class="flex items-center gap-3 mb-6">
-                                    <i class="ri-skull-2-fill text-red-500 text-xl"></i>
-                                    <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Danger Zone: Purge All Users</h4>
-                                </div>
-                                <p class="text-[9px] text-gray-500 mb-4 font-bold uppercase tracking-widest">⚠️ Deletes all user accounts EXCEPT Master root. Irreversible.</p>
-                                <button onclick="purgeAllUsersExceptMaster()" class="w-full bg-red-600/20 text-red-400 border border-red-500/30 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-600/30 transition-all flex items-center justify-center gap-2">
-                                    <i class="ri-delete-bin-7-line"></i> Purge All Users Except Master
-                                </button>
-                            </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dedicated Remote Control Panel (MOVED FROM SUPER TAB) -->
-            <div id="super-panel-form" style="display: none;"
-                class="hidden fixed inset-0 z-[50000] bg-black/90 backdrop-blur-sm md:backdrop-blur-xl p-6 flex flex-col items-center justify-center">
-                <div class="bg-[#1C1821] border border-[#FF7096]/30 p-8 rounded-[48px] shadow-2xl relative max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                    <div class="flex justify-between items-center mb-8">
-                        <div class="flex flex-col">
-                            <h4 class="text-white font-black text-2xl tracking-tighter">Remote Overwrite</h4>
-                            <p class="text-[10px] text-[#FF7096] uppercase tracking-[0.2em] font-black">Targeting: <span id="sup-target-display"></span></p>
-                        </div>
-                        <button onclick="closeSuperPanel()"
-                            class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-white/50 hover:text-white transition-all active:scale-90">
-                            <i class="ri-close-line text-2xl"></i>
-                        </button>
-                    </div>
-
-                    <div class="m-sub-tab-bar flex flex-wrap gap-2 pb-4 mb-6 border-b border-white/10">
-                        <button class="m-sub-tab active text-[10px] font-black px-6 py-3 bg-[#FF7096] rounded-2xl text-white shrink-0 shadow-lg" data-t="root" onclick="mSubTab('root')">IDENTITY</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="fx" onclick="mSubTab('fx')">EFFECTS</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="cnt" onclick="mSubTab('cnt')">CONTENT</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="ast" onclick="mSubTab('ast')">ASSETS</button>
-                    </div>
-
-                    <div id="m-sub-root" class="m-sub-content active space-y-6">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="m-inp-grp mb-0">
-                                <span class="m-inp-label">Global UID</span>
-                                <input type="text" id="sup-uid" class="m-inp !bg-black/60 opacity-50 cursor-not-allowed" disabled>
-                            </div>
-                            <div class="m-inp-grp mb-0">
-                                <span class="m-inp-label">Parent A Username</span>
-                                <input type="text" id="sup-pa" class="m-inp !bg-black/60">
-                            </div>
-                            <div class="m-inp-grp mb-0">
-                                <span class="m-inp-label">Parent A Password</span>
-                                <input type="text" id="sup-pass-a" class="m-inp !bg-black/60 text-yellow-500 font-bold">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="m-inp-grp mb-0">
-                                <span class="m-inp-label">Parent B Username</span>
-                                <input type="text" id="sup-pb" class="m-inp !bg-black/60">
-                            </div>
-                            <div class="m-inp-grp mb-0">
-                                <span class="m-inp-label">Parent B Password</span>
-                                <input type="text" id="sup-pass-b" class="m-inp !bg-black/60 text-yellow-500 font-bold">
-                            </div>
-                        </div>
-                        <div class="m-inp-grp">
-                            <span class="m-inp-label">The Big Message (Identity Matrix)</span>
-                            <textarea id="sup-msg" class="m-inp !bg-black/60 h-24" placeholder="Overwrite main vault story..."></textarea>
-                        </div>
-                        <!-- The apply button stays pinned to the bottom of the card so a
-                             phone can always reach it; the card itself still scrolls. -->
-                        <div class="sticky bottom-0 z-20 -mx-1 px-1 pt-4 bg-[#1C1821]">
-                            <button onclick="superAdminSave()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-5 rounded-[24px] uppercase tracking-widest shadow-xl active:scale-95 transition-all">Apply Identity Matrix Change 🔥</button>
-                        </div>
-                    </div>
-                <!-- TAB 1: FX -->
-                <div id="m-sub-fx" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">Visual Filters</h3>
-                    <div class="m-grid" id="fx-filters">
-                        <div class="m-card active" data-v="normal" onclick="setFX('normal')">
-                            <span class="m-card-icon">🌸</span>
-                            <span class="m-card-label">Normal</span>
-                        </div>
-                        <div class="m-card" data-v="grayscale" onclick="setFX('grayscale')">
-                            <span class="m-card-icon">🌑</span>
-                            <span class="m-card-label">Grayscale</span>
-                        </div>
-                        <div class="m-card" data-v="vintage" onclick="setFX('vintage')">
-                            <span class="m-card-icon">📷</span>
-                            <span class="m-card-label">Vintage</span>
-                        </div>
-                        <div class="m-card" data-v="neon" onclick="setFX('neon')">
-                            <span class="m-card-icon">⚡</span>
-                            <span class="m-card-label">Neon</span>
-                        </div>
-                    </div>
-
-                    <h3 class="m-sec-title">Interaction Layers</h3>
-                    <div class="m-toggle-row">
-                        <div class="m-toggle-info">
-                            <h4>Touch Trail</h4>
-                            <p>Heart sparkles follow finger</p>
-                        </div>
-                        <div class="m-switch" id="sw-trail" onclick="mTog('trail')"></div>
-                    </div>
-                    <div class="m-toggle-row">
-                        <div class="m-toggle-info">
-                            <h4>Gyroscope 3D</h4>
-                            <p>Parallax tilt with device motion</p>
-                        </div>
-                        <div class="m-switch" id="sw-gyro" onclick="mTog('gyro')"></div>
-                    </div>
-
-                    <h3 class="m-sec-title">Ambient Sound</h3>
-                    <div class="m-grid" id="fx-audio">
-                        <div class="m-card" data-a="off" onclick="setAmb('off')">
-                            <span class="m-card-icon">🔇</span>
-                            <span class="m-card-label" style="color:#FF4D4D">Off</span>
-                        </div>
-                        <div class="m-card" data-a="rain" onclick="setAmb('rain')">
-                            <span class="m-card-icon">🌧️</span>
-                            <span class="m-card-label">Rain</span>
-                        </div>
-                        <div class="m-card active" data-a="waves" onclick="setAmb('waves')">
-                            <span class="m-card-icon">🌊</span>
-                            <span class="m-card-label">Waves</span>
-                        </div>
-                        <div class="m-card" data-a="custom" onclick="setAmb('custom')">
-                            <span class="m-card-icon">🎵</span>
-                            <span class="m-card-label">Custom URL</span>
-                        </div>
-                    </div>
-
-                    <h3 class="m-sec-title">Atmosphere</h3>
-                    <div class="m-slider-wrap">
-                        <div class="m-slider-label"><span>Background Blur</span> <span id="val-blur">0px</span></div>
-                        <input type="range" class="m-slider" id="sld-blur" min="0" max="60" value="0"
-                            oninput="mSlider('blur')">
-                    </div>
-                    <div class="m-slider-wrap">
-                        <div class="m-slider-label"><span>Brightness</span> <span id="val-bright">100%</span></div>
-                        <input type="range" class="m-slider" id="sld-bright" min="50" max="150" value="100"
-                            oninput="mSlider('bright')">
-                    </div>
-
-                    <button onclick="saveFX()" class="m-btn-lg">Apply All FX ✨</button>
-                </div>
-
-                <!-- TAB 2: CONTENT -->
-                <div id="m-sub-cnt" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">Dynamic Content Editor</h3>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Main Title</span>
-                        <input type="text" id="m-main-title" class="m-inp" placeholder="Our Names (e.g. Soulmates)">
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Top Message</span>
-                        <textarea id="m-top-msg" class="m-inp" placeholder="Write your message in Franco..."></textarea>
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Big Story / Message</span>
-                        <textarea id="m-big-story" class="m-inp h-32"
-                            placeholder="Write your first big message here... ❤️"></textarea>
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Our First Date</span>
-                        <input type="text" id="m-date" class="m-inp" placeholder="10 Oct 2024">
-                    </div>
-                    <button onclick="saveContent()" class="m-btn-lg">Save Content 💬</button>
-
-                    <!-- NEW: FINAL SYNC & PAY BUTTON -->
-                    <button onclick="runManualCloudSync()" 
-                            class="w-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-[20px] py-5 font-black uppercase tracking-widest text-[11px] shadow-[0_10px_20px_rgba(245,158,11,0.3)] hover:scale-[1.02] active:scale-95 transition-all mt-4 flex items-center justify-center gap-2 border-b-4 border-orange-700">
-                        <i class="ri-shield-flash-fill text-lg"></i> Save Design & Sync (50 🪙)
-                    </button>
-                </div>
-
-                <!-- TAB 3: ASSETS -->
-                <div id="m-sub-ast" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">Universal Asset Manager</h3>
-
-                    <!-- GLOBAL IDENTITY FIREBASE SYNC -->
-                    <div class="p-4 border border-pink-500/30 rounded-xl bg-pink-500/10 mb-6 drop-shadow-md">
-                        <span class="text-[10px] text-pink-300 uppercase tracking-widest font-black block mb-4">Site
-                            Identity
-                            Matrix</span>
-                        <div class="m-inp-grp">
-                            <span class="m-inp-label">Global Header Name (Site Title)</span>
-                            <input id="m-global-name" class="m-inp" placeholder="Soulmates">
-                        </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Instagram</span>
-                                <input id="m-ig" class="m-inp" placeholder="URL">
-                            </div>
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">TikTok</span>
-                                <input id="m-tk" class="m-inp" placeholder="URL">
-                            </div>
-                            <div class="m-inp-grp">
-                                <span class="m-inp-label">Spotify</span>
-                                <input id="m-sp" class="m-inp" placeholder="URL">
-                            </div>
-                        </div>
-                        <button onclick="saveIdentity()"
-                            class="m-btn-lg mt-4 w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black shadow-lg hover:shadow-[0_0_15px_rgba(236,72,153,0.5)] transition-all">Sync
-                            Identity to Hub 🔗</button>
-                    </div>
-
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Logo Color (Header/Footer)</span>
-                        <div class="flex gap-2">
-                            <div class="w-12 h-12 rounded-xl border border-white/5" id="vaultState-color-p"
-                                style="background:#6b7280">
-                            </div>
-                            <input id="vaultState-color" class="m-inp flex-1" placeholder="#6b7280">
-                        </div>
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Logo Image (c)</span>
-                        <div
-                            class="relative w-full bg-white/5 border border-white/10 rounded-xl p-3 text-center cursor-pointer hover:bg-white/10 transition-all">
-                            <input type="file" id="logo-file" accept="image/*"
-                                class="absolute inset-0 opacity-0 cursor-pointer">
-                            <span id="logo-file-name" class="text-xs text-white/50 font-bold">Choose Logo Image</span>
-                        </div>
-                    </div>
-
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Background Image URL</span>
-                        <input type="text" id="m-bg-url" class="m-inp" placeholder="https://... full page background">
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Floating Buddy Image URL</span>
-                        <input type="text" id="m-buddy-url" class="m-inp"
-                            placeholder="https://via.placeholder.com/150">
-                    </div>
-                    <div class="m-inp-grp">
-                        <span class="m-inp-label">Spotify / Music URL</span>
-                        <input type="text" id="m-spotify-url" class="m-inp"
-                            placeholder="https://open.spotify.com/track/...">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="m-inp-grp">
-                            <span class="m-inp-label">Song Title</span>
-                            <input type="text" id="m-song-title" class="m-inp" placeholder="Lovesong">
-                        </div>
-                        <div class="m-inp-grp">
-                            <span class="m-inp-label">Song Artist</span>
-                            <input type="text" id="m-song-artist" class="m-inp" placeholder="The Cure">
-                        </div>
-                    </div>
-                    <div class="flex justify-center my-6">
-                        <img src="https://via.placeholder.com/150" loading="lazy"
-                            class="w-16 h-16 rounded-full border-2 border-[#FF7096] p-1 shadow-lg">
-                    </div>
-                    <button onclick="saveAssets()" class="m-btn-lg">Save & Apply All Assets 🖼️</button>
-                </div>
-
-                <!-- TAB 4: STORE & ECONOMY BRAIN -->
-                <div id="m-sub-str" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">Store UI Atmosphere </h3>
-                    <div class="m-grid mb-8" id="store-theme-selector">
-                        <div class="m-card active" data-st="glass" onclick="setStoreTheme('glass')">
-                            <span class="m-card-icon">🪟</span>
-                            <span class="m-card-label">Modern Glass</span>
-                        </div>
-                        <div class="m-card" data-st="dark" onclick="setStoreTheme('dark')">
-                            <span class="m-card-icon">🌑</span>
-                            <span class="m-card-label">Classic Dark</span>
-                        </div>
-                        <div class="m-card" data-st="pink" onclick="setStoreTheme('pink')">
-                            <span class="m-card-icon">🌸</span>
-                            <span class="m-card-label">Pink Dream</span>
-                        </div>
-                    </div>
-
-                    <h3 class="m-sec-title">Product Manager </h3>
-
-                    <div class="bg-[#151319] rounded-3xl p-6 mb-8 border border-white/5">
-                        <p class="text-[10px] text-[#6E6B74] uppercase font-black tracking-widest mb-4">Create New
-                            Product</p>
-                        <div class="space-y-3">
-                            <div class="grid grid-cols-2 gap-3">
-                                <input type="text" id="new-p-id" placeholder="ID (e.g. p5)" class="m-inp">
-                                <input type="text" id="new-p-icon" placeholder="Icon (e.g. ✨)" class="m-inp">
-                            </div>
-                            <input type="text" id="new-p-title" placeholder="Product Title" class="m-inp">
-                            <div class="grid grid-cols-2 gap-3">
-                                <select id="new-p-cat" class="m-inp">
-                                    <option value="Themes">Themes</option>
-                                    <option value="Effects">Effects</option>
-                                    <option value="Features">Features</option>
-                                    <option value="Special">Special</option>
-                                </select>
-                                <select id="new-p-type" class="m-inp">
-                                    <option value="theme">Theme</option>
-                                    <option value="effect">Effect</option>
-                                    <option value="one-shot">One-Shot</option>
-                                </select>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <input type="number" id="new-p-price" placeholder="Base Price" class="m-inp">
-                                <input type="number" id="new-p-disc" placeholder="Discount %" class="m-inp">
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="addProduct()"
-                                    class="flex-1 bg-[#FF7096] text-white font-black py-4 rounded-2xl text-[11px] uppercase tracking-widest shadow-lg">Create
-                                    Product ✨</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="product-editor-list" class="space-y-4 mb-10">
-                        <!-- Products will be mapped here -->
-                    </div>
-
-                    <h3 class="m-sec-title">Economy Central </h3>
-                    <div class="bg-[#151319] rounded-3xl p-6 mb-8 border border-white/5">
-                        <div class="flex justify-between items-center mb-6">
-                            <div>
-                                <h4 class="text-xs font-black text-[#FF7096]" id="label-partner-balance">Partner's
-                                    Balance</h4>
-                                <span class="text-2xl font-black" id="marium-coins">0 💎</span>
-                                <p id="marium-spent" class="text-[10px] text-gray-500 mt-1 font-bold">Total Spent: 0 EGP
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="number" id="coin-amt" class="m-inp flex-1" placeholder="Amount">
-                            <button onclick="modCoins(true)"
-                                class="w-14 h-14 bg-green-500/20 text-green-400 rounded-2xl text-xl flex items-center justify-center active:scale-95 transition-transform"><i
-                                    class="ri-add-line"></i></button>
-                            <button onclick="modCoins(false)"
-                                class="w-14 h-14 bg-red-500/20 text-red-500 rounded-2xl text-xl flex items-center justify-center active:scale-95 transition-transform"><i
-                                    class="ri-subtract-line"></i></button>
-                        </div>
-                    </div>
-
-                    <h3 class="m-sec-title">Divine Intervention </h3>
-                    <div class="grid grid-cols-2 gap-3 mb-8">
-                        <button onclick="divineGrantCoins()"
-                            class="bg-[#1C1821] border border-yellow-500/30 p-6 rounded-[32px] text-center active:scale-95 transition-transform group">
-                            <span class="text-3xl block mb-2 group-hover:scale-125 transition-transform">💰</span>
-                            <h4 class="text-yellow-400 font-black text-[12px]">Grant 1000 </h4>
-                            <p class="text-[9px] text-[#6E6B74] font-bold mt-1">Instant Wealth</p>
-                        </button>
-                        <button onclick="divineResetLimits()"
-                            class="bg-[#1C1821] border border-red-500/30 p-6 rounded-[32px] text-center active:scale-95 transition-transform group">
-                            <span class="text-3xl block mb-2 group-hover:scale-125 transition-transform">♻️</span>
-                            <h4 class="text-red-400 font-black text-[12px]">Reset Limits</h4>
-                            <p class="text-[9px] text-[#6E6B74] font-bold mt-1">Restore Default World</p>
-                        </button>
-                    </div>
-
-
-                    <h3 class="m-sec-title">Inventory Override </h3>
-                    <div id="m-inventory-list" class="grid grid-cols-2 gap-3 mb-10">
-                        <!-- Owned items and available ones to grant/revoke -->
-                    </div>
-
-                    <h3 class="m-sec-title">User Activity Log </h3>
-                    <div id="order-log-list" class="space-y-2 mb-6">
-                        <!-- Purchase history -->
-                    </div>
-
-                    <button onclick="saveStore()" class="m-btn-lg">Sync Economy Core 🏗️</button>
-                </div>
-
-                <!-- TAB 5: ORDERS MOVED TO TOP LEVEL -->
-
-                <!-- TAB 6: SURPRISE -->
-                <div id="m-sub-sur" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">The Surprise Suite </h3>
-                    <p class="text-[10px] text-[#6E6B74] mb-6 leading-relaxed">Trigger full-screen animations on
-                        command. These
-                        are one-shot effects — tap and enjoy!</p>
-
-                    <div class="space-y-4">
-                        <div onclick="triggerSurprise('fireworks')"
-                            class="bg-[#1C1821] border border-[#FFD700]/30 p-6 rounded-[32px] flex items-center gap-5 cursor-pointer active:scale-95 transition-transform shadow-lg group">
-                            <div
-                                class="w-16 h-16 bg-[#212121] rounded-2xl border border-white/5 flex items-center justify-center text-3xl">
-                                🎆</div>
-                            <div class="flex-1">
-                                <h4 class="text-[#FFD700] font-black text-[15px]">Launch Fireworks!</h4>
-                                <p class="text-[10px] text-[#6E6B74] font-bold">Colorful explosion across the screen</p>
-                            </div>
-                            <i
-                                class="ri-arrow-right-line text-[#FFD700] group-hover:translate-x-1 transition-transform"></i>
-                        </div>
-
-                        <div onclick="triggerSurprise('petals')"
-                            class="bg-[#1C1821] border border-[#FF7096]/30 p-6 rounded-[32px] flex items-center gap-5 cursor-pointer active:scale-95 transition-transform shadow-lg group">
-                            <div
-                                class="w-16 h-16 bg-[#212121] rounded-2xl border border-white/5 flex items-center justify-center text-3xl">
-                                🌸</div>
-                            <div class="flex-1">
-                                <h4 class="text-[#FF7096] font-black text-[15px]">Rose Petal Rain!</h4>
-                                <p class="text-[10px] text-[#6E6B74] font-bold">Soft petals fall across the screen</p>
-                            </div>
-                            <i
-                                class="ri-arrow-right-line text-[#FF7096] group-hover:translate-x-1 transition-transform"></i>
-                        </div>
-
-                        <div class="bg-[#1C1821] border border-white/5 p-8 rounded-[32px] text-center">
-                            <p class="text-[10px] text-[#6E6B74] font-bold leading-relaxed mb-1">More surprise effects
-                                coming
-                                soon! 💕</p>
-                            <p class="text-[9px] text-[#6E6B74] opacity-50">All effects are safe and non-intrusive.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- TAB 7: Security Access -->
-                <div id="m-sub-sec" class="m-sub-content hidden">
-                    <h3 class="m-sec-title">Vault Identity & Access </h3>
-                    <p class="text-[10px] text-[#6E6B74] mb-6 leading-relaxed">Modify database credentials securely.
-                        These
-                        overwrite the system defaults immediately.</p>
-
-                    <div class="space-y-4">
-                        <!-- Lock Vault Config -->
-                        <div class="bg-[#1C1821] border border-red-500/30 p-6 rounded-[32px] shadow-lg mb-4">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <h4 class="text-red-500 font-black text-[13px]">Lock Vault Access</h4>
-                                    <p class="text-[10px] text-gray-500">Temporarily freeze all access to this site.</p>
-                                </div>
-                                <div class="m-switch" id="sup-lock-toggle" onclick="this.classList.toggle('active')"></div>
-                            </div>
-                        </div>
-                        <!-- Partner A Config -->
-                        <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
-                            <h4 class="text-white font-black text-[13px] mb-3"> Partner A Auth</h4>
-                            <input type="text" id="admin-parenta-user" placeholder="Name (e.g. Yaman)"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#3b82f6] touch-target">
-                            <input type="text" id="admin-parenta-pass" placeholder="Password"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#3b82f6] touch-target">
-                            <button onclick="updateAdminCreds('parenta')"
-                                class="w-full bg-[#3b82f6] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(59,130,246,0.3)] touch-target">Update
-                                Partner A Auth</button>
-                        </div>
-
-                        <!-- Partner B Config -->
-                        <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
-                            <h4 class="text-white font-black text-[13px] mb-3"> Partner B Auth</h4>
-                            <input type="text" id="admin-parentb-user" placeholder="Name (e.g. Yamna)"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#ec4899] touch-target">
-                            <input type="text" id="admin-parentb-pass" placeholder="Password"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#ec4899] touch-target">
-                            <button onclick="updateAdminCreds('parentb')"
-                                class="w-full bg-[#ec4899] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(236,72,153,0.3)] touch-target">Update
-                                Partner B Auth</button>
-                        </div>
-
-                        <!-- Master Config -->
-                        <div class="bg-[#1C1821] border border-[#FFD700]/20 p-6 rounded-[32px] shadow-lg">
-                            <h4 class="text-[#FFD700] font-black text-[13px] mb-3"> Master Key Config</h4>
-                            <input type="text" id="admin-master-user-cfg" placeholder="Master User"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-[#FFD700] text-[12px] mb-2 outline-none focus:border-[#FFD700] touch-target">
-                            <input type="text" id="admin-master-pass-cfg" placeholder="Master Password"
-                                class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-[#FFD700] text-[12px] mb-4 outline-none focus:border-[#FFD700] touch-target">
-                            <button onclick="updateAdminCreds('master')"
-                                class="w-full bg-[#FFD700] text-black font-black rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(255,215,0,0.3)] touch-target">Lock
-                                Master Config</button>
-                        </div>
-                        </div>
-
-                        <!-- DANGER ZONE -->
-                        <div class="bg-red-500/10 border border-red-500/30 p-6 rounded-[32px] shadow-lg mt-8">
-                            <h4 class="text-red-500 font-black text-[15px] mb-4 text-center tracking-widest"> DANGER ZONE</h4>
-                            <div class="space-y-3">
-                                <button onclick="resetNoteData()" class="w-full bg-red-900/40 hover:bg-red-900 border border-red-400/40 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Reset Note Data (Letters, Moments, Check-ins)</button>
-                                <button onclick="resetPlantOnly()" class="w-full bg-amber-900/30 hover:bg-amber-900/60 border border-amber-400/40 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Reset the Plant Only (light and size, nothing else)</button>
-                                <button onclick="wipeVault()" class="w-full bg-red-900/50 hover:bg-red-900 border border-red-500/30 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Wipe User Content (Gallery & Cards)</button>
-                                <button onclick="deleteSuperAdminUser()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg transition-colors">Permanently Delete User</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
-
-        <div id="m-tp-ord" class="m-content">
-                <div class="flex justify-between items-center mb-6 bg-blue-500/10 p-4 rounded-3xl border border-blue-500/20">
-                    <div class="flex flex-col">
-                        <h3 class="text-white font-black text-sm !mb-0">Operational HQ </h3>
-                        <p class="text-[9px] text-blue-400 uppercase tracking-widest font-bold">Real-time Command Feed</p>
-                    </div>
-                    <button onclick="loadMasterOrders(); loadTopupRequests();" 
-                        class="bg-blue-600 text-white font-black px-5 py-2 rounded-xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2">
-                        <i class="ri-refresh-line"></i> Sync Feed
-                    </button>
-                </div>
-                
-                <!-- TOPUP REQUESTS -->
-                <div class="mb-10">
-                    <h4 class="text-[#FF7096] font-black text-[13px] mb-4 flex items-center gap-2">
-                        <span class="w-2 h-2 bg-[#FF7096] rounded-full md:animate-pulse"></span>
-                        Top-up Requests (Economy)
-                    </h4>
-                    <div id="topups-container" class="space-y-3 min-h-[100px] bg-black/20 p-6 rounded-[40px] border border-white/5">
-                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Top-ups...</p>
-                    </div>
-                </div>
-
-                <!-- PRINT ORDERS -->
-                <div>
-                    <h4 class="text-blue-400 font-black text-[13px] mb-4 flex items-center gap-2">
-                        <span class="w-2 h-2 bg-blue-400 rounded-full md:animate-pulse"></span>
-                        Print Orders (Physical)
-                    </h4>
-                    <div id="orders-container" class="space-y-3 min-h-[200px] bg-black/20 p-6 rounded-[40px] border border-white/5">
-                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Prints...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 10: LOGS & BROADCAST 📜 -->
-            <div id="m-tp-logs" class="m-content">
-                <h3 class="m-sec-title">Global Activity & Broadcasts </h3>
-
-                <div class="bg-[#1C1821] border border-blue-500/20 p-8 rounded-[40px] shadow-lg mb-8">
-                    <h4 class="text-blue-400 font-black text-[13px] mb-3"> System Broadcast</h4>
-                    <p class="text-[9px] text-[#6E6B74] mb-6 uppercase tracking-widest font-bold">Alert all active users
-                        instantly with a popup message.</p>
-                    <div class="flex gap-3">
-                        <input type="text" id="broadcast-msg" placeholder="e.g. New Feature Unlocked! 💎"
-                            class="m-inp border-blue-500/10 flex-1">
-                        <button onclick="sendBroadcast()"
-                            class="bg-blue-600 text-white font-black px-8 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">Transmit
-                            ⚡</button>
-                    </div>
-                </div>
-
-                <div class="bg-black/20 p-6 rounded-[40px] border border-white/5">
-                    <div class="flex justify-between items-center mb-6">
-                        <h4 class="text-[11px] text-gray-400 font-black uppercase tracking-widest">Recent Activity Logs
-                        </h4>
-                        <button onclick="loadMasterLogs()"
-                            class="text-xs text-blue-400 font-black hover:underline uppercase tracking-widest">Refresh</button>
-                    </div>
-                    <div id="master-logs-container" class="space-y-3 min-h-[300px]">
-                        <p class="text-center text-gray-600 py-20 font-black uppercase tracking-widest text-[10px]">
-                            Accessing Intelligence Feed...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- The master console used to live here, in the page every customer
+         loads. It is in master-hq.html now and is fetched only for a master
+         session, so nothing of it ships to the couple. -->
+    <div id="master-hq-mount"></div>
 
 
     <!-- MASTER KEYPAD OVERLAY (UPGRADE) -->
@@ -9691,6 +9016,15 @@ body::before{
                         }
 
                         vaultState[dbField] = url;
+                        // the URL field that the Save buttons read has to carry the
+                        // new image too, or the next Save writes an empty value over
+                        // it and the wallpaper he just added disappears
+                        const mirrorId = (dbField === 'moodImg') ? 'vaultState-emg' : ('vaultState-' + dbField);
+                        const mirror = document.getElementById(mirrorId);
+                        if (mirror) mirror.value = url;
+                        // and the page repaints now: before this, the file name
+                        // changed and nothing else did until a reload
+                        try { if (window.buildUINow) window.buildUINow(); } catch (e) { /* paint on the next render */ }
                         svDB(); // Save & Sync
                     } catch (err) {
                         console.error("Upload error:", err);
@@ -11292,6 +10626,16 @@ body::before{
             };
 
             async function openAdminSheet() {
+                // both theme rows have to show the theme in force right now: the
+                // cards are marked once at load, and a choice made since then - or
+                // a stored choice the page had not read yet - would read as "none
+                // selected", which is what made every tap look like it did nothing
+                try {
+                    if (window.zkChooseTheme) window.zkChooseTheme(localStorage.getItem('zk_theme_choice') || '');
+                } catch (e) { /* nothing chosen yet */ }
+                try {
+                    if (window.ZekraCompanion && window.ZekraCompanion.applyRoomTheme) window.ZekraCompanion.applyRoomTheme();
+                } catch (e) { /* the room is not loaded */ }
                 const motionSel = document.getElementById('motion-style-select');
                 if (motionSel && vaultState.motionStyle) motionSel.value = vaultState.motionStyle;
                 const map = {
@@ -16087,6 +15431,9 @@ body::before{
             note.items = items;
             renderCurrentNote();
             persistNoteItems(note);
+            // a tick is real activity: the room's plant has to hear about it
+            // now, not at the next reload
+            try { document.dispatchEvent(new CustomEvent('zk:note-changed', { detail: { note: note } })); } catch (err) { /* no CustomEvent */ }
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no motor */ } }
         });
 
@@ -17238,8 +16585,11 @@ body::before{
         };
         // Published by the same pass that renders the letters, so the count and what
         // is on the branch cannot drift. Only their unopened ones are unresolved.
-        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
+        // sit has to exist before it is counted: it was counted one line above
+        // its own declaration, so the count threw, and everything after it in
+        // this render pass - the letter list included - never ran
         var sit = eligibleSituation();
+        window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
         if (plantList && plantBox) {
             plantBox.style.display = sit.length ? "block" : "none";
             plantList.innerHTML = sit.map(function (l) {
@@ -17404,6 +16754,17 @@ body::before{
         var t = e.target;
         if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
     }, true);
+    /* Whether what he just touched belongs to "To talk about": the two fields of
+       its composer, or anything he types inside that panel while it is open. It
+       was called in the two listeners below and defined nowhere, so every focus
+       and every keystroke on the page threw a ReferenceError before the letter
+       could arm or the empty line could hush. */
+    function isTalkField(el) {
+        if (!el || !el.closest) return false;
+        if (!isTalkOpen()) return false;
+        if (el.id === 'zk-topic-title' || el.id === 'zk-topic-details') return true;
+        return Boolean(el.closest('#zk-branch-popover') && el.matches && el.matches('input, textarea, [contenteditable="true"]'));
+    }
     document.addEventListener('focusin', function (e) { if (isTalkField(e.target)) { arm(); hush(); } });
     setInterval(function () { if (isTalkOpen()) hush(); }, 350);
     // The calm "nothing open between you" line is only true when the panel is
@@ -17784,6 +17145,37 @@ body::before{
     }, true);
 })();
 </script>
+<!-- The master console is fetched, not shipped: only a master session ever
+     loads master-hq.html into this page. The couple's copy of vault.html does
+     not contain the console at all. -->
+<script>
+(function () {
+    var tried = 0;
+    function isMasterSession() {
+        try {
+            return !!(window.SanctuaryEngine && SanctuaryEngine.isMaster && SanctuaryEngine.isMaster());
+        } catch (e) { return false; }
+    }
+    window.loadMasterHQ = function () {
+        var mount = document.getElementById('master-hq-mount');
+        if (!mount || mount.dataset.loaded === '1') return Promise.resolve(false);
+        if (!isMasterSession()) return Promise.resolve(false);
+        mount.dataset.loaded = '1';
+        return fetch('master-hq.html', { cache: 'no-store' })
+            .then(function (r) { return r.text(); })
+            .then(function (html) { mount.innerHTML = html; return true; })
+            .catch(function () { mount.dataset.loaded = '0'; return false; });
+    };
+    // auth resolves after the first paint, so this asks a few times and stops
+    function tick() {
+        tried++;
+        if (tried > 20) return;
+        if (isMasterSession()) { window.loadMasterHQ(); return; }
+        setTimeout(tick, 500);
+    }
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
+    window.addEventListener('load', function () { setTimeout(tick, 400); });
+})();
+</script>
 </body>
-
 </html>
