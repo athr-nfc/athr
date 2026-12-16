@@ -28,6 +28,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 .msg.ok{color:#2E7D5B;font-weight:700}
 .hint{margin:6px 0 0;font-size:11.5px;color:var(--ink3);line-height:1.6}
 .hide{display:none}
+.lang-row{display:flex;gap:8px;margin:0 0 18px}
+.zk-lang-btn{flex:1;padding:10px 12px;border-radius:14px;border:1px solid var(--line,#eadfe3);background:#fff;color:var(--ink,#2A211C);font:600 13px/1 'Noto Sans Arabic',sans-serif;cursor:pointer}
+.zk-lang-btn.on{background:var(--acc,#C45173);border-color:var(--acc,#C45173);color:#fff}
 .foot{margin:22px 0 0;font-size:11px;color:var(--ink3)}
 </style>
 </head>
@@ -49,6 +52,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <h1 id="c-title">أنت مدعو</h1>
 
     <p class="sub" id="c-line">اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.</p>
+    <div class="lang-row">
+      <button type="button" class="zk-lang-btn" data-l="ar" onclick="zkPickLang('ar')">العربية</button>
+      <button type="button" class="zk-lang-btn" data-l="en" onclick="zkPickLang('en')">English</button>
+    </div>
     <form id="invite-form" autocomplete="off" novalidate>
       <label><span id="c-l-him">اسمك</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
       <label><span id="c-l-pass">كلمة السر</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
@@ -141,18 +148,39 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
     }
   };
-  var LANG = (document.documentElement.getAttribute('data-lang') === 'en') ? 'en' : 'ar';
+  /* the language is asked first, before the name and the password, and the
+     answer travels with the claim so the vault can open in it */
+  var LANG = 'en';
+  try {
+    var picked = new URLSearchParams(location.search).get('l');
+    if (picked === 'ar' || picked === 'en') LANG = picked;
+    else if (localStorage.getItem('zk_lang')) LANG = localStorage.getItem('zk_lang') === 'ar' ? 'ar' : 'en';
+  } catch (e) { }
   var T = COPY[LANG];
-  document.documentElement.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
-  document.documentElement.setAttribute('lang', LANG);
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
-  set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
-  set('c-title', T.title); set('c-line', T.line);
-  set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
-  set('c-wait-title', T.waitTitle); set('c-wait-foot', T.waitFoot);
-  set('c-pass-hint', T.passHint); set('c-done-foot', T.doneFoot);
-  document.getElementById('f-send').textContent = T.send;
-  document.getElementById('c-brand').textContent = T.brand;
+  function paint() {
+    T = COPY[LANG];
+    document.documentElement.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
+    document.documentElement.setAttribute('lang', LANG);
+    set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
+    set('c-title', T.title); set('c-line', T.line);
+    set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
+    set('c-wait-title', T.waitTitle); set('c-wait-foot', T.waitFoot);
+    set('c-pass-hint', T.passHint); set('c-done-foot', T.doneFoot);
+    var send = document.getElementById('f-send');
+    if (send) send.textContent = T.send;
+    var brand = document.getElementById('c-brand');
+    if (brand) brand.textContent = T.brand;
+    document.querySelectorAll('.zk-lang-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-l') === LANG);
+    });
+  }
+  window.zkPickLang = function (l) {
+    LANG = l === 'ar' ? 'ar' : 'en';
+    try { localStorage.setItem('zk_lang', LANG); } catch (e) { }
+    paint();
+  };
+  paint();
 
   var show = function (id) {
     ['view-loading', 'view-form', 'view-wait', 'view-done', 'view-bad'].forEach(function (v) {
@@ -261,7 +289,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       /* the claim is written once, per side; the other side cannot overwrite it */
       return db.ref('invites/' + token + '/claims/' + mySide).transaction(function (cur) {
         if (cur) return;                       // already taken
-        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide };
+        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide, lang: LANG };
       });
     }).then(function (res) {
       if (!res.committed) throw new Error('used');
@@ -291,6 +319,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         settings: {
           ownerUid: myUid,
           vaultName: vaultName,
+          /* each person's language, as they chose it on their own link */
+          lang: { a: (a.lang === 'ar' ? 'ar' : 'en'), b: (b.lang === 'ar' ? 'ar' : 'en') },
           partnerA: nameA,
           partnerB: nameB,
           locked: false,
