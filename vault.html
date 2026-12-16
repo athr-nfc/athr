@@ -6108,10 +6108,10 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         title="Admin Settings (3-Clicks)">
         <!-- the wordmark beside this is the mark: no logo image is asked for -->
         <div id="nav-logo-icon"
-            class="w-8 h-8 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
+            class="w-7 h-7 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
             <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
         </div>
-        <img id="zk-brand-mark" src="athar-logo-navy.png" alt="أثر" style="height:26px;width:auto;display:block" onerror="this.style.display='none';var w=document.getElementById('zk-brand-word');if(w)w.style.display=''"><span id="zk-brand-word" class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase" style="display:none;color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
+        <img id="zk-brand-mark" src="athar-logo-navy.png" alt="أثر" style="height:32px;width:32px;object-fit:contain;display:block" onerror="this.style.display='none';var w=document.getElementById('zk-brand-word');if(w)w.style.display=''"><span id="zk-brand-word" class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase" style="display:none;color: var(--soul-accent, #ec4899);">zekra</span> <span class="f-nun bg-pink-500/10 text-pink-500 border border-pink-400/30 text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase ml-1 tracking-wider">v2 ⚡</span>
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -18566,6 +18566,48 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        come out as ".more light 5". */
     #zk-pet-stage-hint, #zk-pet-rule-note, #zk-pet-dock-label,
     #master-hq-admin [class*="tracking-widest"] { unicode-bidi: plaintext; }
+
+    /* ---- The cover: one line for the two names, and a card that fits it ----
+       At 68px the pair broke into three ragged lines on a phone, with the
+       ampersand in a fallback face and a large dead area under it. The names are
+       one line that shrinks with the screen, the ampersand takes the same face as
+       the letters beside it, and "story!" sits centred underneath. */
+    #ui-n {
+        font-size: clamp(30px, 10.2vw, 52px) !important;
+        line-height: 1.08 !important;
+        letter-spacing: -0.01em !important;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
+        margin: 0 auto;
+        max-width: 100%;
+    }
+    #ui-n .zk-amp {
+        font-family: inherit !important;
+        font-weight: inherit !important;
+        font-size: .92em;
+        padding: 0 .12em;
+        display: inline-block;
+    }
+    #ui-story-text {
+        font-size: clamp(26px, 8.6vw, 40px) !important;
+        line-height: 1.15 !important;
+        margin-top: 8px !important;
+        padding-bottom: 0 !important;
+    }
+    #app-v header {
+        margin-top: 4px !important;
+        margin-bottom: 18px !important;
+    }
+
+    /* ---- The chat button must never sit on the words ----
+       It is fixed at the bottom right; the message column keeps clear of it at
+       the bottom, so the last lines of a long message are never covered. */
+    #sec-story { padding-bottom: 84px; }
+    #app-v { padding-bottom: 96px; }
+    @media (max-width: 420px) {
+        #sec-story { padding-bottom: 96px; }
+    }
 </style>
 <script>
 (function () {
@@ -18830,6 +18872,34 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     window.addEventListener('load', function () { setTimeout(dropCover, 10000); });
     setTimeout(dropCover, 15000);
+})();
+</script>
+
+<script>
+/* The two names on the cover are one line. The ampersand is given its own span so
+   it cannot be drawn in a fallback face while the names use the display one, and
+   so the spacing around it is the same on both sides. Runs again whenever the
+   names change. */
+(function () {
+    function tidy() {
+        var el = document.getElementById('ui-n');
+        if (!el || el.querySelector('.zk-amp')) return;
+        var t = (el.textContent || '').trim();
+        if (t.indexOf('&') === -1) return;
+        var parts = t.split('&');
+        el.textContent = '';
+        parts.forEach(function (part, i) {
+            if (i) {
+                var amp = document.createElement('span');
+                amp.className = 'zk-amp';
+                amp.textContent = '&';
+                el.appendChild(amp);
+            }
+            el.appendChild(document.createTextNode(part));
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(tidy, 300); setTimeout(tidy, 1500); });
+    setInterval(tidy, 4000);
 })();
 </script>
 </body>
