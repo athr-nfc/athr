@@ -1,0 +1,24 @@
+# أثر - robots.txt
+User-agent: *
+Allow: /
+
+# Private app pages. They are left crawlable on purpose so the
+# noindex tag in each one can actually be read and honoured.
+# (A Disallow would hide the tag from the crawler.)
+
+# Scratch pages from development. Not linked from anywhere and not
+# meant for search results.
+Disallow: /h_demo.html
+Disallow: /i_probe.html
+Disallow: /i_returning.html
+Disallow: /i_switch_open.html
+Disallow: /m_measure
+Disallow: /m_probe.html
+Disallow: /m_pubtest.html
+Disallow: /m_switch_open.html
+Disallow: /m_test
+Disallow: /t_
+Disallow: /wmtest
+Disallow: /zz_artest.html
+
+Sitemap: https://yossif94542.github.io/zekra/sitemap.xml
