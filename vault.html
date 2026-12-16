@@ -7787,6 +7787,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             class="w-full bg-slate-100 text-slate-600 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center gap-2">
                             <i class="ri-lifebuoy-line text-lg"></i> Report a problem
                         </button>
+                        <button type="button" onclick="zkInvitePartnerByEmail()"
+                            class="w-full bg-slate-100 text-slate-600 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center gap-2">
+                            <i class="ri-mail-add-line text-lg"></i> Add your partner's Gmail
+                        </button>
                         <button type="button" onclick="SanctuaryEngine.logout()"
                             class="w-full bg-red-100/50 text-red-500 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-red-200/50 transition-colors shadow-sm flex items-center justify-center gap-2">
                             <i class="ri-logout-circle-line text-lg"></i> Logout / Switch Profile
@@ -13545,6 +13549,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }).join('');
                 } catch (e) {
                     box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not load the vaults.</p>';
+                }
+            };
+
+            /* One identity across the two doors: the owner names the partner's
+               Gmail here, and the partner signs in with Google and types this
+               vault's code to join. The invite is a note, not a permission: the
+               access is written by the invited account when it accepts. */
+            window.zkInvitePartnerByEmail = async function () {
+                let folder = '';
+                try {
+                    folder = String((typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest') ? currentUser : '');
+                } catch (e) { folder = ''; }
+                if (!folder) {
+                    try { folder = String((window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : ''); } catch (e) { }
+                }
+                if (!folder || folder === 'undefined' || folder === 'null') return alert('Sign in to the vault first.');
+                const typed = prompt("Your partner's Gmail. They sign in with Google on the sign-in page, then type this vault's code to join.\n\nبريد شريكك على جوجل:");
+                if (!typed) return;
+                const email = String(typed).trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('That does not look like an email address.');
+                try {
+                    await firebase.database().ref('users/' + folder + '/settings/invite').set({ email: email, at: Date.now(), by: 'vault' });
+                    alert('Saved. Your partner signs in with Google on the sign-in page, then types the vault code "' + folder + '" to join.\n\nاتحفظ.');
+                } catch (e) {
+                    alert('Could not save that: ' + ((e && e.message) || 'the database refused'));
                 }
             };
 

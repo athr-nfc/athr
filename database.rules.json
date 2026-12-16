@@ -72,7 +72,7 @@
           "authEmails": {
             "$slot": {
               ".write": "auth != null && auth.token.email != null && ($slot === 'google' || $slot === 'googleB') && !data.exists() && root.child('users').child($folder).child('settings').child('invite').child('email').val() === auth.token.email",
-              ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (!data.exists()) || (newData.val() === data.val())"
+              ".validate": "(auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (newData.val() === data.val()) || (newData.val() === auth.token.email)"
             }
           },
           "invite": {
