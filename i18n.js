@@ -7,6 +7,12 @@
    other language over the top, so a missing key falls back to English instead
    of showing a blank.
 
+   Matching is forgiving on purpose. The room builds a lot of its words in
+   JavaScript, so the same label arrives as "Daily Msg", as "Daily\n   Msg", as
+   "Our Song 🎵" and as "TESTFOLDER hasn't written their story yet ✨". The
+   walker collapses whitespace, then tries the whole string, then the tail,
+   then the head, and keeps the emoji and the names it cut off.
+
    It also flips the page direction, and it keeps watching the page, because
    most of the room is built after load by JavaScript.
    ========================================================================== */
@@ -17,9 +23,7 @@
         /* the header and the first card */
         'Plant': 'النبات',
         'Our Rose': 'وردة بينّا',
-        'story!': 'حكايتنا!',
-        'Our page': 'صفحتنا',
-        "hasn't written their story yet": 'لسه مفيش حكاية',
+        "hasn't written their story yet": 'لسه مكتبش حكايته',
         'Our Song': 'أغنيتنا',
         'Daily Msg': 'رسالة اليوم',
         'Question of the day': 'سؤال اليوم',
@@ -34,6 +38,44 @@
         'To talk about': 'نتكلم فيه',
         'Send': 'ابعت',
         'Swipe': 'اسحب',
+
+        /* the cover: the cards under the story */
+        'Our Favorite Moments': 'أحلى لحظاتنا',
+        'Our Words': 'كلامنا',
+        'What We Feel': 'اللي حاسينه',
+        'Days Together': 'أيام سوا',
+        'Days': 'أيام',
+        'Memories': 'ذكريات',
+        'Memories...': 'ذكريات...',
+        'Memory Details': 'تفاصيل الذكرى',
+        'Tap card to flip back': 'دوس على الكارت ترجع',
+        'Photos · Tap to flip': 'صور · دوس تتقلب',
+        'Edit First Date': 'عدّل تاريخ أول مرة',
+        'Bucket List': 'قائمة أمنياتنا',
+        'Shared plans and little moments ahead.': 'خطط وحاجات صغيرة مستنيانا.',
+        'No plans added yet.': 'لسه مفيش خطط.',
+        'New Plan': 'خطة جديدة',
+
+        /* the mood card */
+        "Partner's Vibe": 'حالة شريكك',
+        'Waiting for update': 'مستنيين التحديث',
+        'Just now': 'دلوقتي',
+        'Right now I feel': 'حاسس بإيه دلوقتي',
+        'Missing You': 'واحشني',
+        'Hungry': 'جعان',
+        'Bored': 'زهقان',
+        'Busy': 'مشغول',
+        'Free': 'فاضي',
+        'Tired': 'تعبان',
+        'Custom Vibe': 'حالة تانية',
+
+        /* the love notes */
+        'All': 'الكل',
+        'Beloved': 'حبيبي',
+        'Today': 'النهاردة',
+        'Random': 'عشوائي',
+        'No letters yet. Leave a quiet note here.': 'لسه مفيش رسايل. سيب كلمة صغيرة هنا.',
+        'Write a Love Note': 'اكتب رسالة حب',
 
         /* the plant */
         'Little Moments': 'لحظات صغيرة',
@@ -54,6 +96,69 @@
         'Sealed letters': 'رسايل مقفولة',
         'Page': 'صفحة',
 
+        /* the edges of the page */
+        'Official NFC Keepsake': 'كارت NFC رسمي',
+        'we fight, we fix, we stay': 'نتخانق، نتصالح، ونفضل',
+        'Opening your page...': 'بنجهّز صفحتكم...',
+        'The room did not finish opening.': 'الصفحة مفتحتش كاملة.',
+        'Reload': 'حدّث الصفحة',
+
+        /* the way in: sign in, create, join, and every message the page can say */
+        'Our little secret world': 'عالمنا السري الصغير',
+        'Continue with Google': 'كمّل بحساب جوجل',
+        'Signed in as': 'داخل باسم',
+        'Your design, your cards and your orders are saved to this account. Sign in with the same Gmail on any phone and they are there.':
+            'تصميمك وكروتك وطلباتك محفوظين على الحساب ده. ادخل بنفس الجيميل من أي موبايل وهتلاقيهم.',
+        'Your vault code is': 'كود خزنتك هو',
+        'Give it to your partner with their Gmail below.': 'ادّيه لشريكك مع جيميله اللي تحت.',
+        'Open my vault': 'افتح خزنتي',
+        "PARTNER'S GMAIL": 'جيميل شريكك',
+        'their gmail': 'الجيميل بتاعهم',
+        'Add them to my vault': 'ضيفهم لخزنتي',
+        'Sign out': 'اخرج',
+        'Sign in': 'دخول',
+        'Create': 'حساب جديد',
+        'Sign in or create': 'دخول أو حساب جديد',
+        'NAME': 'الاسم',
+        'PASSWORD': 'كلمة السر',
+        'your name': 'اسمك',
+        'your password': 'كلمة السر',
+        'Enter our world': 'ادخل عالمنا',
+        'YOUR NAME': 'اسمك',
+        "YOUR PARTNER'S NAME": 'اسم شريكك',
+        'THE NAME OF YOUR VAULT': 'اسم خزنتكم',
+        'Create our vault': 'اعمل خزنتنا',
+        "YOUR PARTNER'S VAULT CODE": 'كود خزنة شريكك',
+        'the code they sent you': 'الكود اللي بعتوهولك',
+        'Join their vault': 'ادخل خزنتهم',
+        'Signing in...': 'بيدخل...',
+        'Creating...': 'بنعمل الخزنة...',
+        'Welcome back': 'نورت',
+        'Vault created. Opening it...': 'الخزنة اتعملت. بنفتحها...',
+        'No vault with that name yet. Tap Create above.': 'مفيش خزنة بالاسم ده. دوس "حساب جديد" فوق.',
+        'That is the master name, but the password was not accepted.': 'ده اسم الماستر، بس كلمة السر مش مظبوطة.',
+        'Too many tries. Wait a few minutes and try again.': 'محاولات كتير. استنى شوية وجرب تاني.',
+        'The connection dropped. Check it and try again.': 'النت قطع. اتأكد وجرب تاني.',
+        'That password is short. Use at least 8 characters.': 'كلمة السر قصيرة. استخدم 8 حروف على الأقل.',
+        'That name already has a vault. Sign in instead.': 'الاسم ده عنده خزنة. اعمل دخول بدل كده.',
+        'That name cannot be used. Try letters and numbers.': 'الاسم ده مش صالح. جرب حروف وأرقام.',
+        'That account is switched off.': 'الحساب ده متقفل.',
+        "That name or password didn't work. Check it and try again.": 'الاسم أو كلمة السر مش مظبوطين. اتأكد وجرب تاني.',
+        'Sign-in did not go through. Try again in a moment.': 'الدخول متمش. جرب تاني بعد لحظة.',
+        'Enter your name and password to continue.': 'اكتب اسمك وكلمة السر عشان تكمّل.',
+        'Enter your name to continue.': 'اكتب اسمك عشان تكمّل.',
+        'Enter your password to continue.': 'اكتب كلمة السر عشان تكمّل.',
+        'Sign-in is taking too long. Check your connection and try again.': 'الدخول بياخد وقت. اتأكد من النت وجرب تاني.',
+        'All four are needed.': 'الأربعة مطلوبين.',
+        'Those are the same name. Two different people, please.': 'دول نفس الاسم. لازم شخصين مختلفين.',
+        'Use at least 8 characters.': 'استخدم 8 حروف على الأقل.',
+        'Enter their Gmail first.': 'اكتب جيميلهم الأول.',
+        'Added. Now send them your vault code and they can join with that Gmail.':
+            'اتضاف. ابعتلهم كود خزنتك ويدخلوا بالجيميل ده.',
+        'Could not save that invite.': 'الإضافة متمش.',
+        'Enter the vault code you were sent.': 'اكتب الكود اللي اتبعتلك.',
+        'Could not join that vault.': 'الدخول للخزنة دي متمش.',
+
         /* the rest of the chrome */
         'Chat': 'كلام',
         'Cancel': 'إلغاء',
@@ -62,59 +167,121 @@
         'Close': 'اقفل'
     };
 
-    /* a key can be a whole phrase or a fragment; both directions are built once */
-    var REV = {};
-    Object.keys(AR).forEach(function (k) { REV[AR[k]] = k; });
+    /* the few strings that carry a number the room fills in */
+    var PATTERNS = [
+        [/^(\d+)\s+of\s+(\d+)$/, '$1 من $2'],
+        [/^(\d+)\s+days in\s+(\d+)d$/, '$1 يوم بعد $2 أيام']
+    ];
 
     var state = { lang: 'en' };
-    var touched = [];                 /* text nodes we swapped, so we can go back */
     var observer = null;
 
-    function dict() { return state.lang === 'ar' ? AR : null; }
-    function back() { return state.lang === 'ar' ? null : REV; }
+    function isAr() { return state.lang === 'ar'; }
+    function squash(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
-    function translateText(node) {
-        var raw = node.nodeValue;
-        if (!raw) return;
-        var key = raw.trim();
-        if (!key) return;
-        var map = dict();
-        if (map) {
-            if (Object.prototype.hasOwnProperty.call(map, key)) {
-                if (node.__zkEn === undefined) node.__zkEn = raw;
-                node.nodeValue = raw.replace(key, map[key]);
-            }
-        } else {
-            var rmap = back();
-            if (rmap && Object.prototype.hasOwnProperty.call(rmap, key)) {
-                if (node.__zkEn === undefined) node.__zkEn = raw;
-                node.nodeValue = raw.replace(key, rmap[key]);
+    /* the emoji and punctuation the room hangs off a label, kept aside */
+    function splitTail(s) {
+        var m = /^(.*?)([^\p{L}\p{N}]+)$/u.exec(s);
+        if (m && m[1]) return { core: m[1].trim(), tail: m[2] };
+        return { core: s, tail: '' };
+    }
+    function splitHead(s) {
+        var m = /^([^\p{L}\p{N}]+)(.*)$/u.exec(s);
+        if (m && m[2]) return { head: m[1], core: m[2].trim() };
+        return { head: '', core: s };
+    }
+
+    /* what this string says in the other language, or null to leave it alone */
+    function other(s) {
+        var key = squash(s);
+        if (!key) return null;
+        if (!isAr()) return null;                     /* English is the source text */
+
+        if (Object.prototype.hasOwnProperty.call(AR, key)) return AR[key];
+
+        /* the emoji and punctuation the room hangs off a label stay as they are */
+        var t = splitTail(key), core = t.core, tail = t.tail;
+
+        if (Object.prototype.hasOwnProperty.call(AR, core)) return AR[core] + tail;
+
+        var h = splitHead(core);
+        if (h.core !== core && Object.prototype.hasOwnProperty.call(AR, h.core)) {
+            return h.head + AR[h.core] + tail;
+        }
+
+        /* a sentence the room built around a label: "<name> hasn't written their
+           story yet". Longest key wins. */
+        var best = null;
+        for (var k in AR) {
+            if (!Object.prototype.hasOwnProperty.call(AR, k)) continue;
+            if (k.length < 4 || core.length <= k.length) continue;
+            if (core.slice(-k.length - 1) === ' ' + k || core.slice(0, k.length + 1) === k + ' ') {
+                if (!best || k.length > best.length) best = k;
             }
         }
+        if (best) {
+            var out = core.slice(-best.length) === best
+                ? core.slice(0, core.length - best.length) + AR[best]
+                : AR[best] + core.slice(best.length);
+            return out + tail;
+        }
+
+        for (var i = 0; i < PATTERNS.length; i++) {
+            if (PATTERNS[i][0].test(core)) return core.replace(PATTERNS[i][0], PATTERNS[i][1]) + tail;
+        }
+        return null;
+    }
+
+    function translateText(node) {
+        if (!node) return;
+        if (!isAr()) {                                 /* put the English back */
+            if (node.__zkEn !== undefined) {
+                node.nodeValue = node.__zkEn;
+                delete node.__zkEn;
+            }
+            return;
+        }
+        var raw = node.nodeValue;
+        if (!raw) return;
+        if (!/[A-Za-z]/.test(raw)) return;
+        var out = other(raw);
+        if (out === null) return;
+        if (node.__zkEn === undefined) node.__zkEn = raw;
+        node.nodeValue = out;
     }
 
     function translateAttrs(el) {
-        ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+        ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (attr) {
             var v = el.getAttribute && el.getAttribute(attr);
             if (!v) return;
-            var key = v.trim();
-            var map = dict();
-            if (map && Object.prototype.hasOwnProperty.call(map, key)) {
-                if (!el.__zkAttr) el.__zkAttr = {};
-                if (el.__zkAttr[attr] === undefined) el.__zkAttr[attr] = v;
-                el.setAttribute(attr, map[key]);
-            } else if (!map) {
-                var rmap = back();
-                if (rmap && el.__zkAttr && el.__zkAttr[attr] !== undefined) {
+            if (!isAr()) {
+                if (el.__zkAttr && el.__zkAttr[attr] !== undefined) {
                     el.setAttribute(attr, el.__zkAttr[attr]);
                     delete el.__zkAttr[attr];
                 }
+                return;
             }
+            var out = other(v);
+            if (out === null) return;
+            if (!el.__zkAttr) el.__zkAttr = {};
+            if (el.__zkAttr[attr] === undefined) el.__zkAttr[attr] = v;
+            el.setAttribute(attr, out);
         });
+    }
+
+    /* His words are not the site's words. Names, the story heading and the story
+       itself, the daily message, the memory cards, the quotes and the notes are
+       written by the couple; the walker never touches them, whatever they say. */
+    var HIS = '[contenteditable="true"], .master-editable, #ui-n, #ui-story-text, #ui-dm, ' +
+              '#sec-qts, .scard-inner, #note-display-text, #plans-list-container, #msg-name, .zk-note-text';
+
+    function his(el) {
+        try { return !!(el && el.closest && el.closest(HIS)); } catch (e) { return false; }
     }
 
     function walk(root) {
         if (!root) return;
+        if (root.nodeType === 1 && his(root)) return;
         if (root.nodeType === 3) { translateText(root); return; }
         if (root.nodeType !== 1 && root.nodeType !== 9) return;
         if (root.nodeType === 1) translateAttrs(root);
@@ -128,9 +295,9 @@
 
     function applyDocument() {
         var html = document.documentElement;
-        html.setAttribute('lang', state.lang === 'ar' ? 'ar' : 'en');
-        html.setAttribute('dir', state.lang === 'ar' ? 'rtl' : 'ltr');
-        document.body && document.body.classList.toggle('zk-ar', state.lang === 'ar');
+        html.setAttribute('lang', isAr() ? 'ar' : 'en');
+        html.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+        document.body && document.body.classList.toggle('zk-ar', isAr());
         walk(document.body || document.documentElement);
     }
 
@@ -161,11 +328,9 @@
             try { window.dispatchEvent(new CustomEvent('zk-lang', { detail: { lang: state.lang } })); } catch (e) { }
         },
         t: function (s) {
-            var map = dict();
-            if (map && Object.prototype.hasOwnProperty.call(map, s)) return map[s];
-            var rmap = back();
-            if (rmap && Object.prototype.hasOwnProperty.call(rmap, s)) return rmap[s];
-            return s;
+            if (!isAr()) return s;
+            var out = other(s);
+            return out === null ? s : out;
         },
         apply: function (root) { walk(root || document.body); },
         keys: function () { return Object.keys(AR); }
