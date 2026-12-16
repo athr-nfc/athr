@@ -16,6 +16,50 @@
         //   If the master's Firebase Auth email ever changes, change it in two places:
         //   here and in database.rules.json.
         static MASTER_EMAIL_FALLBACK = "admin_zekra_9454@zekra.com";
+
+        /* ------------------------------------------------------------------
+           The master password that was published in this repository's own
+           history. Only its SHA-256 is written here: the string itself must
+           never appear in this file, in the UI, or in a log again. A master
+           who signs in with it is let in, but the console stays shut until it
+           is changed, and the panel says why in plain words.
+           ------------------------------------------------------------------ */
+        static LEAKED_MASTER_SHA256 = "6fef8645bb7b32b4110f2150a004d39b491c7f168709b1170c290ac4ed458480";
+        static ROTATE_KEY = "zekra_master_rotate";
+
+        static async sha256Hex(text) {
+            const bytes = new TextEncoder().encode(String(text));
+            const digest = await crypto.subtle.digest("SHA-256", bytes);
+            return Array.from(new Uint8Array(digest)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        }
+
+        static async isLeakedMasterPassword(pw) {
+            try {
+                if (!pw) return false;
+                if (typeof crypto === "undefined" || !crypto.subtle) return false;
+                const hex = await Engine.sha256Hex(String(pw).trim());
+                return hex === Engine.LEAKED_MASTER_SHA256;
+            } catch (e) { return false; }
+        }
+
+        /* Called with the password a master actually typed. Remembers, for this
+           tab only, that the console has to ask for a new one. */
+        static async noteMasterPassword(pw) {
+            try {
+                const leaked = await Engine.isLeakedMasterPassword(pw);
+                if (leaked) sessionStorage.setItem(Engine.ROTATE_KEY, "1");
+                else sessionStorage.removeItem(Engine.ROTATE_KEY);
+                return leaked;
+            } catch (e) { return false; }
+        }
+
+        static masterRotationRequired() {
+            try { return sessionStorage.getItem(Engine.ROTATE_KEY) === "1"; } catch (e) { return false; }
+        }
+
+        static clearMasterRotation() {
+            try { sessionStorage.removeItem(Engine.ROTATE_KEY); } catch (e) { }
+        }
         static MASTER_USERNAME_FALLBACK = "admin_zekra_9454";
         static MASTER_EMAIL = Engine.MASTER_EMAIL_FALLBACK;
         static MASTER_USERNAME = Engine.MASTER_USERNAME_FALLBACK;
@@ -256,6 +300,7 @@
                             const pw = Engine._sessionMasterPass;
                             if (Engine.MASTER_EMAIL && pw) {
                                 const masterCred = await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, pw);
+                                await Engine.noteMasterPassword(pw);
                                 if (masterCred && masterCred.user) return masterCred.user;
                             }
                         } catch (e) {}
@@ -368,6 +413,7 @@
                     if (pw) {
                         try {
                             const cred = await firebase.auth().signInWithEmailAndPassword(masterEmail, pw);
+                            await Engine.noteMasterPassword(pw);
                             user = cred.user;
                             usedPassword = pw;
                         } catch (authError) {
@@ -383,6 +429,7 @@
                                         // Auth instance is still signed out, and every check that
                                         // matters reads that one. Sign it in for real.
                                         const primaryCred = await firebase.auth().signInWithEmailAndPassword(masterEmail, pw);
+                                        await Engine.noteMasterPassword(pw);
                                         user = (primaryCred && primaryCred.user) ? primaryCred.user : created.user;
                                         usedPassword = pw;
                                         console.log("🛡️ MASTER BYPASS: master auth account created");
@@ -452,6 +499,7 @@
             if (isMasterIdentity && masterEmail) {
                 try {
                     const masterCred = await firebase.auth().signInWithEmailAndPassword(masterEmail, password);
+                    try { await Engine.noteMasterPassword(password); } catch (e) { }
                     if (masterCred && masterCred.user) {
                         Engine._sessionMasterPass = password;
                         const sessionData = {
@@ -535,6 +583,7 @@
                                 const masterPw = Engine._sessionMasterPass;
                                 if (Engine.MASTER_EMAIL && masterPw) {
                                     await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, masterPw);
+                                    await Engine.noteMasterPassword(masterPw);
                                 } else {
                                     await firebase.auth().signInAnonymously().catch(() => {});
                                 }
@@ -1278,6 +1327,7 @@
          * because provisioning reports its own failures quietly: a spent token with
          * no vault behind it would leave the friend with a dead link.
          */
+
         static async createVaultFromInvite(token) {
             /* The two-link model: each person leaves a claim under the invite token
                (their name and a verifier for their password, never the password),

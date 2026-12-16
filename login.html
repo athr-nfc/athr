@@ -191,8 +191,8 @@
         <p class="acct-note">Your vault code is <strong id="acct-vault"></strong>. Give it to your partner with their Gmail below.</p>
         <button type="button" id="acct-continue" class="btn">Open my vault</button>
         <div class="invite">
-            <span class="lbl">PARTNER'S GMAIL</span>
-            <input type="email" id="invite-email" class="i" placeholder="their gmail">
+            <label class="lbl" for="invite-email">PARTNER'S GMAIL</label>
+            <input type="email" id="invite-email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" class="i" placeholder="their gmail">
             <button type="button" id="invite-btn" class="joinbtn">Add them to my vault</button>
         </div>
         <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
@@ -204,25 +204,25 @@
     </div>
 
     <form id="f">
-        <div class="w"><span class="lbl">NAME</span><input type="text" id="u" placeholder="your name" class="i">
+        <div class="w"><label class="lbl" for="u">NAME</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your name" class="i">
             <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
         </div>
-        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="p" placeholder="your password" class="i"></div>
+        <div class="w"><label class="lbl" for="p">PASSWORD</label><input type="password" id="p" name="password" autocomplete="current-password" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
     </form>
 
-    <form id="su-f" autocomplete="off" hidden>
-        <div class="w"><span class="lbl">YOUR NAME</span><input type="text" id="su-him" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-        <div class="w"><span class="lbl">YOUR PARTNER'S NAME</span><input type="text" id="su-partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-        <div class="w"><span class="lbl">THE NAME OF YOUR VAULT</span><input type="text" id="su-vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
-        <div class="w"><span class="lbl">PASSWORD</span><input type="password" id="su-pass" class="i" autocomplete="new-password" maxlength="72"></div>
+    <form id="su-f" hidden>
+        <div class="w"><label class="lbl" for="su-him">YOUR NAME</label><input type="text" id="su-him" name="username" autocomplete="username" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><label class="lbl" for="su-partner">YOUR PARTNER'S NAME</label><input type="text" id="su-partner" name="partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><label class="lbl" for="su-vault">THE NAME OF YOUR VAULT</label><input type="text" id="su-vault" name="vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><label class="lbl" for="su-pass">PASSWORD</label><input type="password" id="su-pass" name="new-password" class="i" autocomplete="new-password" maxlength="72"></div>
         <button type="submit" id="su-b" class="btn">Create our vault</button>
         <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
     </form>
 
     <div class="join" id="join-block" style="display:none;">
-        <span class="lbl">YOUR PARTNER'S VAULT CODE</span>
-        <input type="text" id="join-code" class="i" placeholder="the code they sent you">
+        <label class="lbl" for="join-code">YOUR PARTNER'S VAULT CODE</label>
+        <input type="text" id="join-code" name="vault-code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" class="i" placeholder="the code they sent you">
         <button type="button" id="join-btn" class="joinbtn">Join their vault</button>
     </div>
 </div>
