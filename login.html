@@ -200,6 +200,11 @@
         <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
     </div>
 
+    <p id="again-note" hidden style="margin:0 0 16px;padding:12px 14px;border-radius:14px;background:#FFF7E9;border:1px solid #F1DEC0;color:#6B4A2B;font-size:12.5px;line-height:1.7">
+        Your session ended on this phone, so sign in again. Nothing was lost.<br>
+        <span dir="rtl" style="display:block">جلستك خلصت على التليفون ده، فادخل تاني. مفيش حاجة ضاعت.</span>
+    </p>
+
     <div class="seg" id="authseg" role="tablist" aria-label="Sign in or create">
         <button type="button" data-mode="signin" class="on" role="tab" aria-selected="true">Sign in</button>
         <button type="button" data-mode="create" role="tab" aria-selected="false">Create</button>
@@ -208,6 +213,7 @@
     <form id="f">
         <div class="w"><label class="lbl" for="u">NAME</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your name" class="i">
             <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
+            <button type="button" id="u-retry" class="linkbtn" hidden style="margin-top:6px">Try again</button>
         </div>
         <div class="w"><label class="lbl" for="p">PASSWORD</label><input type="password" id="p" name="password" autocomplete="current-password" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
@@ -235,8 +241,15 @@ function setButton(on){
     b.disabled=on;
     b.textContent=on?'Signing in...':'Enter our world';
 }
-function showError(msg){
+function isNetwork(err){
+    var code=(err&&err.code)?String(err.code):'';
+    var m=(err&&err.message)?String(err.message):'';
+    return code==='auth/network-request-failed' || /network|offline|failed to fetch|timeout/i.test(code+' '+m);
+}
+function showError(msg,retry){
     s.textContent=msg; s.style.color='var(--color-accent)';
+    var r=document.getElementById('u-retry');
+    if(r) r.hidden=!retry;
     c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     setTimeout(function(){c.classList.remove('shake')},500);
 }
@@ -261,6 +274,14 @@ function authMode(mode){
     if(focusEl){ try{ focusEl.focus(); }catch(e){} }
 }
 (function(){
+    var r=document.getElementById('u-retry');
+    if(r) r.addEventListener('click',function(){
+        r.hidden=true;
+        if(typeof f.requestSubmit==='function') f.requestSubmit();
+        else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    });
+})();
+(function(){
     var seg=document.getElementById('authseg');
     if(!seg) return;
     seg.addEventListener('click',function(e){
@@ -276,7 +297,7 @@ function friendlyError(err){
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
     if(err&&err.masterAuthFailed) return 'That is the master name, but the password was not accepted.';
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
-    if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
+    if(code==='auth/network-request-failed') return 'We could not reach the vault. The connection dropped before it answered. Nothing was lost - try again.';
     if(code==='auth/weak-password') return 'That password is short. Use at least 8 characters.';
     if(code==='auth/email-already-in-use') return 'That name already has a vault. Sign in instead.';
     if(code==='auth/invalid-email') return 'That name cannot be used. Try letters and numbers.';
@@ -287,6 +308,12 @@ function friendlyError(err){
     return 'Sign-in did not go through. Try again in a moment.';
 }
 window.addEventListener('load',function(){
+    try{
+        if(new URLSearchParams(window.location.search).get('again')==='1'){
+            var note=document.getElementById('again-note');
+            if(note) note.hidden=false;
+        }
+    }catch(e){}
     localStorage.removeItem('zekra_lock_status');
     // A vault session can outlive its Firebase Auth session. When that happens the
     // user is sent back here, so put their name back in the box and ask only for the
@@ -401,7 +428,7 @@ f.addEventListener('submit',function(e){
         if(settled)return;
         done();
         try{ if(window.zkError) zkError.capture('auth', err, {component:'sign in', severity:'warning'}); }catch(e){}
-        showError(friendlyError(err));
+        showError(friendlyError(err), isNetwork(err));
     });
 });
 
@@ -449,7 +476,7 @@ if(window.ZekraAccount){
         }).catch(function(err){
             try{ if(window.zkError) zkError.capture('auth', err, {component:'google sign in', severity:'warning'}); }catch(e){}
             gbtn.disabled=false;
-            showError(window.ZekraAccount.friendlyError(err));
+            showError(window.ZekraAccount.friendlyError(err), isNetwork(err));
         });
     });
     acctContinue.addEventListener('click',goVault);
