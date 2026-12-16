@@ -8086,8 +8086,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // SESSION GUARD: Force redirect if no session
             if (!currentUserSession || !currentUserSession.id) {
-                // Keep the card link (?v=, side=, n=) so it survives sign-in.
-                window.location.href = 'login.html' + (window.location.search || '');
+                // Keep the card link (?v=, side=, n=) so it survives sign-in, and
+                // say what is happening instead of letting the room paint and
+                // then vanish, which reads as the app opening and closing.
+                var _q = window.location.search || '';
+                var _to = 'login.html' + (_q ? (_q + '&again=1') : '?again=1');
+                try {
+                    var _veil = document.createElement('div');
+                    _veil.id = 'zk-session-check';
+                    _veil.setAttribute('role', 'status');
+                    _veil.style.cssText = 'position:fixed;inset:0;z-index:100900;background:#FDFCF0;color:#2A211C;' +
+                        'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;' +
+                        'font:600 13px/1.7 "IBM Plex Sans Arabic",-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px';
+                    _veil.innerHTML = '<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#B4552D">أثر</span>' +
+                        '<span>Checking your session…</span><span style="color:#8a7f77">بنشوف جلستك…</span>';
+                    (document.body || document.documentElement).appendChild(_veil);
+                } catch (e) { }
+                setTimeout(function () { window.location.replace(_to); }, 900);
                 throw new Error("Unauthorized Access Terminated.");
             }
 

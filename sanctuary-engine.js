@@ -867,6 +867,37 @@
             window.location.replace("login.html");
         }
 
+
+        /**
+         * The one way back to sign-in when this tab has no session. It keeps the
+         * card link, says why it is going, and on the room itself shows a quiet
+         * line first so the page never looks like it opened and then closed.
+         */
+        static goToSignIn() {
+            try {
+                const q = (window.location && window.location.search) || '';
+                const to = 'login.html' + (q ? q + '&again=1' : '?again=1');
+                const path = (window.location && window.location.pathname) || '';
+                if (/vault\.html$/.test(path)) {
+                    if (!document.getElementById('zk-session-check')) {
+                        const veil = document.createElement('div');
+                        veil.id = 'zk-session-check';
+                        veil.setAttribute('role', 'status');
+                        veil.style.cssText = 'position:fixed;inset:0;z-index:100900;background:#FDFCF0;color:#2A211C;' +
+                            'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;' +
+                            'font:600 13px/1.7 "IBM Plex Sans Arabic",-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px';
+                        veil.innerHTML = '<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#B4552D">أثر</span>' +
+                            '<span>Checking your session…</span><span style="color:#8a7f77">بنشوف جلستك…</span>';
+                        (document.body || document.documentElement).appendChild(veil);
+                    }
+                    setTimeout(function () { window.location.replace(to); }, 900);
+                    return;
+                }
+                window.location.replace(to);
+            } catch (e) {
+                window.location.replace('login.html?again=1');
+            }
+        }
         static getCurrentUser() {
             const raw = localStorage.getItem(Engine.SESSION_KEY);
             return raw ? JSON.parse(raw) : null;
@@ -987,7 +1018,7 @@
             }
             const session = localStorage.getItem(Engine.SESSION_KEY);
             if (!session) {
-                if (redirectIfFail) window.location.href = "login.html";
+                if (redirectIfFail) Engine.goToSignIn();
                 return false;
             }
             // Older sessions still carry the password they were signed in with.
@@ -1023,7 +1054,7 @@
                 }
                 if (!allowed) {
                     console.warn("🛡️ Vault link refused: this account is not in that vault");
-                    if (redirectIfFail) window.location.replace('login.html');
+                    if (redirectIfFail) Engine.goToSignIn();
                     return false;
                 }
                 const role = (o.adminEdit === 'true' || (!o.targetSide && Engine.isMaster())) ? 'master' : 'user';
@@ -1043,7 +1074,7 @@
                 if (window.location && typeof window.location.reload === 'function') window.location.reload();
                 return true;
             } catch (e) {
-                if (redirectIfFail) window.location.replace('login.html');
+                if (redirectIfFail) Engine.goToSignIn();
                 return false;
             }
         }
@@ -1083,7 +1114,7 @@
                 // A master tab may still be mid-flight with a password it holds in memory.
                 if (Engine._sessionMasterPass && Engine.MASTER_EMAIL) return false;
                 console.warn("🛡️ No Firebase Auth session: returning to sign-in");
-                window.location.replace('login.html');
+                Engine.goToSignIn();
                 return false;
             } catch (e) { return false; }
         }
