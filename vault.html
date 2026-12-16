@@ -13208,10 +13208,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const link = (el && el.getAttribute('data-link')) || window.__lastInviteLink || '';
                 if (!link) return;
                 const label = 'Copy link ' + ((el && el.getAttribute('data-side')) || '');
+                /* a copy at midnight has to look like it happened: the button turns
+                   green, says so, and stays that way long enough to be believed */
                 const done = function () {
                     if (!el) return;
-                    el.textContent = 'Copied';
-                    setTimeout(function () { el.textContent = label; }, 1600);
+                    const bg = el.style.background, fg = el.style.color, bd = el.style.borderColor;
+                    el.textContent = 'Copied ✓';
+                    el.style.background = 'rgba(16,185,129,.28)';
+                    el.style.color = '#6EE7B7';
+                    el.style.borderColor = 'rgba(16,185,129,.65)';
+                    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { }
+                    setTimeout(function () {
+                        el.textContent = label;
+                        el.style.background = bg; el.style.color = fg; el.style.borderColor = bd;
+                    }, 2600);
                 };
                 const fallback = function () {
                     try {
@@ -13302,20 +13312,47 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                               (Date.now() > r.expiresAt ? 'expired' : 'expires ' + clean(invWhen(r.expiresAt))) +
                               (r.side && r.side !== 'both' ? ' · side ' + clean(r.side) : '') + '</p>'
                             : '';
-                        let action = '';
-                        if (r.state === 'open' || r.state === 'claimed') {
-                            action += '<button onclick="revokeInvite(\'' + r.token + '\')" class="mt-3 mr-2 bg-red-500/10 text-red-300 border border-red-500/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Revoke</button>';
+                        /* the two links are pure arithmetic on the token, so an open
+                           invite can be copied again as often as he likes: nothing is
+                           minted, nothing changes state. A link is never offered for a
+                           revoked or expired invite, and only the half nobody has
+                           claimed is offered for a half-claimed one. */
+                        const inviteBase = location.href.split('#')[0].replace(/[^/]*$/, '');
+                        const isExpired = !!(r.expiresAt && Date.now() > r.expiresAt);
+                        const isRevoked = (r.state === 'revoked');
+                        const isDone = !!(r.vaultExists || r.state === 'done');
+                        let copyRow = '';
+                        if (!isDone && !isRevoked) {
+                            const claimA = !!(r.claims && r.claims.A);
+                            const claimB = !!(r.claims && r.claims.B);
+                            const wantSides = [];
+                            if (!claimA) wantSides.push('A');
+                            if (!claimB) wantSides.push('B');
+                            if (isExpired) {
+                                copyRow = '<p class="text-[10px] font-black uppercase tracking-widest text-amber-300 mt-3">Expired · its links no longer work</p>';
+                            } else if (wantSides.length) {
+                                copyRow = '<div class="mt-3 flex flex-wrap gap-2">' + wantSides.map(function (sd) {
+                                    const link = inviteBase + 'invite.html?t=' + encodeURIComponent(r.token) + '&s=' + sd;
+                                    return '<button type="button" data-link="' + clean(link) + '" data-side="' + sd + '" onclick="copyInviteLink(this)"' +
+                                        ' style="min-height:46px" class="flex-1 min-w-[130px] bg-[#FFD700]/15 text-[#FFD700] border border-[#FFD700]/40 px-4 rounded-xl text-[11px] font-black uppercase tracking-widest active:scale-95">Copy link ' + sd + '</button>';
+                                }).join('') + '</div>';
+                            }
                         }
-                        if (r.vaultExists) {
+                        let action = '';
+                        if (isDone) {
                             /* the vault is already there: offering to create it again
                                is how a second vault gets made over the first */
                             action = '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-2">Vault opened' +
                                      (nameA && nameB ? ' · ' + clean(nameA) + ' and ' + clean(nameB) : '') + '</p>';
-                        } else if (r.state === 'claimed') {
-                            action = '<button onclick="openInviteVault(\'' + r.token + '\')" class="mt-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create their vault</button>' +
-                                     '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest mt-2 hidden" id="inv-' + r.token + '-err"></p>';
-                        } else if (r.state === 'done') {
-                            action = '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-2">Vault opened</p>';
+                        } else {
+                            action = copyRow;
+                            if (r.state === 'claimed') {
+                                action += '<button onclick="openInviteVault(\'' + r.token + '\')" class="mt-3 mr-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest">Create their vault</button>' +
+                                         '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest mt-2 hidden" id="inv-' + r.token + '-err"></p>';
+                            }
+                            if (r.state === 'open' || r.state === 'claimed') {
+                                action += '<button onclick="revokeInvite(\'' + r.token + '\')" class="mt-3 mr-2 bg-red-500/10 text-red-300 border border-red-500/30 px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest">Revoke</button>';
+                            }
                         }
                         return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4" id="inv-' + r.token + '">' +
                             '<div class="flex items-center justify-between gap-3 mb-1">' +
