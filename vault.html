@@ -12907,7 +12907,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                 <h4 class="text-white font-black text-xs tracking-widest flex items-center gap-2" dir="auto">${vaultName}</h4>
                                                 <p class="text-[9px] text-gray-500 font-bold tracking-widest flex items-center gap-1.5 mt-0.5">
                                                     <span class="text-gray-600 uppercase">ID</span>
-                                                    <span class="font-mono normal-case text-purple-300/80">${username}</span>
+                                                    <span class="font-mono normal-case text-purple-300/80 zk-id" dir="ltr" style="letter-spacing:0;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-block">${username}</span>
                                                 </p>
                                                 <div class="flex items-center gap-3 mt-1.5 text-[8px] font-black uppercase tracking-widest">
                                                     <span id="presence-${username}" class="flex items-center gap-1">
@@ -13645,7 +13645,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const snap = await db.ref('users').once('value');
                     devices = 0;
                     snap.forEach(function (c) {
-                        const sess = ((c.val() || {}).settings || {}).sessions || {};
+                        const node = c.val() || {};
+                        /* the room writes users/<id>/sessions; reading settings.sessions
+                           here is why every device count read zero */
+                        const sess = node.sessions || {};
                         Object.keys(sess).forEach(function (k) {
                             devices++;
                             const seen = Number((sess[k] || {}).lastSeen) || 0;
@@ -13783,7 +13786,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const snap = await firebase.database().ref('users').once('value');
                     const rows = [];
                     snap.forEach(function (child) {
-                        const v = child.val() || {}, st = v.settings || {}, sess = st.sessions || {};
+                        const v = child.val() || {}, st = v.settings || {}, sess = v.sessions || {};
                         const devs = Object.keys(sess).map(function (k) {
                             const d = sess[k] || {};
                             return { device: String(d.device || 'Browser'), side: String(d.side || 'A'), at: Number(d.at) || 0, seen: Number(d.lastSeen) || Number(d.at) || 0 };
@@ -13814,7 +13817,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             '<span class="text-white/90 text-[13px] font-black min-w-0 flex-1" dir="auto" style="overflow-wrap:anywhere;word-break:break-word">' + clean(r.display || r.name) + '</span>' +
                             (junk ? '<span class="shrink-0 text-[9px] font-black uppercase tracking-widest text-amber-300 border border-amber-500/30 rounded-lg px-2 py-1">test leftover</span>' : '') +
                             '</div>' +
-                            '<p class="text-[9px] text-gray-500 font-mono mb-2 min-w-0" dir="ltr" style="overflow-wrap:anywhere;word-break:break-all">ID ' + clean(r.folder) + '</p>' +
+                            '<p class="text-[9px] text-gray-500 font-mono mb-2 min-w-0" dir="ltr" style="letter-spacing:0;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ID ' + clean(r.folder) + '</p>' +
                             '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-300 mb-2">' +
                             r.devs.length + (r.devs.length === 1 ? ' device' : ' devices') + ' · last seen ' + clean(when(r.last)) + '</p>' +
                             '<div class="flex flex-wrap gap-2">' + (devs || '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">No device has opened this vault yet</span>') + '</div>' +
