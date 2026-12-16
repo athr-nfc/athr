@@ -448,7 +448,7 @@
         day: 5,         // a day with at least one real thing done (a photo, a
                         // note, a doodle or a voice note all make a day real)
         visit: 1,       // opening the room on a new day
-        ceiling: 110,   // full bloom: past this the plant is done growing
+        ceiling: 70,    // full bloom, matched to the stage table (0..70)
         /* a living score, in both directions: what they did fades with age, and
            every problem left open costs. Five days is his number. */
         halfLifeDays: 5,

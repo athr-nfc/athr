@@ -177,7 +177,7 @@
     // beside the plant and never the plant itself. One table now, and the light
     // is what it is measured in. The old table stays exported for anything that
     // still asks for the note count.
-    var GROWTH_AT = [0, 6, 16, 30, 50, 75, 110];
+    var GROWTH_AT = [0, 6, 14, 26, 40, 55, 70];
 
     // null until the room hands over the couple's light; until then the plant
     // reads the sweet-note count, so a page without the companion still draws.
