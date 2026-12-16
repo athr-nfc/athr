@@ -3,6 +3,31 @@
      page never carries it. Every handler in here calls a function that
      vault.html defines. -->
     <div id="master-hq-admin" class="locked-full-overlay">
+        <!-- The console stays shut while the master password is the one that
+             was published in this repo's history. It cannot be dismissed. -->
+        <div id="master-rotate-gate" style="display:none;position:fixed;inset:0;z-index:100500;background:#0D0B10;align-items:center;justify-content:center;padding:24px;">
+            <div style="max-width:420px;width:100%;background:#151319;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px;">
+                <p style="font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#FF7096;margin:0 0 10px;">Master password</p>
+                <h2 style="color:#fff;font-size:20px;font-weight:900;margin:0 0 10px;">This password is public</h2>
+                <p style="color:#C9C2CE;font-size:13px;line-height:1.7;margin:0 0 8px;" dir="auto">
+                    The password you signed in with was published in this site's own history, so anyone who read it can sign in as you. The console will not open until you choose a new one.
+                </p>
+                <p style="color:#8C8390;font-size:12px;line-height:1.7;margin:0 0 18px;" dir="auto">
+                    كلمة السر اللي دخلت بيها كانت منشورة في تاريخ الموقع، فأي حد قراها يقدر يدخل مكانك. الكونسول مش هيفتح غير لما تحط كلمة سر جديدة.
+                </p>
+                <input id="rotate-new-pass" type="password" name="new-password" autocomplete="new-password"
+                    placeholder="New master password"
+                    style="width:100%;background:#0D0B10;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;color:#fff;font-size:14px;outline:none;margin-bottom:10px;">
+                <input id="rotate-new-pass2" type="password" name="new-password-confirm" autocomplete="new-password"
+                    placeholder="Repeat it"
+                    style="width:100%;background:#0D0B10;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;color:#fff;font-size:14px;outline:none;margin-bottom:12px;">
+                <button type="button" onclick="zkSaveRotatedMaster()"
+                    style="width:100%;background:#FF7096;color:#fff;border:0;border-radius:14px;padding:15px;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;">
+                    Set the new password
+                </button>
+                <p id="rotate-msg" style="color:#8C8390;font-size:11px;line-height:1.6;margin:12px 0 0;"></p>
+            </div>
+        </div>
         <div class="m-header">
             <div class="flex flex-col">
                 <span class="m-title-pk">Master Control</span>
@@ -111,6 +136,20 @@
                 </div>
             </div>
 
+            <!-- 🛟 SUPPORT: what people reported -->
+            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-lifebuoy-line text-sky-400 text-lg"></i>
+                        <h3 class="text-white font-black text-sm !mb-0">Support</h3>
+                    </div>
+                    <button onclick="loadSupport()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                </div>
+                <div id="support-list" class="space-y-3">
+                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Nothing reported yet.</p>
+                </div>
+            </div>
+
             <!-- 🚨 ERROR CENTER -->
             <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
@@ -135,6 +174,21 @@
                 <div id="errors-list" class="space-y-3">
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
                 </div>
+            </div>
+
+            <!-- 📊 THE NUMBERS THAT MATTER -->
+            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-bar-chart-2-line text-[#FFD700] text-lg"></i>
+                        <h3 class="text-white font-black text-sm !mb-0">Right now</h3>
+                    </div>
+                    <button onclick="loadOverviewCounts()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                </div>
+                <div id="ov-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
+                </div>
+                <p class="text-[9px] font-black uppercase tracking-widest text-gray-600 mt-3" id="ov-note"></p>
             </div>
 
             <!-- 📱 VAULTS AND DEVICES -->
@@ -196,11 +250,11 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="m-inp-grp mb-0">
                                     <span class="m-inp-label">Admin Username</span>
-                                    <input id="admin-master-user" type="text" class="m-inp !bg-black/60" placeholder="Master username">
+                                    <input id="admin-master-user" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" class="m-inp !bg-black/60" placeholder="Master username" aria-label="Master username">
                                 </div>
                                 <div class="m-inp-grp mb-0">
                                     <span class="m-inp-label">Secret Root Key</span>
-                                    <input id="admin-master-pass" type="password" class="m-inp !bg-black/60" placeholder="New master password">
+                                    <input id="admin-master-pass" type="password" name="new-password" autocomplete="new-password" class="m-inp !bg-black/60" placeholder="New master password" aria-label="New master password">
                                 </div>
                             </div>
                             <button onclick="updateAdminCreds('master')" class="w-full mt-6 bg-white/5 border border-white/10 py-4 rounded-2xl text-[10px] font-black uppercase text-white hover:bg-white/10 transition-all">Update Encryption Keys</button>
@@ -292,7 +346,7 @@
                             </div>
                             <div class="m-inp-grp mb-0">
                                 <span class="m-inp-label">Parent A Password</span>
-                                <input type="text" id="sup-pass-a" class="m-inp !bg-black/60 text-yellow-500 font-bold">
+                                <input type="text" id="sup-pass-a" name="password" autocomplete="off" class="m-inp !bg-black/60 text-yellow-500 font-bold" aria-label="Parent A password">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
@@ -302,7 +356,7 @@
                             </div>
                             <div class="m-inp-grp mb-0">
                                 <span class="m-inp-label">Parent B Password</span>
-                                <input type="text" id="sup-pass-b" class="m-inp !bg-black/60 text-yellow-500 font-bold">
+                                <input type="text" id="sup-pass-b" name="password" autocomplete="off" class="m-inp !bg-black/60 text-yellow-500 font-bold" aria-label="Parent B password">
                             </div>
                         </div>
                         <div class="m-inp-grp">
@@ -675,9 +729,9 @@
                         <!-- Partner A Config -->
                         <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
                             <h4 class="text-white font-black text-[13px] mb-3"> Partner A Auth</h4>
-                            <input type="text" id="admin-parenta-user" placeholder="Name (e.g. Yaman)"
+                            <input type="text" id="admin-parenta-user" name="partner-a-name" autocomplete="off" placeholder="Name (e.g. Yaman)" aria-label="Partner A name"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#3b82f6] touch-target">
-                            <input type="text" id="admin-parenta-pass" placeholder="Password"
+                            <input type="text" id="admin-parenta-pass" name="password" autocomplete="off" placeholder="Password" aria-label="Partner A password"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#3b82f6] touch-target">
                             <button onclick="updateAdminCreds('parenta')"
                                 class="w-full bg-[#3b82f6] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(59,130,246,0.3)] touch-target">Update
@@ -687,9 +741,9 @@
                         <!-- Partner B Config -->
                         <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
                             <h4 class="text-white font-black text-[13px] mb-3"> Partner B Auth</h4>
-                            <input type="text" id="admin-parentb-user" placeholder="Name (e.g. Yamna)"
+                            <input type="text" id="admin-parentb-user" name="partner-b-name" autocomplete="off" placeholder="Name (e.g. Yamna)" aria-label="Partner B name"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#ec4899] touch-target">
-                            <input type="text" id="admin-parentb-pass" placeholder="Password"
+                            <input type="text" id="admin-parentb-pass" name="password" autocomplete="off" placeholder="Password" aria-label="Partner B password"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#ec4899] touch-target">
                             <button onclick="updateAdminCreds('parentb')"
                                 class="w-full bg-[#ec4899] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(236,72,153,0.3)] touch-target">Update
@@ -699,9 +753,9 @@
                         <!-- Master Config -->
                         <div class="bg-[#1C1821] border border-[#FFD700]/20 p-6 rounded-[32px] shadow-lg">
                             <h4 class="text-[#FFD700] font-black text-[13px] mb-3"> Master Key Config</h4>
-                            <input type="text" id="admin-master-user-cfg" placeholder="Master User"
+                            <input type="text" id="admin-master-user-cfg" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Master User" aria-label="Master username"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-[#FFD700] text-[12px] mb-2 outline-none focus:border-[#FFD700] touch-target">
-                            <input type="text" id="admin-master-pass-cfg" placeholder="Master Password"
+                            <input type="text" id="admin-master-pass-cfg" name="new-password" autocomplete="new-password" placeholder="Master Password" aria-label="Master password"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-[#FFD700] text-[12px] mb-4 outline-none focus:border-[#FFD700] touch-target">
                             <button onclick="updateAdminCreds('master')"
                                 class="w-full bg-[#FFD700] text-black font-black rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(255,215,0,0.3)] touch-target">Lock
