@@ -122,6 +122,10 @@
         'their gmail': 'الجيميل بتاعهم',
         'Add them to my vault': 'ضيفهم لخزنتي',
         'Sign out': 'اخرج',
+        'Create their vault': 'اعمل خزنتهم',
+        'Create an invite link': 'اعمل لينك دعوة',
+        'Create the two links': 'اعمل اللينكين',
+        'Open my vault': 'افتح خزنتي',
         'Sign in': 'دخول',
         'Create': 'حساب جديد',
         'Sign in or create': 'دخول أو حساب جديد',
@@ -319,6 +323,7 @@
 
     function translateText(node) {
         if (!node) return;
+        if (node.parentElement && his(node.parentElement)) return;
         if (!isAr()) {                                 /* put the English back */
             if (node.__zkEn !== undefined) {
                 node.nodeValue = node.__zkEn;
@@ -358,7 +363,10 @@
        itself, the daily message, the memory cards, the quotes and the notes are
        written by the couple; the walker never touches them, whatever they say. */
     var HIS = '[contenteditable="true"], .master-editable, #ui-n, #ui-story-text, #ui-dm, ' +
-              '#sec-qts, .scard-inner, #note-display-text, #plans-list-container, #msg-name, .zk-note-text';
+              '#sec-qts, .scard-inner, #note-display-text, #plans-list-container, #msg-name, .zk-note-text, ' +
+              /* the console is the master's own tool and stays in English: a word-by-word
+                 pass over it turned "Create their vault" into "حساب جديد their vault" */ +
+              '#master-hq-admin';
 
     function his(el) {
         try { return !!(el && el.closest && el.closest(HIS)); } catch (e) { return false; }
