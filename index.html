@@ -2935,12 +2935,8 @@
             document.getElementById('canvas-img').addEventListener('wheel', (e) => handleWheel(e, 'photo'), { passive: false });
         }
 
-        function selectElement(el) {
-            document.querySelectorAll('.draggable-item').forEach(item => {
-                item.classList.remove('is-selected');
-            });
-            if (el) el.classList.add('is-selected');
-        }
+        /* selectElement lives once, further down: the second copy was a superset
+           of this one and silently replaced it, so this weaker copy is removed. */
 
         // --- DRAWING ---
         let activeCanvas, activeCtx;
