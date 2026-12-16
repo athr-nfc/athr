@@ -1279,6 +1279,11 @@
          * no vault behind it would leave the friend with a dead link.
          */
         static async createVaultFromInvite(token) {
+            /* The two-link model: each person leaves a claim under the invite token
+               (their name and a verifier for their password, never the password),
+               and the vault is built once both claims exist. The vault gets an id
+               of its own, made from the token, so it never changes when they rename
+               it; the name "<A> and <B>" is only the label they see. */
             if (!Engine.isMaster()) throw new Error('Only the master can open an invited vault.');
             if (!(await Engine.ensureMasterAuth())) {
                 throw new Error('Sign in again as the master. Opening an invited vault needs your signed-in session, and this tab has lost it.');
@@ -1290,53 +1295,68 @@
             const inv = snap.val();
             if (!inv) throw new Error('That invitation was not found.');
             if (inv.state === 'done') throw new Error('That vault is already open.');
-            const claim = inv.claim || {};
-            const him = String(claim.him || '').trim();
-            const partner = String(claim.partner || '').trim();
-            const vault = String(claim.vault || '').trim();
-            const pv = String(claim.pv || '');
-            const uid = String(claim.uid || '');
-            if (!him || !partner || !vault) throw new Error('The friend has not sent their names yet.');
-            if (!pv || !uid) throw new Error('The friend has not finished their part yet.');
 
-            const taken = await Engine.isIdentityTaken(vault, him, partner);
-            if (taken === 'folder') throw new Error('A vault called "' + vault + '" already exists.');
-            if (taken === 'username') throw new Error('One of those names is already taken.');
+            const claims = inv.claims || {};
+            let a = claims.A, b = claims.B;
+            if (!a || !b) {
+                /* an older single claim still works: one person, partner named by hand */
+                const c = inv.claim || {};
+                if (c.him && c.partner && c.pv && c.uid) {
+                    a = { him: c.him, pv: c.pv, uid: c.uid };
+                    b = { him: c.partner, pv: c.pv, uid: c.uid };
+                }
+            }
+            if (!a || !b) throw new Error('Both people have not finished their part yet.');
+            const nameA = String(a.him || '').trim();
+            const nameB = String(b.him || '').trim();
+            if (!nameA || !nameB) throw new Error('One of the two names is missing.');
+            if (!a.pv || !b.pv) throw new Error('One of the two has not chosen a password yet.');
 
-            /* The friend already created their own Firebase Auth account and left
+            const folder = 'v' + key;
+            const vaultName = nameA + ' and ' + nameB;
+            const mailOf = function (n) {
+                return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '').slice(0, 40) + '@zekra.app';
+            };
+
+            const taken = await Engine.isIdentityTaken(folder, nameA, nameB);
+            if (taken === 'folder') throw new Error('That vault already exists (' + folder + ').');
+
+            /* Both people already made their own Firebase Auth account and left
                only a verifier behind, so no password is written here or anywhere
-               else: this writes the vault node and nothing more. */
-            await firebase.database().ref('users/' + him.toLowerCase()).set({
-                u: him,
-                uid: uid,
-                role: 'user',
+               else: this writes the vault node and nothing more. No role field:
+               the rules refuse a write that carries one. */
+            await firebase.database().ref('users/' + folder).set({
+                u: vaultName,
+                uid: b.uid || a.uid,
                 created: Date.now(),
-                /* the room reads its content from users/<folder>/data. Without this
-                   node the vault opened, showed a lock screen and then nothing at
-                   all, which is what "the vault is empty" looked like. */
                 data: {
-                    n: vault || him,
+                    n: vaultName,
                     w: 'Our story starts here.',
                     bg: '#FCE4EC',
                     coins: 0
                 },
                 settings: {
-                    partnerA: him,
-                    partnerB: partner,
+                    ownerUid: b.uid || a.uid,
+                    vaultName: vaultName,
+                    partnerA: nameA,
+                    partnerB: nameB,
                     locked: false,
-                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv },
-                    sd: ''
+                    sd: '',
+                    dualAuth: { a_u: nameA, a_pv: a.pv, b_u: nameB, b_pv: b.pv },
+                    authEmails: {
+                        a: mailOf(nameA),
+                        b: mailOf(nameB),
+                        google: mailOf(nameB),
+                        googleB: mailOf(nameA)
+                    }
                 }
             });
 
-            const check = await firebase.database().ref('users/' + him.toLowerCase()).once('value');
-            const node = check.val();
-            if (!node || node.uid !== uid) {
-                throw new Error('The vault was not written. The invitation is still open; try again.');
-            }
+            const check = await firebase.database().ref('users/' + folder).once('value');
+            if (!check.val()) throw new Error('The vault was not written. The invitation is still open; try again.');
             await ref.child('state').set('done');
             await ref.child('doneAt').set(Date.now());
-            return { him: him, partner: partner, vault: vault };
+            return { folder: folder, vaultName: vaultName, nameA: nameA, nameB: nameB };
         }
 
         static async createNewUser(username, password) {

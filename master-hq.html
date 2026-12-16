@@ -144,7 +144,10 @@
                         <i class="ri-smartphone-line text-blue-400 text-lg"></i>
                         <h3 class="text-white font-black text-sm !mb-0">Vaults and devices</h3>
                     </div>
-                    <button onclick="loadMasterVaults()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    <div class="flex flex-wrap gap-2 justify-end">
+                        <button onclick="if(window.copyJunkVaultList) window.copyJunkVaultList()" class="bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy test leftovers</button>
+                        <button onclick="loadMasterVaults()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    </div>
                 </div>
                 <div id="vaults-list" class="space-y-3">
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
@@ -158,6 +161,17 @@
                     <p class="text-[10px] text-purple-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] font-black break-words">Hierarchical Account Matrix</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <input id="vault-id-search" type="search" dir="ltr" placeholder="Vault ID"
+                            oninput="if(window.filterVaultTree) window.filterVaultTree(this.value)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault(); if(window.openVaultById) window.openVaultById();}"
+                            class="bg-black/40 border border-purple-500/30 rounded-2xl px-4 py-3 text-[11px] text-white placeholder-gray-500 font-mono w-full sm:w-48 focus:outline-none focus:border-purple-400">
+                        <button onclick="if(window.openVaultById) window.openVaultById()"
+                            class="bg-purple-600/20 text-purple-300 border border-purple-500/30 px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap">
+                            <i class="ri-search-line"></i>
+                        </button>
+                    </div>
+                    <p id="vault-search-note" class="w-full text-[9px] font-black uppercase tracking-widest text-purple-300/70"></p>
                     <button onclick="createNewSoulmatePrompt()" class="flex-1 min-w-[140px] sm:flex-none bg-[#FF7096] text-white px-4 sm:px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
                         <i class="ri-user-add-line"></i> [+ New Soulmate]
                     </button>

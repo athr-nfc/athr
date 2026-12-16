@@ -42,17 +42,21 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 
   <div id="view-form" class="hide">
     <h1 id="c-title">أنت مدعو</h1>
-    <p class="sub" id="c-line">اسمك، واسم شريكك، واسم خزنتكم، وكلمة سر تختارها أنت. ده كل اللي محتاجينه عشان نفتحهالك.</p>
+    <p class="sub" id="c-line">اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.</p>
     <form id="invite-form" autocomplete="off" novalidate>
       <label><span id="c-l-him">اسمك</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-partner">اسم شريكك</span><input id="f-partner" name="partner" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-vault">اسم خزنتكم</span><input id="f-vault" name="vault" dir="auto" maxlength="40" autocapitalize="words" required></label>
       <label><span id="c-l-pass">كلمة السر</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
         <p class="hint" id="c-pass-hint">8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.</p>
       </label>
       <button id="f-send" type="submit">افتح خزنتنا</button>
       <p class="msg" id="f-msg"></p>
     </form>
+  </div>
+
+  <div id="view-wait" class="hide">
+    <h1 id="c-wait-title">وصلنا اسمك</h1>
+    <p class="sub" id="c-wait-line"></p>
+    <p class="foot" id="c-wait-foot">سيب الصفحة زي ما هي، أو ارجع تاني باللينك.</p>
   </div>
 
   <div id="view-done" class="hide">
@@ -78,8 +82,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       brand: 'أثر',
       loadingTitle: 'لحظة واحدة', loadingLine: 'بنتأكد من الدعوة.',
       title: 'أنت مدعو',
-      line: 'اسمك، واسم شريكك، واسم خزنتكم، وكلمة سر تختارها أنت. ده كل اللي محتاجينه عشان نفتحهالك.',
+      line: 'اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.',
       lHim: 'اسمك', lPartner: 'اسم شريكك', lVault: 'اسم خزنتكم', lPass: 'كلمة السر',
+      join: 'افتح', waitTitle: 'وصلنا اسمك',
+      waitLine: 'لما التاني يخلص، الخزنة بتتفتح لوحدها باسمكم انتو الاتنين. متحاولش تفتح اللينك ده تاني.',
+      waitFoot: 'سيب الصفحة زي ما هي، أو ارجع تاني باللينك.',
+      joinLine: 'انت بتكمّل خزنة ', doneFirst: 'وصلنا اسمك. الخزنة بتتفتح لما التاني يخلص.',
       passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
       send: 'افتح خزنتنا', sending: 'بيفتح...',
       doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
@@ -101,8 +109,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       brand: 'أثر',
       loadingTitle: 'One moment', loadingLine: 'Checking your invitation.',
       title: 'You are invited',
-      line: 'Your names, the name of your vault, and a password you choose. That is all we need to open it for you.',
+      line: 'Your name, and a password you choose. That is all we need from you.',
       lHim: 'Your name', lPartner: "Your partner's name", lVault: 'The name of your vault', lPass: 'Your password',
+      join: 'Join', waitTitle: 'We have your name',
+      waitLine: 'When the other person finishes, the vault opens by itself, named after the two of you. Do not open this link again.',
+      waitFoot: 'Leave this page as it is, or come back with the same link.',
+      joinLine: 'You are joining ', doneFirst: 'We have your name. The vault opens when the other person finishes.',
       passHint: 'At least 8 characters. This is what protects everything inside.',
       send: 'Open our vault', sending: 'Opening...',
       doneTitle: 'That is us', doneFoot: 'You can close this page.',
@@ -128,13 +140,14 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
   set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
   set('c-title', T.title); set('c-line', T.line);
-  set('c-l-him', T.lHim); set('c-l-partner', T.lPartner); set('c-l-vault', T.lVault); set('c-l-pass', T.lPass);
+  set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
+  set('c-wait-title', T.waitTitle); set('c-wait-foot', T.waitFoot);
   set('c-pass-hint', T.passHint); set('c-done-foot', T.doneFoot);
   document.getElementById('f-send').textContent = T.send;
   document.getElementById('c-brand').textContent = T.brand;
 
   var show = function (id) {
-    ['view-loading', 'view-form', 'view-done', 'view-bad'].forEach(function (v) {
+    ['view-loading', 'view-form', 'view-wait', 'view-done', 'view-bad'].forEach(function (v) {
       var el = document.getElementById(v);
       if (el) el.classList.toggle('hide', v !== id);
     });
@@ -169,68 +182,134 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   }
 
   var ref = firebase.database().ref('invites/' + token);
+  var form = document.getElementById('invite-form');
+  var him = document.getElementById('f-him');
+  var pw = document.getElementById('f-pass');
+  var btn = document.getElementById('f-send');
+  var fail = function (m) { set('f-msg', m || ''); };
+  function signIn(email, pass) {
+    return firebase.auth().createUserWithEmailAndPassword(email, pass).catch(function (err) {
+      if (err && err.code === 'auth/email-already-in-use') return firebase.auth().signInWithEmailAndPassword(email, pass);
+      throw err;
+    });
+  }
+
+  /* The vault has an id of its own, made from the invite token, so it is the same
+     for both people and never changes when they rename the vault. The name they
+     see ("Yossif and Judy") is only a label. */
+  function vaultId() { return 'v' + token; }
+  function sideOf(x) { return x === 'B' ? 'B' : 'A'; }
+  var mySide = sideOf(new URLSearchParams(location.search).get('s'));
+  var otherSide = mySide === 'A' ? 'B' : 'A';
+
+  function lk(n) {
+    return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  }
+  function mailOf(n) { return lk(n).replace(/_/g, '') + '@zekra.app'; }
+
   ref.once('value').then(function (snap) {
     var inv = snap.val();
     if (!inv) return bad(T.badTitle, T.badLine);
-    if (inv.state === 'revoked') return bad(T.revokedTitle, T.revokedLine);
-    if (inv.expiresAt && Date.now() > Number(inv.expiresAt)) return bad(T.expiredTitle, T.expiredLine);
+    if (inv.state === 'revoked') return bad(T.badTitle, T.revoked || 'This link was cancelled.');
+    if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(T.badTitle, T.expired || 'This link expired.');
     if (inv.state === 'done') return bad(T.usedTitle, T.usedLine);
     markOpened(inv);
-    if (inv.state === 'claimed') { set('d-line', T.claimedLine); set('c-done-title', T.doneTitle); return show('view-done'); }
-    if (inv.side === 'B' && document.getElementById('c-line')) {
-      document.getElementById('c-line').textContent = T.sideB;
+
+    var claims = inv.claims || {};
+    if (claims[mySide]) return bad(T.usedTitle, T.usedLine);
+    var other = claims[otherSide] || null;
+
+    var line = document.getElementById('c-line');
+    if (line) {
+      line.textContent = other && other.him
+        ? ('You are joining ' + other.him + '. The vault will be called "' + other.him + ' and you", and you can change that name later.')
+        : 'You are the first one. The vault is made when the other person finishes too.';
     }
     show('view-form');
-  }).catch(function () { bad(T.badTitle, T.offline); });
+  }).catch(function () { bad(T.badTitle, T.badLine); });
 
-  document.getElementById('invite-form').addEventListener('submit', function (e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var him = document.getElementById('f-him').value.trim();
-    var partner = document.getElementById('f-partner').value.trim();
-    var vault = document.getElementById('f-vault').value.trim();
-    var pass = document.getElementById('f-pass').value;
-    var msg = document.getElementById('f-msg');
-    var btn = document.getElementById('f-send');
-    var fail = function (text) { msg.className = 'msg err'; msg.textContent = text; };
-    if (!him || !partner || !vault || !pass) return fail(T.needAll);
-    if (him.toLowerCase() === partner.toLowerCase()) return fail(T.sameNames);
-    if (pass.length < 8) return fail(T.weak);
-    btn.disabled = true; msg.className = 'msg'; msg.textContent = T.sending;
+    if (btn.disabled) return;
+    var name = String(him.value || '').trim();
+    var pass = String(pw.value || '');
+    if (name.length < 2) return fail(T.needName);
+    if (pass.length < 6) return fail(T.weak);
+    btn.disabled = true;
+    btn.textContent = T.working || '...';
+    fail('');
 
-    ref.once('value').then(function (snap) {
-      var fresh = snap.val();
-      if (!fresh || fresh.state !== 'open') throw new Error('used');
-      if (fresh.expiresAt && Date.now() > Number(fresh.expiresAt)) throw new Error('expired');
-      var email = him.toLowerCase() + '@zekra.app';
-      return verifier(pass).then(function (pv) {
-        return firebase.auth().createUserWithEmailAndPassword(email, pass).then(function (cred) {
-          return { uid: cred.user.uid, pv: pv };
-        }).catch(function (err) {
-          // The account may already exist from a first attempt that stopped short.
-          if (err && err.code === 'auth/email-already-in-use') {
-            return firebase.auth().signInWithEmailAndPassword(email, pass).then(function (cred) {
-              return { uid: cred.user.uid, pv: pv };
-            });
-          }
-          if (err && err.code === 'auth/weak-password') { throw new Error('weak'); }
-          throw err;
-        });
-      }).then(function (made) {
-        return ref.child('claim').set({ him: him, partner: partner, vault: vault, pv: made.pv, uid: made.uid, at: Date.now(), side: (fresh && fresh.side) || 'A' })
-          .then(function () { return ref.child('state').set('claimed'); })
-          .then(function () {
-            set('d-line', T.done);
-            set('c-done-title', T.doneTitle);
-            show('view-done');
-          });
+    var db = firebase.database();
+    var email = mailOf(name);
+    var myPv = null, myUid = null;
+
+    signIn(email, pass).then(function (cred) {
+      myUid = cred.user.uid;
+      return verifier(pass);
+    }).then(function (pv) {
+      myPv = pv;
+      /* the claim is written once, per side; the other side cannot overwrite it */
+      return db.ref('invites/' + token + '/claims/' + mySide).transaction(function (cur) {
+        if (cur) return;                       // already taken
+        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide };
       });
+    }).then(function (res) {
+      if (!res.committed) throw new Error('used');
+      /* so both of them can sign in by their own name later */
+      return db.ref('admin_recovery/partner_lookup/' + lk(name)).set({
+        folder: vaultId(), side: mySide, name: name, authEmail: email,
+        owner: email, pv: myPv, at: Date.now()
+      }).catch(function () { /* lookup is a convenience, never a blocker */ });
+    }).then(function () {
+      return ref.child('claims').once('value');
+    }).then(function (cs) {
+      var claims = cs.val() || {};
+      var a = claims.A, b = claims.B;
+      if (!a || !b) {                                  // the second one builds it
+        set('c-wait-line', T.waitLine);
+        return 'wait';
+      }
+
+      var nameA = a.him, nameB = b.him;
+      var vaultName = nameA + ' and ' + nameB;
+      var writerIsB = (mySide === 'B');
+      var data = {
+        u: vaultName,
+        uid: myUid,
+        created: Date.now(),
+        data: { n: vaultName, w: 'Our story starts here.', bg: '#FCE4EC', coins: 0 },
+        settings: {
+          ownerUid: myUid,
+          vaultName: vaultName,
+          partnerA: nameA,
+          partnerB: nameB,
+          locked: false,
+          sd: '',
+          dualAuth: { a_u: nameA, a_pv: a.pv, b_u: nameB, b_pv: b.pv },
+          authEmails: {
+            a: mailOf(nameA),
+            b: mailOf(nameB),
+            google: writerIsB ? mailOf(nameB) : mailOf(nameA),
+            googleB: writerIsB ? mailOf(nameA) : mailOf(nameB)
+          }
+        }
+      };
+      return db.ref('users/' + vaultId()).set(data).then(function () {
+        return ref.child('state').set('claimed').catch(function () {});
+      }).then(function () { return 'created'; });
+    }).then(function (outcome) {
+      if (outcome === 'wait') { show('view-wait'); return; }
+      show('view-done');
     }).catch(function (err) {
       btn.disabled = false;
+      btn.textContent = T.join || 'Join';
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'weak') return fail(T.weak);
-      fail(T.failed);
+      if (err && /email-already-in-use/.test(err.code || '')) return fail(T.taken || 'That name is taken. Try another.');
+      fail((T.failed || 'That did not work.') + (err && err.code ? ' (' + err.code + ')' : ''));
     });
   });
+
 })();
 </script>
 <script src="error-collector.js" defer></script>
