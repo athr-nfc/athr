@@ -76,6 +76,37 @@
         };
     }
 
+    function questionLine() {
+        var api = window.ZKDailyQuestion;
+        if (!api || typeof api.summary !== 'function') return null;
+        var s = null;
+        try { s = api.summary(); } catch (e) { return null; }
+        if (!s || !s.question) return null;
+        var ar = !!s.arabic;
+        var line = s.both
+            ? (ar ? 'رديتوا الاتنين النهارده' : 'You both answered today')
+            : (s.answered
+                ? (ar ? 'ردّك اتسجل، مستنيين رد الطرف التاني' : 'Your answer is sealed until they write theirs')
+                : (ar ? 'سؤال النهارده مستني ردك' : 'Today\u2019s question is waiting for you'));
+        return {
+            line: line,
+            sub: s.both ? (ar ? 'رد الطرف التاني' : 'read what they said') : s.question,
+            cls: 'is-rose',
+            go: function () { if (api.open) api.open(); }
+        };
+    }
+
+    function notesLine() {
+        var n = countIn('zk-openwhen-waiting');
+        if (!n) return null;
+        return {
+            line: words(n) + (n === 1 ? ' note is waiting for you' : ' notes are waiting for you'),
+            sub: 'open when you need it',
+            cls: 'is-rose',
+            go: function () { openRoom(function () { clickBranch('zk-branch-sunny'); }); }
+        };
+    }
+
     function openRoom(after) {
         var pet = byId('zk-floating-pet');
         if (pet) pet.click();
@@ -123,7 +154,7 @@
     function render() {
         var host = byId('zk-today');
         if (!host) return;
-        var items = [plantLine(), topicsLine(), capsulesLine()].filter(Boolean);
+        var items = [plantLine(), questionLine(), notesLine(), topicsLine(), capsulesLine()].filter(Boolean);
         host.innerHTML = '';
         items.forEach(function (it) { host.appendChild(item(it)); });
 
@@ -224,12 +255,15 @@
     function boot() {
         render();
         wireMore();
-        ['zk-branch-count-talk', 'zk-branch-count-sunny', 'zk-pet-stage-label'].forEach(function (id) {
+        ['zk-branch-count-talk', 'zk-branch-count-sunny', 'zk-pet-stage-label', 'zk-openwhen-waiting'].forEach(function (id) {
             var el = byId(id);
             if (el && window.MutationObserver) {
                 new MutationObserver(render).observe(el, { childList: true, characterData: true, subtree: true });
             }
         });
+        window.addEventListener('zk-dailyq-change', render);
+        document.addEventListener('visibilitychange', render);
+        window.addEventListener('focus', render);
         setInterval(render, 5000);
     }
 

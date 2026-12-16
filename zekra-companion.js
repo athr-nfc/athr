@@ -130,6 +130,8 @@
         branchPopoverTone: null,
         momentFilter: 'all',
         momentToneDraft: 'warmth',
+        momentWhenDraft: '',
+        openWhenSituation: null,
         petDocked: false,
         petPos: null
     };
@@ -713,7 +715,7 @@
         }
         if (sleepEl) sleepEl.classList.toggle('hidden', !resting);
         if (dotEl) {
-            const hasUnreadMoment = localState.moments.some(m => m.toSide === side && !m.ackText);
+            const hasUnreadMoment = localState.moments.some(m => !m.when && m.toSide === side && !m.ackText);
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
@@ -777,11 +779,17 @@
         if (plantLine) plantLine.textContent = `${memories} ${memories === 1 ? 'leaf' : 'leaves'}`;
         if (plansLine) plansLine.textContent = `${plans} ${plans === 1 ? 'bloom' : 'blooms'}`;
 
-        const sunnyCount = localState.moments.filter(m => m.tone === 'warmth').length;
+        const sunnyCount = localState.moments.filter(m => m.tone === 'warmth' && !m.when).length;
         const talkCount = localState.moments.filter(m => m.tone === 'tender' && !m.acceptedAt).length;
         const sunnyBadge = document.getElementById('zk-branch-count-sunny');
         const talkBadge = document.getElementById('zk-branch-count-talk');
         if (sunnyBadge) sunnyBadge.textContent = String(sunnyCount);
+        const waitingEl = document.getElementById('zk-openwhen-waiting');
+        if (waitingEl) {
+            const me = getActiveSide();
+            const waiting = localState.moments.filter(m => !!m.when && m.toSide === me && !m.openedAt).length;
+            waitingEl.textContent = String(waiting);
+        }
         if (talkBadge) talkBadge.textContent = String(talkCount);
     }
 
@@ -1037,6 +1045,7 @@
         }
 
         const filtered = localState.moments.filter(m => {
+            if (m.when) return false; // sealed notes live with their moment
             if (localState.momentFilter === 'warmth') return m.tone === 'warmth';
             if (localState.momentFilter === 'tender') return m.tone === 'tender';
             if (localState.momentFilter === 'for-me') return m.toSide === side;
@@ -1066,6 +1075,8 @@
     function closeBranchPopover() {
         const pop = document.getElementById('zk-branch-popover');
         localState.branchPopoverTone = null;
+        localState.openWhenSituation = null;
+        localState.momentWhenDraft = '';
         if (!pop) return;
         pop.classList.remove('is-open');
         setTimeout(() => {
@@ -1209,13 +1220,75 @@
             <div class="zk-topic-list">${list}</div>`;
     }
 
+    // A note that opens in a situation is sealed with the moment it is for,
+    // and it does not sit on the wall with the everyday notes: it waits.
+    const WHEN_SITUATIONS = [
+        { key: 'sad', label: "you're sad", ar: 'لما تكون زعلان' },
+        { key: 'encourage', label: 'you need encouragement', ar: 'لما تحتاج تشجيع' },
+        { key: 'birthday', label: 'it is your birthday', ar: 'لما يكون عيد ميلادك' },
+        { key: 'thinking', label: "you're thinking of me", ar: 'لما تكون فاكرني' }
+    ];
+
+    // "Beloved" is the page's own fallback for a name nobody has set. It is
+    // not a person, so it is never printed where a name should be.
+    function realName(name, fallback) {
+        const s = String(name || '').trim();
+        if (!s || s === 'your person' || s.toLowerCase() === 'beloved') return fallback;
+        return s;
+    }
+
+    function whenLabel(key, arabic) {
+        const row = WHEN_SITUATIONS.find(s => s.key === key);
+        if (!row) return '';
+        return arabic ? row.ar : row.label;
+    }
+
+    function renderOpenWhenHtml(side, names, arabic) {
+        const sealed = localState.moments.filter(m => !!m.when);
+        const open = localState.openWhenSituation;
+
+        if (open) {
+            const rows = sealed
+                .filter(m => m.when === open)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const body = rows.length
+                ? rows.map(m => {
+                    const mine = m.fromSide === side;
+                    const meta = mine
+                        ? `sealed · waiting for ${escapeHtml(realName(names[m.toSide], 'them'))}`
+                        : `from ${escapeHtml(realName(names[m.fromSide], 'them'))}`;
+                    return `<article class="zk-when-note"><p class="zk-when-note-text">${escapeHtml(m.text)}</p><p class="zk-when-note-meta">${meta}</p></article>`;
+                }).join('')
+                : '<p class="zk-when-empty">Nothing sealed for this one yet.</p>';
+            return `<div class="zk-when is-open">
+                <button type="button" class="zk-when-back" data-when-back="1"><i class="ri-arrow-left-s-line"></i>Open when…</button>
+                <p class="zk-when-head">${escapeHtml(whenLabel(open, arabic))}</p>
+                ${body}
+            </div>`;
+        }
+
+        const rows = WHEN_SITUATIONS.map(s => {
+            const n = sealed.filter(m => m.when === s.key && m.toSide === side && !m.openedAt).length;
+            return `<button type="button" class="zk-when-line" data-when-open="${s.key}">
+                <span class="zk-when-name">${escapeHtml(whenLabel(s.key, arabic))}</span>
+                ${n ? `<span class="zk-when-count">${n}</span>` : ''}
+            </button>`;
+        }).join('');
+
+        return `<div class="zk-when">
+            <p class="zk-when-title">Open when…</p>
+            ${rows}
+        </div>`;
+    }
+
     function renderBranchPopover() {
         const tone = localState.branchPopoverTone;
         if (!tone) return;
         const side = getActiveSide();
         const names = getPartnerNames();
         const meta = MOMENT_TONE_META[tone];
-        const items = localState.moments.filter(m => m.tone === tone);
+        // sealed notes are not on the wall: they belong to their moment
+        const items = localState.moments.filter(m => m.tone === tone && !m.when);
 
         const head = document.getElementById('zk-branch-pop-head');
         const titleEl = document.getElementById('zk-branch-pop-title');
@@ -1240,6 +1313,13 @@
             : meta.subtitle;
         // the topics panel brings its own composer, so the shared one steps aside
         if (form) form.hidden = isTopics;
+        const whenRow = document.getElementById('zk-when-row');
+        if (whenRow) {
+            whenRow.hidden = isTopics;
+            Array.prototype.forEach.call(whenRow.querySelectorAll('[data-when]'), b => {
+                b.classList.toggle('is-on', b.dataset.when === localState.momentWhenDraft);
+            });
+        }
         if (foot) foot.hidden = isTopics;
         if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
         if (inp) inp.placeholder = meta.placeholder;
@@ -1249,15 +1329,23 @@
             // block flows right to left: chips first, chevron on the other side
             if (isTopics && arabic) feed.setAttribute('dir', 'rtl');
             else feed.removeAttribute('dir');
-            feed.innerHTML = isTopics
+            const wall = isTopics
                 ? renderTenderPanel(items, names, side, arabic)
-                : (items.length
-                    ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
+                : items.map(m => renderMomentCardHtml(m, names, side)).join('');
+            if (isTopics) {
+                feed.innerHTML = wall;
+            } else if (localState.openWhenSituation) {
+                // a situation is open: nothing of the everyday wall belongs here
+                feed.innerHTML = renderOpenWhenHtml(side, names, arabic);
+            } else {
+                // the open-when list is above the wall, so an empty wall stays
+                // silent rather than announcing itself under a list
+                feed.innerHTML = renderOpenWhenHtml(side, names, arabic) + wall;
+            }
         }
     }
 
-    async function submitMomentEntry(tone, rawText) {
+    async function submitMomentEntry(tone, rawText, when) {
         const text = String(rawText || '').trim();
         if (!text) return false;
         const fromSide = getActiveSide();
@@ -1267,6 +1355,8 @@
             fromSide,
             toSide,
             tone: tone === 'tender' ? 'tender' : 'warmth',
+            when: when || '',
+            openedAt: 0,
             text,
             timestamp: `Today · ${formatNowTime()}`,
             createdAt: Date.now(),
@@ -1280,7 +1370,10 @@
         localState.moments = [entry, ...localState.moments];
         renderAll();
         renderBranchPopover();
-        showPetSpeech(entry.tone === 'tender' ? 'held gently between you' : 'added to sweet notes');
+        if (entry.when) localState.momentWhenDraft = '';
+        showPetSpeech(entry.when
+            ? 'sealed for a day like this one'
+            : (entry.tone === 'tender' ? 'held gently between you' : 'added to sweet notes'));
         const key = await writeNode('moments_log', entry, 'push');
         if (key) entry.id = key;
         await reconcileLightLedger(true);
@@ -1290,6 +1383,23 @@
     function bindMomentFeedElement(feedEl) {
         if (!feedEl) return;
         feedEl.addEventListener('click', async (e) => {
+            const openWhen = e.target.closest('[data-when-open]');
+            if (openWhen) {
+                localState.openWhenSituation = openWhen.dataset.whenOpen;
+                const me = getActiveSide();
+                const now = Date.now();
+                const reading = localState.moments.filter(m => m.when === localState.openWhenSituation && m.toSide === me && !m.openedAt);
+                reading.forEach(m => { m.openedAt = now; });
+                renderBranchPopover();
+                renderAll();
+                reading.forEach(m => { writeNode(`moments_log/${m.id}`, m).catch(() => {}); });
+                return;
+            }
+            if (e.target.closest('[data-when-back]')) {
+                localState.openWhenSituation = null;
+                renderBranchPopover();
+                return;
+            }
             const addRow = e.target.closest('[data-topic-addrow]');
             if (addRow) {
                 localState.topicComposerOpen = true;
@@ -1913,13 +2023,28 @@
             });
         }
 
+        const whenRow = document.getElementById('zk-when-row');
+        if (whenRow) {
+            whenRow.addEventListener('click', (e) => {
+                const chip = e.target.closest('[data-when]');
+                if (!chip) return;
+                const key = chip.dataset.when;
+                localState.momentWhenDraft = localState.momentWhenDraft === key ? '' : key;
+                renderBranchPopover();
+                const field = document.getElementById('zk-branch-input');
+                if (field) field.focus();
+            });
+        }
+
         const branchForm = document.getElementById('zk-branch-form');
         if (branchForm) {
             branchForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const inp = document.getElementById('zk-branch-input');
-                const ok = await submitMomentEntry(localState.branchPopoverTone || 'warmth', inp ? inp.value : '');
+                const ok = await submitMomentEntry(localState.branchPopoverTone || 'warmth', inp ? inp.value : '', localState.momentWhenDraft);
                 if (ok && inp) inp.value = '';
+                localState.momentWhenDraft = '';
+                renderBranchPopover();
             });
         }
 
