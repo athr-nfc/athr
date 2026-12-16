@@ -8056,11 +8056,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.currentPartnerName = currentPartnerName;
             window.gs = (id, prop, val) => { const e = document.getElementById(id); if (e) { if(val !== undefined) e.style[prop] = val; return e.style[prop]; } return null; };
 
+            /* One implementation only. There used to be two with the same name:
+               the first set display, the second toggled .show/.hide-fade classes
+               that have no CSS rule at all. Whichever loaded last won, so an
+               overlay the first one showed could never be closed by the second,
+               and the room sat behind its spinner. */
             function triggerGlobalLoading(state) {
                 const el = document.getElementById('global-loading');
-                if (el) {
-                    el.style.display = state ? 'flex' : 'none';
-                }
+                if (!el) return;
+                el.classList.toggle('show', !!state);
+                el.classList.remove('hide-fade');
+                el.style.display = state ? 'flex' : 'none';
+                el.style.opacity = state ? '1' : '0';
+                el.style.pointerEvents = state ? 'auto' : 'none';
             }
 
             // ★ FONT DROPDOWN FIX: Dynamically inject Google Font + apply to preview elements immediately
@@ -8970,16 +8978,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
             function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); }
 
-            // GLOBAL LOADING HELPER
-            function triggerGlobalLoading(show) {
+            // GLOBAL LOADING HELPER: the same function, defined once above. This
+            // second copy is what made the opening cover impossible to close.
+            function triggerGlobalLoadingLegacy(show) {
                 const overlay = document.getElementById('global-loading');
                 if (!overlay) return;
-                if (show) overlay.classList.add('show');
-                else overlay.classList.add('hide-fade'); // Smooth out
-                setTimeout(() => {
-                    if (show) overlay.classList.add('show');
-                    else overlay.classList.remove('show');
-                }, 10);
+                triggerGlobalLoading(show);
             }
 
             // COMPRESSION & BASE64 BYPASS UTILS (Client-Side)
@@ -18548,6 +18552,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         e.stopPropagation();
         if (window.openSoulChat) window.openSoulChat();
     });
+})();
+</script>
+<script>
+/* If the opening cover is somehow still up long after the page has loaded, take
+   it down: a cover that never lifts is worse than no cover at all. */
+(function () {
+    function dropCover() {
+        var el = document.getElementById('global-loading');
+        if (!el) return;
+        var cs = getComputedStyle(el);
+        if (cs.display !== 'none' && parseFloat(cs.opacity) > 0.05) {
+            el.style.display = 'none';
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            try { console.warn('ZEKRA: the opening cover was still up after load; it has been taken down.'); } catch (e) { }
+        }
+    }
+    window.addEventListener('load', function () { setTimeout(dropCover, 10000); });
+    setTimeout(dropCover, 15000);
 })();
 </script>
 </body>
