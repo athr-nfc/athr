@@ -12952,12 +12952,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
-                const vaultEl = document.getElementById('invite-vault-name');
-                const vaultName = String((vaultEl && vaultEl.value) || '').trim();
-                if (!vaultName) {
-                    if (vaultEl) { vaultEl.focus(); vaultEl.style.borderColor = '#FF7096'; }
-                    return;
-                }
                 box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
                 const makeToken = function () {
                     return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
