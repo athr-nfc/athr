@@ -270,6 +270,38 @@
             return Engine._ensureAuthPromise;
         }
 
+        /* Master-only writes need the master's own Firebase Auth session, not just a
+           local session: the rules check the token's email. A tab that was reloaded
+           still has the local session and no longer has the password it signed in
+           with, so every such write used to fail with PERMISSION_DENIED and a shrug.
+           This gets the session back, asking for the password once per tab. */
+        static async ensureMasterAuth() {
+            const isMasterUser = function (u) {
+                return !!(u && u.email && Engine.MASTER_EMAIL && u.email === Engine.MASTER_EMAIL);
+            };
+            try { if (isMasterUser(firebase.auth().currentUser)) return true; } catch (e) { }
+            try {
+                const u = await Engine.ensureAuth();
+                if (isMasterUser(u)) return true;
+            } catch (e) { }
+            let pw = Engine._sessionMasterPass;
+            if (!pw && typeof window !== 'undefined' && typeof window.prompt === 'function') {
+                pw = window.prompt('Master password (asked once for this tab, never stored):');
+            }
+            if (!pw) return false;
+            try {
+                const cred = await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, pw);
+                if (cred && cred.user && isMasterUser(cred.user)) {
+                    Engine._sessionMasterPass = pw;
+                    try { await Engine.noteMasterPassword(pw); } catch (e) { }
+                    return true;
+                }
+            } catch (e) {
+                console.warn('master sign-in for this action failed:', e && (e.code || e.message));
+            }
+            return false;
+        }
+
         static async isIdentityTaken(folderName, userA, userB) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const lowerFolder = (folderName || "").toLowerCase();
@@ -1248,6 +1280,9 @@
          */
         static async createVaultFromInvite(token) {
             if (!Engine.isMaster()) throw new Error('Only the master can open an invited vault.');
+            if (!(await Engine.ensureMasterAuth())) {
+                throw new Error('Sign in again as the master. Opening an invited vault needs your signed-in session, and this tab has lost it.');
+            }
             const key = String(token || '').replace(/[^A-Za-z0-9]/g, '');
             if (!key) throw new Error('That invitation link is not valid.');
             const ref = firebase.database().ref('invites/' + key);
@@ -1276,6 +1311,15 @@
                 uid: uid,
                 role: 'user',
                 created: Date.now(),
+                /* the room reads its content from users/<folder>/data. Without this
+                   node the vault opened, showed a lock screen and then nothing at
+                   all, which is what "the vault is empty" looked like. */
+                data: {
+                    n: vault || him,
+                    w: 'Our story starts here.',
+                    bg: '#FCE4EC',
+                    coins: 0
+                },
                 settings: {
                     partnerA: him,
                     partnerB: partner,

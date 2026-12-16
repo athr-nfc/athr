@@ -12834,6 +12834,17 @@ body::before{
                 };
                 const base = location.href.split('#')[0].replace(/[^/]*$/, '');
                 const ttl = 7 * 24 * 3600 * 1000;
+                /* creating a link is a master-only write: the rules check the signed-in
+                   email, and a reloaded tab has the local session but no auth session.
+                   Ask for it here instead of letting the write fail with a shrug. */
+                let masterOk = false;
+                try { masterOk = await SanctuaryEngine.ensureMasterAuth(); } catch (e) { masterOk = false; }
+                if (!masterOk) {
+                    box.innerHTML = '<div class="bg-black/50 border border-red-500/30 rounded-2xl p-4">' +
+                        '<p class="text-red-300 text-[11px] leading-relaxed" dir="auto">Sign in again as the master before making a link. The link is written with your signed-in account, and this tab has lost that session. / سجّل دخول الماستر تاني قبل ما تعمل لينك.</p>' +
+                        '</div>';
+                    return;
+                }
                 try {
                     const user = firebase.auth().currentUser;
                     const by = (user && user.email) || 'master';
@@ -12866,7 +12877,12 @@ body::before{
                         '</div>';
                     if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 } catch (e) {
-                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not create the link. Try again.</p>';
+                    /* say what failed: a shrug costs a night */
+                    const code = (e && (e.code || e.message)) ? String(e.code || e.message) : 'unknown';
+                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not create the link (' + code + ').</p>';
+                    try {
+                        if (window.zkError) window.zkError.capture('invite-create', e, { component: 'create invite link', page: 'vault.html', severity: 'critical' });
+                    } catch (x) { }
                 }
             };
 
