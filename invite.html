@@ -40,14 +40,21 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <p class="sub" id="c-loading-line">بنتأكد من الدعوة.</p>
   </div>
 
+  <style>
+    .vaultbox{background:#FFFDFA;border:1px solid #EAE2D8;border-radius:14px;padding:12px 14px;margin-bottom:14px;text-align:left}
+    .vaultbox .vlbl{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#7A6E66;margin-bottom:4px}
+    .vaultbox .vname{font-size:17px;font-weight:800;color:#2A211C;word-break:break-word}
+  </style>
   <div id="view-form" class="hide">
     <h1 id="c-title">أنت مدعو</h1>
     <p class="sub" id="c-line">اسمك، واسم شريكك، واسم خزنتكم، وكلمة سر تختارها أنت. ده كل اللي محتاجينه عشان نفتحهالك.</p>
     <form id="invite-form" novalidate>
+      <div class="vaultbox">
+        <span class="vlbl" id="c-l-vault">الخزنة اللي انت داخل عليها</span>
+        <strong class="vname" id="f-vaultname" dir="auto">—</strong>
+      </div>
       <label><span id="c-l-him">اسمك</span><input id="f-him" name="him" autocomplete="username" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-partner">اسم شريكك</span><input id="f-partner" name="partner" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-vault">اسم خزنتكم</span><input id="f-vault" name="vault" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-pass">كلمة السر</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
+      <label><span id="c-l-pass">كلمة السر بتاعتك</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
         <p class="hint" id="c-pass-hint">8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.</p>
       </label>
       <button id="f-send" type="submit">افتح خزنتنا</button>
@@ -78,7 +85,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       brand: 'أثر',
       loadingTitle: 'لحظة واحدة', loadingLine: 'بنتأكد من الدعوة.',
       title: 'أنت مدعو',
-      line: 'اسمك، واسم شريكك، واسم خزنتكم، وكلمة سر تختارها أنت. ده كل اللي محتاجينه عشان نفتحهالك.',
+      line: 'اسمك انت، وكلمة سر تختارها انت. اسم الخزنة مكتوب فوق وجاي من صاحب الدعوة، مش هتغيّره.',
       lHim: 'اسمك', lPartner: 'اسم شريكك', lVault: 'اسم خزنتكم', lPass: 'كلمة السر',
       passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
       send: 'افتح خزنتنا', sending: 'بيفتح...',
@@ -91,8 +98,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
       expiredTitle: 'اللينك انتهى',
       expiredLine: 'اللينك ده عدّى وقته. اطلب من صاحب الكارت يبعتلك واحد جديد.',
-      sideB: 'اللينك ده لناحية B: اكتب اسمك واسم شريكك واسم الخزنة وكلمة سر تختارها أنت.',
-      needAll: 'الأربعة مطلوبين.', sameNames: 'الاسمين واحد. شخصين مختلفين، لو سمحت.',
+      sideB: 'اللينك ده للشخص التاني: اسمك انت وكلمة سر تختارها انت. اسم الخزنة فوق وجاي من صاحب الدعوة.',
+      needAll: 'اسمك وكلمة السر مطلوبين.',
       weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
       taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
       failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
@@ -101,21 +108,21 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       brand: 'أثر',
       loadingTitle: 'One moment', loadingLine: 'Checking your invitation.',
       title: 'You are invited',
-      line: 'Your names, the name of your vault, and a password you choose. That is all we need to open it for you.',
-      lHim: 'Your name', lPartner: "Your partner's name", lVault: 'The name of your vault', lPass: 'Your password',
+      line: 'Your own name, and a password you choose. The vault name above comes from the invitation; you do not change it.',
+      lHim: 'Your name', lVault: 'The vault you are joining', lPass: 'Your password',
       passHint: 'At least 8 characters. This is what protects everything inside.',
       send: 'Open our vault', sending: 'Opening...',
       doneTitle: 'That is us', doneFoot: 'You can close this page.',
-      done: 'We have your names. Your vault is being opened; you will sign in with your name and the password you chose.',
-      badTitle: 'This link is not valid', badLine: 'The invitation was not found. Ask for a fresh one.',
+      done: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
+      badTitle: 'This link is not valid', badLine: 'The invitation was not found. Ask for a fresh one.', noVault: 'This link does not name a vault. Ask for a fresh one.',
       usedTitle: 'This link has been used', usedLine: 'The vault is already open. Sign in the usual way.',
-      claimedLine: 'We have your names. Your vault is being opened; you will sign in with your name and the password you chose.',
+      claimedLine: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       revokedTitle: 'This link was cancelled',
       revokedLine: 'It does not work any more. Ask the card owner for a new one.',
       expiredTitle: 'This link has expired',
       expiredLine: 'It is past its time. Ask the card owner for a new one.',
-      sideB: 'This link is for side B: your name, your partner\'s name, the vault name, and a password you choose.',
-      needAll: 'All four are needed.', sameNames: 'Those are the same name. Two different people, please.',
+      sideB: 'This link is for the second person: your own name and a password you choose.',
+      needAll: 'Your name and a password are needed.',
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name is already taken. Try another.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
@@ -177,6 +184,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     if (inv.state === 'done') return bad(T.usedTitle, T.usedLine);
     markOpened(inv);
     if (inv.state === 'claimed') { set('d-line', T.claimedLine); set('c-done-title', T.doneTitle); return show('view-done'); }
+    /* the vault is decided by the person who made the link, never by the person joining */
+    var vaultName = String(inv.vault || '').trim();
+    if (!vaultName) return bad(T.badTitle, T.noVault || T.badLine);
+    set('f-vaultname', vaultName);
     if (inv.side === 'B' && document.getElementById('c-line')) {
       document.getElementById('c-line').textContent = T.sideB;
     }
@@ -186,14 +197,11 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   document.getElementById('invite-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var him = document.getElementById('f-him').value.trim();
-    var partner = document.getElementById('f-partner').value.trim();
-    var vault = document.getElementById('f-vault').value.trim();
     var pass = document.getElementById('f-pass').value;
     var msg = document.getElementById('f-msg');
     var btn = document.getElementById('f-send');
     var fail = function (text) { msg.className = 'msg err'; msg.textContent = text; };
-    if (!him || !partner || !vault || !pass) return fail(T.needAll);
-    if (him.toLowerCase() === partner.toLowerCase()) return fail(T.sameNames);
+    if (!him || !pass) return fail(T.needAll);
     if (pass.length < 8) return fail(T.weak);
     btn.disabled = true; msg.className = 'msg'; msg.textContent = T.sending;
 
@@ -202,7 +210,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (!fresh || fresh.state !== 'open') throw new Error('used');
       if (fresh.expiresAt && Date.now() > Number(fresh.expiresAt)) throw new Error('expired');
       var email = him.toLowerCase() + '@zekra.app';
-      return verifier(pass).then(function (pv) {
+      return verifier(pass).catch(function (vErr) {
+        vErr.zkStep = 'password verifier (crypto.subtle)';
+        throw vErr;
+      }).then(function (pv) {
         return firebase.auth().createUserWithEmailAndPassword(email, pass).then(function (cred) {
           return { uid: cred.user.uid, pv: pv };
         }).catch(function (err) {
@@ -210,14 +221,26 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
           if (err && err.code === 'auth/email-already-in-use') {
             return firebase.auth().signInWithEmailAndPassword(email, pass).then(function (cred) {
               return { uid: cred.user.uid, pv: pv };
+            }).catch(function (signErr) {
+              signErr.zkStep = 'auth sign-in for ' + email;
+              throw signErr;
             });
           }
           if (err && err.code === 'auth/weak-password') { throw new Error('weak'); }
+          err.zkStep = 'auth create ' + email;
           throw err;
         });
       }).then(function (made) {
-        return ref.child('claim').set({ him: him, partner: partner, vault: vault, pv: made.pv, uid: made.uid, at: Date.now(), side: (fresh && fresh.side) || 'A' })
-          .then(function () { return ref.child('state').set('claimed'); })
+        var linkVault = String((fresh && fresh.vault) || '').trim();
+        if (!linkVault) throw new Error('This link does not name a vault. Ask for a fresh one.');
+        return ref.child('claim').set({ him: him, vault: linkVault, pv: made.pv, uid: made.uid, at: Date.now(), side: (fresh && fresh.side) || 'A' })
+          .catch(function (err) { err.zkStep = 'write invites/' + token + '/claim'; throw err; })
+          .then(function () {
+            return ref.child('state').set('claimed').catch(function (err) {
+              err.zkStep = 'write invites/' + token + '/state';
+              throw err;
+            });
+          })
           .then(function () {
             set('d-line', T.done);
             set('c-done-title', T.doneTitle);
@@ -228,7 +251,22 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       btn.disabled = false;
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'weak') return fail(T.weak);
-      fail(T.failed);
+      /* Say what actually failed. A shrug costs another night of guessing. */
+      var code = err && (err.code || err.message) ? String(err.code || err.message) : 'unknown';
+      /* the two failures a person can act on, said plainly */
+      if (code === 'auth/invalid-email') {
+        return fail('That name cannot be used for a vault. Use Latin letters and numbers. / الاسم ده مش ينفع، استخدم حروف إنجليزي وأرقام. (' + code + ')');
+      }
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return fail('That name already has a vault with a different password. Choose another name for yours. / الاسم ده مستخدم بكلمة سر تانية، اختار اسم تاني. (' + code + ')');
+      }
+      var step = err && err.zkStep ? err.zkStep : 'unknown step';
+      fail(T.failed + ' (' + code + ' · ' + step + ')');
+      try {
+        if (window.zkError) {
+          window.zkError.capture('invite', err, { component: 'invite claim', page: 'invite.html', severity: 'critical', extra: step });
+        }
+      } catch (e) { }
     });
   });
 })();
