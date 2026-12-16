@@ -25,6 +25,8 @@
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
 <link rel="stylesheet" href="plant-streak.css?v=1">
+<link rel="manifest" href="manifest.json">
+<script src="offline.js?v=1"></script>
 <link rel="stylesheet" href="arabic.css?v=1">
 <script src="theme-lab.js?v=1"></script>
 <script>
@@ -8257,7 +8259,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (typeof sideB.text === 'string' && sideB.text.trim()) payload.storyB = sideB.text;
                         }
                     } catch (storyErr) { console.warn('story mirror skipped:', storyErr && storyErr.message); }
-                    await firebase.database().ref(`users/${vaultId}/data`).set(payload);
+                    if (window.ZK_OFFLINE) {
+                        await window.ZK_OFFLINE.write(`users/${vaultId}/data`, payload);
+                    } else {
+                        await firebase.database().ref(`users/${vaultId}/data`).set(payload);
+                    }
                     await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
                 } catch (e) {
@@ -10084,11 +10090,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditor: window.currentSide || currentSide || currentUser,
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
-                        await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
+                        const jStatus = window.ZK_OFFLINE
+                            ? await window.ZK_OFFLINE.write(`users/${vaultId}/journal/page_${journalPage}`, payload, window.currentSide || currentSide)
+                            : (await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload), 'sent');
                         try {
                             await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
                         } catch (e2) {}
-                        setJournalStatus('Saved ✓');
+                        setJournalStatus(jStatus === 'queued' ? 'Saved here · sends later' : 'Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
                         setJournalStatus('Saved locally');
@@ -11498,11 +11506,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 const { mySide } = getChatSides();
                 const msgRef = ref(window.firebaseData, `users/${uid}/messages`);
-                push(msgRef, {
+                const msgPayload = {
                     user: currentUserSession.side || mySide || currentUser,
                     at: now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0'),
                     ...data
-                });
+                };
+                if (window.ZK_OFFLINE && !data.type) {
+                    // a text message can wait for a connection; media cannot, it needs an upload first
+                    window.ZK_OFFLINE.write(`users/${uid}/messages/${msgRef.push().key}`, msgPayload, mySide);
+                } else {
+                    push(msgRef, msgPayload);
+                }
                 try {
                     window.firebaseData.ref(`users/${uid}/chat_status/${mySide}`).update({
                         typing: false,
@@ -18830,6 +18844,45 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     window.addEventListener('load', function () { setTimeout(dropCover, 10000); });
     setTimeout(dropCover, 15000);
+})();
+</script>
+<script>
+/* Offline boot: keep the shell, keep the last state, and say so when a write
+   is waiting. Nothing here reports a save as sent before Firebase took it. */
+(function () {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('sw.js').catch(function () { });
+        });
+    }
+    var started = false;
+    function begin() {
+        if (started || !window.ZK_OFFLINE) return;
+        var uid = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID && SanctuaryEngine.getActiveUID()) || '';
+        if (!uid || uid === 'undefined' || uid === 'null' || uid === 'guest') return;
+        started = true;
+        try {
+            window.firebaseData.ref('users/' + uid + '/data').on('value', function (snap) {
+                var v = snap.val();
+                if (v) window.ZK_OFFLINE.mirror('users/' + uid + '/data', v);
+            });
+        } catch (e) { }
+        // a phone with no signal still opens the room from the last snapshot
+        if (navigator.onLine === false) {
+            window.ZK_OFFLINE.read('users/' + uid + '/data').then(function (v) {
+                if (!v) return;
+                try {
+                    var cur = window.vaultState || {};
+                    if (!cur || !cur.title && !cur.story) {
+                        window.vaultState = v;
+                        if (typeof buildUI === 'function') buildUI();
+                    }
+                } catch (e) { }
+            });
+        }
+    }
+    var tries = 0;
+    var t = setInterval(function () { begin(); if (started || ++tries > 60) clearInterval(t); }, 500);
 })();
 </script>
 </body>

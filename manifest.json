@@ -1,0 +1,13 @@
+{
+  "name": "أثر",
+  "short_name": "أثر",
+  "description": "خزنة بينّا: الحكاية، الصور، الدفتر، والنبات.",
+  "start_url": "vault.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDFCF0",
+  "theme_color": "#FF7096",
+  "lang": "ar",
+  "dir": "rtl"
+}
