@@ -217,3 +217,14 @@ html[dir="rtl"] .btn,
 html[dir="rtl"] [class*="tracking"] {
     letter-spacing: 0 !important;
 }
+
+/* the mood buttons are three to a row and each one holds an emoji and a word.
+   Arabic words are shorter than their English labels but the emoji takes the
+   room, so the label wraps to a second line instead of being cut to "مشغو...". */
+html[dir="rtl"] .vibe-btn span.truncate {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.25;
+    text-align: center;
+}

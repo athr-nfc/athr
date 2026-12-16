@@ -69,6 +69,12 @@
         'Tired': 'تعبان',
         'Custom Vibe': 'حالة تانية',
 
+        'Add Custom Vibe': 'أضف حالة',
+        'Choose Emoji:': 'اختار إيموجي:',
+        'Vibe Description:': 'وصف الحالة:',
+        'e.g. Gaming, Studying, Thinking of you': 'مثلاً: جيمنج، مذاكرة، بفكر فيك',
+        'ago': 'قبل',
+
         /* the love notes */
         'All': 'الكل',
         'Beloved': 'الشريك',
@@ -116,6 +122,10 @@
         'their gmail': 'الجيميل بتاعهم',
         'Add them to my vault': 'ضيفهم لخزنتي',
         'Sign out': 'اخرج',
+        'Create their vault': 'اعمل خزنتهم',
+        'Create an invite link': 'اعمل لينك دعوة',
+        'Create the two links': 'اعمل اللينكين',
+        'Open my vault': 'افتح خزنتي',
         'Sign in': 'دخول',
         'Create': 'حساب جديد',
         'Sign in or create': 'دخول أو حساب جديد',
@@ -167,10 +177,59 @@
         'Close': 'اقفل'
     };
 
+    /* Arabic inflects for the person speaking: a woman says "تعبانة" where a man says
+       "تعبان". The room already knows which of the two is looking at the page (the
+       👦/👧 toggle, kept in zekra_user_gender), so the same label gets the matching
+       form. When the toggle has never been touched, the labels fall back to nouns,
+       which belong to nobody and are wrong for nobody. */
+    var AR_F = {
+        'Hungry': 'جعانة',
+        'Bored': 'زهقانة',
+        'Busy': 'مشغولة',
+        'Free': 'فاضية',
+        'Tired': 'تعبانة'
+    };
+    /* "Missing You" is said *to* someone, so it follows the other person, not the speaker */
+    var AR_TO_M = { 'Missing You': 'واحشني' };
+    var AR_TO_F = { 'Missing You': 'واحشتني' };
+    /* nobody's gender: nouns instead of adjectives */
+    var AR_N = {
+        'Missing You': 'واحشني',
+        'Hungry': 'جوع',
+        'Bored': 'زهق',
+        'Busy': 'شغل',
+        'Free': 'وقت فاضي',
+        'Tired': 'تعب'
+    };
+
+    /* who is looking, and who they are looking at */
+    function mine() {
+        try {
+            var g = localStorage.getItem('zekra_user_gender');
+            return g === 'female' ? 'f' : (g === 'male' ? 'm' : null);
+        } catch (e) { return null; }
+    }
+    function otherSide(g) { return g === 'f' ? 'm' : (g === 'm' ? 'f' : null); }
+
+    function sayGendered(key, ctx) {
+        if (key === 'Missing You') {
+            if (ctx.addr === 'f') return AR_TO_F[key];
+            if (ctx.addr === 'm') return AR_TO_M[key];
+            return AR_N[key];
+        }
+        if (ctx.spk === 'f' && Object.prototype.hasOwnProperty.call(AR_F, key)) return AR_F[key];
+        if (ctx.spk === 'm') return null;                 /* the main dictionary is the masculine form */
+        if (ctx.spk === null && Object.prototype.hasOwnProperty.call(AR_N, key)) return AR_N[key];
+        return null;
+    }
+
     /* the few strings that carry a number the room fills in */
     var PATTERNS = [
         [/^(\d+)\s+of\s+(\d+)$/, '$1 من $2'],
-        [/^(\d+)\s+days in\s+(\d+)d$/, '$1 يوم بعد $2 أيام']
+        [/^(\d+)\s+days in\s+(\d+)d$/, '$1 يوم بعد $2 أيام'],
+        [/^(\d+)m ago$/, 'من $1 دقايق'],
+        [/^(\d+)h ago$/, 'من $1 ساعات'],
+        [/^(.+)'s Vibe$/, 'حالة $1']
     ];
 
     var state = { lang: 'en' };
@@ -200,15 +259,21 @@
     }
 
     /* what this string says in the other language, or null to leave it alone */
-    function other(s) {
+    function other(s, ctx) {
         var key = squash(s);
         if (!key) return null;
         if (!isAr()) return null;                     /* English is the source text */
+
+        var g = sayGendered(key, ctx || {});
+        if (g !== null) return g;
 
         if (Object.prototype.hasOwnProperty.call(AR, key)) return AR[key];
 
         /* the emoji and punctuation the room hangs off a label stay as they are */
         var t = splitTail(key), core = t.core, tail = t.tail;
+
+        var gc = sayGendered(core, ctx || {});
+        if (gc !== null) return gc + keepTail(tail);
 
         if (Object.prototype.hasOwnProperty.call(AR, core)) return AR[core] + keepTail(tail);
 
@@ -240,8 +305,27 @@
         return null;
     }
 
+    /* Which of the two people a line belongs to. The room marks the two places
+       where it matters: the buttons I tap are mine, the card that shows their mood
+       is theirs. Everything else is the person reading. */
+    function contextFor(el) {
+        var me = mine();
+        var them = otherSide(me);
+        var spk = me;
+        try {
+            if (el && el.closest) {
+                if (el.closest('[data-zk-spk="partner"]')) spk = them;
+                else if (el.closest('[data-zk-spk="mine"]')) spk = me;
+            }
+        } catch (e) { }
+        return { spk: spk, addr: otherSide(spk) };
+    }
+
     function translateText(node) {
         if (!node) return;
+        /* the console is English on purpose, and a word-by-word pass over it made
+           "Create their vault" into "حساب جديد their vault" */
+        if (node.parentElement && node.parentElement.closest && node.parentElement.closest('#master-hq-admin')) return;
         if (!isAr()) {                                 /* put the English back */
             if (node.__zkEn !== undefined) {
                 node.nodeValue = node.__zkEn;
@@ -252,7 +336,7 @@
         var raw = node.nodeValue;
         if (!raw) return;
         if (!/[A-Za-z]/.test(raw)) return;
-        var out = other(raw);
+        var out = other(raw, contextFor(node.parentElement));
         if (out === null) return;
         if (node.__zkEn === undefined) node.__zkEn = raw;
         node.nodeValue = out;
@@ -269,7 +353,7 @@
                 }
                 return;
             }
-            var out = other(v);
+            var out = other(v, contextFor(el));
             if (out === null) return;
             if (!el.__zkAttr) el.__zkAttr = {};
             if (el.__zkAttr[attr] === undefined) el.__zkAttr[attr] = v;
@@ -281,7 +365,10 @@
        itself, the daily message, the memory cards, the quotes and the notes are
        written by the couple; the walker never touches them, whatever they say. */
     var HIS = '[contenteditable="true"], .master-editable, #ui-n, #ui-story-text, #ui-dm, ' +
-              '#sec-qts, .scard-inner, #note-display-text, #plans-list-container, #msg-name, .zk-note-text';
+              '#sec-qts, .scard-inner, #note-display-text, #plans-list-container, #msg-name, .zk-note-text, ' +
+              /* the console is the master's own tool and stays in English: a word-by-word
+                 pass over it turned "Create their vault" into "حساب جديد their vault" */ +
+              '#master-hq-admin';
 
     function his(el) {
         try { return !!(el && el.closest && el.closest(HIS)); } catch (e) { return false; }
