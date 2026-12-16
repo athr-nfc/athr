@@ -7765,7 +7765,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
                     <div class="flex flex-col">
                         <div id="msg-name" class="msg-partner-name">...</div>
-                        <div class="msg-status" id="partner-status-ind">Last seen: --:--</div>
+                        <div class="msg-status" id="partner-status-ind" style="display:none"></div>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 text-gray-500">
@@ -11422,6 +11422,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 const d = new Date(st.lastSeen);
                                 const hhmm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                 statusEl.innerText = `Last seen: ${hhmm}`;
+                            statusEl.style.display = '';
                             }
                         }
                     });
@@ -12947,15 +12948,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         treeEl.innerHTML = sortedUsernames.map(username => {
                             const user = users[username];
                             const auth = user.settings?.dualAuth || {};
-                            const nameA = auth.a_u || "Yossif";
-                            const nameB = auth.b_u || "Partner B";
+                            /* no invented names: twenty vaults all labelled
+                               "Yossif and Partner B" cannot be told apart */
+                            const nameA = auth.a_u || '';
+                            const nameB = auth.b_u || '';
                             
                             const baseURL = window.location.origin + window.location.pathname;
                             const nfcA = `${baseURL}?v=${username}&side=A&n=${encodeURIComponent(nameA)}`;
                             const nfcB = `${baseURL}?v=${username}&side=B&n=${encodeURIComponent(nameB)}`;
                             const isSoulmate = username.toLowerCase().includes('soulmate');
 
-                            const vaultName = (user.settings && user.settings.vaultName) ? user.settings.vaultName : (nameA + ' and ' + nameB);
+                            const vaultName = (user.settings && user.settings.vaultName)
+                                ? user.settings.vaultName
+                                : ((nameA && nameB) ? (nameA + ' and ' + nameB) : ('vault ' + username));
                             const searchKey = (vaultName + ' ' + username).toLowerCase();
                             return `
                                 <div data-vault-row="${username}" data-vault-name="${searchKey.replace(/"/g, '')}" class="bg-[#1C1821] rounded-[32px] border ${isSoulmate ? 'border-purple-500/20' : 'border-white/5'} overflow-hidden shadow-2xl transition-all mb-4 relative z-10">
@@ -13251,20 +13256,38 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const rows = [];
                     snap.forEach(function (child) {
                         const v = child.val() || {};
-                        rows.push({ token: child.key, state: String(v.state || 'open'), at: Number(v.createdAt) || 0, claim: v.claim || {},
+                        /* the two-claim flow writes claims/{A,B}, not claim: read both */
+                        const claims = v.claims || {};
+                        rows.push({ token: child.key, state: String(v.state || 'open'), at: Number(v.createdAt) || 0,
+                            claim: v.claim || {}, claims: claims,
                             openedAt: Number((v.opened || {}).at) || 0, openedOn: String((v.opened || {}).device || ''),
                             expiresAt: Number(v.expiresAt) || 0, side: String(v.side || 'both') });
                     });
                     rows.sort(function (a, b) { return b.at - a.at; });
+                    /* does the vault this invite makes already exist? one read per
+                       claimed row, so a finished invite never offers to make a
+                       second vault over the first */
+                    await Promise.all(rows.slice(0, 20).map(function (r) {
+                        if (!r.claims || (!r.claims.A && !r.claims.B)) return null;
+                        return firebase.database().ref('users/v' + r.token).once('value')
+                            .then(function (snap) { r.vaultExists = snap.exists(); })
+                            .catch(function () { r.vaultExists = false; });
+                    }));
                     if (!rows.length) {
                         box.innerHTML = '<p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No invitations yet.</p>';
                         return;
                     }
                     box.innerHTML = rows.slice(0, 20).map(function (r) {
                         const c = r.claim || {};
-                        const pair = [clean(c.him), clean(c.partner)].filter(Boolean).join(' and ');
-                        const names = pair ? (pair + (c.vault ? ' · vault ' + clean(c.vault) : '')) : 'Waiting for a friend to open it';
-                        const wasClaimed = (r.state === 'claimed' || r.state === 'done');
+                        const nameA = (r.claims && r.claims.A && r.claims.A.him) || c.him || '';
+                        const nameB = (r.claims && r.claims.B && r.claims.B.him) || c.partner || '';
+                        let names;
+                        if (nameA && nameB) names = clean(nameA) + ' and ' + clean(nameB);
+                        else if (nameA) names = clean(nameA) + ' is in - waiting for the second link';
+                        else if (nameB) names = clean(nameB) + ' is in - waiting for the first link';
+                        else names = 'Waiting for a friend to open it';
+                        if (r.vaultExists) names += ' - vault v' + clean(r.token);
+                        const wasClaimed = (r.state === 'claimed' || r.state === 'done' || r.vaultExists);
                         const openedLine = r.openedAt
                             ? '<p class="text-[10px] font-black uppercase tracking-widest text-blue-300 mt-1">opened ' + clean(invWhen(r.openedAt)) + (r.openedOn ? ' on ' + clean(r.openedOn) : '') + '</p>'
                             : (wasClaimed
@@ -13279,7 +13302,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (r.state === 'open' || r.state === 'claimed') {
                             action += '<button onclick="revokeInvite(\'' + r.token + '\')" class="mt-3 mr-2 bg-red-500/10 text-red-300 border border-red-500/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Revoke</button>';
                         }
-                        if (r.state === 'claimed') {
+                        if (r.vaultExists) {
+                            /* the vault is already there: offering to create it again
+                               is how a second vault gets made over the first */
+                            action = '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-2">Vault opened' +
+                                     (nameA && nameB ? ' · ' + clean(nameA) + ' and ' + clean(nameB) : '') + '</p>';
+                        } else if (r.state === 'claimed') {
                             action = '<button onclick="openInviteVault(\'' + r.token + '\')" class="mt-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create their vault</button>' +
                                      '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest mt-2 hidden" id="inv-' + r.token + '-err"></p>';
                         } else if (r.state === 'done') {
@@ -13308,6 +13336,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             window.openInviteVault = async function (token) {
+                try {
+                    const already = await firebase.database().ref('users/v' + token).once('value');
+                    if (already.exists()) {
+                        if (typeof loadMasterInvites === 'function') loadMasterInvites();
+                        return alert('That vault already exists (v' + token + '). Nothing was created.');
+                    }
+                } catch (e) { /* if the check cannot run, the create itself will refuse */ }
                 const row = document.getElementById('inv-' + token);
                 const err = document.getElementById('inv-' + token + '-err');
                 const say = function (text) {
@@ -16639,7 +16674,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const note = list[currentNoteIndex];
             if (textEl) textEl.innerText = note.text || '';
             renderNoteItems(note);
-            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>${note.author || 'Sweetheart'}</span>`;
+            /* the name as written: an uppercase transform turned QaA into QAA */
+            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${note.author || 'Sweetheart'}</span>`;
             if (dateBadge) dateBadge.innerText = note.date || '';
             if (counterEl) counterEl.innerText = `${currentNoteIndex + 1} / ${list.length}`;
             if (delBtn) { delBtn.classList.remove('hidden'); delBtn.style.display = 'flex'; }
@@ -18522,6 +18558,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         #nav-logo-icon::after, #nav-logo-icon::before { animation: none; }
         #nav-logo-icon::after { opacity: .5; transform: none; }
     }
+    /* Numbers and Latin words inside an Arabic line: let each line choose its
+       own direction from its first strong character, so "5 more light" cannot
+       come out as ".more light 5". */
+    #zk-pet-stage-hint, #zk-pet-rule-note, #zk-pet-dock-label,
+    #master-hq-admin [class*="tracking-widest"] { unicode-bidi: plaintext; }
 </style>
 <script>
 (function () {
