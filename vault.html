@@ -5579,6 +5579,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
+    <script src="arabic-runs.js?v=1" defer></script>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -5614,13 +5615,10 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
                 note.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100050;' +
                     'background:#FDFCF0;border:1px solid #E7DCC9;border-radius:18px;padding:20px 22px;max-width:320px;' +
                     'text-align:center;font:600 13px/1.7 "IBM Plex Sans Arabic",sans-serif;color:#2A211C';
-                /* one language, the one the room is in: this note used to say it twice */
-                var ar = !!(window.ZK_I18N && window.ZK_I18N.lang === 'ar');
-                note.innerHTML = '<p style="margin:0 0 12px">' +
-                    (ar ? 'الصفحة مكملتش تفتح.' : 'The room did not finish opening.') + '</p>' +
+                note.innerHTML = '<p style="margin:0 0 12px">The room did not finish opening.' +
+                    '<span dir="rtl" style="display:block;color:#6B4A2B;margin-top:4px">الصفحة مكملتش تفتح.</span></p>' +
                     '<button type="button" onclick="location.reload()" style="background:#B4552D;color:#fff;border:0;' +
-                    'border-radius:12px;padding:11px 18px;font:900 11px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase">' +
-                    (ar ? 'حدّث الصفحة' : 'Reload') + '</button>';
+                    'border-radius:12px;padding:11px 18px;font:900 11px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase">Reload</button>';
                 document.body.appendChild(note);
             } catch (e) { }
         }, 9000);
