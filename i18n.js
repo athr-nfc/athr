@@ -23,7 +23,7 @@
         /* the header and the first card */
         'Plant': 'النبات',
         'Our Rose': 'وردة بينّا',
-        "hasn't written their story yet": 'لسه مكتبش حكايته',
+        "hasn't written their story yet": 'لسه مفيش حكاية',
         'Our Song': 'أغنيتنا',
         'Daily Msg': 'رسالة اليوم',
         'Question of the day': 'سؤال اليوم',
@@ -60,7 +60,7 @@
         "Partner's Vibe": 'حالة شريكك',
         'Waiting for update': 'مستنيين التحديث',
         'Just now': 'دلوقتي',
-        'Right now I feel': 'حاسس بإيه دلوقتي',
+        'Right now I feel': 'إحساسك دلوقتي',
         'Missing You': 'واحشني',
         'Hungry': 'جعان',
         'Bored': 'زهقان',
@@ -71,7 +71,7 @@
 
         /* the love notes */
         'All': 'الكل',
-        'Beloved': 'حبيبي',
+        'Beloved': 'الشريك',
         'Today': 'النهاردة',
         'Random': 'عشوائي',
         'No letters yet. Leave a quiet note here.': 'لسه مفيش رسايل. سيب كلمة صغيرة هنا.',
@@ -179,6 +179,14 @@
     function isAr() { return state.lang === 'ar'; }
     function squash(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
+    /* A label like "Our Song \u{1F3B5}" keeps its emoji in English. In Arabic the emoji is
+       dropped rather than re-attached: a phone that has no glyph for it would show an
+       empty box in the middle of an Arabic line, and a box is worse than no emoji. */
+    function keepTail(tail) {
+        if (!tail) return '';
+        return tail.replace(/[^\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E\u060C\u061B\u061F\u00B7]/g, '');
+    }
+
     /* the emoji and punctuation the room hangs off a label, kept aside */
     function splitTail(s) {
         var m = /^(.*?)([^\p{L}\p{N}]+)$/u.exec(s);
@@ -202,11 +210,11 @@
         /* the emoji and punctuation the room hangs off a label stay as they are */
         var t = splitTail(key), core = t.core, tail = t.tail;
 
-        if (Object.prototype.hasOwnProperty.call(AR, core)) return AR[core] + tail;
+        if (Object.prototype.hasOwnProperty.call(AR, core)) return AR[core] + keepTail(tail);
 
         var h = splitHead(core);
         if (h.core !== core && Object.prototype.hasOwnProperty.call(AR, h.core)) {
-            return h.head + AR[h.core] + tail;
+            return h.head + AR[h.core] + keepTail(tail);
         }
 
         /* a sentence the room built around a label: "<name> hasn't written their
@@ -223,11 +231,11 @@
             var out = core.slice(-best.length) === best
                 ? core.slice(0, core.length - best.length) + AR[best]
                 : AR[best] + core.slice(best.length);
-            return out + tail;
+            return out + keepTail(tail);
         }
 
         for (var i = 0; i < PATTERNS.length; i++) {
-            if (PATTERNS[i][0].test(core)) return core.replace(PATTERNS[i][0], PATTERNS[i][1]) + tail;
+            if (PATTERNS[i][0].test(core)) return core.replace(PATTERNS[i][0], PATTERNS[i][1]) + keepTail(tail);
         }
         return null;
     }
