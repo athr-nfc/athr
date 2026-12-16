@@ -12815,8 +12815,11 @@ body::before{
                 if (!box) return;
                 box.classList.remove('hidden');
                 box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
+                    '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">Which vault is this for?</p>' +
+                    '<p class="text-white/60 text-[11px] leading-relaxed mb-2">The vault name is set here, once. Both people see it on their link and neither can change it, so the vault cannot get lost.</p>' +
+                    '<input id="invite-vault-name" class="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-white text-[13px] outline-none mb-3" maxlength="40" placeholder="The vault name, e.g. Mem" dir="auto">' +
                     '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">How many links?</p>' +
-                    '<p class="text-white/60 text-[11px] leading-relaxed mb-3">One link opens both accounts. Two links give each partner their own, so each one fills it with their own name. Either way a link works once and expires in seven days.</p>' +
+                    '<p class="text-white/60 text-[11px] leading-relaxed mb-3">Two links give each partner their own: link A fills side A, link B fills side B. Either way a link works once and expires in seven days.</p>' +
                     '<div class="flex flex-wrap gap-2">' +
                     '<button onclick="makeInvite(1)" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">One link for both</button>' +
                     '<button onclick="makeInvite(2)" class="bg-white/5 text-white/70 border border-white/15 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Two links, one each</button>' +
@@ -12826,6 +12829,12 @@ body::before{
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
+                const vaultEl = document.getElementById('invite-vault-name');
+                const vaultName = String((vaultEl && vaultEl.value) || '').trim();
+                if (!vaultName) {
+                    if (vaultEl) { vaultEl.focus(); vaultEl.style.borderColor = '#FF7096'; }
+                    return;
+                }
                 box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
                 const makeToken = function () {
                     return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
@@ -12849,7 +12858,8 @@ body::before{
                             by: by,
                             group: group,
                             mode: (count === 2) ? 'side' : 'both',
-                            side: (count === 2) ? side : 'both'
+                            side: (count === 2) ? side : 'both',
+                            vault: vaultName
                         });
                         links.push({ side: side, link: base + 'invite.html?t=' + token });
                     }

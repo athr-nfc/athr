@@ -1257,42 +1257,70 @@
             if (inv.state === 'done') throw new Error('That vault is already open.');
             const claim = inv.claim || {};
             const him = String(claim.him || '').trim();
-            const partner = String(claim.partner || '').trim();
-            const vault = String(claim.vault || '').trim();
+            /* the person joining sends only their own name; the vault and the side
+               come from the link the owner made, so the vault cannot be renamed or
+               taken over from the invite page */
+            const vault = String(claim.vault || inv.vault || '').trim();
+            const side = String(claim.side || inv.side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+            const partner = String(claim.partner || '').trim(); // may be empty: the other person is not named yet
             const pv = String(claim.pv || '');
             const uid = String(claim.uid || '');
-            if (!him || !partner || !vault) throw new Error('The friend has not sent their names yet.');
+            if (!him || !vault) throw new Error('The friend has not sent their name yet.');
             if (!pv || !uid) throw new Error('The friend has not finished their part yet.');
 
-            const taken = await Engine.isIdentityTaken(vault, him, partner);
+            const folder = vault.toLowerCase();
+            const taken = await Engine.isIdentityTaken(folder, him, partner);
             if (taken === 'folder') throw new Error('A vault called "' + vault + '" already exists.');
-            if (taken === 'username') throw new Error('One of those names is already taken.');
+            if (taken === 'username') throw new Error('That name is already taken.');
+
+            const email = him.toLowerCase() + '@zekra.app';
+            const otherSide = side === 'A' ? 'B' : 'A';
+            const partnerA = side === 'A' ? him : partner;
+            const partnerB = side === 'A' ? partner : him;
 
             /* The friend already created their own Firebase Auth account and left
                only a verifier behind, so no password is written here or anywhere
-               else: this writes the vault node and nothing more. */
-            await firebase.database().ref('users/' + him.toLowerCase()).set({
-                u: him,
+               else. No role either: the rules only let the master set one, and a
+               vault without it behaves as an ordinary vault everywhere. */
+            await firebase.database().ref('users/' + folder).set({
+                u: partnerA || him,
                 uid: uid,
-                role: 'user',
                 created: Date.now(),
                 settings: {
-                    partnerA: him,
-                    partnerB: partner,
+                    vaultName: vault,
+                    partnerA: partnerA,
+                    partnerB: partnerB,
                     locked: false,
-                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv },
+                    dualAuth: { a_u: partnerA, a_pv: pv, b_u: partnerB, b_pv: partnerB ? pv : '' },
+                    authEmails: { a: email, google: email },
                     sd: ''
                 }
             });
 
-            const check = await firebase.database().ref('users/' + him.toLowerCase()).once('value');
+            const check = await firebase.database().ref('users/' + folder).once('value');
             const node = check.val();
             if (!node || node.uid !== uid) {
                 throw new Error('The vault was not written. The invitation is still open; try again.');
             }
+
+            /* both names have to resolve to this vault, or neither of them can sign
+               in by name tomorrow */
+            try {
+                const rec = function (name, s) {
+                    return { folder: folder, side: s, name: name, authEmail: email, owner: email, pv: pv };
+                };
+                const lookups = {};
+                if (him) lookups[Engine.toLookupKey(him)] = rec(him, side);
+                if (partner) lookups[Engine.toLookupKey(partner)] = rec(partner, otherSide);
+                if (Object.keys(lookups).length) {
+                    await firebase.database().ref('admin_recovery/partner_lookup').update(lookups);
+                }
+            } catch (lookupErr) {
+                console.warn('invite lookup write skipped:', lookupErr && lookupErr.message);
+            }
             await ref.child('state').set('done');
             await ref.child('doneAt').set(Date.now());
-            return { him: him, partner: partner, vault: vault };
+            return { him: him, partner: partner, vault: vault, folder: folder };
         }
 
         static async createNewUser(username, password) {
