@@ -1197,6 +1197,8 @@
         touch-action: none !important;
     }
 
+
+
     /* Typearea Over Paper */
     #journal-typearea {
         position: absolute;
@@ -6762,11 +6764,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
 
                 <!-- Floating Paging Arrows -->
-                <button onclick="changeJournalPage(-1)"
+                <button id="jn-prev" onclick="changeJournalPage(-1)"
                     class="absolute -left-12 top-1/2 -translate-y-1/2 w-10 h-10 bg-amber-900/40 rounded-full flex items-center justify-center text-amber-200 border border-amber-500/30 hover:bg-amber-900/80 transition-all z-30">
                     <i class="ri-arrow-left-s-line text-2xl"></i>
                 </button>
-                <button onclick="changeJournalPage(1)"
+                <button id="jn-next" onclick="changeJournalPage(1)"
                     class="absolute -right-12 top-1/2 -translate-y-1/2 w-10 h-10 bg-amber-900/40 rounded-full flex items-center justify-center text-amber-200 border border-amber-500/30 hover:bg-amber-900/80 transition-all z-30">
                     <i class="ri-arrow-right-s-line text-2xl"></i>
                 </button>
@@ -7256,8 +7258,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <!-- Blur lives with the wallpaper, not in the master console: this is
                      where a person picks the photo, so this is where they soften it. -->
                 <label
+                    style="display:flex;align-items:center;justify-content:space-between;gap:12px"
                     class="flex items-center justify-between p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm cursor-pointer mb-4">
-                    <div>
+                    <div style="min-width:0">
                         <span class="font-bold text-gray-800 text-sm">Blur the wallpaper</span>
                         <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Softens the photo behind
                             the room</p>
@@ -7266,8 +7269,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         onchange="if(window.applyWallBlurFromPanel) window.applyWallBlurFromPanel()">
                 </label>
                 <label
+                    style="display:flex;align-items:center;justify-content:space-between;gap:12px"
                     class="flex items-center justify-between p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm cursor-pointer mb-4">
-                    <div>
+                    <div style="min-width:0">
                         <span class="font-bold text-gray-800 text-sm">Frosted box behind the text</span>
                         <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Off puts the text straight
                             on the photo</p>
@@ -18214,6 +18218,84 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     .zk-ow-item.zk-letter-out { animation: none !important; }
     .zk-quiet-mark { display: none !important; }
 }
+
+    /* ---- the sketchbook on a phone -------------------------------------
+       The sheet is 342px wide at 390, so anything that hangs off its edges
+       was being clipped and the letter column sat on top of the colour row.
+       Everything below moves inside the sheet, or into the gap under it. */
+    @media (max-width: 480px) {
+        /* DRAW / TYPE: a row inside the top of the sheet, not tabs off the edge */
+        .journal-tabs {
+            left: 8px;
+            top: 8px;
+            flex-direction: row;
+            gap: 6px;
+        }
+        .mode-tab,
+        .mode-tab:hover,
+        .mode-tab.active {
+            width: auto;
+            height: 26px;
+            min-width: 0;
+            writing-mode: horizontal-tb;
+            transform: none;
+            border-radius: 10px;
+            padding: 0 10px;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            border-right: 1px solid #78350f;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+        .mode-tab:active { transform: scale(0.96); }
+
+        /* the letter picker: one row under the tabs, clear of the pens */
+        .font-sidebar,
+        .font-sidebar.visible {
+            left: 8px;
+            right: 8px;
+            top: 44px;
+            transform: none;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 14px;
+        }
+        .font-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; font-size: 12px !important; flex: 0 0 auto; }
+        @media (max-width: 380px) {
+            .font-sidebar, .font-sidebar.visible { gap: 6px; }
+            .font-btn { width: 26px; height: 26px; }
+        }
+
+        /* the pens stay inside the sheet and cannot reach the letters */
+        .pen-kit {
+            left: 8px;
+            right: 8px;
+            bottom: 10px;
+            transform: none;
+            max-width: none;
+            padding: 10px 12px;
+            gap: 10px;
+            border-radius: 26px;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        .pen-color { width: 24px; height: 24px; }
+        #pen-size { width: 56px; }
+
+        /* paging: inside the gap under the sheet, between the page number */
+        #jn-prev, #jn-next {
+            width: 28px;
+            height: 28px;
+            top: auto;
+            bottom: -38px;
+            transform: none;
+        }
+        #jn-prev { left: 0; }
+        #jn-next { right: 0; }
+        #journal-page-num { bottom: -30px; }
+    }
 </style>
 <script>
 (function () {
