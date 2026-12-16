@@ -405,52 +405,18 @@
                         </div>
                     </div>
 
-                    <h3 class="m-sec-title">Interaction Layers</h3>
+                    <h3 class="m-sec-title">Wallpaper</h3>
                     <div class="m-toggle-row">
                         <div class="m-toggle-info">
-                            <h4>Touch Trail</h4>
-                            <p>Heart sparkles follow finger</p>
+                            <h4>Blur the wallpaper</h4>
+                            <p>A real blur on the photo behind the room. The dim overlay stays its own control.</p>
                         </div>
-                        <div class="m-switch" id="sw-trail" onclick="mTog('trail')"></div>
-                    </div>
-                    <div class="m-toggle-row">
-                        <div class="m-toggle-info">
-                            <h4>Gyroscope 3D</h4>
-                            <p>Parallax tilt with device motion</p>
-                        </div>
-                        <div class="m-switch" id="sw-gyro" onclick="mTog('gyro')"></div>
-                    </div>
-
-                    <h3 class="m-sec-title">Ambient Sound</h3>
-                    <div class="m-grid" id="fx-audio">
-                        <div class="m-card" data-a="off" onclick="setAmb('off')">
-                            <span class="m-card-icon">🔇</span>
-                            <span class="m-card-label" style="color:#FF4D4D">Off</span>
-                        </div>
-                        <div class="m-card" data-a="rain" onclick="setAmb('rain')">
-                            <span class="m-card-icon">🌧️</span>
-                            <span class="m-card-label">Rain</span>
-                        </div>
-                        <div class="m-card active" data-a="waves" onclick="setAmb('waves')">
-                            <span class="m-card-icon">🌊</span>
-                            <span class="m-card-label">Waves</span>
-                        </div>
-                        <div class="m-card" data-a="custom" onclick="setAmb('custom')">
-                            <span class="m-card-icon">🎵</span>
-                            <span class="m-card-label">Custom URL</span>
-                        </div>
-                    </div>
-
-                    <h3 class="m-sec-title">Atmosphere</h3>
-                    <div class="m-slider-wrap">
-                        <div class="m-slider-label"><span>Background Blur</span> <span id="val-blur">0px</span></div>
-                        <input type="range" class="m-slider" id="sld-blur" min="0" max="60" value="0"
-                            oninput="mSlider('blur')">
+                        <div class="m-switch" id="sw-wallblur" onclick="mTog('wallblur')"></div>
                     </div>
                     <div class="m-slider-wrap">
-                        <div class="m-slider-label"><span>Brightness</span> <span id="val-bright">100%</span></div>
-                        <input type="range" class="m-slider" id="sld-bright" min="50" max="150" value="100"
-                            oninput="mSlider('bright')">
+                        <div class="m-slider-label"><span>Blur strength</span> <span id="val-wallblur">0%</span></div>
+                        <input type="range" class="m-slider" id="sld-wallblur" min="0" max="100" value="0"
+                            oninput="mSlider('wallblur')">
                     </div>
 
                     <button onclick="saveFX()" class="m-btn-lg">Apply All FX ✨</button>

@@ -106,3 +106,33 @@ h1[lang="ar"], h2[lang="ar"], h3[lang="ar"], h4[lang="ar"] {
     word-break: break-word;
     line-height: 1.45;
 }
+
+
+/* ==========================================================================
+   Arabic-first marketing pages
+   The landing page is written in Arabic but its type scale was set for Latin:
+   headlines at leading 1.05-1.10 and small labels with 1.4px of tracking. In
+   Arabic the first draws one line over the next and the second pulls the
+   joined letters apart. These rules only apply to a page marked ar-page.
+   ========================================================================== */
+
+body.ar-page h1,
+body.ar-page h2,
+body.ar-page h3,
+body.ar-page h4,
+body.ar-page .hero-title {
+    line-height: 1.32 !important;
+    text-transform: none !important;
+}
+
+body.ar-page [class*="leading-none"],
+body.ar-page [class*="leading-tight"] {
+    line-height: 1.4 !important;
+}
+
+body.ar-page [class*="tracking-"],
+body.ar-page .card-placeholder-label {
+    letter-spacing: 0 !important;
+}
+
+body.ar-page .hero-title { line-height: 1.28 !important; letter-spacing: 0 !important; }
