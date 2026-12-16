@@ -6089,9 +6089,9 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         <!-- 1. HEADER: Massive Bold Title Centered -->
                 <header class="text-center w-full relative mb-10 mt-10">
             <h1 id="ui-n" onclick="editTopContent('n')"
-                class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[0.9] master-editable">Our page</h1>
+                class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">Our page</h1>
             <p id="ui-story-text" onclick="editTopContent('w')"
-                class="f-cur text-[48px] text-pink-400 mt-3 leading-none relative z-10 master-editable">story!</p>
+                class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">story!</p>
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
@@ -8583,6 +8583,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (vaultState.spotifyStyle === 'spot-minimal') spot.style.padding = '15px';
                         }
                     }
+                    /* a photo behind the story needs a surface of its own: the text
+                       was drawn straight onto the picture and its lines collided */
+                    try {
+                        const isPhoto = !!(vaultState.bg && (String(vaultState.bg).indexOf('http') === 0 || String(vaultState.bg).indexOf('https') === 0 || String(vaultState.bg).indexOf('data:image') === 0 || String(vaultState.bg).indexOf('base64') > -1));
+                        document.body.classList.toggle('zk-photo-bg', isPhoto);
+                    } catch (e) { }
                     if (vaultState.dim) bWrap.classList.add('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm'); else bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm');
                     // the blur control in the control panel is stored in
                     // settings/globalControls/fx but nothing ever read it here,
@@ -12649,6 +12655,54 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (window.offerMasterEntry) window.offerMasterEntry('hash');
             };
 
+            /* Search the registry by vault name or by the vault's own id. The id is
+               what the site registers and what the master looks up, so it is shown
+               next to the name on every row. */
+            window.filterVaultTree = function(q) {
+                const term = String(q || '').trim().toLowerCase();
+                const rows = document.querySelectorAll('#users-tree-container [data-vault-row]');
+                let shown = 0;
+                rows.forEach(function(row) {
+                    const hay = (row.getAttribute('data-vault-name') || '') + ' ' + (row.getAttribute('data-vault-row') || '').toLowerCase();
+                    const hit = !term || hay.indexOf(term) !== -1;
+                    row.style.display = hit ? '' : 'none';
+                    if (hit) shown++;
+                });
+                const note = document.getElementById('vault-search-note');
+                if (note) note.textContent = !term ? '' : (shown ? (shown + ' found') : 'No vault matches that.');
+                return shown;
+            };
+
+            window.openVaultById = async function() {
+                const input = document.getElementById('vault-id-search');
+                const id = String((input && input.value) || '').trim();
+                if (!id) return;
+                const note = document.getElementById('vault-search-note');
+                if (note) note.textContent = 'Looking for ' + id + '...';
+                if (!document.querySelector('#users-tree-container [data-vault-row]')) {
+                    await window.loadMasterUsers();
+                }
+                let exists = false;
+                try {
+                    const snap = await window.firebaseData.ref('users/' + id).once('value');
+                    exists = snap.exists();
+                } catch (e) { exists = false; }
+                if (!exists) {
+                    const shown = window.filterVaultTree(id);
+                    if (!shown && note) note.textContent = 'No vault with the id "' + id + '".';
+                    return;
+                }
+                if (input) input.value = id;
+                window.filterVaultTree(id);
+                const row = document.querySelector('#users-tree-container [data-vault-row="' + id + '"]');
+                if (row) {
+                    row.style.display = '';
+                    const head = row.querySelector('[data-action="toggleTree"]');
+                    if (head) head.click();
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            };
+
             window.loadMasterUsers = function() {
                 if (!window.firebaseData) return;
                 const treeEl = document.getElementById('users-tree-container');
@@ -12724,16 +12778,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const nfcB = `${baseURL}?v=${username}&side=B&n=${encodeURIComponent(nameB)}`;
                             const isSoulmate = username.toLowerCase().includes('soulmate');
 
+                            const vaultName = (user.settings && user.settings.vaultName) ? user.settings.vaultName : (nameA + ' and ' + nameB);
+                            const searchKey = (vaultName + ' ' + username).toLowerCase();
                             return `
-                                <div class="bg-[#1C1821] rounded-[32px] border ${isSoulmate ? 'border-purple-500/20' : 'border-white/5'} overflow-hidden shadow-2xl transition-all mb-4 relative z-10">
+                                <div data-vault-row="${username}" data-vault-name="${searchKey.replace(/"/g, '')}" class="bg-[#1C1821] rounded-[32px] border ${isSoulmate ? 'border-purple-500/20' : 'border-white/5'} overflow-hidden shadow-2xl transition-all mb-4 relative z-10">
                                     <div data-action="toggleTree" data-user="${username}" class="p-6 flex justify-between items-center cursor-pointer hover:bg-white/5 transition-all">
                                         <div class="flex items-center gap-4 pointer-events-none">
                                             <div class="w-12 h-12 ${isSoulmate ? 'bg-purple-500/10 text-purple-400' : 'bg-white/5 text-gray-500'} rounded-2xl flex items-center justify-center relative">
                                                 <i class="${isSoulmate ? 'ri-folder-heart-line' : 'ri-shield-keyhole-line'} text-2xl"></i>
                                             </div>
                                             <div>
-                                                <h4 class="text-white font-black text-xs uppercase tracking-widest flex items-center gap-2">${username}</h4>
-                                                <p class="text-[9px] text-gray-500 font-bold uppercase tracking-widest flex items-center">${nameA} & ${nameB}</p>
+                                                <h4 class="text-white font-black text-xs tracking-widest flex items-center gap-2" dir="auto">${vaultName}</h4>
+                                                <p class="text-[9px] text-gray-500 font-bold tracking-widest flex items-center gap-1.5 mt-0.5">
+                                                    <span class="text-gray-600 uppercase">ID</span>
+                                                    <span class="font-mono normal-case text-purple-300/80">${username}</span>
+                                                </p>
                                                 <div class="flex items-center gap-3 mt-1.5 text-[8px] font-black uppercase tracking-widest">
                                                     <span id="presence-${username}" class="flex items-center gap-1">
                                                         <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span> OFFLINE
@@ -12883,26 +12942,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!box) return;
                 box.classList.remove('hidden');
                 box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
-                    '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">Which vault is this for?</p>' +
-                    '<p class="text-white/60 text-[11px] leading-relaxed mb-2">The vault name is set here, once. Both people see it on their link and neither can change it, so the vault cannot get lost.</p>' +
-                    '<input id="invite-vault-name" class="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-white text-[13px] outline-none mb-3" maxlength="40" placeholder="The vault name, e.g. Mem" dir="auto">' +
-                    '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">How many links?</p>' +
-                    '<p class="text-white/60 text-[11px] leading-relaxed mb-3">Two links give each partner their own: link A fills side A, link B fills side B. Either way a link works once and expires in seven days.</p>' +
+
+                    '<p class="text-white/60 text-[11px] leading-relaxed mb-3">Two links, one vault. Link A is for one of them, link B for the other. The vault is created when the second one finishes, and it is named after the two of them.</p>' +
                     '<div class="flex flex-wrap gap-2">' +
-                    '<button onclick="makeInvite(1)" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">One link for both</button>' +
-                    '<button onclick="makeInvite(2)" class="bg-white/5 text-white/70 border border-white/15 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Two links, one each</button>' +
+                    '<button onclick="makeInvite(2)" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create the two links</button>' +
                     '</div></div>';
             };
 
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
-                const vaultEl = document.getElementById('invite-vault-name');
-                const vaultName = String((vaultEl && vaultEl.value) || '').trim();
-                if (!vaultName) {
-                    if (vaultEl) { vaultEl.focus(); vaultEl.style.borderColor = '#FF7096'; }
-                    return;
-                }
                 box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
                 const makeToken = function () {
                     return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
@@ -12925,33 +12974,37 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     const user = firebase.auth().currentUser;
                     const by = (user && user.email) || 'master';
-                    const group = makeToken().slice(0, 8);
-                    const sides = (count === 2) ? ['A', 'B'] : ['both'];
-                    const links = [];
-                    for (const side of sides) {
-                        const token = makeToken();
-                        await firebase.database().ref('invites/' + token).set({
-                            state: 'open',
-                            createdAt: Date.now(),
-                            expiresAt: Date.now() + ttl,
-                            by: by,
-                            group: group,
-                            mode: (count === 2) ? 'side' : 'both',
-                            side: (count === 2) ? side : 'both',
-                            vault: vaultName
-                        });
-                        links.push({ side: side, link: base + 'invite.html?t=' + token });
-                    }
+
+                    /* one token is the anchor for both people; the side travels in
+                       the link, so the vault is made once, when the second one ends */
+                    const token = makeToken();
+                    await firebase.database().ref('invites/' + token).set({
+                        state: 'open',
+                        createdAt: Date.now(),
+                        expiresAt: Date.now() + ttl,
+                        by: by,
+                        group: token.slice(0, 8),
+                        mode: 'side',
+                        side: 'both'
+                    });
+                    const links = [
+                        { side: 'A', link: base + 'invite.html?t=' + token + '&s=A' },
+                        { side: 'B', link: base + 'invite.html?t=' + token + '&s=B' }
+                    ];
                     window.__lastInviteLink = links[0].link;
+                    /* one copy button per link, each carrying its own full URL:
+                       two links with one button left the second one uncopyable */
                     box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
                         '<p class="text-[10px] font-black uppercase tracking-widest text-[#FFD700] mb-2">' +
-                        (count === 2 ? 'Send each one to its own person' : 'Send this to your friend') + '</p>' +
+                        'Send each one to its own person' + '</p>' +
                         links.map(function (l) {
-                            return '<p class="text-[10px] font-black uppercase tracking-widest text-white/40 mt-2">' + (count === 2 ? ('side ' + l.side) : 'both') + '</p>' +
-                                '<p class="text-white/80 text-[12px] break-all mb-1" dir="ltr">' + l.link + '</p>';
+                            return '<div class="mt-3 rounded-xl bg-white/5 border border-white/10 p-3">' +
+                                '<p class="text-[10px] font-black uppercase tracking-widest text-white/40 mb-1">' + ('link ' + l.side) + '</p>' +
+                                '<p class="text-white/80 text-[11px] leading-relaxed break-all mb-2" dir="ltr" style="overflow-wrap:anywhere">' + l.link + '</p>' +
+                                '<button type="button" data-link="' + l.link + '" data-side="' + l.side + '" onclick="copyInviteLink(this)" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy link ' + l.side + '</button>' +
+                                '</div>';
                         }).join('') +
-                        '<p class="text-white/40 text-[10px] mt-2">Expires in 7 days. Copy the link you need from above.</p>' +
-                        '<button onclick="copyInviteLink()" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest mt-2">Copy ' + (count === 2 ? 'first' : '') + ' link</button>' +
+                        '<p class="text-white/40 text-[10px] mt-3">Expires in 7 days. Send link A to one of them and link B to the other.</p>' +
                         '</div>';
                     if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 } catch (e) {
@@ -12964,15 +13017,27 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            window.copyInviteLink = function () {
-                const link = window.__lastInviteLink || '';
+            window.copyInviteLink = function (btn) {
+                const el = (btn && btn.getAttribute) ? btn : null;
+                const link = (el && el.getAttribute('data-link')) || window.__lastInviteLink || '';
                 if (!link) return;
+                const label = 'Copy link ' + ((el && el.getAttribute('data-side')) || '');
                 const done = function () {
-                    const btn = document.querySelector('#invite-new button');
-                    if (btn) { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 1600); }
+                    if (!el) return;
+                    el.textContent = 'Copied';
+                    setTimeout(function () { el.textContent = label; }, 1600);
                 };
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(function () {});
-                else done();
+                const fallback = function () {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select();
+                        document.execCommand('copy'); document.body.removeChild(ta);
+                        done();
+                    } catch (e) { /* nothing more we can do */ }
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(fallback);
+                else fallback();
             };
 
             window.loadMasterInvites = async function () {
@@ -13522,6 +13587,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             /* Every vault, how many devices it is open on, and when each device
                was last here. Read straight from users/, which only the master can
                read, so nothing of it is guessed or cached. */
+            /* Only the master may delete a vault, so this is a button he presses,
+               never something that runs on its own. */
+            window.deleteVaultNode = async function (folder) {
+                if (!folder) return;
+                if (!window.confirm('Delete the vault ' + folder + '? This removes its data and cannot be undone.')) return;
+                try {
+                    await firebase.database().ref('users/' + folder).remove();
+                    try { await firebase.database().ref('admin_recovery/partner_lookup').once('value').then(function (sn) {
+                        const all = sn.val() || {}, kill = [];
+                        Object.keys(all).forEach(function (k) { if (all[k] && all[k].folder === folder) kill.push(k); });
+                        return Promise.all(kill.map(function (k) { return firebase.database().ref('admin_recovery/partner_lookup/' + k).remove(); }));
+                    }); } catch (e) { /* the vault is gone either way */ }
+                    if (typeof loadMasterVaults === 'function') loadMasterVaults();
+                } catch (e) {
+                    alert('Could not delete it: ' + ((e && (e.code || e.message)) || 'unknown'));
+                }
+            };
+
+            window.copyJunkVaultList = function () {
+                const list = (window.__junkVaults || []).join('\n');
+                if (!list) { alert('No test leftovers found.'); return; }
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(list).catch(function () {});
+                alert(list);
+            };
+
             window.loadMasterVaults = async function () {
                 const box = document.getElementById('vaults-list');
                 if (!box) return;
@@ -13551,26 +13641,37 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const d = sess[k] || {};
                             return { device: String(d.device || 'Browser'), side: String(d.side || 'A'), at: Number(d.at) || 0, seen: Number(d.lastSeen) || Number(d.at) || 0 };
                         }).sort(function (a, b) { return b.seen - a.seen; });
-                        rows.push({ folder: String(child.key || ''), name: String(v.u || child.key || ''), partner: String(st.partnerB || ''), devs: devs, last: devs.length ? devs[0].seen : 0 });
+                        rows.push({ folder: String(child.key || ''), name: String(v.u || child.key || ''), display: String(st.vaultName || v.u || ''), partner: String(st.partnerB || ''), devs: devs, last: devs.length ? devs[0].seen : 0 });
                     });
                     rows.sort(function (a, b) { return b.last - a.last; });
                     if (!rows.length) {
                         box.innerHTML = '<p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No vaults yet.</p>';
                         return;
                     }
+                    /* A vault made by the old invite path is keyed by a generated
+                       push id and has no name of its own. Those are the test
+                       leftovers, so they are marked instead of hidden. */
+                    const isJunk = function (r) {
+                        const named = r.display && r.display !== r.folder;
+                        return !named && /^[A-Za-z0-9_-]{18,}$/.test(r.folder);
+                    };
+                    window.__junkVaults = rows.filter(isJunk).map(function (r) { return r.folder; });
                     box.innerHTML = rows.map(function (r) {
                         const devs = r.devs.map(function (d) {
                             return '<span class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white/60">' +
                                 clean(d.device) + ' · side ' + clean(d.side) + ' · ' + clean(when(d.seen)) + '</span>';
                         }).join('');
-                        return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4">' +
-                            '<div class="flex items-center justify-between gap-3 mb-1">' +
-                            '<span class="text-white/90 text-[13px] font-black break-words" dir="auto">' + clean(r.name) + '</span>' +
-                            '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">' + clean(r.folder) + '</span>' +
+                        const junk = isJunk(r);
+                        return '<div data-vault-card="' + clean(r.folder) + '" class="bg-black/40 border ' + (junk ? 'border-amber-500/30' : 'border-white/10') + ' rounded-2xl p-4 overflow-hidden">' +
+                            '<div class="flex flex-wrap items-start justify-between gap-2 mb-1">' +
+                            '<span class="text-white/90 text-[13px] font-black min-w-0 flex-1" dir="auto" style="overflow-wrap:anywhere;word-break:break-word">' + clean(r.display || r.name) + '</span>' +
+                            (junk ? '<span class="shrink-0 text-[9px] font-black uppercase tracking-widest text-amber-300 border border-amber-500/30 rounded-lg px-2 py-1">test leftover</span>' : '') +
                             '</div>' +
+                            '<p class="text-[9px] text-gray-500 font-mono mb-2 min-w-0" dir="ltr" style="overflow-wrap:anywhere;word-break:break-all">ID ' + clean(r.folder) + '</p>' +
                             '<p class="text-[10px] font-black uppercase tracking-widest text-emerald-300 mb-2">' +
                             r.devs.length + (r.devs.length === 1 ? ' device' : ' devices') + ' · last seen ' + clean(when(r.last)) + '</p>' +
                             '<div class="flex flex-wrap gap-2">' + (devs || '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">No device has opened this vault yet</span>') + '</div>' +
+                            (junk ? '<button type="button" onclick="deleteVaultNode(\'' + clean(r.folder) + '\')" class="mt-3 bg-red-500/10 text-red-300 border border-red-500/30 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Delete this test vault</button>' : '') +
                             '</div>';
                     }).join('');
                 } catch (e) {
@@ -17682,6 +17783,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         animation: zkNameUp 0.52s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
         animation-delay: calc(var(--zk-word, 0) * 110ms);
     }
+    /* ---- the story over a photo wallpaper ---- */
+    body.zk-photo-bg main#app-v > header {
+        background: rgba(255, 255, 255, 0.86);
+        -webkit-backdrop-filter: blur(12px) saturate(1.1);
+        backdrop-filter: blur(12px) saturate(1.1);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 26px;
+        padding: 20px 16px 18px;
+        box-shadow: 0 10px 30px rgba(20, 10, 20, 0.18);
+        margin-top: 18px;
+    }
+    body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+    body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+    body.zk-photo-bg #sec-story #ui-msg {
+        background: rgba(255, 255, 255, 0.88);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-radius: 18px;
+        padding: 16px 16px 18px;
+        color: #4B5563;
+        box-shadow: 0 8px 24px rgba(20, 10, 20, 0.14);
+    }
+    /* a long story in Arabic or in Franco: the lines get room, the words wrap */
+    #ui-story-text, #ui-msg, #ui-n { overflow-wrap: anywhere; word-break: break-word; }
+    #ui-msg { letter-spacing: 0; }
+    @media (max-width: 420px) {
+        #ui-n { font-size: 52px !important; line-height: 1.06 !important; }
+        #ui-story-text { font-size: 34px !important; line-height: 1.28 !important; }
+    }
+
     @keyframes zkNameUp {
         from { opacity: 0; transform: translateY(14px); }
         to { opacity: 1; transform: translateY(0); }

@@ -11,6 +11,12 @@
           ".write": "(data.parent().child('state').val() === 'open' && newData.val() === 'claimed') || auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
           ".validate": "newData.isString() && (newData.val() === 'open' || newData.val() === 'claimed' || newData.val() === 'done' || newData.val() === 'revoked')"
         },
+        "claims": {
+          "$side": {
+            ".write": "!data.exists() && newData.exists() && ($side === 'A' || $side === 'B')",
+            ".validate": "newData.hasChildren(['him','at','pv','uid']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('at').isNumber() && newData.child('pv').isString() && newData.child('pv').val().length > 20 && newData.child('pv').val().length <= 200 && newData.child('uid').isString() && newData.child('uid').val().length > 5 && newData.child('uid').val().length <= 128 && !newData.child('pass').exists() && !newData.child('password').exists()"
+          }
+        },
         "claim": {
           ".write": "!data.exists() && data.parent().child('state').val() === 'open'",
           ".validate": "newData.hasChildren(['him','vault','at','pv','uid']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && (!newData.child('partner').exists() || (newData.child('partner').isString() && newData.child('partner').val().length <= 40)) && newData.child('vault').isString() && newData.child('vault').val().length > 0 && newData.child('vault').val().length <= 40 && newData.child('at').isNumber() && newData.child('pv').isString() && newData.child('pv').val().length > 20 && newData.child('pv').val().length <= 200 && newData.child('uid').isString() && newData.child('uid').val().length > 5 && newData.child('uid').val().length <= 128 && !newData.child('pass').exists() && !newData.child('password').exists()"
@@ -72,7 +78,8 @@
           "authEmails": {
             "$slot": {
               ".write": "auth != null && auth.token.email != null && ($slot === 'google' || $slot === 'googleB') && !data.exists() && root.child('users').child($folder).child('settings').child('invite').child('email').val() === auth.token.email",
-              ".validate": "(auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (newData.val() === data.val()) || (newData.val() === auth.token.email)"
+
+              ".validate": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email) || (!root.child('users').child($folder).exists()) || (newData.val() === data.val()) || (newData.val() === auth.token.email)"
             }
           },
           "invite": {

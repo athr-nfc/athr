@@ -48,3 +48,61 @@ textarea[lang="ar"],
     font-weight: 700 !important;
     letter-spacing: -0.01em !important;
 }
+
+
+/* ==========================================================================
+   The Arabic line box
+   Arabic sits lower and taller than Latin: the descenders and the dots under
+   the letters need room, and a line-height written for Latin (1.0 - 1.2)
+   draws one line over the next. The same goes for letter-spacing, which pulls
+   the joined letters apart and makes a word read as loose letters.
+   These rules only touch Arabic runs, so Latin text keeps its own leading.
+   ========================================================================== */
+
+.ar,
+.ar-block,
+[lang="ar"],
+[dir="rtl"],
+:lang(ar) {
+    letter-spacing: 0 !important;
+    word-spacing: normal;
+    text-transform: none;
+    line-height: 1.6;
+}
+
+/* a heading in Arabic: still tight, but not tight enough to collide */
+h1.ar, h2.ar, h3.ar, h4.ar,
+h1[lang="ar"], h2[lang="ar"], h3[lang="ar"], h4[lang="ar"] {
+    line-height: 1.35 !important;
+}
+
+/* Tailwind's tracking-* and leading-none are written for Latin; on an Arabic
+   page they cut the letters apart and clip the dots, so they are neutralised. */
+[dir="rtl"] [class*="tracking-"],
+[lang="ar"] [class*="tracking-"],
+.ar [class*="tracking-"] {
+    letter-spacing: 0 !important;
+}
+
+[dir="rtl"] [class*="leading-none"],
+[dir="rtl"] [class*="leading-tight"],
+[lang="ar"] [class*="leading-none"],
+[lang="ar"] [class*="leading-tight"] {
+    line-height: 1.45 !important;
+}
+
+/* Nothing in Arabic should be clipped by a fixed height or hidden overflow:
+   the dots and the hamza live above and below the letters. */
+[dir="rtl"] [class*="h-["],
+[lang="ar"] [class*="h-["] {
+    height: auto !important;
+    min-height: 1.6em;
+}
+
+/* A long Arabic name has to wrap inside its card instead of running out of it */
+[dir="rtl"] .nm, [lang="ar"] .nm,
+[dir="rtl"] .name, [lang="ar"] .name {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.45;
+}
