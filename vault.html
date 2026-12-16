@@ -6955,6 +6955,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <p id="zk-feedback-state" class="text-[10px] text-gray-400 mt-2"></p>
                 </div>
 
+                <div id="zk-feedback-mine" style="display:none;margin:-10px 0 24px;"></div>
+
                 <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Theme (<span class="ar" lang="ar" dir="rtl">المظهر</span>)</span>
                 <div class="zk-theme-pick" id="zk-theme-pick">
                     <button type="button" data-theme-id=""><span>Our page</span><small>pink</small></button>
@@ -13399,9 +13401,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             ? '<a href="' + esc(r.shot) + '" target="_blank" rel="noopener" class="text-[9px] font-black uppercase tracking-widest text-blue-300 underline">screenshot</a>'
                             : '';
                         const buttons = r.status === 'resolved'
-                            ? '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'reviewing\')" class="mt-3 bg-white/5 border border-white/10 text-white/60 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Reopen</button>'
-                            : '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'reviewing\')" class="mt-3 mr-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Reviewing</button>' +
-                              '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'resolved\')" class="mt-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Resolved</button>';
+                            ? '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'reviewing\',\'' + esc(r.uid) + '\')" class="mt-3 bg-white/5 border border-white/10 text-white/60 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Reopen</button>'
+                            : '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'reviewing\',\'' + esc(r.uid) + '\')" class="mt-3 mr-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Reviewing</button>' +
+                              '<button onclick="replySupport(\'' + esc(r.key) + '\',\'' + esc(r.uid) + '\')" class="mt-3 mr-2 bg-white/5 border border-white/10 text-white/70 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Reply</button>' +
+                              '<button onclick="setSupportStatus(\'' + esc(r.key) + '\',\'resolved\',\'' + esc(r.uid) + '\')" class="mt-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Resolved</button>';
                         return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4">' +
                             '<div class="flex items-center justify-between gap-3 mb-2">' +
                             '<span class="text-[10px] font-black uppercase tracking-widest ' + tone + '">' + esc(r.status) + '</span>' +
@@ -13417,14 +13420,72 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            window.setSupportStatus = async function (key, status) {
+            window.setSupportStatus = async function (key, status, uid, reply) {
                 if (!key) return;
                 try {
-                    await firebase.database().ref('master_logs/support/' + key).set({ status: String(status), at: Date.now() });
+                    var state = { status: String(status), at: Date.now() };
+                    if (reply) state.reply = String(reply).slice(0, 800);
+                    await firebase.database().ref('master_logs/support/' + key).set(state);
+                    /* the console's copy is readable only by the master, so the
+                       person who reported gets the same state under their own
+                       vault, where they can read it and the master can write it */
+                    if (uid) {
+                        try { await firebase.database().ref('users/' + uid + '/support/' + key).set(state); } catch (e2) { }
+                    }
                     if (typeof window.loadSupport === 'function') window.loadSupport();
                 } catch (e) {
                     alert('Could not save that: ' + ((e && e.message) || e));
                 }
+            };
+
+            window.replySupport = async function (key, uid) {
+                if (!key) return;
+                var line = prompt('One line back to them. It shows up in their settings under their ticket.');
+                if (line === null) return;
+                line = String(line).trim();
+                if (!line) return;
+                await window.setSupportStatus(key, 'reviewing', uid, line);
+            };
+
+            /* What the person sees: their own reports, and where each one stands. */
+            window.zkPaintMyReports = function () {
+                var box = document.getElementById('zk-feedback-mine');
+                if (!box) return;
+                var mine = [];
+                try { mine = JSON.parse(localStorage.getItem('zk_my_reports') || '[]'); } catch (e) { mine = []; }
+                if (!mine.length) { box.style.display = 'none'; return; }
+                box.style.display = 'block';
+                var uid = vaultId();
+                var clean = function (v) {
+                    return String(v == null ? '' : v).replace(/[&<>]/g, function (c) {
+                        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c];
+                    });
+                };
+                box.innerHTML = mine.slice(0, 5).map(function (r) {
+                    return '<div class="bg-white border border-gray-100 rounded-2xl p-3 mb-2 shadow-sm">' +
+                        '<div class="flex items-center justify-between gap-2 mb-1">' +
+                        '<span class="text-[9px] font-black uppercase tracking-widest text-[#ff7096]">#' + clean(String(r.key || '').slice(-6)) + '</span>' +
+                        '<span class="text-[9px] font-black uppercase tracking-widest text-gray-400" data-zk-rep="' + clean(r.key || '') + '">sent</span>' +
+                        '</div>' +
+                        '<p class="text-[11px] text-gray-500" dir="auto" style="line-height:1.6">' + clean(String(r.t || '').slice(0, 140)) + '</p>' +
+                        '<p class="text-[11px] text-gray-700 mt-1" dir="auto" data-zk-reply="' + clean(r.key || '') + '" style="line-height:1.6"></p>' +
+                        '</div>';
+                }).join('');
+                if (!uid || !window.firebase || !firebase.database) return;
+                mine.slice(0, 5).forEach(function (r) {
+                    if (!r.key) return;
+                    firebase.database().ref('users/' + uid + '/support/' + r.key).once('value').then(function (snap) {
+                        var v = snap.val();
+                        if (!v) return;
+                        var st = box.querySelector('[data-zk-rep="' + r.key + '"]');
+                        if (st) {
+                            st.textContent = v.status === 'resolved' ? 'resolved' : (v.status === 'reviewing' ? 'we are on it' : 'sent');
+                            st.style.color = v.status === 'resolved' ? '#059669' : (v.status === 'reviewing' ? '#B45309' : '#9ca3af');
+                        }
+                        var rp = box.querySelector('[data-zk-reply="' + r.key + '"]');
+                        if (rp && v.reply) rp.textContent = v.reply;
+                    }).catch(function () { });
+                });
             };
 
             /* The room's own form. It writes one feedback row, which the rules let
@@ -18391,6 +18452,40 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         #jn-next { right: 0; }
         #journal-page-num { bottom: -30px; }
     }
+
+    /* The heart at the top left is the way into settings. A ring that breathes
+       out of it says "this opens something" without a label. */
+    #nav-logo-icon { position: relative; }
+    #nav-logo-icon::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 112, 150, .55);
+        pointer-events: none;
+        animation: zkHeartRing 2.8s cubic-bezier(.22, .61, .36, 1) infinite;
+    }
+    #nav-logo-icon::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 999px;
+        pointer-events: none;
+        animation: zkHeartHalo 2.8s ease-in-out infinite;
+    }
+    @keyframes zkHeartRing {
+        0%   { transform: scale(.9);  opacity: .9; }
+        70%  { transform: scale(1.35); opacity: 0; }
+        100% { transform: scale(1.35); opacity: 0; }
+    }
+    @keyframes zkHeartHalo {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 112, 150, .0); }
+        50%      { box-shadow: 0 0 16px 3px rgba(255, 112, 150, .38); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #nav-logo-icon::after, #nav-logo-icon::before { animation: none; }
+        #nav-logo-icon::after { opacity: .5; transform: none; }
+    }
 </style>
 <script>
 (function () {
@@ -18580,20 +18675,34 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         if (!id || !window.firebase || !firebase.database) { if (state) state.textContent = 'Not connected.'; return; }
         if (state) state.textContent = 'Sending...';
         try {
-            firebase.database().ref('feedback').push({
+            /* The database rules validate a report as {t, at, page}: `t` is the
+               text. Writing `text` here is what made every report from this box
+               fail with PERMISSION_DENIED and never reach the support list. */
+            var row = {
+                t: text.slice(0, 1200),
+                at: Date.now(),
+                page: 'vault.html · settings',
                 kind: 'support',
-                text: text,
-                page: 'vault.html',
+                screen: 'vault.html · settings',
+                uid: id,
                 vault: id,
                 side: sideOf(),
                 lang: (window.ZK_I18N && window.ZK_I18N.lang) || 'en',
-                at: Date.now(),
                 ua: (navigator.userAgent || '').slice(0, 160)
-            }).then(function () {
+            };
+            var ref = firebase.database().ref('feedback').push();
+            var key = ref.key;
+            ref.set(row).then(function () {
                 if (box) box.value = '';
-                if (state) state.textContent = 'Thank you. We read every one.';
+                try {
+                    var mine = JSON.parse(localStorage.getItem('zk_my_reports') || '[]');
+                    mine.unshift({ key: key, at: row.at, t: row.t, status: 'open' });
+                    localStorage.setItem('zk_my_reports', JSON.stringify(mine.slice(0, 20)));
+                } catch (e) { }
+                if (state) state.textContent = 'Sent. Ticket #' + String(key).slice(-6) + ' — we read every one, and our answer shows up here.';
+                if (typeof window.zkPaintMyReports === 'function') window.zkPaintMyReports();
             }).catch(function (e) {
-                if (state) state.textContent = 'Did not go through (' + ((e && e.code) || 'error') + ').';
+                if (state) state.textContent = 'Did not go through (' + ((e && e.code) || 'error') + '). Nothing was lost — try again.';
             });
         } catch (e) {
             if (state) state.textContent = 'Did not go through.';
@@ -18602,6 +18711,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
     document.addEventListener('DOMContentLoaded', function () {
         window.zkPaintLangButtons();
+        if (typeof window.zkPaintMyReports === 'function') window.zkPaintMyReports();
         var ar = document.getElementById('zk-lang-ar');
         var en = document.getElementById('zk-lang-en');
         if (ar) ar.addEventListener('click', function () { window.zkApplyLang('ar', true); });
