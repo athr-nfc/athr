@@ -7253,13 +7253,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         Background</span>
                 </div>
 
+                <!-- Blur lives with the wallpaper, not in the master console: this is
+                     where a person picks the photo, so this is where they soften it. -->
+                <label
+                    class="flex items-center justify-between p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm cursor-pointer mb-4">
+                    <div>
+                        <span class="font-bold text-gray-800 text-sm">Blur the wallpaper</span>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Softens the photo behind
+                            the room</p>
+                    </div>
+                    <input type="checkbox" id="vaultState-wallblur" class="w-6 h-6 accent-pink-500"
+                        onchange="if(window.applyWallBlurFromPanel) window.applyWallBlurFromPanel()">
+                </label>
+                <label
+                    class="flex items-center justify-between p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm cursor-pointer mb-4">
+                    <div>
+                        <span class="font-bold text-gray-800 text-sm">Frosted box behind the text</span>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Off puts the text straight
+                            on the photo</p>
+                    </div>
+                    <input type="checkbox" id="vaultState-textsurface" class="w-6 h-6 accent-pink-500" checked
+                        onchange="if(window.applyTextSurfaceFromPanel) window.applyTextSurfaceFromPanel()">
+                </label>
+                <div class="p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-bold text-gray-800 text-sm">Blur strength</span>
+                        <span id="vaultState-wallblur-val"
+                            class="text-[13px] font-black text-white bg-[#ff7096] rounded-full px-3 py-1 shadow-sm tabular-nums">0%</span>
+                    </div>
+                    <input type="range" id="vaultState-wallblur-pct" min="0" max="100" step="1" value="0"
+                        class="w-full accent-pink-500"
+                        oninput="if(window.applyWallBlurFromPanel) window.applyWallBlurFromPanel()">
+                </div>
+
                 <div class="space-y-4 mb-8">
                     <label
                         class="flex items-center justify-between p-5 bg-gray-50 rounded-[25px] border border-gray-100 shadow-sm cursor-pointer">
                         <div>
-                            <span class="font-bold text-gray-800 text-sm">Dim & Blur Overlay</span>
-                            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Darkens background
-                                for readability</p>
+                            <span class="font-bold text-gray-800 text-sm">Dim the background</span>
+                            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Darkens the photo so
+                                the text reads (blur is its own switch above)</p>
                         </div>
                         <input type="checkbox" id="vaultState-dim" class="w-6 h-6 accent-pink-500">
                     </label>
@@ -8787,17 +8820,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* A real blur on the wallpaper itself. The old slider frosted the
                    cards instead and never touched the photo, so it read as "the
                    dim only dims". The dim overlay is a separate control. */
-                let pct = fx ? parseInt(fx.wallBlur, 10) : 0;
+                /* the room's own wallpaper tab sets this; the master console can
+                   still set it remotely, so the room wins when it has a value */
+                const roomHas = !!(vaultState && (vaultState.wallBlur !== undefined && vaultState.wallBlur !== null && vaultState.wallBlur !== ''));
+                let pct = roomHas ? parseInt(vaultState.wallBlur, 10) : (fx ? parseInt(fx.wallBlur, 10) : 0);
                 if (isNaN(pct) || pct < 0) pct = 0;
                 if (pct > 100) pct = 100;
-                const wants = !!(fx && (fx.wallBlurOn === true || fx.wallBlurOn === 'true' || pct > 0));
+                const roomOn = !!(vaultState && (vaultState.wallBlurOn === true || vaultState.wallBlurOn === 'true'));
+                const wants = roomHas ? (roomOn || pct > 0) : !!(fx && (fx.wallBlurOn === true || fx.wallBlurOn === 'true' || pct > 0));
                 /* nothing to blur unless the wallpaper is a photo */
                 let hasWall = '';
                 try { hasWall = String(getComputedStyle(document.documentElement).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { hasWall = ''; }
                 document.documentElement.style.setProperty('--zk-wall-blur', (Math.round(pct * 0.24 * 10) / 10) + 'px');
                 document.documentElement.classList.toggle('zk-wall-blur', !!(wants && pct > 0 && hasWall));
+                /* the frosted box is its own switch; on unless it was turned off */
+                document.body.classList.toggle('zk-text-surface', !(vaultState && vaultState.textSurface === false));
             }
             window.applyRoomFx = applyRoomFx;
+
+            /* Reads the two controls under the wallpaper picker and paints at once,
+               so the blur is visible while the wallpaper is being chosen. */
+            /* On: the text sits on a frosted box. Off: it sits on the photo itself,
+               with a halo on the letters so it stays readable and no box shows. */
+            window.applyTextSurfaceFromPanel = function () {
+                const el = document.getElementById('vaultState-textsurface');
+                if (!el) return;
+                vaultState.textSurface = !!el.checked;
+                document.body.classList.toggle('zk-text-surface', !!el.checked);
+            };
+
+            window.applyWallBlurFromPanel = function () {
+                const on = document.getElementById('vaultState-wallblur');
+                const pctEl = document.getElementById('vaultState-wallblur-pct');
+                const out = document.getElementById('vaultState-wallblur-val');
+                if (!on || !pctEl) return;
+                const pct = Math.max(0, Math.min(100, parseInt(pctEl.value, 10) || 0));
+                vaultState.wallBlurOn = !!on.checked;
+                vaultState.wallBlur = pct;
+                if (out) out.textContent = pct + '%';
+                applyRoomFx();
+            };
 
             window.buildUINow = () => buildUI(true);
 
@@ -10735,6 +10797,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                     'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                     'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel',
+                    'vaultState-wallblur': 'wallBlurOn', 'vaultState-wallblur-pct': 'wallBlur',
+                    'vaultState-textsurface': 'textSurface',
                     'user-name-input': 'n', 'user-name-font': 'userNameFont', 'big-msg-font': 'bigFont',
                     'vaultState-emg': 'moodImg', 'vaultState-emgr': 'moodReasons', 'mood-font-input': 'moodFont',
                     'vaultState-sd': 'sd', 'admin-start-date-input': 'sd', 'vaultState-d': 'd'
@@ -10745,6 +10809,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     else if (el.contentEditable === 'true') el.innerHTML = vaultState[map[id]] || '';
                     else el.value = vaultState[map[id]] || '';
                 });
+                const surfEl = document.getElementById('vaultState-textsurface');
+                if (surfEl) surfEl.checked = (vaultState.textSurface !== false);
                 window.previewAdminStartDate(vaultState.sd);
 
                 // Populate Partner A & Partner B Story labels and fields cleanly from stories + vaultState
@@ -10799,6 +10865,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                             'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                             'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel', 'vaultState-p-theme': 'p_theme',
+                            'vaultState-wallblur': 'wallBlurOn', 'vaultState-wallblur-pct': 'wallBlur',
+                            'vaultState-textsurface': 'textSurface',
                             'user-name-input': 'n', 'user-name-font': 'userNameFont', 'big-msg-font': 'bigFont',
                             'vaultState-emg': 'moodImg', 'vaultState-emgr': 'moodReasons', 'mood-font-input': 'moodFont',
                             'vaultState-sd': 'sd', 'vaultState-d': 'd'
@@ -15788,6 +15856,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 msgEl.classList.remove('cursor-pointer');
                 msgEl.removeAttribute('title');
 
+                /* a long story steps the type down instead of pushing the card
+                   wider than the phone */
+                const shownLen = (shownText || '').trim().length;
+                msgEl.classList.toggle('zk-msg-long', shownLen > 240 && shownLen <= 520);
+                msgEl.classList.toggle('zk-msg-xlong', shownLen > 520);
                 if (!shownText || !shownText.trim()) {
                     const emptyHint = `${activeAuthorName} hasn't written their story yet ✨`;
                     msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
@@ -17810,27 +17883,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     html.zk-wall-blur, html.zk-wall-blur body { background: transparent !important; }
 
     /* ---- the story over a photo wallpaper ---- */
-    body.zk-photo-bg main#app-v > header {
-        background: rgba(255, 255, 255, 0.86);
-        -webkit-backdrop-filter: blur(12px) saturate(1.1);
-        backdrop-filter: blur(12px) saturate(1.1);
-        border: 1px solid rgba(255, 255, 255, 0.7);
-        border-radius: 26px;
-        padding: 20px 16px 18px;
-        box-shadow: 0 10px 30px rgba(20, 10, 20, 0.18);
+    /* Real glass, not a flat panel: a translucent surface that blurs whatever is
+       behind it, a hairline light border on the top edge, and a soft shadow. */
+    body.zk-photo-bg.zk-text-surface main#app-v > header {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.26));
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 28px;
+        padding: 22px 16px 20px;
+        box-shadow:
+            0 12px 36px rgba(20, 10, 20, 0.22),
+            inset 0 1px 0 rgba(255, 255, 255, 0.75),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.25);
         margin-top: 18px;
     }
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
-    body.zk-photo-bg #sec-story #ui-msg {
-        background: rgba(255, 255, 255, 0.88);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        border-radius: 18px;
-        padding: 16px 16px 18px;
-        color: #4B5563;
-        box-shadow: 0 8px 24px rgba(20, 10, 20, 0.14);
+    body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.24));
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 22px;
+        padding: 18px 16px 20px;
+        color: #3F3A36;
+        box-shadow:
+            0 12px 32px rgba(20, 10, 20, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
+    /* no box: the letters carry a white halo so they still read over a photo */
+    body.zk-photo-bg:not(.zk-text-surface) #ui-n,
+    body.zk-photo-bg:not(.zk-text-surface) #ui-story-text,
+    body.zk-photo-bg:not(.zk-text-surface) #ui-msg {
+        color: #3F3A36;
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 30px rgba(255, 255, 255, 0.85);
+    }
+
+    #ui-msg.zk-msg-long { font-size: 14px; line-height: 1.75; }
+    #ui-msg.zk-msg-xlong { font-size: 13px; line-height: 1.7; }
+
     /* a long story in Arabic or in Franco: the lines get room, the words wrap */
     #ui-story-text, #ui-msg, #ui-n { overflow-wrap: anywhere; word-break: break-word; }
     #ui-msg { letter-spacing: 0; }
