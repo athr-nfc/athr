@@ -410,9 +410,26 @@
         return 'Our Rose';
     }
 
+    /* What the ledger is worth right now: every contribution faded by its age,
+       minus what the open problems cost, never below zero. */
     function getLedgerTotal() {
         const ledger = localState.companions.lightLedger || {};
-        return Object.keys(ledger).reduce((sum, k) => sum + (Number(ledger[k]) || 0), 0);
+        const tasks = provedTasks || new Map();
+        let sum = 0;
+        Object.keys(ledger).forEach(function (k) {
+            const base = Number(ledger[k]) || 0;
+            if (base <= 0) return;
+            let at = 0;
+            if (k.indexOf('day_') === 0 || k.indexOf('visit_') === 0) {
+                const day = k.slice(k.indexOf('_') + 1);
+                const parts = day.split('-');
+                if (parts.length === 3) at = new Date(+parts[0], +parts[1] - 1, +parts[2]).getTime();
+            } else if (tasks.has(k)) {
+                at = Number(tasks.get(k)) || 0;
+            }
+            sum += faded(base, at ? ageInDays(at) : 0);
+        });
+        return Math.max(0, sum - problemCost());
     }
 
     /* --- what light is, and what it is not ---------------------------------
@@ -428,10 +445,45 @@
 
     const LIGHT = {
         task: 3,        // one task ticked inside a note
-        day: 5,         // a day with at least one real thing done
+        day: 5,         // a day with at least one real thing done (a photo, a
+                        // note, a doodle or a voice note all make a day real)
         visit: 1,       // opening the room on a new day
-        ceiling: 110    // full bloom: past this the plant is done growing
+        ceiling: 70,    // full bloom, matched to the stage table (0..70)
+        /* a living score, in both directions: what they did fades with age, and
+           every problem left open costs. Five days is his number. */
+        halfLifeDays: 5,
+        problemFlat: 4,
+        problemPerDay: 1,
+        problemCap: 8,
+        problemTotalCap: 24
     };
+
+    function ageInDays(stamp) {
+        const t = Number(stamp) || 0;
+        if (!t) return 0;
+        return Math.max(0, (Date.now() - t) / 86400000);
+    }
+
+    /* a contribution is worth its full value the day it happens and half of it
+       one half-life later, so a quiet week softens the plant instead of freezing
+       it or killing it */
+    function faded(value, days) {
+        const v = Number(value) || 0;
+        if (v <= 0) return 0;
+        return v * Math.pow(0.5, Math.max(0, days) / LIGHT.halfLifeDays);
+    }
+
+    /* every problem still hanging costs, and costs more the longer it hangs.
+       plant-streak.js publishes the open ones with their timestamps. */
+    function problemCost() {
+        const list = (window.ZK_PLANT_HANGING || []);
+        let total = 0;
+        list.forEach(function (n) {
+            const days = Math.floor(ageInDays(n && n.at));
+            total += Math.min(LIGHT.problemCap, LIGHT.problemFlat + days * LIGHT.problemPerDay);
+        });
+        return Math.min(LIGHT.problemTotalCap, total);
+    }
 
     // what the database can prove, read once and kept for the session
     let provedDays = null;
