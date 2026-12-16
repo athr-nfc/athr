@@ -202,7 +202,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (!fresh || fresh.state !== 'open') throw new Error('used');
       if (fresh.expiresAt && Date.now() > Number(fresh.expiresAt)) throw new Error('expired');
       var email = him.toLowerCase() + '@zekra.app';
-      return verifier(pass).then(function (pv) {
+      return verifier(pass).catch(function (vErr) {
+        vErr.zkStep = 'password verifier (crypto.subtle)';
+        throw vErr;
+      }).then(function (pv) {
         return firebase.auth().createUserWithEmailAndPassword(email, pass).then(function (cred) {
           return { uid: cred.user.uid, pv: pv };
         }).catch(function (err) {
@@ -210,14 +213,24 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
           if (err && err.code === 'auth/email-already-in-use') {
             return firebase.auth().signInWithEmailAndPassword(email, pass).then(function (cred) {
               return { uid: cred.user.uid, pv: pv };
+            }).catch(function (signErr) {
+              signErr.zkStep = 'auth sign-in for ' + email;
+              throw signErr;
             });
           }
           if (err && err.code === 'auth/weak-password') { throw new Error('weak'); }
+          err.zkStep = 'auth create ' + email;
           throw err;
         });
       }).then(function (made) {
         return ref.child('claim').set({ him: him, partner: partner, vault: vault, pv: made.pv, uid: made.uid, at: Date.now(), side: (fresh && fresh.side) || 'A' })
-          .then(function () { return ref.child('state').set('claimed'); })
+          .catch(function (err) { err.zkStep = 'write invites/' + token + '/claim'; throw err; })
+          .then(function () {
+            return ref.child('state').set('claimed').catch(function (err) {
+              err.zkStep = 'write invites/' + token + '/state';
+              throw err;
+            });
+          })
           .then(function () {
             set('d-line', T.done);
             set('c-done-title', T.doneTitle);
@@ -228,7 +241,22 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       btn.disabled = false;
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'weak') return fail(T.weak);
-      fail(T.failed);
+      /* Say what actually failed. A shrug costs another night of guessing. */
+      var code = err && (err.code || err.message) ? String(err.code || err.message) : 'unknown';
+      /* the two failures a person can act on, said plainly */
+      if (code === 'auth/invalid-email') {
+        return fail('That name cannot be used for a vault. Use Latin letters and numbers. / الاسم ده مش ينفع، استخدم حروف إنجليزي وأرقام. (' + code + ')');
+      }
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return fail('That name already has a vault with a different password. Choose another name for yours. / الاسم ده مستخدم بكلمة سر تانية، اختار اسم تاني. (' + code + ')');
+      }
+      var step = err && err.zkStep ? err.zkStep : 'unknown step';
+      fail(T.failed + ' (' + code + ' · ' + step + ')');
+      try {
+        if (window.zkError) {
+          window.zkError.capture('invite', err, { component: 'invite claim', page: 'invite.html', severity: 'critical', extra: step });
+        }
+      } catch (e) { }
     });
   });
 })();
