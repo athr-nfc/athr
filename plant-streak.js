@@ -277,7 +277,14 @@
         var fill = document.getElementById('zk-pet-growth-fill');
         if (fill) fill.style.width = m.pct + '%';
         var hint = document.getElementById('zk-pet-stage-hint');
-        if (hint) hint.textContent = resting ? 'Resting softly \u2014 never loses growth.' : m.hint;
+        if (hint) {
+            /* the plant can lose light now, so the old "never loses growth" line
+               would be a lie. A quiet plant waits; an open problem says so. */
+            var open = (counts && counts.hanging) || 0;
+            if (open > 0 && growthValue() < 6) hint.textContent = 'Needs care \u2014 a problem is still open and the light is fading.';
+            else if (resting) hint.textContent = 'Resting softly \u2014 it will wait for you.';
+            else hint.textContent = m.hint;
+        }
         return m;
     }
 
@@ -365,13 +372,19 @@
                 byId[item.id || k] = item;
             });
         });
-        var sunny = 0, hanging = 0;
+        var sunny = 0, hanging = 0, open = [];
         Object.keys(byId).forEach(function (k) {
             var m = byId[k];
             if (m.tone === 'warmth') sunny++;
-            else if (m.tone === 'tender' && !m.acceptedAt) hanging++;
+            else if (m.tone === 'tender' && !m.acceptedAt) {
+                hanging++;
+                open.push({ at: Number(m.at || m.ts || m.createdAt || m.timestamp || 0) || Date.now() });
+            }
         });
         counts = { sunny: sunny, hanging: hanging };
+        /* the room's score needs to know how long each problem has hung, so it
+           can cost what it costs */
+        window.ZK_PLANT_HANGING = open;
     }
 
     function listen() {
