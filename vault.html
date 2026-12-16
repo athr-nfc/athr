@@ -13548,6 +13548,67 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
+            /* The console refuses to open while the master password is the one
+               that was published in this repository's history. The check runs on
+               the password that was actually typed at sign-in; the string itself
+               is never stored here, only its hash, and never shown. */
+            window.zkMasterRotationGate = function () {
+                const gate = document.getElementById('master-rotate-gate');
+                if (!gate) return false;
+                let need = false;
+                try {
+                    need = !!(window.SanctuaryEngine && SanctuaryEngine.masterRotationRequired && SanctuaryEngine.masterRotationRequired());
+                } catch (e) { need = false; }
+                gate.style.display = need ? 'flex' : 'none';
+                if (need) {
+                    const msg = document.getElementById('rotate-msg');
+                    if (msg && !msg.textContent) msg.textContent = 'Choose something you have never used on another site.';
+                }
+                return need;
+            };
+
+            window.zkSaveRotatedMaster = async function () {
+                const a = document.getElementById('rotate-new-pass');
+                const b = document.getElementById('rotate-new-pass2');
+                const msg = document.getElementById('rotate-msg');
+                const say = function (t, bad) {
+                    if (!msg) return;
+                    msg.textContent = t;
+                    msg.style.color = bad ? '#FF8A8A' : '#8C8390';
+                };
+                const p1 = a ? a.value : '';
+                const p2 = b ? b.value : '';
+                if (p1.length < 8) return say('Use at least 8 characters.', true);
+                if (p1 !== p2) return say('The two do not match.', true);
+                try {
+                    if (await SanctuaryEngine.isLeakedMasterPassword(p1)) {
+                        return say('That is the same public password. Pick another one.', true);
+                    }
+                } catch (e) { }
+                const user = firebase.auth().currentUser;
+                if (!user) return say('Sign in again, then set the password.', true);
+                say('Saving...', false);
+                try {
+                    await user.updatePassword(p1);
+                    /* the legacy plaintext field, if any copy of it is still around */
+                    try {
+                        await window.firebaseData.ref('admin_config/master').update({ u: SanctuaryEngine.MASTER_USERNAME || 'master', p: null });
+                    } catch (e) { }
+                    try { SanctuaryEngine.clearMasterRotation(); } catch (e) { }
+                    if (a) a.value = '';
+                    if (b) b.value = '';
+                    window.zkMasterRotationGate();
+                    say('Done. The new password is the one that works now.', false);
+                } catch (e) {
+                    const code = (e && e.code) || '';
+                    if (code === 'auth/requires-recent-login') {
+                        say('Firebase wants a fresh sign-in before it changes the password. Sign out, sign in with the current one, then set the new one here.', true);
+                    } else {
+                        say('Could not change it: ' + ((e && e.message) || 'unknown error'), true);
+                    }
+                }
+            };
+
             window.initMasterHQValues = function() {
                 // Guard: prevent double initialization
                 if (window.__initMasterHQRunning) return;
@@ -13562,6 +13623,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (typeof loadMasterVaults === 'function') loadMasterVaults();
                 if (typeof loadOverviewCounts === 'function') loadOverviewCounts();
                 if (typeof loadErrors === 'function') loadErrors();
+                if (typeof window.zkMasterRotationGate === 'function') window.zkMasterRotationGate();
                 if (typeof loadSupport === 'function') loadSupport();
             };
 
