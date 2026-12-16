@@ -167,6 +167,7 @@
     </style>
     <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
+<script src="i18n.js?v=2"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
@@ -486,6 +487,20 @@ if(window.ZekraAccount){
         });
     });
 }
+</script>
+<script>
+/* the language the invite page asked for travels here, so a guest who chose
+   Arabic on the invitation does not land on an English form */
+(function () {
+    function paint() {
+        try {
+            var l = localStorage.getItem('zk_lang');
+            if (window.ZK_I18N && l) window.ZK_I18N.set(l);
+        } catch (e) { }
+    }
+    paint();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+})();
 </script>
 <script src="error-collector.js" defer></script>
 </body>
