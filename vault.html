@@ -8569,10 +8569,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (vaultState.bg.includes('http') || vaultState.bg.includes('base64')) {
                             bWrap.style.backgroundImage = `url(${vaultState.bg})`;
                             bWrap.style.backgroundColor = 'transparent';
+                            /* the blur layer paints this same photo, blurred */
+                            try { document.documentElement.style.setProperty('--zk-wall', 'url("' + vaultState.bg + '")'); } catch (e) { }
                         } else {
                             bWrap.style.backgroundImage = 'none';
                             bWrap.style.backgroundColor = vaultState.bg;
                             bWrap.style.background = vaultState.bg;
+                            try { document.documentElement.style.removeProperty('--zk-wall'); } catch (e) { }
                         }
                         bWrap.style.backgroundSize = 'cover';
                         bWrap.style.backgroundAttachment = _bgAttach();
@@ -8781,10 +8784,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const fx = (vaultState && vaultState.globalControls && vaultState.globalControls.fx)
                     || (vaultState && vaultState.settings && vaultState.settings.globalControls && vaultState.settings.globalControls.fx)
                     || null;
-                if (!fx) { document.documentElement.style.setProperty('--blur', '0px'); document.body.classList.remove('fx-blur'); return; }
-                let b = parseInt(fx.blur, 10); if (isNaN(b) || b < 0) b = 0; if (b > 40) b = 40;
-                document.documentElement.style.setProperty('--blur', b + 'px');
-                document.body.classList.toggle('fx-blur', b > 0);
+                /* A real blur on the wallpaper itself. The old slider frosted the
+                   cards instead and never touched the photo, so it read as "the
+                   dim only dims". The dim overlay is a separate control. */
+                let pct = fx ? parseInt(fx.wallBlur, 10) : 0;
+                if (isNaN(pct) || pct < 0) pct = 0;
+                if (pct > 100) pct = 100;
+                const wants = !!(fx && (fx.wallBlurOn === true || fx.wallBlurOn === 'true' || pct > 0));
+                /* nothing to blur unless the wallpaper is a photo */
+                let hasWall = '';
+                try { hasWall = String(getComputedStyle(document.documentElement).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { hasWall = ''; }
+                document.documentElement.style.setProperty('--zk-wall-blur', (Math.round(pct * 0.24 * 10) / 10) + 'px');
+                document.documentElement.classList.toggle('zk-wall-blur', !!(wants && pct > 0 && hasWall));
             }
             window.applyRoomFx = applyRoomFx;
 
@@ -11786,15 +11797,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.initMasterHQValues = function () {
                 // FX
-                const fxData = vaultState.globalControls?.fx || { filter: 'normal', trail: false, gyro: false, ambient: 'off', blur: 0, bright: 100 };
+                const fxData = vaultState.globalControls?.fx || { filter: 'normal', wallBlur: 0, wallBlurOn: false };
                 setFX(fxData.filter);
-                mTog('trail', fxData.trail);
-                mTog('gyro', fxData.gyro);
-                setAmb(fxData.ambient);
-                const sBlur = document.getElementById('sld-blur');
-                const sBright = document.getElementById('sld-bright');
-                if (sBlur) { sBlur.value = fxData.blur; mSlider('blur'); }
-                if (sBright) { sBright.value = fxData.bright; mSlider('bright'); }
+                mTog('wallblur', !!fxData.wallBlurOn);
+                const sWall = document.getElementById('sld-wallblur');
+                if (sWall) { sWall.value = parseInt(fxData.wallBlur, 10) || 0; mSlider('wallblur'); }
 
                 // Content
                 const mTitle = document.getElementById('m-main-title');
@@ -11854,14 +11861,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             window.setAmb = function (a) {
-                document.querySelectorAll('#fx-audio .m-card').forEach(el => el.classList.remove('active'));
-                document.querySelector(`#fx-audio .m-card[data-a="${a}"]`).classList.add('active');
+                /* the ambient grid is gone: it saved a value nothing ever played */
+                const grid = document.querySelector('#fx-audio');
+                if (!grid) return;
+                grid.querySelectorAll('.m-card').forEach(el => el.classList.remove('active'));
+                const card = grid.querySelector(`.m-card[data-a="${a}"]`);
+                if (card) card.classList.add('active');
                 window.currentAmb = a;
             };
 
             window.mSlider = function (type) {
-                const val = document.getElementById(`sld-${type}`).value;
-                document.getElementById(`val-${type}`).innerText = type === 'blur' ? `${val}px` : `${val}%`;
+                const sld = document.getElementById(`sld-${type}`);
+                const out = document.getElementById(`val-${type}`);
+                if (!sld || !out) return;
+                out.innerText = `${sld.value}%`;
             };
 
 
@@ -14387,24 +14400,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (document.getElementById('sup-coins')) document.getElementById('sup-coins').value = data.coins || 0;
 
                 // Scope bind the rest of the drill-down configurations to the selected user
-                const extFx = settings.globalControls?.fx || { filter: 'normal', trail: false, gyro: false, ambient: 'off', blur: 0, bright: 100 };
+                const extFx = settings.globalControls?.fx || { filter: 'normal', wallBlur: 0, wallBlurOn: false };
                 window.currentFX = extFx.filter;
                 document.querySelectorAll('#fx-filters .m-card').forEach(el => el.classList.remove('active'));
                 const fCard = document.querySelector(`#fx-filters .m-card[data-v="${extFx.filter}"]`);
                 if (fCard) fCard.classList.add('active');
 
-                if (extFx.trail) document.getElementById('sw-trail').classList.add('on'); else document.getElementById('sw-trail').classList.remove('on');
-                if (extFx.gyro) document.getElementById('sw-gyro').classList.add('on'); else document.getElementById('sw-gyro').classList.remove('on');
-
-                document.querySelectorAll('#fx-audio .m-card').forEach(el => el.classList.remove('active'));
-                const aCard = document.querySelector(`#fx-audio .m-card[data-a="${extFx.ambient}"]`);
-                if (aCard) aCard.classList.add('active');
-                window.currentAmb = extFx.ambient;
-
-                document.getElementById('sld-blur').value = extFx.blur;
-                document.getElementById('sld-bright').value = extFx.bright;
-                document.getElementById('val-blur').innerText = extFx.blur + "px";
-                document.getElementById('val-bright').innerText = extFx.bright + "%";
+                const swWall = document.getElementById('sw-wallblur');
+                if (swWall) { if (extFx.wallBlurOn) swWall.classList.add('on'); else swWall.classList.remove('on'); }
+                const sldWall = document.getElementById('sld-wallblur');
+                const valWall = document.getElementById('val-wallblur');
+                if (sldWall) sldWall.value = parseInt(extFx.wallBlur, 10) || 0;
+                if (valWall) valWall.innerText = (parseInt(extFx.wallBlur, 10) || 0) + "%";
 
                 document.getElementById('m-main-title').value = data.n || "";
                 document.getElementById('m-top-msg').value = data.w || "";
@@ -14445,13 +14452,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.saveFX = async function () {
                 if (!superAdminTarget) return alert("Error: No remote user selected.");
+                const swWall = document.getElementById('sw-wallblur');
+                const sldWall = document.getElementById('sld-wallblur');
                 const fxData = {
                     filter: window.currentFX || 'normal',
-                    trail: document.getElementById('sw-trail').classList.contains('on'),
-                    gyro: document.getElementById('sw-gyro').classList.contains('on'),
-                    ambient: window.currentAmb || 'off',
-                    blur: parseInt(document.getElementById('sld-blur').value),
-                    bright: parseInt(document.getElementById('sld-bright').value)
+                    wallBlurOn: !!(swWall && swWall.classList.contains('on')),
+                    wallBlur: Math.max(0, Math.min(100, parseInt(sldWall && sldWall.value, 10) || 0))
                 };
                 try {
                     await window.firebaseData.ref(`users/${superAdminTarget}/settings/globalControls/fx`).set(fxData);
@@ -17783,6 +17789,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         animation: zkNameUp 0.52s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
         animation-delay: calc(var(--zk-word, 0) * 110ms);
     }
+    /* ---- the wallpaper blur layer ---- */
+    /* The photo is painted once more on a fixed layer behind everything and
+       blurred there, so the room's text and cards stay sharp. Dimming is a
+       different control and does not touch this. */
+    html.zk-wall-blur::before {
+        content: '';
+        position: fixed;
+        inset: -10%;
+        z-index: -2;
+        background-image: var(--zk-wall, none);
+        background-size: cover;
+        background-position: center;
+        filter: blur(var(--zk-wall-blur, 10px));
+        transform: translateZ(0);
+        pointer-events: none;
+    }
+    /* the photo lives on the layer above, so the page's own background (which
+       would otherwise paint over the layer) is cleared while blur is on */
+    html.zk-wall-blur, html.zk-wall-blur body { background: transparent !important; }
+
     /* ---- the story over a photo wallpaper ---- */
     body.zk-photo-bg main#app-v > header {
         background: rgba(255, 255, 255, 0.86);
