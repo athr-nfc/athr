@@ -3,6 +3,31 @@
      page never carries it. Every handler in here calls a function that
      vault.html defines. -->
     <div id="master-hq-admin" class="locked-full-overlay">
+        <!-- The console stays shut while the master password is the one that
+             was published in this repo's history. It cannot be dismissed. -->
+        <div id="master-rotate-gate" style="display:none;position:fixed;inset:0;z-index:100500;background:#0D0B10;align-items:center;justify-content:center;padding:24px;">
+            <div style="max-width:420px;width:100%;background:#151319;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px;">
+                <p style="font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#FF7096;margin:0 0 10px;">Master password</p>
+                <h2 style="color:#fff;font-size:20px;font-weight:900;margin:0 0 10px;">This password is public</h2>
+                <p style="color:#C9C2CE;font-size:13px;line-height:1.7;margin:0 0 8px;" dir="auto">
+                    The password you signed in with was published in this site's own history, so anyone who read it can sign in as you. The console will not open until you choose a new one.
+                </p>
+                <p style="color:#8C8390;font-size:12px;line-height:1.7;margin:0 0 18px;" dir="auto">
+                    كلمة السر اللي دخلت بيها كانت منشورة في تاريخ الموقع، فأي حد قراها يقدر يدخل مكانك. الكونسول مش هيفتح غير لما تحط كلمة سر جديدة.
+                </p>
+                <input id="rotate-new-pass" type="password" name="new-password" autocomplete="new-password"
+                    placeholder="New master password"
+                    style="width:100%;background:#0D0B10;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;color:#fff;font-size:14px;outline:none;margin-bottom:10px;">
+                <input id="rotate-new-pass2" type="password" name="new-password-confirm" autocomplete="new-password"
+                    placeholder="Repeat it"
+                    style="width:100%;background:#0D0B10;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;color:#fff;font-size:14px;outline:none;margin-bottom:12px;">
+                <button type="button" onclick="zkSaveRotatedMaster()"
+                    style="width:100%;background:#FF7096;color:#fff;border:0;border-radius:14px;padding:15px;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;">
+                    Set the new password
+                </button>
+                <p id="rotate-msg" style="color:#8C8390;font-size:11px;line-height:1.6;margin:12px 0 0;"></p>
+            </div>
+        </div>
         <div class="m-header">
             <div class="flex flex-col">
                 <span class="m-title-pk">Master Control</span>
