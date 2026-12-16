@@ -103,6 +103,7 @@
 
 <script src="firebase-config.js"></script>
 <script src="sanctuary-engine.js"></script>
+<script src="i18n.js?v=1"></script>
 <script>
     // --- ROUTE GUARDIAN ---
     SanctuaryEngine.checkSession();
@@ -6933,6 +6934,27 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 1. Branding -->
             <div class="t-pan p-act" id="tp-1">
+                <!-- the language, changeable at any time, and the place to say
+                     something is wrong. Both live at the top of the first tab so
+                     they are found without hunting. -->
+                <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Language</span>
+                <div class="flex gap-2 mb-6">
+                    <button type="button" id="zk-lang-btn-ar" onclick="if(window.zkApplyLang) window.zkApplyLang('ar', true); if(window.zkPaintLangButtons) window.zkPaintLangButtons();"
+                        class="flex-1 bg-white border border-gray-200 text-gray-700 py-3 rounded-2xl font-black text-[12px] shadow-sm active:scale-95">العربية</button>
+                    <button type="button" id="zk-lang-btn-en" onclick="if(window.zkApplyLang) window.zkApplyLang('en', true); if(window.zkPaintLangButtons) window.zkPaintLangButtons();"
+                        class="flex-1 bg-white border border-gray-200 text-gray-700 py-3 rounded-2xl font-black text-[12px] shadow-sm active:scale-95">English</button>
+                </div>
+
+                <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Something wrong?</span>
+                <div class="bg-white border border-gray-100 rounded-2xl p-4 mb-6 shadow-sm">
+                    <p class="text-[11px] text-gray-500 mb-2" style="line-height:1.6">Tell us what happened. We read every one.</p>
+                    <textarea id="zk-feedback-text" rows="3" placeholder="What went wrong?"
+                        class="w-full bg-gray-50 rounded-xl p-3 text-[12px] outline-none mb-2" style="line-height:1.6"></textarea>
+                    <button type="button" onclick="window.zkSendFeedback && window.zkSendFeedback()"
+                        class="w-full bg-[#ff7096] text-white py-3 rounded-xl font-black text-[11px] uppercase tracking-widest active:scale-95">Send</button>
+                    <p id="zk-feedback-state" class="text-[10px] text-gray-400 mt-2"></p>
+                </div>
+
                 <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Theme (<span class="ar" lang="ar" dir="rtl">المظهر</span>)</span>
                 <div class="zk-theme-pick" id="zk-theme-pick">
                     <button type="button" data-theme-id=""><span>Our page</span><small>pink</small></button>
@@ -18414,6 +18436,107 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         </div>
     </div>
     <script src="error-collector.js" defer></script>
+<!-- the language picker: asked once per person, before anything else -->
+<div id="zk-lang-pick" style="display:none;position:fixed;inset:0;z-index:100050;background:linear-gradient(165deg,#fffdfa 0%,#fff2f6 45%,#ffe4ee 100%);padding:28px;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+    <div style="font-size:11px;font-weight:700;color:#C45173;background:rgba(255,255,255,.75);border:1px solid rgba(196,81,115,.18);border-radius:999px;padding:5px 14px;margin-bottom:18px">أثر</div>
+    <h2 style="font-family:'Quicksand','Noto Sans Arabic',sans-serif;font-size:22px;font-weight:800;color:#1e293b;margin:0 0 6px">Choose your language</h2>
+    <p style="font-family:'Noto Sans Arabic',sans-serif;font-size:14px;color:#7b6a72;margin:0 0 26px">اختر لغتك</p>
+    <button type="button" id="zk-lang-ar" style="width:100%;max-width:300px;padding:18px;border-radius:22px;border:1px solid rgba(196,81,115,.2);background:#fff;box-shadow:0 10px 26px -10px rgba(196,81,115,.5);font-family:'Noto Sans Arabic',sans-serif;font-size:18px;font-weight:700;color:#1e293b;margin-bottom:14px">العربية</button>
+    <button type="button" id="zk-lang-en" style="width:100%;max-width:300px;padding:18px;border-radius:22px;border:1px solid rgba(196,81,115,.2);background:#fff;box-shadow:0 10px 26px -10px rgba(196,81,115,.5);font-family:'Quicksand',sans-serif;font-size:17px;font-weight:700;color:#1e293b">English</button>
+</div>
+<script>
+/* One language per person, stored per side. Existing vaults are asked once on
+   their next open; a vault that already carries a choice is never asked again. */
+(function () {
+    'use strict';
+    function sideOf() { try { return (window.currentSide || localStorage.getItem('zk_side') || 'A') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; } }
+    function vaultId() {
+        try { if (window.currentUser && window.currentUser !== 'guest') return window.currentUser; } catch (e) { }
+        try { var s2 = JSON.parse(localStorage.getItem('zekra_session_id') || '{}'); return s2.id || ''; } catch (e) { return ''; }
+    }
+    function cachedKey() { return 'zk_lang_' + (vaultId() || 'vault') + '_' + sideOf(); }
+
+    window.zkApplyLang = function (lang, save) {
+        if (window.ZK_I18N) window.ZK_I18N.set(lang);
+        if (window.zkPaintLangButtons) window.zkPaintLangButtons();
+        var box = document.getElementById('zk-lang-pick');
+        if (box) { box.style.display = 'none'; }
+        try { localStorage.setItem(cachedKey(), lang); } catch (e) { }
+        if (!save) return;
+        var id = vaultId();
+        if (!id || !window.firebase || !firebase.database) return;
+        try {
+            firebase.database().ref('users/' + id + '/settings/lang/' + sideOf()).set(lang === 'ar' ? 'ar' : 'en');
+        } catch (e) { /* the choice is kept locally either way */ }
+    };
+
+    function askOnce() {
+        var cached = null;
+        try { cached = localStorage.getItem(cachedKey()); } catch (e) { }
+        if (cached) window.zkApplyLang(cached, false);
+        var id = vaultId();
+        if (!id || !window.firebase || !firebase.database) { if (!cached) window.zkApplyLang('en', false); return; }
+        firebase.database().ref('users/' + id + '/settings/lang/' + sideOf()).once('value').then(function (snap) {
+            var stored = snap && snap.val ? snap.val() : null;
+            if (stored === 'ar' || stored === 'en') { window.zkApplyLang(stored, false); return; }
+            if (cached) return;                     /* chosen on this device already */
+            var box = document.getElementById('zk-lang-pick');
+            if (box) box.style.display = 'flex';
+        }).catch(function () { if (!cached) window.zkApplyLang('en', false); });
+    }
+
+    window.zkPaintLangButtons = function () {
+        var lang = (window.ZK_I18N && window.ZK_I18N.lang) || 'en';
+        [['zk-lang-btn-ar', 'ar'], ['zk-lang-btn-en', 'en']].forEach(function (pair) {
+            var b = document.getElementById(pair[0]);
+            if (!b) return;
+            var on = pair[1] === lang;
+            b.style.background = on ? '#ff7096' : '#fff';
+            b.style.color = on ? '#fff' : '#374151';
+            b.style.borderColor = on ? '#ff7096' : '#e5e7eb';
+        });
+    };
+
+    /* one row in feedback, the same shape the مفتاح support card writes */
+    window.zkSendFeedback = function () {
+        var box = document.getElementById('zk-feedback-text');
+        var state = document.getElementById('zk-feedback-state');
+        var text = String((box && box.value) || '').trim();
+        if (text.length < 3) { if (state) state.textContent = 'Write a line first.'; return; }
+        var id = vaultId();
+        if (!id || !window.firebase || !firebase.database) { if (state) state.textContent = 'Not connected.'; return; }
+        if (state) state.textContent = 'Sending...';
+        try {
+            firebase.database().ref('feedback').push({
+                kind: 'support',
+                text: text,
+                page: 'vault.html',
+                vault: id,
+                side: sideOf(),
+                lang: (window.ZK_I18N && window.ZK_I18N.lang) || 'en',
+                at: Date.now(),
+                ua: (navigator.userAgent || '').slice(0, 160)
+            }).then(function () {
+                if (box) box.value = '';
+                if (state) state.textContent = 'Thank you. We read every one.';
+            }).catch(function (e) {
+                if (state) state.textContent = 'Did not go through (' + ((e && e.code) || 'error') + ').';
+            });
+        } catch (e) {
+            if (state) state.textContent = 'Did not go through.';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.zkPaintLangButtons();
+        var ar = document.getElementById('zk-lang-ar');
+        var en = document.getElementById('zk-lang-en');
+        if (ar) ar.addEventListener('click', function () { window.zkApplyLang('ar', true); });
+        if (en) en.addEventListener('click', function () { window.zkApplyLang('en', true); });
+        setTimeout(askOnce, 1200);
+    });
+})();
+</script>
 <script src="error-collector.js" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
