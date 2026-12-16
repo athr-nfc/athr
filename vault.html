@@ -14115,6 +14115,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     });
                     window.firebaseData.ref('zekra_orders').on('child_changed', snap => {
                         const val = snap.val();
+                        /* a removed order arrives here with no value at all, and
+                           reading .status off it threw inside Firebase's callback */
+                        if (!val) {
+                            const gone = document.getElementById(`item-${snap.key}`);
+                            if (gone) gone.remove();
+                            return;
+                        }
                         if (val.status !== "PENDING") {
                             const el = document.getElementById(`item-${snap.key}`);
                             if (el) el.remove();
