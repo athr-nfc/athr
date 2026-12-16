@@ -136,3 +136,50 @@ body.ar-page .card-placeholder-label {
 }
 
 body.ar-page .hero-title { line-height: 1.28 !important; letter-spacing: 0 !important; }
+
+/* ==========================================================================
+   English and numbers inside an Arabic page
+
+   Two things broke the Arabic screens. An English sentence dropped into an
+   Arabic panel was reordered by the right-to-left around it, so its full stop
+   jumped to the front and its question mark landed mid-sentence. And a number
+   or an id, being direction-neutral, was laid out with whatever was beside it.
+
+   unicode-bidi: plaintext makes each block choose its own base direction from
+   its first strong character: an English line reads left to right, an Arabic
+   line reads right to left, and neither can reorder the other. Tokens that must
+   never be reordered at all - ids, codes, timestamps, addresses, urls - get
+   .zk-ltr, which pins them.
+   ========================================================================== */
+
+[dir="rtl"] p,
+[dir="rtl"] li,
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3,
+[dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6,
+[dir="rtl"] label,
+[dir="rtl"] button,
+[dir="rtl"] td, [dir="rtl"] th,
+[dir="rtl"] .zk-t,
+[dir="rtl"] .zk-sub {
+    unicode-bidi: plaintext;
+}
+
+.zk-ltr,
+[data-zk-ltr],
+code {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.zk-id {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 60vw;
+}
