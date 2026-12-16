@@ -323,7 +323,9 @@
 
     function translateText(node) {
         if (!node) return;
-        if (node.parentElement && his(node.parentElement)) return;
+        /* the console is English on purpose, and a word-by-word pass over it made
+           "Create their vault" into "حساب جديد their vault" */
+        if (node.parentElement && node.parentElement.closest && node.parentElement.closest('#master-hq-admin')) return;
         if (!isAr()) {                                 /* put the English back */
             if (node.__zkEn !== undefined) {
                 node.nodeValue = node.__zkEn;
