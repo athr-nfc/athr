@@ -115,6 +115,11 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       expiredLine: 'اللينك ده عدّى وقته. اطلب من صاحب الكارت يبعتلك واحد جديد.',
       sideB: 'اللينك ده للشخص التاني: اسمك انت وكلمة سر تختارها انت. اسم الخزنة فوق وجاي من صاحب الدعوة.',
       needAll: 'اسمك وكلمة السر مطلوبين.',
+      needName: 'اكتب اسمك الأول (حرفين على الأقل).',
+      firstLine: 'انت الأول. الخزنة بتتفتح لما التاني يخلص هو كمان.',
+      joinLine: 'انت بتكمّل خزنة ',
+      joinTail: '، والخزنة هتتسمى باسمكم انتو الاتنين. تقدر تغيّر الاسم بعدين.',
+      rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
       weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
       taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
       failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
@@ -143,6 +148,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       expiredLine: 'It is past its time. Ask the card owner for a new one.',
       sideB: 'This link is for the second person: your own name and a password you choose.',
       needAll: 'Your name and a password are needed.',
+      needName: 'Write your name first, at least two letters.',
+      firstLine: 'You are the first one. The vault opens when the other person finishes too.',
+      joinTail: '. The vault will be named after the two of you, and you can change that name later.',
+      rules: 'The database refused this. The invite rules have not been deployed to the project yet, and that has to happen first.',
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name is already taken. Try another.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
@@ -259,11 +268,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var line = document.getElementById('c-line');
     if (line) {
       line.textContent = other && other.him
-        ? ('You are joining ' + other.him + '. The vault will be called "' + other.him + ' and you", and you can change that name later.')
-        : 'You are the first one. The vault is made when the other person finishes too.';
+        ? (T.joinLine || 'You are joining ') + other.him + (T.joinTail || '')
+        : (T.firstLine || 'You are the first one.');
     }
     show('view-form');
-  }).catch(function () { bad(T.badTitle, T.badLine); });
+  }).catch(function (err) {
+    if (err && /permission_denied|PERMISSION_DENIED/i.test(String(err.code || '') + ' ' + String(err.message || ''))) {
+      return bad(T.badTitle, T.rules || 'The database refused this.');
+    }
+    bad(T.badTitle, T.badLine);
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -272,7 +286,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var name = String(him.value || '').trim();
     var pass = String(pw.value || '');
     if (name.length < 2) return fail(T.needName);
-    if (pass.length < 6) return fail(T.weak);
+    if (pass.length < 8) return fail(T.weak);
     btn.disabled = true;
     btn.textContent = T.working || '...';
     fail('');
@@ -334,7 +348,13 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
           }
         }
       };
-      return db.ref('users/' + vaultId()).set(data).then(function () {
+      /* Both links can be finished at the same moment. Only the first one
+         writes the vault; the other leaves it exactly as it is instead of
+         overwriting the owner and the two sign-in addresses with its own. */
+      return db.ref('users/' + vaultId()).transaction(function (cur) {
+        if (cur) return;                       // already built by the other side
+        return data;
+      }).then(function () {
         return ref.child('state').set('claimed').catch(function () {});
       }).then(function () { return 'created'; });
     }).then(function (outcome) {
@@ -347,6 +367,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (err && err.message === 'weak') return fail(T.weak);
 
       if (err && /email-already-in-use/.test(err.code || '')) return fail(T.taken || 'That name is taken. Try another.');
+      if (err && /permission_denied|PERMISSION_DENIED/i.test(String(err.code || '') + ' ' + String(err.message || ''))) {
+        return fail(T.rules || 'The database refused this.');
+      }
       fail((T.failed || 'That did not work.') + (err && err.code ? ' (' + err.code + ')' : ''));
     });
   });
