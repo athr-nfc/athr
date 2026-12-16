@@ -12777,7 +12777,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // One rule for every way in: open the HQ only for a real master session,
             // otherwise offer the sign-in.
-            window.openHQIfMaster = async function() {
+            window.openHQIfMaster = async function(attempt) {
+                attempt = attempt || 0;
                 try {
                     if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.loadMasterConfig) await SanctuaryEngine.loadMasterConfig();
                 } catch (e) { /* keep going */ }
@@ -12786,7 +12787,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const entry = document.getElementById('master-entry');
                     if (entry) entry.remove();
                     const hq = document.getElementById('master-hq-admin');
-                    if (hq) { gs('master-hq-admin', 'display', 'flex'); if (window.initMasterHQValues) window.initMasterHQValues(); }
+                    if (!hq) {
+                        /* The console is fetched into the page after the first paint.
+                           This used to give up here and leave a master looking at the
+                           couple's room; now it waits for the markup to arrive. */
+                        if (window.loadMasterHQ) { try { window.loadMasterHQ(); } catch (e) { } }
+                        if (attempt < 60) setTimeout(function () { window.openHQIfMaster(attempt + 1); }, 250);
+                        return;
+                    }
+                    gs('master-hq-admin', 'display', 'flex');
+                    if (window.initMasterHQValues) window.initMasterHQValues();
                     return;
                 }
                 if (window.offerMasterEntry) window.offerMasterEntry('hash');
@@ -13137,7 +13147,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         links.map(function (l) {
                             return '<div class="mt-3 rounded-xl bg-white/5 border border-white/10 p-3">' +
                                 '<p class="text-[10px] font-black uppercase tracking-widest text-white/40 mb-1">' + ('link ' + l.side) + '</p>' +
-                                '<p class="text-white/80 text-[11px] leading-relaxed break-all mb-2" dir="ltr" style="overflow-wrap:anywhere">' + l.link + '</p>' +
+                                '<p class="text-white/80 mb-2" dir="ltr" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;letter-spacing:0;word-break:break-all;overflow-wrap:anywhere;white-space:normal">' + l.link + '</p>' +
                                 '<button type="button" data-link="' + l.link + '" data-side="' + l.side + '" onclick="copyInviteLink(this)" class="bg-white/10 border border-white/15 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy link ' + l.side + '</button>' +
                                 '</div>';
                         }).join('') +
@@ -18571,7 +18581,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         mount.dataset.loaded = '1';
         return fetch('master-hq.html', { cache: 'no-store' })
             .then(function (r) { return r.text(); })
-            .then(function (html) { mount.innerHTML = html; return true; })
+            .then(function (html) {
+                mount.innerHTML = html;
+                /* a master who arrived at #hq gets the console as soon as it exists */
+                if (window.location.hash === '#hq' && window.openHQIfMaster) {
+                    setTimeout(function () { window.openHQIfMaster(); }, 30);
+                }
+                return true;
+            })
             .catch(function () { mount.dataset.loaded = '0'; return false; });
     };
     // auth resolves after the first paint, so this asks a few times and stops
