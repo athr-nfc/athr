@@ -13135,7 +13135,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         return ('0' + b.toString(16)).slice(-2);
                     }).join('');
                 };
-                const base = location.href.split('#')[0].replace(/[^/]*$/, '');
+                /* The site's sign-in only answers on its own address: the
+                   Firebase key is restricted to it. A link built from
+                   whatever address the console happens to be open on
+                   (a preview host, a mirror) makes the client's account
+                   call fail with auth/internal-error. Build every
+                   invite on the canonical address instead. */
+                const base = 'https://yossif94542.github.io/zekra/';
                 const ttl = 7 * 24 * 3600 * 1000;
                 /* creating a link is a master-only write: the rules check the signed-in
                    email, and a reloaded tab has the local session but no auth session.
@@ -13308,7 +13314,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                            minted, nothing changes state. A link is never offered for a
                            revoked or expired invite, and only the half nobody has
                            claimed is offered for a half-claimed one. */
-                        const inviteBase = location.href.split('#')[0].replace(/[^/]*$/, '');
+                        /* canonical, for the same reason as above */
+                        const inviteBase = 'https://yossif94542.github.io/zekra/';
                         const isExpired = !!(r.expiresAt && Date.now() > r.expiresAt);
                         const isRevoked = (r.state === 'revoked');
                         const isDone = !!(r.vaultExists || r.state === 'done');
