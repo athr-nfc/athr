@@ -13121,6 +13121,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 box.innerHTML = '<div class="bg-black/50 border border-[#FFD700]/30 rounded-2xl p-4">' +
 
                     '<p class="text-white/60 text-[11px] leading-relaxed mb-3">Two links, one vault. Link A is for one of them, link B for the other. The vault is created when the second one finishes, and it is named after the two of them.</p>' +
+                    '<label for="invite-vault-id" class="block text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Vault id (optional)</label>' +
+                    '<input id="invite-vault-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="48" placeholder="leave empty and one is made for you" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-[12px] text-white outline-none mb-1" dir="ltr">' +
+                    '<p class="text-white/40 text-[10px] leading-relaxed mb-2">Letters, numbers, dashes and underscores. Whatever you type here becomes the vault id, exactly as typed, and it is what the row shows.</p>' +
+                    '<p id="invite-vault-id-msg" class="text-[10px] font-bold mb-2" style="color:#FF8A8A"></p>' +
                     '<div class="flex flex-wrap gap-2">' +
                     '<button onclick="makeInvite(2)" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create the two links</button>' +
                     '</div></div>';
@@ -13129,6 +13133,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
+                /* the id he types, checked exactly as typed: no silent trimming,
+                   no duplicate, no second version of what he wrote */
+                const idField = document.getElementById('invite-vault-id');
+                const idMsg = document.getElementById('invite-vault-id-msg');
+                const typedId = idField ? String(idField.value || '') : '';
+                const sayId = function (t) { if (idMsg) idMsg.textContent = t || ''; };
+                sayId('');
+                if (typedId) {
+                    if (typedId !== typedId.trim()) { sayId('Remove the space at the start or the end of the id.'); return; }
+                    if (!/^[A-Za-z0-9_-]{3,48}$/.test(typedId)) { sayId('Use 3 to 48 letters, numbers, dashes or underscores, nothing else.'); return; }
+                    try {
+                        const taken = await firebase.database().ref('users/' + typedId).once('value');
+                        if (taken && taken.exists()) { sayId('There is already a vault with the id "' + typedId + '". Choose another.'); return; }
+                    } catch (e) { sayId('Could not check that id (' + ((e && e.code) || 'error') + '). Try again.'); return; }
+                }
                 box.innerHTML = '<p class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Creating...</p>';
                 const makeToken = function () {
                     return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function (b) {
@@ -13161,7 +13180,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     /* one token is the anchor for both people; the side travels in
                        the link, so the vault is made once, when the second one ends */
                     const token = makeToken();
-                    await firebase.database().ref('invites/' + token).set({
+                    const inviteRecord = {
                         state: 'open',
                         createdAt: Date.now(),
                         expiresAt: Date.now() + ttl,
@@ -13169,7 +13188,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         group: token.slice(0, 8),
                         mode: 'side',
                         side: 'both'
-                    });
+                    };
+                    /* only when he typed one: the vault id is then exactly what
+                       he typed, while the links still carry the secret token */
+                    if (typedId) inviteRecord.vaultId = typedId;
+                    await firebase.database().ref('invites/' + token).set(inviteRecord);
                     const links = [
                         { side: 'A', link: base + 'invite.html?t=' + token + '&s=A' },
                         { side: 'B', link: base + 'invite.html?t=' + token + '&s=B' }
@@ -13269,7 +13292,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const v = child.val() || {};
                         /* the two-claim flow writes claims/{A,B}, not claim: read both */
                         const claims = v.claims || {};
-                        rows.push({ token: child.key, state: String(v.state || 'open'), at: Number(v.createdAt) || 0,
+                        rows.push({ token: child.key, vaultId: String(v.vaultId || ''), state: String(v.state || 'open'), at: Number(v.createdAt) || 0,
                             claim: v.claim || {}, claims: claims,
                             openedAt: Number((v.opened || {}).at) || 0, openedOn: String((v.opened || {}).device || ''),
                             expiresAt: Number(v.expiresAt) || 0, side: String(v.side || 'both') });
@@ -13363,7 +13386,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             /* the id has to come back exactly as it was stored: not
                                derived, not shortened, not hidden behind a finished vault */
                             '<p class="text-[9px] font-black uppercase tracking-widest text-white/30 mb-1">id ' +
-                            '<span dir="ltr" style="font-family:ui-monospace,monospace;text-transform:none;letter-spacing:0">' + clean(r.token) + '</span></p>' +
+                            '<span dir="ltr" style="font-family:ui-monospace,monospace;text-transform:none;letter-spacing:0">' + clean(r.vaultId || r.token) + '</span></p>' +
                             '<div class="flex items-center justify-between gap-3 mb-1">' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-white/50">' + clean(r.state) + '</span>' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">' + (r.at ? new Date(r.at).toLocaleDateString() : '') + '</span>' +
@@ -13389,13 +13412,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             window.openInviteVault = async function (token) {
+                /* the invite may carry an id he typed; use it when it is there */
+                let folder = 'v' + token;
                 try {
-                    const already = await firebase.database().ref('users/v' + token).once('value');
+                    const rec = await firebase.database().ref('invites/' + token + '/vaultId').once('value');
+                    if (rec && rec.val()) folder = String(rec.val());
+                } catch (e) { }
+                try {
+                    const already = await firebase.database().ref('users/' + folder).once('value');
                     if (already.exists()) {
                         if (typeof loadMasterInvites === 'function') loadMasterInvites();
-                        return alert('That vault already exists (v' + token + '). Nothing was created.');
+                        return alert('That vault already exists (' + folder + '). Nothing was created.');
                     }
                 } catch (e) { /* if the check cannot run, the create itself will refuse */ }
+                /* the clients build their own vault. When he typed an id, this
+                   button must not quietly create a second vault under the
+                   generated one. */
+                if (folder !== 'v' + token) {
+                    return alert('This invite uses the id you typed (' + folder + '). The vault is made by the two of them when the second one finishes.');
+                }
                 const row = document.getElementById('inv-' + token);
                 const err = document.getElementById('inv-' + token + '-err');
                 const say = function (text) {

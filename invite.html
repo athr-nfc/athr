@@ -238,7 +238,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   /* The vault has an id of its own, made from the invite token, so it is the same
      for both people and never changes when they rename the vault. The name they
      see ("Yossif and Judy") is only a label. */
-  function vaultId() { return 'v' + token; }
+  /* the id the master typed when he made the invite, or the generated one */
+  var typedVaultId = '';
+  function vaultId() { return typedVaultId || ('v' + token); }
   function sideOf(x) { return x === 'B' ? 'B' : 'A'; }
   var mySide = sideOf(new URLSearchParams(location.search).get('s'));
   var otherSide = mySide === 'A' ? 'B' : 'A';
@@ -263,6 +265,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   ref.once('value').then(function (snap) {
     var inv = snap.val();
     if (!inv) return bad(T.badTitle, T.badLine);
+    if (inv.vaultId) typedVaultId = String(inv.vaultId);
     if (inv.state === 'revoked') return bad(T.badTitle, T.revoked || 'This link was cancelled.');
     if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(T.badTitle, T.expired || 'This link expired.');
     if (inv.state === 'done') return bad(T.usedTitle, T.usedLine);
