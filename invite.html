@@ -359,15 +359,34 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
           }
         }
       };
-      /* Both links can be finished at the same moment. Only the first one
-         writes the vault; the other leaves it exactly as it is instead of
-         overwriting the owner and the two sign-in addresses with its own. */
-      return db.ref('users/' + vaultId()).transaction(function (cur) {
-        if (cur) return;                       // already built by the other side
-        return data;
-      }).then(function () {
-        return ref.child('state').set('claimed').catch(function () {});
-      }).then(function () { return 'created'; });
+      /* A transaction cannot build the vault. It reads the folder before it
+         writes, and the rules refuse a read of a folder that does not exist
+         yet: a folder is readable only once its settings.authEmails name you.
+         So the first claim on a fresh id failed with permission_denied and the
+         vault was never written. A plain set is what the rules allow; a read is
+         used only to see whether the other side got there first. */
+      var vaultRef = db.ref('users/' + vaultId());
+      var vaultIsThere = function () {
+        return vaultRef.once('value').then(function (s) {
+          return !!(s && s.exists());
+        }, function () {
+          return false;                        // refused means "not ours yet"
+        });
+      };
+      return vaultIsThere().then(function (built) {
+        if (built) return 'exists';            // never overwrite a vault
+        return vaultRef.set(data).then(function () { return 'created'; }, function (err) {
+          /* the other link was finished a moment earlier: its ownerUid cannot
+             be replaced by a second writer, so the write is refused. If the
+             vault is now readable, it is ours and we go in. */
+          return vaultIsThere().then(function (nowThere) {
+            if (nowThere) return 'exists';
+            throw err;
+          });
+        });
+      }).then(function (outcome) {
+        return ref.child('state').set('claimed').catch(function () {}).then(function () { return outcome; });
+      });
     }).then(function (outcome) {
       /* They proved the password by making the account with it, so the room
          opens for them here instead of sending them back to sign in again.
