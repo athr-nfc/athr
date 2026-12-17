@@ -199,6 +199,35 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   var pw = document.getElementById('f-pass');
   var btn = document.getElementById('f-send');
   var fail = function (m) { set('f-msg', m || ''); };
+  /* the room needs a session in local storage; the invitee has already
+     earned it, so write the same one login.html writes and go in */
+  function writeSession(partnerName) {
+    try {
+      var user = firebase.auth().currentUser || {};
+      localStorage.setItem('zekra_session_id', JSON.stringify({
+        id: vaultId(), uid: user.uid || '', role: 'user', side: mySide,
+        partnerName: partnerName || '', lastLogin: Date.now()
+      }));
+      localStorage.setItem('userRole', 'user');
+    } catch (e) { }
+  }
+  function enterRoom(partnerName) {
+    writeSession(partnerName);
+    setTimeout(function () { location.replace('vault.html'); }, 250);
+  }
+  /* the first of the two has nothing to enter yet: watch for the vault
+     the other one builds and take them in the moment it exists */
+  function watchForVault(partnerName) {
+    var tries = 0;
+    var tick = function () {
+      if (tries++ > 150) return;
+      firebase.database().ref('users/' + vaultId()).once('value').then(function (snap) {
+        if (snap && snap.exists()) { enterRoom(partnerName); return; }
+        setTimeout(tick, 4000);
+      }).catch(function () { setTimeout(tick, 4000); });
+    };
+    setTimeout(tick, 2000);
+  }
   function signIn(email, pass) {
     return firebase.auth().createUserWithEmailAndPassword(email, pass).catch(function (err) {
       if (err && err.code === 'auth/email-already-in-use') return firebase.auth().signInWithEmailAndPassword(email, pass);
@@ -337,8 +366,19 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         return ref.child('state').set('claimed').catch(function () {});
       }).then(function () { return 'created'; });
     }).then(function (outcome) {
-      if (outcome === 'wait') { show('view-wait'); return; }
+      /* They proved the password by making the account with it, so the room
+         opens for them here instead of sending them back to sign in again.
+         Same session shape login.html writes, so the room and the console
+         read the same thing. */
+      var myName = mySide === 'A' ? nameA : nameB;
+      var theirName = mySide === 'A' ? nameB : nameA;
+      if (outcome === 'wait') {
+        show('view-wait');
+        watchForVault(theirName);
+        return;
+      }
       show('view-done');
+      enterRoom(theirName);
     }).catch(function (err) {
       btn.disabled = false;
       btn.textContent = T.join || 'Join';

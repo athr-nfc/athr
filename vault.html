@@ -8001,23 +8001,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 s: "", a: "",
                 c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
                 ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
-                c1t: "Our First Date", c1s: "October 10, 2024 ♡", c1b: "", c1f: "'Montserrat'",
+                c1t: "Our First Date", c1s: "", c1b: "", c1f: "'Montserrat'",
                 c2t: "Admin Card 2", c2s: "Coming soon... 🌸", c2b: "",
                 userNameFont: "'Nunito'", longMessage: "", bigFont: "'Poppins'",
-                moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "De7ketek | Lama bet5a_fy 3alya", moodFont: "'Indie Flower'",
-                lyrics: "I love you forever...", title: "Memory Song", artist: "Artist", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
+                moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "", moodFont: "'Indie Flower'",
+                lyrics: "", title: "", artist: "", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
                 spotifyStyle: "spot-style-1",
-                d: "2026-10-10T00:00", dm: "You make my heart smile perfectly ❤️", sd: "2024-10-10",
+                d: "", dm: "You make my heart smile perfectly ❤️", sd: "",
                 g: [{ url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+1", cap: "Best day ever💕" }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+2", cap: "Memories..." }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+3", cap: "Infinity ♾️" }],
                 o: { "msc": 1, "gal": 2, "stt": 3, "qts": 4, "map": 5, "emg": 6, "wal": 7 },
                 sectionOrder: ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'],
-                y_nick: "Little Prince",
+                y_nick: "",
                 m_n: "Soulmate",
                 m_img: "",
-                m_nick: "Little Princess",
-                xp_yossif: 450,
-                xp_marium: 450,
-                anniversary: "2023-01-01",
+                m_nick: "",
+                xp_yossif: 0,
+                xp_marium: 0,
+                anniversary: "",
                 // ECONOMY UPDATE V1
                 coins_marium: 100,
                 galleryLimit: 5, // no longer enforced anywhere; kept so old vaults and the master reset still carry a value
@@ -13353,6 +13353,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             }
                         }
                         return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4" id="inv-' + r.token + '">' +
+                            /* the id has to come back exactly as it was stored: not
+                               derived, not shortened, not hidden behind a finished vault */
+                            '<p class="text-[9px] font-black uppercase tracking-widest text-white/30 mb-1">id ' +
+                            '<span dir="ltr" style="font-family:ui-monospace,monospace;text-transform:none;letter-spacing:0">' + clean(r.token) + '</span></p>' +
                             '<div class="flex items-center justify-between gap-3 mb-1">' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-white/50">' + clean(r.state) + '</span>' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">' + (r.at ? new Date(r.at).toLocaleDateString() : '') + '</span>' +
@@ -13362,7 +13366,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }).join('');
                 } catch (e) {
                     if (window.console) console.warn('invites:', (e && e.message) || e);
-                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not load invitations.</p>';
+                    /* "nothing there" and "I could not read it" must never look the same */
+                    var why = (e && (e.code || e.message)) ? String(e.code || e.message) : 'unknown';
+                    box.innerHTML = '<p class="text-red-400 text-[10px] font-black uppercase tracking-widest">Could not read the invitations (' + clean(why) + ').</p>' +
+                        '<p class="text-white/40 text-[10px] mt-1">Nothing is lost. The panel failed to read the list; the list is not empty.</p>';
                 }
             };
 
