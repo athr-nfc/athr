@@ -15966,7 +15966,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     config: meta.config || {},
                     data: Object.assign({}, vs, meta.data || {})
                 };
-                const ext = SanctuaryEngine.extractPartnerNames(mergedMeta, getFeatureCardId());
+                const ext = SanctuaryEngine.extractPartnerNames(mergedMeta);
                 a = cleanStoryName(ext.p1);
                 b = cleanStoryName(ext.p2);
             }
@@ -17246,7 +17246,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             futurePlansList.forEach(p => {
                 const item = document.createElement('div');
                 item.dataset.planId = p.id || `${p.timestamp || ''}_${p.text || ''}`;
-                item.className = `p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${p.completed ? 'bg-pink-50/40 border-pink-200/50 opacity-70' : 'bg-white/80 border-gray-100 hover:border-pink-200 shadow-xs'}`;
+                item.className = `p-3 rounded-2xl border transition-all flex flex-col gap-1.5 cursor-pointer ${p.completed ? 'bg-pink-50/40 border-pink-200/50 opacity-70' : 'bg-white/80 border-gray-100 hover:border-pink-200 shadow-xs'}`;
                 item.onclick = () => togglePlanDone(p, p.completed);
 
                 const left = document.createElement('div');
@@ -17259,10 +17259,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 `;
 
                 const right = document.createElement('div');
-                right.className = 'flex items-center gap-2 min-w-0';
+                right.className = 'flex items-center gap-2 min-w-0 flex-1';
 
                 const textSpan = document.createElement('span');
-                textSpan.className = `text-xs font-bold font-quicksand truncate max-w-[155px] ${p.completed ? 'line-through text-gray-400' : 'text-gray-800'}`;
+                textSpan.className = `text-xs font-bold font-quicksand ${p.completed ? 'line-through text-gray-400' : 'text-gray-800'}`;
+        /* his own entries have to be readable on a phone: two lines, then
+           an ellipsis, instead of one clipped line at 155px */
+        textSpan.style.cssText = 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.45;max-width:100%';
                 textSpan.innerText = p.text || '';
 
                 const delBtn = document.createElement('button');
@@ -17278,10 +17281,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     window.deletePlan(p);
                 };
 
-                right.appendChild(textSpan);
-                right.appendChild(delBtn);
-                item.appendChild(left);
-                item.appendChild(right);
+                /* the chips and the delete button take the top row, and the
+                   words get the full width underneath: on a phone the old
+                   single row left about 150px for the text and cut his own
+                   entries off mid-word */
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between gap-2 w-full';
+                topRow.appendChild(left);
+                topRow.appendChild(delBtn);
+                item.appendChild(topRow);
+                item.appendChild(textSpan);
                 container.appendChild(item);
             });
             if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
@@ -18728,6 +18737,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             return !!(window.SanctuaryEngine && SanctuaryEngine.isMaster && SanctuaryEngine.isMaster());
         } catch (e) { return false; }
     }
+    /* Say out loud why the console did not open. A silent bounce to the room
+       is what made a master think the site was broken. */
+    window.masterRouteFailed = function (why) {
+        try {
+            var id = 'zk-master-route-error';
+            var box = document.getElementById(id);
+            if (!box) {
+                box = document.createElement('div');
+                box.id = id;
+                box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:100200;background:#2A1418;color:#FFD9DE;border:1px solid #FF7096;border-radius:16px;padding:12px 14px;font:600 12px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)';
+                document.body.appendChild(box);
+            }
+            box.textContent = why;
+        } catch (e) { }
+    };
     window.loadMasterHQ = function () {
         var mount = document.getElementById('master-hq-mount');
         if (!mount || mount.dataset.loaded === '1') return Promise.resolve(false);
@@ -18735,13 +18759,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         mount.dataset.loaded = '1';
         return fetch('master-hq.html', { cache: 'no-store' })
             .then(function (r) { return r.text(); })
-            .then(function (html) { mount.innerHTML = html; return true; })
+            .then(function (html) {
+                mount.innerHTML = html;
+                /* the console ships as an overlay; mounting it is not the same
+                   as opening it */
+                var hq = document.getElementById('master-hq-admin');
+                if (hq) { hq.style.display = 'flex'; }
+                try { if (window.initMasterHQValues) window.initMasterHQValues(); } catch (e) { }
+                try { if (window.loadMasterInvites) window.loadMasterInvites(); } catch (e) { }
+                return true;
+            })
             .catch(function () { mount.dataset.loaded = '0'; return false; });
     };
-    // auth resolves after the first paint, so this asks a few times and stops
+    /* The master email is read from the database. The compiled-in address is
+       only a fallback, so the database has to answer before isMaster() is
+       asked, or a master whose address differs is shown the room instead. */
+    var masterCfgAsked = false;
     function tick() {
         tried++;
-        if (tried > 20) return;
+        if (tried > 20) {
+            if (window.location.hash === '#hq') {
+                var who = '';
+                try { who = (firebase.auth().currentUser || {}).email || 'nobody'; } catch (e) { who = 'unknown'; }
+                var want = (window.SanctuaryEngine && SanctuaryEngine.MASTER_EMAIL) || 'the master account';
+                window.masterRouteFailed('The console did not open. Signed in as ' + who + ', and the master account is ' + want + '. Sign in with the master account, then open this page again.');
+                /* give him the way in instead of leaving him on the room page */
+                try { if (window.offerMasterEntry) window.offerMasterEntry('hash'); } catch (e) { }
+            }
+            return;
+        }
+        if (!masterCfgAsked) {
+            masterCfgAsked = true;
+            var ask = (window.SanctuaryEngine && SanctuaryEngine.loadMasterConfig)
+                ? SanctuaryEngine.loadMasterConfig().catch(function () { })
+                : Promise.resolve();
+            ask.then(function () {
+                if (isMasterSession()) { window.loadMasterHQ(); }
+                else { setTimeout(tick, 300); }
+            });
+            return;
+        }
         if (isMasterSession()) { window.loadMasterHQ(); return; }
         setTimeout(tick, 500);
     }
