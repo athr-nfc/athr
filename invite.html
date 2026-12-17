@@ -305,6 +305,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var db = firebase.database();
     var email = mailOf(name);
     var myPv = null, myUid = null;
+    var nameA = '', nameB = '';   // the two names, for the room's greeting below
 
     signIn(email, pass).then(function (cred) {
       myUid = cred.user.uid;
@@ -333,7 +334,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         return 'wait';
       }
 
-      var nameA = a.him, nameB = b.him;
+      nameA = a.him; nameB = b.him;
       var vaultName = nameA + ' and ' + nameB;
       var writerIsB = (mySide === 'B');
       var data = {
