@@ -99,17 +99,23 @@
       };
       var wasNew = false;
       var ready = (window.firebase && firebase.database) ? Promise.resolve() : Promise.reject(new Error('no database'));
+      /* A transaction cannot be used here. It reads errors/<fingerprint> first,
+         and only master may read that path, so on every other device the read
+         was refused and nothing was ever recorded. A create is allowed for
+         anyone, and a partial update is allowed as long as it leaves status,
+         firstSeen and fingerprint alone, so this records the first sighting
+         with a set and later ones with an update. The count cannot be raised
+         without reading it: what the console can rely on is lastSeen. */
+      var rowRef = function () { return firebase.database().ref('errors/' + fingerprint); };
       return ready.then(function () {
-        return firebase.database().ref('errors/' + fingerprint).transaction(function (cur) {
-          if (cur === null) { wasNew = true; return row; }
-          cur.count = (Number(cur.count) || 0) + 1;
-          cur.lastSeen = now;
-          cur.cid = row.cid;
-          cur.page = row.page;
-          if (cur.severity !== 'critical') cur.severity = row.severity;
-          return cur;
+        return rowRef().set(row).then(function () {
+          wasNew = true;
+        }, function () {
+          var patch = { lastSeen: now, cid: row.cid, page: row.page };
+          if (severity === 'critical') patch.severity = 'critical';
+          return rowRef().update(patch);
         });
-      }).then(function (res) {
+      }).then(function () {
         /* A new critical failure is the one thing worth interrupting the owner
            for, and only once: the alert row exists already for a repeat. */
         if (wasNew && severity === 'critical') {
