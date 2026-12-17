@@ -208,6 +208,10 @@
         <button type="button" data-mode="create" role="tab" aria-selected="false">Create</button>
     </div>
 
+    <p id="from-vault-note" style="display:none;margin:0 0 14px;font-size:13px;line-height:1.55;color:#6B5B52;background:#FFF6EC;border:1px solid #F3D9C2;border-radius:14px;padding:12px 14px">
+        This link opens a vault that belongs to two people. It opens by itself only in a browser that is already signed in to that vault, or as the master. Sign in here to open it.
+    </p>
+
     <form id="f">
         <div class="w"><label class="lbl" for="u">NAME</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your name" class="i">
             <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
@@ -505,5 +509,10 @@ if(window.ZekraAccount){
 })();
 </script>
 <script src="error-collector.js" defer></script>
+<script>
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('from')!=='vault')return;
+var el=document.getElementById('from-vault-note');if(el)el.style.display='';
+try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(e){}})();
+</script>
 </body>
 </html>

@@ -1017,6 +1017,11 @@
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                 
                 if (adminEdit === 'true') sessionStorage.setItem('zekra_admin_override', 'true');
+                /* the master arriving by a vault link wants that vault, not the
+                   console drawn over it, so remember which one the link named */
+                if (Engine.isMaster()) {
+                    try { sessionStorage.setItem('zekra_master_view_uid', String(directUID)); } catch (e) { }
+                }
                 
                 // Strip the param for a clean experience
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -1060,7 +1065,9 @@
                 }
                 if (!allowed) {
                     console.warn("🛡️ Vault link refused: this account is not in that vault");
-                    if (redirectIfFail) window.location.replace('login.html');
+                    /* a vault link is not a credential: say that on the way out
+                       instead of showing a password box with no explanation */
+                    if (redirectIfFail) window.location.replace('login.html?from=vault');
                     return false;
                 }
                 const role = (o.adminEdit === 'true' || (!o.targetSide && Engine.isMaster())) ? 'master' : 'user';
@@ -1077,6 +1084,9 @@
                 }
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                 if (o.adminEdit === 'true') sessionStorage.setItem('zekra_admin_override', 'true');
+                if (Engine.isMaster()) {
+                    try { sessionStorage.setItem('zekra_master_view_uid', String(vaultId)); } catch (e) { }
+                }
                 if (window.location && typeof window.location.reload === 'function') window.location.reload();
                 return true;
             } catch (e) {
