@@ -5575,6 +5575,10 @@
     #zk-chat-btn:active { transform: scale(.96); }
     #zk-chat-btn svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     body.chat-open #zk-chat-btn { display: none; }
+    /* the room sheet covers the bottom of the screen, so the chat bubble would
+       sit on top of its own buttons. While the sheet is open the bubble steps
+       aside; it comes back when the sheet closes. */
+    body.zk-room-open #zk-chat-btn { display: none; }
 
 /* a press is a tap, not a text selection; fields and the copy targets keep it */
 html,body{-webkit-user-select:none !important;user-select:none !important;-webkit-touch-callout:none}
@@ -8486,7 +8490,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         else if (embedUrl.includes('/album/')) embedUrl = embedUrl.replace('/album/', '/embed/album/');
                         else if (embedUrl.includes('/artist/')) embedUrl = embedUrl.replace('/artist/', '/embed/artist/');
                     }
-                    spr.innerHTML = `<iframe style="border-radius:12px" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+                    /* A track player is 152 tall. A playlist, album or artist page needs
+                       352, or Spotify clips its own list inside the frame. The
+                       player takes the card's width either way. */
+                    const embedHeight = /\/(playlist|album|artist)\//.test(embedUrl) ? 352 : 152;
+                    spr.innerHTML = `<iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
                     if (lyBox) lyBox.classList.add('hidden');
                 } else {
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
@@ -18537,6 +18545,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var orb = document.getElementById('zk-floating-pet-orb');
         if (!orb) return;
         var open = roomOpen();
+        document.body.classList.toggle('zk-room-open', open);
         if (open && !wasOpen) markSeen();       // opening the room is what settles it
         wasOpen = open;
         var show = !open && hasNews();
@@ -18557,7 +18566,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var modal = document.getElementById('zk-corner-modal');
         if (modal && window.MutationObserver) {
             new MutationObserver(function () {
-                if (modal.classList.contains('is-open')) stopNow();
+                var openNow = modal.classList.contains('is-open') || modal.hidden === false;
+                document.body.classList.toggle('zk-room-open', openNow);
+                if (openNow) stopNow();
             }).observe(modal, { attributes: true, attributeFilter: ['class', 'hidden'] });
         }
     } catch (e) {}
