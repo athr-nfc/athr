@@ -3388,8 +3388,7 @@
     .zk-floating-pet {
         position: fixed;
         right: 16px;
-        top: 16px;
-        bottom: auto;
+        bottom: 24px;
         pointer-events: auto;
         user-select: none;
         -webkit-user-select: none;
@@ -3531,8 +3530,7 @@
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(26px, calc(50% - 335px));
-            top: 96px;
-            bottom: auto;
+            bottom: 36px;
         }
     }
 
@@ -4551,16 +4549,14 @@
     /* Larger Floating Memory Plant & Clean Our Quiet Room Modal */
     .zk-floating-pet {
         right: 16px;
-        top: 16px;
-        bottom: auto;
+        bottom: 20px;
         cursor: pointer;
     }
 
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(24px, calc(50% - 365px));
-            top: 96px;
-            bottom: auto;
+            bottom: 30px;
         }
     }
 
@@ -8444,7 +8440,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         vpl.classList.add('hidden');
                         return;
                     }
-                    spr.classList.remove('hidden'); vpl.classList.add('hidden');
+                    /* The player is an iframe, and an iframe built inside a hidden
+                       box keeps the width it was born with: 100% of nothing. It has
+                       to be shown first, and then measured. A track is a one-row
+                       player; a playlist or an album needs the taller card. */
+                    spr.classList.remove('hidden');
+                    spr.classList.add('w-full');
+                    spr.style.width = '100%';
+                    spr.style.display = 'block';
+                    vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
                         if (embedUrl.includes('/track/')) embedUrl = embedUrl.replace('/track/', '/embed/track/');
@@ -8452,7 +8456,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         else if (embedUrl.includes('/album/')) embedUrl = embedUrl.replace('/album/', '/embed/album/');
                         else if (embedUrl.includes('/artist/')) embedUrl = embedUrl.replace('/artist/', '/embed/artist/');
                     }
-                    spr.innerHTML = `<iframe style="border-radius:12px" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+                    const tall = /\/(playlist|album|artist)\//.test(embedUrl);
+                    const embedHeight = tall ? 352 : 352;
+                    spr.innerHTML = `<iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+                    /* the card can change width after it is shown: a rotation, a
+                       resize, a font landing late. Re-measure instead of trusting
+                       the width the iframe was born with. */
+                    const fitSpotify = () => {
+                        try {
+                            const fr = spr.querySelector('iframe');
+                            if (!fr) return;
+                            fr.style.width = '100%';
+                            fr.style.height = embedHeight + 'px';
+                        } catch (e) { }
+                    };
+                    fitSpotify();
+                    if (!spr.__zkFitBound) {
+                        spr.__zkFitBound = true;
+                        window.addEventListener('resize', fitSpotify);
+                        window.addEventListener('orientationchange', () => setTimeout(fitSpotify, 250));
+                        if (window.ResizeObserver) {
+                            try { new ResizeObserver(fitSpotify).observe(spr); } catch (e) { }
+                        }
+                    }
                     if (lyBox) lyBox.classList.add('hidden');
                 } else {
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
@@ -18840,23 +18866,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        only a fallback, so the database has to answer before isMaster() is
        asked, or a master whose address differs is shown the room instead. */
     var masterCfgAsked = false;
-    /* A link that names a vault opens that vault, for the master too. The
-       console used to be drawn over it every time, so a copied link looked
-       like it had not opened anything. */
-    function openHQOrVault() {
-        var viewing = '';
-        try { viewing = sessionStorage.getItem('zekra_master_view_uid') || ''; } catch (e) { }
-        if (viewing) {
-            var who = '';
-            try { who = JSON.parse(localStorage.getItem('zekra_session_id') || '{}').displayName || ''; } catch (e) { }
-            var nameEl = document.getElementById('master-preview-name');
-            if (nameEl) nameEl.textContent = who || viewing;
-            var bar = document.getElementById('master-preview-bar');
-            if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
-            return;
-        }
-        window.loadMasterHQ();
-    }
     function tick() {
         tried++;
         if (tried > 20) {
@@ -18876,12 +18885,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ? SanctuaryEngine.loadMasterConfig().catch(function () { })
                 : Promise.resolve();
             ask.then(function () {
-                if (isMasterSession()) { openHQOrVault(); }
+                if (isMasterSession()) { window.loadMasterHQ(); }
                 else { setTimeout(tick, 300); }
             });
             return;
         }
-        if (isMasterSession()) { openHQOrVault(); return; }
+        if (isMasterSession()) { window.loadMasterHQ(); return; }
         setTimeout(tick, 500);
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
