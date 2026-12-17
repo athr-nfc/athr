@@ -19187,5 +19187,37 @@ html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none
   })();
 }catch(e){}})();
 </script>
+
+<!-- Capture flag, demo page only: ?solo=<section-id> renders that one section
+     alone, centred on the room's own background at full phone height, with the
+     page header still in place. It exists so a capture is a true full-frame
+     shot of a single section at native sharpness, with nothing of its
+     neighbours in shot. Combine it with ?clean=1 to lose the floating overlays.
+     Without the flag the page is exactly as it was. -->
+<style>
+html.zk-solo #d-zone > *:not(.zk-solo-target){display:none!important}
+html.zk-solo #app-v > *:not(#d-zone){display:none!important}
+html.zk-solo #app-v{height:100vh;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:96px!important;padding-bottom:48px!important;overflow:hidden}
+html.zk-solo #d-zone{display:block!important;width:100%}
+html.zk-solo #sec-ftr{display:none!important}
+</style>
+<script>
+(function(){try{
+  var m = location.search.match(/[?&]solo=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  var want = m[1];
+  var apply = function () {
+    var el = document.getElementById(want);
+    if (!el) return false;
+    document.documentElement.classList.add("zk-solo");
+    el.classList.add("zk-solo-target");
+    return true;
+  };
+  if (!apply()) {
+    var left = 600;
+    (function again(){ if (!apply() && --left > 0) requestAnimationFrame(again); })();
+  }
+}catch(e){}})();
+</script>
 </body>
 </html>
