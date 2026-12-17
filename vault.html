@@ -18840,6 +18840,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        only a fallback, so the database has to answer before isMaster() is
        asked, or a master whose address differs is shown the room instead. */
     var masterCfgAsked = false;
+    /* A link that names a vault opens that vault, for the master too. The
+       console used to be drawn over it every time, so a copied link looked
+       like it had not opened anything. */
+    function openHQOrVault() {
+        var viewing = '';
+        try { viewing = sessionStorage.getItem('zekra_master_view_uid') || ''; } catch (e) { }
+        if (viewing) {
+            var who = '';
+            try { who = JSON.parse(localStorage.getItem('zekra_session_id') || '{}').displayName || ''; } catch (e) { }
+            var nameEl = document.getElementById('master-preview-name');
+            if (nameEl) nameEl.textContent = who || viewing;
+            var bar = document.getElementById('master-preview-bar');
+            if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
+            return;
+        }
+        window.loadMasterHQ();
+    }
     function tick() {
         tried++;
         if (tried > 20) {
@@ -18859,12 +18876,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ? SanctuaryEngine.loadMasterConfig().catch(function () { })
                 : Promise.resolve();
             ask.then(function () {
-                if (isMasterSession()) { window.loadMasterHQ(); }
+                if (isMasterSession()) { openHQOrVault(); }
                 else { setTimeout(tick, 300); }
             });
             return;
         }
-        if (isMasterSession()) { window.loadMasterHQ(); return; }
+        if (isMasterSession()) { openHQOrVault(); return; }
         setTimeout(tick, 500);
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
