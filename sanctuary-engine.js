@@ -218,17 +218,37 @@
          * Generates an RFC-compliant ASCII email guaranteed to be accepted by Firebase Auth
          * even if folderName or username has spaces, &, @, Arabic characters, emojis, etc.
          */
-        static toSafeAuthEmail(name) {
-            if (!name) return 'vault_user@zekra.app';
-            let clean = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-            if (!clean.replace(/_/g, '')) {
+        /* ONE rule for a person's sign-in address. The invite page, the
+           sign-in page and this engine all use this, so the address an account
+           is made with is the address the vault expects. Spaces, dots,
+           underscores and Arabic letters all land somewhere valid and the same
+           every time. Do not write a second copy of this rule anywhere. */
+        static authEmailFor(name) {
+            const raw = String(name == null ? '' : name);
+            let slug = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!slug) {
                 let hex = '';
-                for (let i = 0; i < name.length; i++) {
-                    hex += name.charCodeAt(i).toString(16);
-                }
-                clean = 'u_' + hex.slice(0, 16);
+                for (let i = 0; i < raw.length && hex.length < 16; i++) hex += raw.charCodeAt(i).toString(16);
+                slug = 'u_' + (hex || 'user');
             }
-            return `zekra_${clean.slice(0, 32)}@zekra.app`;
+            return slug.slice(0, 32) + '@zekra.app';
+        }
+
+        /* the shapes an older build may have used, so an account made before
+           the rule above can still sign in */
+        static authEmailCandidates(name) {
+            const out = [];
+            const add = function (v) { if (v && out.indexOf(v) === -1) out.push(v); };
+            add(Engine.authEmailFor(name));
+            const raw = String(name == null ? '' : name).trim().toLowerCase();
+            let clean = raw.replace(/[^a-z0-9]/g, '_');
+            if (clean.replace(/_/g, '')) add('zekra_' + clean.slice(0, 32) + '@zekra.app');
+            if (/^[a-z0-9]+$/.test(raw)) add(raw + '@zekra.app');
+            return out;
+        }
+
+        static toSafeAuthEmail(name) {
+            return Engine.authEmailFor(name);
         }
 
         static _waitForInitialAuth(timeoutMs = 1500) {
@@ -607,7 +627,10 @@
                                 const isSideB = (pB && pB.toLowerCase() === cleanU);
                                 const passA = auth.a_p || '';
                                 const passB = auth.b_p || passA;
-                                const fAuthEmail = Engine.toSafeAuthEmail(fName);
+                                /* the address this vault's account was made with:
+                                   the canonical rule first, then the older shapes */
+                                const fAuthEmail = Engine.authEmailFor(fName);
+                                const fAuthEmailFallbacks = Engine.authEmailCandidates(fName).filter(function (v) { return v !== fAuthEmail; });
                                 // Verifiers, never the passwords themselves. A vault that has
                                 // already been migrated carries the verifier and no password, so
                                 // the verifier is reused rather than dropped.
@@ -819,10 +842,24 @@
 
             
 
-            const email = lowerUser.includes('@') ? lowerUser : lowerUser + "@zekra.app";
+            /* The address is either known (the partner lookup carries the one
+               the account was made with) or derived. Try the known one first,
+               then the canonical rule, then the older shapes, so an account
+               made by any earlier build still signs in. */
+            const emailCandidates = [];
+            const pushEmail = function (v) { if (v && emailCandidates.indexOf(v) === -1) emailCandidates.push(v); };
+            if (typeof folderAuthEmail === 'string' && folderAuthEmail) pushEmail(folderAuthEmail);
+            if (lowerUser.includes('@')) pushEmail(lowerUser);
+            Engine.authEmailCandidates(lowerUser).forEach(pushEmail);
+            const email = emailCandidates[0] || (lowerUser + "@zekra.app");
             
             try {
-                const cred = await firebase.auth().signInWithEmailAndPassword(email, safePass);
+                let cred = null, lastAuthErr = null;
+                for (let ci = 0; ci < emailCandidates.length; ci++) {
+                    try { cred = await firebase.auth().signInWithEmailAndPassword(emailCandidates[ci], safePass); break; }
+                    catch (oneErr) { lastAuthErr = oneErr; }
+                }
+                if (!cred) throw (lastAuthErr || new Error('Sign-in failed.'));
                 const user = cred.user;
                 const role = 'user';
 

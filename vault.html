@@ -5603,25 +5603,20 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         setTimeout(window.zkCloseGate, 4500);
         window.addEventListener('error', function () { setTimeout(window.zkCloseGate, 700); });
         window.addEventListener('unhandledrejection', function () { setTimeout(window.zkCloseGate, 700); });
-        /* and if the room still never opened, say so instead of showing nothing */
-        setTimeout(function () {
-            try {
-                if (window.__zkVaultReady) return;
-                var login = document.getElementById('login-screen');
-                if (login && getComputedStyle(login).display !== 'none') return;
-                if (document.getElementById('zk-boot-failed')) return;
-                var note = document.createElement('div');
-                note.id = 'zk-boot-failed';
-                note.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100050;' +
-                    'background:#FDFCF0;border:1px solid #E7DCC9;border-radius:18px;padding:20px 22px;max-width:320px;' +
-                    'text-align:center;font:600 13px/1.7 "IBM Plex Sans Arabic",sans-serif;color:#2A211C';
-                note.innerHTML = '<p style="margin:0 0 12px">The room did not finish opening.' +
-                    '<span style="display:block;color:#6B4A2B;margin-top:4px">The page did not finish loading.</span></p>' +
-                    '<button type="button" onclick="location.reload()" style="background:#B4552D;color:#fff;border:0;' +
-                    'border-radius:12px;padding:11px 18px;font:900 11px/1 sans-serif;letter-spacing:.08em;text-transform:uppercase">Reload</button>';
-                document.body.appendChild(note);
-            } catch (e) { }
-        }, 9000);
+        /* if the room never opened, log it instead of putting a dead end in
+   front of a customer. The cover already comes down on its own. */
+setTimeout(function () {
+    try {
+        if (window.__zkVaultReady) return;
+        var login = document.getElementById('login-screen');
+        if (login && getComputedStyle(login).display !== 'none') return;
+        if (window.zkError && window.zkError.capture) {
+            window.zkError.capture('boot', new Error('room did not report ready'), { component: 'vault boot', page: 'vault.html', severity: 'warning' });
+        } else if (window.console) {
+            console.warn('room did not report ready');
+        }
+    } catch (e) { }
+}, 9000);
     })();
     </script>
     <div id="bg-cvs" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
@@ -8569,10 +8564,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             } else if (vaultState.parentA_name && vaultState.parentB_name && !/parent|partner/i.test(vaultState.parentA_name + vaultState.parentB_name)) {
                                 displayName = `${vaultState.parentA_name} & ${vaultState.parentB_name}`;
                             } else {
-                                displayName = (sessionID && sessionID !== 'guest' ? sessionID : 'Our Sanctuary 🌸');
+                                /* a vault id is not a title. It used to be printed here at
+                   68px when no name could be resolved. */
+                displayName = 'Our Sanctuary 🌸';
                             }
                         }
-                        uiN.innerText = displayName;
+                        /* and never let an id through, whatever path produced it */
+                if (/^v?[A-Za-z0-9]{20,}$/.test(String(displayName).trim())) displayName = 'Our Sanctuary 🌸';
+                uiN.innerText = displayName;
                         uiN.style.fontFamily = vaultState.userNameFont || "'Nunito'";
                         if (typeof window.applySmartPartnerNames === 'function') {
                             window.applySmartPartnerNames(window.__latestVaultMeta || { data: vaultState });
