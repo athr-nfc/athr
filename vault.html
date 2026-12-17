@@ -6429,7 +6429,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div class="text-left mb-2.5">
                         <span class="text-[11px] font-semibold text-gray-500 f-qs">Right now I feel</span>
                     </div>
-                    <div id="vibe-buttons-container" data-zk-spk="mine" class="relative z-20 grid grid-cols-3 gap-2 mb-3">
+                    <div id="vibe-buttons-container" data-zk-spk="mine" class="relative z-20 flex flex-wrap gap-2 mb-3">
                         <!-- Populated dynamically based on gender -->
                     </div>
 
@@ -16390,7 +16390,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 btn.type = 'button';
                 btn.className = `vibe-btn relative z-20 hover:bg-pink-50 border rounded-[20px] p-2.5 text-xs font-bold font-quicksand shadow-2xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer ${m._isCustom ? 'pr-6' : ''} ${isSel ? 'bg-pink-100 border-pink-400 text-pink-600' : 'bg-white border-pink-100 hover:border-pink-300 text-gray-700'}`;
                 btn.setAttribute('data-text', m.text);
-                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${m.emoji}</span> <span class="truncate pointer-events-none">${m.text}</span>`;
+                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${m.emoji}</span> <span class="whitespace-nowrap pointer-events-none">${m.text}</span>`;
                 btn.onclick = () => window.selectMyVibe(m.emoji, m.text);
 
                 if (m._isCustom) {
