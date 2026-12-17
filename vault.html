@@ -13134,6 +13134,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     '</div></div>';
             };
 
+            /* The sign-in only answers on the site's own host: the Firebase key is
+               restricted to it, so a link built on a preview host or a mirror makes
+               the client's account call fail. Build on the address the page is really
+               served from when that is the site's own host, which keeps a frozen
+               snapshot's links inside that snapshot, and on the canonical root
+               everywhere else. */
+            window.zekraSiteBase = function () {
+                try {
+                    if (window.location.hostname === 'yossif94542.github.io') {
+                        return window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+                    }
+                } catch (e) { }
+                return 'https://yossif94542.github.io/zekra/';
+            };
+
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
@@ -13164,7 +13179,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    (a preview host, a mirror) makes the client's account
                    call fail with auth/internal-error. Build every
                    invite on the canonical address instead. */
-                const base = 'https://yossif94542.github.io/zekra/';
+                const base = window.zekraSiteBase();
                 const ttl = 7 * 24 * 3600 * 1000;
                 /* creating a link is a master-only write: the rules check the signed-in
                    email, and a reloaded tab has the local session but no auth session.
@@ -13355,7 +13370,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                            revoked or expired invite, and only the half nobody has
                            claimed is offered for a half-claimed one. */
                         /* canonical, for the same reason as above */
-                        const inviteBase = 'https://yossif94542.github.io/zekra/';
+                        const inviteBase = window.zekraSiteBase();
                         const isExpired = !!(r.expiresAt && Date.now() > r.expiresAt);
                         const isRevoked = (r.state === 'revoked');
                         const isDone = !!(r.vaultExists || r.state === 'done');
