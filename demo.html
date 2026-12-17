@@ -6107,7 +6107,7 @@ setTimeout(function () {
     </div>
 
     <!-- 1. Header Section: Small Top-Left Logo -->
-    <div id="zekra-logo" class="fixed top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
+    <div id="zekra-logo" class="absolute top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
         <!-- the wordmark beside this is the mark: no logo image is asked for -->
         <div id="nav-logo-icon"
@@ -18046,10 +18046,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         // its own declaration, so the count threw, and everything after it in
         // this render pass - the letter list included - never ran
         var sit = eligibleSituation();
+        /* Opening a letter used to take it off the branch and show nothing:
+           the list only ever held unopened ones, so the words the button
+           promised never appeared anywhere. A letter this side has opened
+           stays, with its text. */
+        var sitShown = all.filter(isSituation);
         window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
         if (plantList && plantBox) {
-            plantBox.style.display = sit.length ? "block" : "none";
-            plantList.innerHTML = sit.map(function (l) {
+            plantBox.style.display = (sit.length || sitShown.length) ? "block" : "none";
+            plantList.innerHTML = sitShown.map(function (l) {
                 var mine = l.from === me;
                 return "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
             }).join("");
@@ -19126,7 +19131,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
      version watermark, and it changes nothing else: same layout, same data,
      same controls. Without the flag the page is exactly as it was. -->
 <style>
-html.zk-clean #zk-chat-btn,html.zk-clean #sk-h,html.zk-clean #zk-floating-pet-layer,html.zk-clean #v2-watermark{display:none!important}
+html.zk-clean #zk-chat-btn,html.zk-clean #sk-h,html.zk-clean #zk-floating-pet-layer,html.zk-clean #v2-watermark,
+html.zk-clean #btn-delete-note,html.zk-clean #zk-btn-edit-plant-name,
+html.zk-clean [data-zk="openFirstDateEditor"],
+html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none!important}
 </style>
 <script>
 (function(){try{
@@ -19150,6 +19158,33 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sk-h,html.zk-clean #zk-floating-pet-la
   put();
   if (window.MutationObserver) new MutationObserver(put).observe(document.body, {childList:true, subtree:true});
   var left = 240; (function again(){ put(); if (--left > 0) requestAnimationFrame(again); })();
+}catch(e){}})();
+</script>
+
+<!-- Capture flag, demo page only: ?sheet=1 opens the Between us sheet on load, because ?clean=1 hides the plant badge that opens it. ?tab=plant (the default), ?tab=today or ?tab=moments picks the tab. Nothing happens without the flag. -->
+<script>
+(function(){try{
+  if (!/([?&])sheet=1/.test(location.search)) return;
+  var m = location.search.match(/[?&]tab=(plant|today|moments)/);
+  var want = m ? m[1] : "plant";
+  var wantId = want === "today" ? "zk-tab-btn-rituals" : (want === "moments" ? "zk-tab-btn-moments" : "zk-tab-btn-space");
+  var tries = 0, lastClick = -99;
+  (function go(){
+    var modal = document.getElementById("zk-corner-modal");
+    var open = !!(modal && modal.hidden === false);
+    if (!open && tries - lastClick > 40) {
+      lastClick = tries;
+      var pet = document.getElementById("zk-floating-pet");
+      if (pet) {
+        pet.dispatchEvent(new PointerEvent("pointerdown", {bubbles:true, clientX:350, clientY:120, pointerId:1}));
+        pet.dispatchEvent(new PointerEvent("pointerup", {bubbles:true, clientX:350, clientY:120, pointerId:1}));
+      }
+    } else if (open) {
+      var b = document.getElementById(wantId);
+      if (b && !b.classList.contains("is-active")) b.click();
+    }
+    if (++tries < 900) requestAnimationFrame(go);
+  })();
 }catch(e){}})();
 </script>
 </body>

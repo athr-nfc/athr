@@ -6109,7 +6109,7 @@ setTimeout(function () {
     </div>
 
     <!-- 1. Header Section: Small Top-Left Logo -->
-    <div id="zekra-logo" class="fixed top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
+    <div id="zekra-logo" class="absolute top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
         <!-- the wordmark beside this is the mark: no logo image is asked for -->
         <div id="nav-logo-icon"
@@ -18042,10 +18042,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         // its own declaration, so the count threw, and everything after it in
         // this render pass - the letter list included - never ran
         var sit = eligibleSituation();
+        /* Opening a letter used to take it off the branch and show nothing:
+           the list only ever held unopened ones, so the words the button
+           promised never appeared anywhere. A letter this side has opened
+           stays, with its text. */
+        var sitShown = all.filter(isSituation);
         window.ZKLettersWaitingCount = sit.filter(function (l) { return l.from !== me && !l.opened; }).length;
         if (plantList && plantBox) {
-            plantBox.style.display = sit.length ? "block" : "none";
-            plantList.innerHTML = sit.map(function (l) {
+            plantBox.style.display = (sit.length || sitShown.length) ? "block" : "none";
+            plantList.innerHTML = sitShown.map(function (l) {
                 var mine = l.from === me;
                 return "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
             }).join("");
