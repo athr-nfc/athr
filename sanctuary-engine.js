@@ -1088,6 +1088,12 @@
             } catch (e) { return false; }
         }
 
+        /* a Firebase uid: long, no spaces, letters and digits only */
+        static _looksLikeVaultId(v) {
+            const t = String(v || '').trim();
+            return /^[A-Za-z0-9]{20,}$/.test(t);
+        }
+
         static _cleanPartnerName(val) {
             if (!val) return '';
             const s = String(val).trim();
@@ -1124,7 +1130,10 @@
                 if (!p2 && parts[1]) p2 = parts[1];
             }
 
-            if (!p1 && fallbackUid) {
+            /* A vault id is not a person's name. It used to be passed in here
+               as a last resort and printed on the shared page, which showed a
+               Firebase id where a partner's name belongs. */
+            if (!p1 && fallbackUid && !Engine._looksLikeVaultId(fallbackUid)) {
                 const fbParts = String(fallbackUid).split(/\s*(?:&|\+)\s*/).map(Engine._cleanPartnerName).filter(Boolean);
                 if (fbParts[0]) p1 = fbParts[0];
                 if (!p2 && fbParts[1]) p2 = fbParts[1];
