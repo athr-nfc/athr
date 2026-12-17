@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-lang="ar">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>أثر · دعوة</title>
+<title>Athar · Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,11 +42,11 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 </head>
 <body>
 <main class="card">
-  <p class="brand" id="c-brand">أثر</p>
+  <p class="brand" id="c-brand">Athar</p>
 
   <div id="view-loading">
-    <h1 id="c-loading-title">لحظة واحدة</h1>
-    <p class="sub" id="c-loading-line">بنتأكد من الدعوة.</p>
+    <h1 id="c-loading-title">One moment</h1>
+    <p class="sub" id="c-loading-line">Checking your invitation.</p>
   </div>
 
   <style>
@@ -55,37 +55,35 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     .vaultbox .vname{font-size:17px;font-weight:800;color:#2A211C;word-break:break-word}
   </style>
   <div id="view-form" class="hide">
-    <h1 id="c-title">أنت مدعو</h1>
+    <h1 id="c-title">You are invited</h1>
 
-    <p class="sub" id="c-line">اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.</p>
+    <p class="sub" id="c-line">Your name, and a password you choose. That is all we need from you.</p>
     <div class="lang-row">
-      <button type="button" class="zk-lang-btn" data-l="ar" onclick="zkPickLang('ar')">العربية</button>
-      <button type="button" class="zk-lang-btn" data-l="en" onclick="zkPickLang('en')">English</button>
     </div>
     <form id="invite-form" autocomplete="off" novalidate>
-      <label><span id="c-l-him">اسمك</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
-      <label><span id="c-l-pass">كلمة السر</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
-        <p class="hint" id="c-pass-hint">8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.</p>
+      <label><span id="c-l-him">Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
+      <label><span id="c-l-pass">Your password</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
+        <p class="hint" id="c-pass-hint">At least 8 characters. This is what protects everything inside.</p>
       </label>
-      <button id="f-send" type="submit">افتح خزنتنا</button>
+      <button id="f-send" type="submit">Open our vault</button>
       <p class="msg" id="f-msg"></p>
     </form>
   </div>
 
   <div id="view-wait" class="hide">
-    <h1 id="c-wait-title">وصلنا اسمك</h1>
+    <h1 id="c-wait-title">We have your name</h1>
     <p class="sub" id="c-wait-line"></p>
-    <p class="foot" id="c-wait-foot">سيب الصفحة زي ما هي، أو ارجع تاني باللينك.</p>
+    <p class="foot" id="c-wait-foot">Leave this page as it is, or come back with the same link.</p>
   </div>
 
   <div id="view-done" class="hide">
-    <h1 id="c-done-title">تمام</h1>
+    <h1 id="c-done-title">That is us</h1>
     <p class="sub" id="d-line"></p>
-    <p class="foot" id="c-done-foot">تقدر تقفل الصفحة.</p>
+    <p class="foot" id="c-done-foot">You can close this page.</p>
   </div>
 
   <div id="view-bad" class="hide">
-    <h1 id="b-title">اللينك مش صحيح</h1>
+    <h1 id="b-title">This link is not valid</h1>
     <p class="sub" id="b-line"></p>
   </div>
 </main>
@@ -97,41 +95,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 <script>
 (function () {
   var COPY = {
-    ar: {
-      brand: 'أثر',
-      loadingTitle: 'لحظة واحدة', loadingLine: 'بنتأكد من الدعوة.',
-      title: 'أنت مدعو',
-
-      line: 'اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.',
-      lHim: 'اسمك', lPartner: 'اسم شريكك', lVault: 'اسم خزنتكم', lPass: 'كلمة السر',
-      join: 'افتح', waitTitle: 'وصلنا اسمك',
-      waitLine: 'لما التاني يخلص، الخزنة بتتفتح لوحدها باسمكم انتو الاتنين. متحاولش تفتح اللينك ده تاني.',
-      waitFoot: 'سيب الصفحة زي ما هي، أو ارجع تاني باللينك.',
-      joinLine: 'انت بتكمّل خزنة ', doneFirst: 'وصلنا اسمك. الخزنة بتتفتح لما التاني يخلص.',
-      passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
-      send: 'افتح خزنتنا', sending: 'بيفتح...',
-      doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
-      done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
-      badTitle: 'اللينك مش صحيح', badLine: 'الدعوة مش موجودة. اطلب لينك جديد.',
-      usedTitle: 'اللينك ده اتستخدم', usedLine: 'الخزنة مفتوحة خلاص. ادخلوا بالطريقة العادية.',
-      claimedLine: 'وصلنا أسماءكم. بنفتح الخزنة، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
-      revokedTitle: 'اللينك اتلغى',
-      revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
-      expiredTitle: 'اللينك انتهى',
-      expiredLine: 'اللينك ده عدّى وقته. اطلب من صاحب الكارت يبعتلك واحد جديد.',
-      sideB: 'اللينك ده للشخص التاني: اسمك انت وكلمة سر تختارها انت. اسم الخزنة فوق وجاي من صاحب الدعوة.',
-      needAll: 'اسمك وكلمة السر مطلوبين.',
-      needName: 'اكتب اسمك الأول (حرفين على الأقل).',
-      firstLine: 'انت الأول. الخزنة بتتفتح لما التاني يخلص هو كمان.',
-      joinLine: 'انت بتكمّل خزنة ',
-      joinTail: '، والخزنة هتتسمى باسمكم انتو الاتنين. تقدر تغيّر الاسم بعدين.',
-      rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
-      weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
-      taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
-      failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
-    },
     en: {
-      brand: 'أثر',
+      brand: 'Athar',
       loadingTitle: 'One moment', loadingLine: 'Checking your invitation.',
       title: 'You are invited',
 
@@ -166,11 +131,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   /* the language is asked first, before the name and the password, and the
      answer travels with the claim so the vault can open in it */
   var LANG = 'en';
-  try {
-    var picked = new URLSearchParams(location.search).get('l');
-    if (picked === 'ar' || picked === 'en') LANG = picked;
-    else if (localStorage.getItem('zk_lang')) LANG = localStorage.getItem('zk_lang') === 'ar' ? 'ar' : 'en';
-  } catch (e) { }
+  /* one language, English: the picker is gone */
   var T = COPY[LANG];
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
   function paint() {
