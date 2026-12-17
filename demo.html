@@ -6124,7 +6124,7 @@ setTimeout(function () {
             <div id="global-broadcast-banner" style="display:none;"></div>
 
 <div id="sk-h"
-        class="fixed top-[40%] -right-2 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
+        class="fixed top-[40%] right-0 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
         <i class="ri-pencil-ruler-2-fill text-pink-400 ml-1"></i>
     </div>
 
@@ -19120,6 +19120,39 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tidy, 300); setTimeout(tidy, 1500); });
     setInterval(tidy, 4000);
 })();
+</script>
+
+<!-- Capture flag, demo page only: ?clean=1 hides the things that float above
+     the content so a still frame has nothing sitting on top of it. It hides
+     the chat bubble, the sketchbook handle, the floating plant badge and the
+     version watermark, and it changes nothing else: same layout, same data,
+     same controls. Without the flag the page is exactly as it was. -->
+<style>
+html.zk-clean #zk-chat-btn,html.zk-clean #sk-h,html.zk-clean #zk-floating-pet-layer,html.zk-clean #v2-watermark{display:none!important}
+</style>
+<script>
+(function(){try{
+  if (/([?&])clean=1/.test(location.search)) document.documentElement.classList.add("zk-clean");
+}catch(e){}})();
+</script>
+
+<!-- Capture flag, demo page only: ?still=1 puts a still of the same Spotify player in the song card instead of the live embed. The embed is a cross-origin iframe, and a headless browser emulating a 2x or 3x screen lays it out at a fraction of the card width, so a capture of the live card comes out squashed even though the page is correct at 1x. The still is the real player for the same track, captured at 3x from a page with nothing else on it. Without the flag the card is the live embed, untouched. -->
+<script>
+(function(){try{
+  if (!/([?&])still=1/.test(location.search)) return;
+  var put = function () {
+    var box = document.getElementById("spotify-container"); if (!box) return;
+    var fr = box.querySelector("iframe"); if (!fr) return;
+    var img = document.createElement("img");
+    img.src = "demo/song-still.png"; img.alt = "Perfect by Ed Sheeran on Spotify";
+    img.style.cssText = "width:100%;height:auto;display:block;border-radius:12px";
+    img.dataset.zkStill = "1";
+    fr.replaceWith(img);
+  };
+  put();
+  if (window.MutationObserver) new MutationObserver(put).observe(document.body, {childList:true, subtree:true});
+  var left = 240; (function again(){ put(); if (--left > 0) requestAnimationFrame(again); })();
+}catch(e){}})();
 </script>
 </body>
 </html>
