@@ -328,7 +328,7 @@ window.addEventListener('load',function(){
         if(him.toLowerCase()===partner.toLowerCase()) return say('Those are the same name. Two different people, please.',true);
         if(pass.length<8) return say('Use at least 8 characters.',true);
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
-        var email=him.toLowerCase()+'@zekra.app';
+        var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
         try{
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);

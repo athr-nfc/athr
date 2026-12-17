@@ -217,7 +217,19 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   function lk(n) {
     return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
   }
-  function mailOf(n) { return lk(n).replace(/_/g, '') + '@zekra.app'; }
+  /* the same rule as SanctuaryEngine.authEmailFor: lowercase, letters and
+     digits only, and a hex form when a name has neither, so the address an
+     account is made with here is the address the sign-in page will use */
+  function mailOf(n) {
+    var raw = String(n == null ? '' : n);
+    var slug = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!slug) {
+      var hex = '';
+      for (var i = 0; i < raw.length && hex.length < 16; i++) hex += raw.charCodeAt(i).toString(16);
+      slug = 'u_' + (hex || 'user');
+    }
+    return slug.slice(0, 32) + '@zekra.app';
+  }
 
   ref.once('value').then(function (snap) {
     var inv = snap.val();
