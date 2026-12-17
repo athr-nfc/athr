@@ -13278,6 +13278,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             .then(function (snap) { r.vaultExists = snap.exists(); })
                             .catch(function () { r.vaultExists = false; });
                     }));
+                    /* stay live: a client finishing a claim must appear here on
+                       its own, without him reloading the console to look */
+                    if (!window.__zkInviteWatch) {
+                        window.__zkInviteWatch = true;
+                        try {
+                            firebase.database().ref('invites').on('value', function () {
+                                if (window.__zkInviteWatchTimer) clearTimeout(window.__zkInviteWatchTimer);
+                                window.__zkInviteWatchTimer = setTimeout(function () {
+                                    if (typeof window.loadMasterInvites === 'function') window.loadMasterInvites();
+                                }, 700);
+                            });
+                        } catch (e) { }
+                    }
                     if (!rows.length) {
                         box.innerHTML = '<p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No invitations yet.</p>';
                         return;
