@@ -8476,14 +8476,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         vpl.classList.add('hidden');
                         return;
                     }
-                    /* The player is an iframe, and an iframe built inside a hidden
-                       box keeps the width it was born with: 100% of nothing. Show
-                       the box first, then size the player to it. */
-                    spr.classList.remove('hidden');
-                    spr.classList.add('w-full');
-                    spr.style.width = '100%';
-                    spr.style.display = 'block';
-                    vpl.classList.add('hidden');
+                    spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
                         if (embedUrl.includes('/track/')) embedUrl = embedUrl.replace('/track/', '/embed/track/');
@@ -8491,28 +8484,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         else if (embedUrl.includes('/album/')) embedUrl = embedUrl.replace('/album/', '/embed/album/');
                         else if (embedUrl.includes('/artist/')) embedUrl = embedUrl.replace('/artist/', '/embed/artist/');
                     }
+                    /* A track player is 152 tall. A playlist, album or artist page needs
+                       352, or Spotify clips its own list inside the frame. The
+                       player takes the card's width either way. */
                     const embedHeight = /\/(playlist|album|artist)\//.test(embedUrl) ? 352 : 152;
                     spr.innerHTML = `<iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-                    /* the card can change width after it is shown: a rotation, a
-                       resize, a font landing late. Re-measure rather than trust the
-                       width the player was born with. */
-                    const fitSpotify = () => {
-                        try {
-                            const fr = spr.querySelector('iframe');
-                            if (!fr) return;
-                            fr.style.width = '100%';
-                            fr.style.height = embedHeight + 'px';
-                        } catch (e) { }
-                    };
-                    fitSpotify();
-                    if (!spr.__zkFitBound) {
-                        spr.__zkFitBound = true;
-                        window.addEventListener('resize', fitSpotify);
-                        window.addEventListener('orientationchange', () => setTimeout(fitSpotify, 250));
-                        if (window.ResizeObserver) {
-                            try { new ResizeObserver(fitSpotify).observe(spr); } catch (e) { }
-                        }
-                    }
                     if (lyBox) lyBox.classList.add('hidden');
                 } else {
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
