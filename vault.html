@@ -3388,7 +3388,8 @@
     .zk-floating-pet {
         position: fixed;
         right: 16px;
-        bottom: 24px;
+        top: 16px;
+        bottom: auto;
         pointer-events: auto;
         user-select: none;
         -webkit-user-select: none;
@@ -3530,7 +3531,8 @@
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(26px, calc(50% - 335px));
-            bottom: 36px;
+            top: 96px;
+            bottom: auto;
         }
     }
 
@@ -4549,14 +4551,16 @@
     /* Larger Floating Memory Plant & Clean Our Quiet Room Modal */
     .zk-floating-pet {
         right: 16px;
-        bottom: 20px;
+        top: 16px;
+        bottom: auto;
         cursor: pointer;
     }
 
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(24px, calc(50% - 365px));
-            bottom: 30px;
+            top: 96px;
+            bottom: auto;
         }
     }
 
@@ -8263,9 +8267,38 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 window.firebaseData = fbApp.database();
                 window.firebaseData.goOnline();
 
+                /* A room whose vault does not exist yet is not a finished room.
+                   Before this, the first of the two saw a complete-looking page
+                   with a default name and no way to tell it was waiting. */
+                const showVaultWaiting = () => {
+                    try {
+                        if (document.getElementById('zk-vault-waiting')) return;
+                        const app = document.getElementById('app-v');
+                        if (app) app.style.display = 'none';
+                        const box = document.createElement('div');
+                        box.id = 'zk-vault-waiting';
+                        box.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0;text-align:center';
+                        box.innerHTML = '<p style="max-width:320px;margin:0;font:600 15px/1.6 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
+                            'Your vault is not finished yet. It opens by itself when the second person joins with their link.' +
+                            '</p>';
+                        document.body.appendChild(box);
+                    } catch (e) { }
+                };
+
                 const startCloudSync = () => {
                     if (window.__zekraCloudListenersStarted) return;
                     window.__zekraCloudListenersStarted = true;
+
+                    /* if the vault record is not there, say so instead of drawing
+                       a finished-looking room over nothing */
+                    if (currentRole !== 'master' && currentUser !== 'guest') {
+                        try {
+                            const vid = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? (SanctuaryEngine.getActiveUID() || currentUser) : currentUser;
+                            window.firebaseData.ref('users/' + vid).once('value').then(function (snap) {
+                                if (!snap || !snap.exists()) showVaultWaiting();
+                            }).catch(function () { /* a refused read is not proof of an empty vault */ });
+                        } catch (e) { }
+                    }
 
                     if (currentUser !== 'guest') {
                         const vaultId = SanctuaryEngine.getActiveUID() || currentUser;
@@ -8326,7 +8359,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
 
                         SanctuaryEngine.listenToVault(vaultId, vaultData => {
-                            if (!vaultData) return;
+                            if (!vaultData) {
+                                /* nothing is stored for this account yet: say it is
+                                   waiting instead of drawing a finished room */
+                                if (currentRole !== 'master') showVaultWaiting();
+                                return;
+                            }
                             window.__latestVaultMeta = vaultData;
                             if (typeof window.applySmartPartnerNames === 'function') {
                                 window.applySmartPartnerNames(vaultData);
@@ -8441,9 +8479,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         return;
                     }
                     /* The player is an iframe, and an iframe built inside a hidden
-                       box keeps the width it was born with: 100% of nothing. It has
-                       to be shown first, and then measured. A track is a one-row
-                       player; a playlist or an album needs the taller card. */
+                       box keeps the width it was born with: 100% of nothing. Show
+                       the box first, then size the player to it. */
                     spr.classList.remove('hidden');
                     spr.classList.add('w-full');
                     spr.style.width = '100%';
@@ -8456,12 +8493,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         else if (embedUrl.includes('/album/')) embedUrl = embedUrl.replace('/album/', '/embed/album/');
                         else if (embedUrl.includes('/artist/')) embedUrl = embedUrl.replace('/artist/', '/embed/artist/');
                     }
-                    const tall = /\/(playlist|album|artist)\//.test(embedUrl);
-                    const embedHeight = tall ? 352 : 352;
+                    const embedHeight = /\/(playlist|album|artist)\//.test(embedUrl) ? 352 : 152;
                     spr.innerHTML = `<iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
                     /* the card can change width after it is shown: a rotation, a
-                       resize, a font landing late. Re-measure instead of trusting
-                       the width the iframe was born with. */
+                       resize, a font landing late. Re-measure rather than trust the
+                       width the player was born with. */
                     const fitSpotify = () => {
                         try {
                             const fr = spr.querySelector('iframe');
@@ -13160,6 +13196,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     '</div></div>';
             };
 
+            /* The sign-in only answers on the site's own host: the Firebase key is
+               restricted to it, so a link built on a preview host or a mirror makes
+               the client's account call fail. Build on the address the page is really
+               served from when that is the site's own host, which keeps a copy of the
+               site (Athar) minting its own links, and on the canonical root everywhere
+               else. */
+            window.zekraSiteBase = function () {
+                try {
+                    if (window.location.hostname === 'yossif94542.github.io') {
+                        return window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+                    }
+                } catch (e) { }
+                return 'https://yossif94542.github.io/zekra/';
+            };
+
             window.makeInvite = async function (count) {
                 const box = document.getElementById('invite-new');
                 if (!box) return;
@@ -13190,7 +13241,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    (a preview host, a mirror) makes the client's account
                    call fail with auth/internal-error. Build every
                    invite on the canonical address instead. */
-                const base = 'https://yossif94542.github.io/zekra/';
+                const base = window.zekraSiteBase();
                 const ttl = 7 * 24 * 3600 * 1000;
                 /* creating a link is a master-only write: the rules check the signed-in
                    email, and a reloaded tab has the local session but no auth session.
@@ -13381,7 +13432,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                            revoked or expired invite, and only the half nobody has
                            claimed is offered for a half-claimed one. */
                         /* canonical, for the same reason as above */
-                        const inviteBase = 'https://yossif94542.github.io/zekra/';
+                        const inviteBase = window.zekraSiteBase();
                         const isExpired = !!(r.expiresAt && Date.now() > r.expiresAt);
                         const isRevoked = (r.state === 'revoked');
                         const isDone = !!(r.vaultExists || r.state === 'done');
@@ -18866,6 +18917,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        only a fallback, so the database has to answer before isMaster() is
        asked, or a master whose address differs is shown the room instead. */
     var masterCfgAsked = false;
+    /* A link that names a vault opens that vault, for the master too. The
+       console used to be drawn over it every time, so a copied link looked
+       like it had not opened anything. */
+    function openHQOrVault() {
+        var viewing = '';
+        try { viewing = sessionStorage.getItem('zekra_master_view_uid') || ''; } catch (e) { }
+        if (viewing) {
+            var who = '';
+            try { who = JSON.parse(localStorage.getItem('zekra_session_id') || '{}').displayName || ''; } catch (e) { }
+            var nameEl = document.getElementById('master-preview-name');
+            if (nameEl) nameEl.textContent = who || viewing;
+            var bar = document.getElementById('master-preview-bar');
+            if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
+            return;
+        }
+        window.loadMasterHQ();
+    }
     function tick() {
         tried++;
         if (tried > 20) {
@@ -18885,12 +18953,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ? SanctuaryEngine.loadMasterConfig().catch(function () { })
                 : Promise.resolve();
             ask.then(function () {
-                if (isMasterSession()) { window.loadMasterHQ(); }
+                if (isMasterSession()) { openHQOrVault(); }
                 else { setTimeout(tick, 300); }
             });
             return;
         }
-        if (isMasterSession()) { window.loadMasterHQ(); return; }
+        if (isMasterSession()) { openHQOrVault(); return; }
         setTimeout(tick, 500);
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
