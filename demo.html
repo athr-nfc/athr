@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>بيننا — نسخة تجريبية (demo)</title>
+<title>أثر · بيننا</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="Demo page. Sample content, not a real vault.">
+<meta name="description" content="أثر: كارت حب تفاعلي بضغطة واحدة. صوركم ولحظاتكم ورسايلكم وخططكم وعداد أيامكم في مكان واحد ليكم انتوا الاتنين.">
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6124,7 +6124,7 @@ setTimeout(function () {
             <div id="global-broadcast-banner" style="display:none;"></div>
 
 <div id="sk-h"
-        class="fixed top-[40%] -right-2 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
+        class="fixed top-[40%] right-0 w-12 h-16 bg-white rounded-l-[30px] cursor-pointer flex items-center justify-center z-[1000] border border-pink-100">
         <i class="ri-pencil-ruler-2-fill text-pink-400 ml-1"></i>
     </div>
 
@@ -19122,11 +19122,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 })();
 </script>
 
-<div id="zk-demo-badge" style="position:fixed;left:14px;bottom:14px;z-index:2147483000;background:#2A211C;color:#FDFCF0;font:700 11px/1.4 'IBM Plex Sans Arabic',system-ui,sans-serif;padding:8px 12px;border-radius:999px;letter-spacing:.02em;box-shadow:0 6px 18px rgba(42,33,28,.28)">نسخة تجريبية · بيانات وهمية · DEMO</div>
+<!-- Capture flag, demo page only: ?clean=1 hides the things that float above
+     the content so a still frame has nothing sitting on top of it. It hides
+     the chat bubble, the sketchbook handle, the floating plant badge and the
+     version watermark, and it changes nothing else: same layout, same data,
+     same controls. Without the flag the page is exactly as it was. -->
+<style>
+html.zk-clean #zk-chat-btn,html.zk-clean #sk-h,html.zk-clean #zk-floating-pet-layer,html.zk-clean #v2-watermark{display:none!important}
+</style>
 <script>
 (function(){try{
-  var shot=/([?&])shot=1/.test(location.search);
-  var b=document.getElementById("zk-demo-badge"); if(b&&shot) b.remove();
+  if (/([?&])clean=1/.test(location.search)) document.documentElement.classList.add("zk-clean");
+}catch(e){}})();
+</script>
+
+<!-- Capture flag, demo page only: ?still=1 puts a still of the same Spotify player in the song card instead of the live embed. The embed is a cross-origin iframe, and a headless browser emulating a 2x or 3x screen lays it out at a fraction of the card width, so a capture of the live card comes out squashed even though the page is correct at 1x. The still is the real player for the same track, captured at 3x from a page with nothing else on it. Without the flag the card is the live embed, untouched. -->
+<script>
+(function(){try{
+  if (!/([?&])still=1/.test(location.search)) return;
+  var put = function () {
+    var box = document.getElementById("spotify-container"); if (!box) return;
+    var fr = box.querySelector("iframe"); if (!fr) return;
+    var img = document.createElement("img");
+    img.src = "demo/song-still.png"; img.alt = "Perfect by Ed Sheeran on Spotify";
+    img.style.cssText = "width:100%;height:auto;display:block;border-radius:12px";
+    img.dataset.zkStill = "1";
+    fr.replaceWith(img);
+  };
+  put();
+  if (window.MutationObserver) new MutationObserver(put).observe(document.body, {childList:true, subtree:true});
+  var left = 240; (function again(){ put(); if (--left > 0) requestAnimationFrame(again); })();
 }catch(e){}})();
 </script>
 </body>
