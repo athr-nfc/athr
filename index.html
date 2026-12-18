@@ -18,6 +18,34 @@
     <meta property="og:image" content="https://yossif94542.github.io/zekra/athar-logo-navy-512.png">
     <meta property="og:locale" content="ar_EG">
     <meta name="twitter:card" content="summary_large_image">
+    <!-- Structured data: the brand by name, so a search for أثر or Athar can
+         resolve to this page rather than to nothing. It names the site, its
+         two spellings, its language and its logo, and nothing about a person. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://yossif94542.github.io/zekra/#website",
+          "url": "https://yossif94542.github.io/zekra/",
+          "name": "أثر",
+          "alternateName": ["Athar", "اثر"],
+          "inLanguage": "ar",
+          "description": "أثر: كارت حب تفاعلي بضغطة واحدة. صوركم ولحظاتكم ورسايلكم وخططكم وعداد أيامكم في مكان واحد ليكم انتوا الاتنين."
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://yossif94542.github.io/zekra/#organization",
+          "name": "أثر",
+          "alternateName": "Athar",
+          "url": "https://yossif94542.github.io/zekra/",
+          "logo": "https://yossif94542.github.io/zekra/athar-logo-navy-512.png"
+        }
+      ]
+    }
+    </script>
+
     <script>
         // Suppress Tailwind warning
         const originalWarn = console.warn;
