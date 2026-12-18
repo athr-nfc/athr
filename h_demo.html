@@ -416,11 +416,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 <script>
 (function(){
   var n=Date.now();
-  var d={pub:{name:'Yossif Ahmed',handle:'@yossif.ahmed',bio:'Builder',link:'yossif.gg',vis:{},published:true},
+  var d={pub:{name:'Adam Nour',handle:'@adam.nour',bio:'Builder',link:'adam.gg',vis:{},published:true},
     accounts:[
-      {id:'a1',name:'Discord',user:'yossif',rec:'main@gmail.com',addedAt:n-86400000},
-      {id:'a2',name:'GitHub',user:'yossif-dev',rec:'main@gmail.com',addedAt:n-7200000},
-      {id:'a3',name:'Steam',user:'Yossif_Play',rec:'+20 109 067 2847',addedAt:n-3600000,usedAt:n-240000}],
+      {id:'a1',name:'Discord',user:'adam',rec:'hello@example.com',addedAt:n-86400000},
+      {id:'a2',name:'GitHub',user:'adam-dev',rec:'hello@example.com',addedAt:n-7200000},
+      {id:'a3',name:'Steam',user:'Adam_Play',rec:'hello@example.com',addedAt:n-3600000,usedAt:n-240000}],
     activity:[{t:'Added Steam',at:n-3600000},{t:'Published the public card',at:n-7200000}],
     items:[]};
   try{ localStorage.setItem('maftah.v1', JSON.stringify(d)); }catch(e){}
@@ -574,12 +574,12 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
             <div class="card-head"><h3>Public Card</h3><span class="ar">البطاقة العامة</span></div>
             <div class="pcard">
               <div class="pcard-top">
-                <span class="av" id="pcAv">Y</span>
-                <span class="who2"><span class="nm" id="pcName">Youssef Tito</span><span class="hd" id="pcHandle">@tito_99</span></span>
+                <span class="av" id="pcAv">A</span>
+                <span class="who2"><span class="nm" id="pcName">Adam Nour</span><span class="hd" id="pcHandle">@adam.nour</span></span>
                 <span class="live-chip"><span class="pip"></span>Live</span>
               </div>
               <p class="bio" id="pcBio">Gamer &amp; Creator</p>
-              <span class="plink" id="pcLink">yossif94542.github.io/zekra/p/tito_99</span>
+              <span class="plink" id="pcLink">yossif94542.github.io/zekra/p/adam_99</span>
             </div>
             <div class="pcard-acts">
               <button class="mini-btn" id="copyPubLink">Copy public link</button>
@@ -590,10 +590,10 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
           <div class="card">
             <div class="card-head"><h3>Fields</h3><span class="ar">الحقول</span></div>
             <div class="fields">
-              <div class="fld"><span class="lb">Name</span><input id="fName" value="Youssef Tito"><button class="sw" data-f="name" aria-pressed="true" aria-label="Name visible in public"><span></span></button></div>
-              <div class="fld"><span class="lb">Handle</span><input id="fHandle" value="@tito_99"><button class="sw" data-f="handle" aria-pressed="true" aria-label="Handle visible in public"><span></span></button></div>
+              <div class="fld"><span class="lb">Name</span><input id="fName" value="Adam Nour"><button class="sw" data-f="name" aria-pressed="true" aria-label="Name visible in public"><span></span></button></div>
+              <div class="fld"><span class="lb">Handle</span><input id="fHandle" value="@adam.nour"><button class="sw" data-f="handle" aria-pressed="true" aria-label="Handle visible in public"><span></span></button></div>
               <div class="fld"><span class="lb">Bio</span><input id="fBio" value="Gamer &amp; Creator"><button class="sw" data-f="bio" aria-pressed="true" aria-label="Bio visible in public"><span></span></button></div>
-              <div class="fld"><span class="lb">Link</span><input id="fLink" value="tito.gg"><button class="sw" data-f="link" aria-pressed="true" aria-label="Link visible in public"><span></span></button></div>
+              <div class="fld"><span class="lb">Link</span><input id="fLink" value="adam.gg"><button class="sw" data-f="link" aria-pressed="true" aria-label="Link visible in public"><span></span></button></div>
             </div>
             <p class="note">المفتاح على يمين كل حقل: مفتوح للعامة، أو مخفي في الخزنة بس.</p>
           </div>
@@ -1057,14 +1057,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));scroll-padding
 
   /* ---------- recovery map ---------- */
   var ACCTS=[
-    {n:'Discord',h:'tito.gg',rec:'gmail'},
-    {n:'PlayStation',h:'Tito_PSN',rec:'gmail'},
-    {n:'Instagram',h:'@youssef_tito',rec:'phone'},
-    {n:'Steam',h:'Tito_Play',rec:'gmail'},
-    {n:'TikTok',h:'@youssef_tito',rec:'phone'},
-    {n:'Facebook',h:'Tito_Play',rec:'gmail'},
-    {n:'Snapchat',h:'tito.gg',rec:'none'},
-    {n:'GitHub',h:'tito-dev',rec:'none'}
+    {n:'Discord',h:'adam.gg',rec:'gmail'},
+    {n:'PlayStation',h:'Adam_PSN',rec:'gmail'},
+    {n:'Instagram',h:'@adam_nour',rec:'phone'},
+    {n:'Steam',h:'Adam_Play',rec:'gmail'},
+    {n:'TikTok',h:'@adam_nour',rec:'phone'},
+    {n:'Facebook',h:'Adam_Play',rec:'gmail'},
+    {n:'Snapchat',h:'adam.gg',rec:'none'},
+    {n:'GitHub',h:'adam-dev',rec:'none'}
   ];
   function renderRec(){
     var list=$('recList'); if(!list) return;
