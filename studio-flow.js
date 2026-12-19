@@ -34,10 +34,15 @@
         return Array.prototype.slice.call(document.querySelectorAll('#studio-overlay .zk-step'));
     }
 
+    // A price that is not set is shown as a dash, never as 0 and never with
+    // a currency. shop-config.js holds the numbers.
     function money(n) {
-        if (n === null || n === undefined) return '';
-        return Number(n).toLocaleString('en-US') + ' ' + CURRENCY;
+        if (n === null || n === undefined || n === '') return '—';
+        var v = Number(n);
+        if (!isFinite(v)) return '—';
+        return v.toLocaleString('en-US') + ' ' + CURRENCY;
     }
+    function priced(n) { return n !== null && n !== undefined && isFinite(Number(n)); }
 
     /* ---------------- pricing ---------------- */
 
@@ -47,8 +52,8 @@
 
     function itemEntry() {
         var items = SHOP.items || {};
-        return isPairs() ? (items.pairs || { label: 'Zekra Pairs edition', price: 250 })
-            : (items.custom || { label: 'Zekra card, custom design', price: 150 });
+        return isPairs() ? (items.pairs || { label: 'Zekra Pairs edition', price: null })
+            : (items.custom || { label: 'Zekra card, custom design', price: null });
     }
 
     function deliveryFee() {
@@ -57,8 +62,10 @@
     }
 
     function totalNow() {
+        var price = itemEntry().price;
+        if (!priced(price)) return null;
         var fee = deliveryFee();
-        return itemEntry().price + (fee === null ? 0 : fee);
+        return price + (fee === null ? 0 : fee);
     }
 
     /* ---------------- card preview ---------------- */
@@ -318,6 +325,10 @@
         var p = SHOP.payment || {};
         if (m === 'fawry') {
             note.innerHTML = 'Use code <strong>' + p.fawryCode + '</strong> at any Fawry outlet, then send us the receipt.';
+        } else if (!priced(totalNow())) {
+            // no price yet: there is no amount to send, so the total is agreed first
+            note.innerHTML = 'We agree the total with you on WhatsApp, then you pay it to <strong>' +
+                (p.vodafoneCash || '') + '</strong>. Your card goes into production as soon as it lands.';
         } else {
             note.innerHTML = 'Transfer the total to <strong>' + (p.vodafoneCash || '') +
                 '</strong>, then send us the transfer screenshot. Your card goes into production as soon as it lands.';
@@ -349,6 +360,7 @@
     function renderCheckoutSummary() {
         var host = $('co-summary-rows');
         if (!host) return;
+        setDoneCopy(priced(totalNow()));
         host.innerHTML = '';
 
         var item = itemEntry();
@@ -364,12 +376,13 @@
         if (total) total.textContent = money(totalNow());
 
         var submit = $('co-submit');
-        if (submit) submit.textContent = 'Place order · ' + money(totalNow());
+        if (submit) submit.textContent = priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order';
 
         var sum = $('co-actions-sum');
         if (sum) {
-            sum.textContent = 'Total ' + money(totalNow()) +
-                (fee === null ? ' + delivery' : ' incl. delivery');
+            sum.textContent = priced(totalNow())
+                ? 'Total ' + money(totalNow()) + (fee === null ? ' + delivery' : ' incl. delivery')
+                : 'Total —';
         }
 
         var note = $('co-delivery-note');
@@ -518,7 +531,9 @@
             '',
             'Card: ' + payload.itemName,
             'Name on the card: ' + (val('studio-name') || '—'),
-            'Total: ' + money(payload.total) + (deliveryFee() === null ? ' + delivery' : ''),
+            (priced(payload.total)
+                ? 'Total: ' + money(payload.total) + (deliveryFee() === null ? ' + delivery' : '')
+                : 'Total: —'),
             'Name: ' + payload.customerName,
             'Phone: ' + payload.customerPhone,
             'Address: ' + payload.customerCity + ', ' + payload.customerArea + ', ' + payload.customerAddress
@@ -532,21 +547,49 @@
         return 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent(lines.join('\n'));
     }
 
+    /* With no price set there is no total to send, so the words that ask for
+       a transfer step aside for words that ask for a conversation. */
+    function setDoneCopy(hasTotal) {
+        var help = $('co-done-help');
+        if (help) help.textContent = hasTotal
+            ? 'Your two cards are in the queue. One step left: send the transfer.'
+            : 'Your two cards are in the queue. One step left: agree the total with us on WhatsApp.';
+        var first = $('co-next-1');
+        if (first) first.textContent = hasTotal
+            ? 'Send the total to the number above.'
+            : 'Message us to agree the total.';
+        var second = $('co-next-2');
+        if (second) second.textContent = hasTotal
+            ? 'Send us the screenshot with your order number.'
+            : 'Send us your design picture with your order number.';
+        var wa = $('co-done-wa');
+        if (wa) wa.textContent = hasTotal ? 'Send the screenshot' : 'Message us';
+        var payHelp = $('co-pay-help');
+        if (payHelp) payHelp.textContent = hasTotal
+            ? 'Pick one, send the total, then send us the screenshot. We start the same day.'
+            : 'Pick one. We agree the total with you on WhatsApp, and we start the same day.';
+    }
+
     function showConfirmed(payload) {
         setView('confirmed');
+        setDoneCopy(priced(payload.total));
 
         var num = $('co-done-number');
         if (num) num.textContent = payload.orderNumber;
 
         var total = $('co-done-total');
-        if (total) total.textContent = money(payload.total) + (deliveryFee() === null ? ' + delivery' : '');
+        if (total) total.textContent = priced(payload.total)
+            ? money(payload.total) + (deliveryFee() === null ? ' + delivery' : '')
+            : '—';
 
         var p = SHOP.payment || {};
         var detail = $('co-done-pay');
         if (detail) {
             detail.innerHTML = (payload.paymentMethod === 'fawry')
                 ? 'Use Fawry code <strong>' + (p.fawryCode || '') + '</strong>.'
-                : 'Transfer to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.';
+                : (priced(payload.total)
+                    ? 'Transfer to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.'
+                    : 'We agree the total with you on WhatsApp, then you pay it to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.');
         }
 
         var wa = $('co-done-wa');
@@ -621,7 +664,7 @@
         var btn = $('co-submit');
         if (btn) {
             btn.disabled = !!on;
-            btn.textContent = on ? 'Placing order…' : 'Place order · ' + money(totalNow());
+            btn.textContent = on ? 'Placing order…' : (priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order');
         }
         var retry = $('co-retry');
         if (retry) {

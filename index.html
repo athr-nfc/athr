@@ -3964,7 +3964,11 @@
                 const activeTheme = isTemplateMode ? "Zekra Pairs Edition" : "Custom Design";
                 const activeVersionLabel = activeVersion === 'bf' ? 'Boyfriend' : 'Girlfriend';
                 const dateStr = new Date().toLocaleDateString('en-GB');
-                const price = isTemplateMode ? "250 EGP" : "150 EGP";
+                // the price lives in shop-config.js; a price that is not set shows a dash
+                const shopCfg = (window.ZEKRA_SHOP || {});
+                const shopItems = (shopCfg.items || {});
+                const priceVal = isTemplateMode ? (shopItems.pairs || {}).price : (shopItems.custom || {}).price;
+                const price = (priceVal === null || priceVal === undefined) ? "—" : (priceVal + " " + (shopCfg.currency || "EGP"));
 
                 // 2. Prepare Summary Render
                 document.getElementById('sum-name').innerText = userName;
@@ -4284,7 +4288,7 @@
 
             <p class="zk-eyebrow" style="margin-top:26px">How you pay</p>
             <h2 class="zk-title">Payment</h2>
-            <p class="zk-help">Pick one, send the total, then send us the screenshot. We start the same day.</p>
+            <p class="zk-help" id="co-pay-help">Pick one, send the total, then send us the screenshot. We start the same day.</p>
             <div class="zk-choices" id="co-payments"></div>
             <div class="zk-payrow">
                 <p class="zk-pay-note" id="co-pay-note"></p>
@@ -4317,7 +4321,7 @@
         <div class="zk-done-mark"><i class="ri-check-line"></i></div>
         <p class="zk-eyebrow">Order placed</p>
         <h2 class="zk-title">Order <span id="co-done-number"></span></h2>
-        <p class="zk-help">Your two cards are in the queue. One step left: send the transfer.</p>
+        <p class="zk-help" id="co-done-help">Your two cards are in the queue. One step left: send the transfer.</p>
         <div class="zk-receipt">
             <div class="zk-row">
                 <span class="zk-row-k">Total</span>
@@ -4329,8 +4333,8 @@
             </div>
         </div>
         <ol class="zk-next-list">
-            <li>Send the total to the number above.</li>
-            <li>Send us the screenshot with your order number.</li>
+            <li id="co-next-1">Send the total to the number above.</li>
+            <li id="co-next-2">Send us the screenshot with your order number.</li>
             <li>We confirm and start printing. Delivery takes 2-3 days.</li>
         </ol>
         <div class="zk-actions" style="position:static;padding:16px 0 0;background:none;border:0">
