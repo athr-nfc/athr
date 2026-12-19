@@ -1333,6 +1333,7 @@
 
                 <div class="zr-figure">
                     <div class="zr-figbox">
+                        <img class="zr-dead-img" src="plant/dead-1.png" alt="" aria-hidden="true">
                         <svg viewBox="0 0 300 360" width="100%" height="100%" role="img"
                              aria-label="نبتة أثر: الفرع الحيّ في النص، والفرع الميّت معلّق على الشمال">
                             <defs>
@@ -1341,7 +1342,6 @@
                                     <path d="M0 0 L8 4 L0 8 z" fill="#121820"/>
                                 </marker>
                             </defs>
-                            <image href="plant/dead-1.png" x="3" y="186" width="140" height="114"/>
                             <image href="plant/7-full.png" x="95" y="100" width="190" height="219"/>
                             <path d="M233 48 C 237 70, 235 86, 233 100" fill="none" stroke="#121820" stroke-width="1.8"
                                   stroke-linecap="round" marker-end="url(#zr-ar)"/>
@@ -4600,6 +4600,8 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 .zr-figure{background:var(--zr-field);border:2px solid var(--zr-ink);border-radius:5px;box-shadow:5px 5px 0 var(--zr-shadow);padding:10px;margin-top:18px;}
 .zr-figbox{position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:300/360;}
 .zr-figbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+/* the dead branch, grey: the same drawing, desaturated, so it reads as dead next to the living one */
+.zr-dead-img{position:absolute;left:1%;top:51.7%;width:46.7%;height:auto;filter:grayscale(1) brightness(.95);}
 .zr-anno{position:absolute;background:var(--zr-surf);border:2px solid var(--zr-ink);border-radius:3px;
   padding:5px 8px 6px;box-shadow:3px 3px 0 var(--zr-shadow);max-width:47%;line-height:1.45;}
 .zr-anno b{display:block;font-family:'Reem Kufi',sans-serif;font-size:11px;font-weight:700;}
