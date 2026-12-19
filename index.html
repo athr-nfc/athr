@@ -1246,7 +1246,7 @@
                     <span class="zr-ticket-arrow" aria-hidden="true">&#8592;</span>
                 </button>
                 <div class="zr-under">
-                    <a class="zr-underlink" href="https://wa.me/201090672847" target="_blank" rel="noopener">أو اطلبه على واتساب</a>
+                    <a class="zr-underlink" data-wa-order href="https://wa.me/201090672847" target="_blank" rel="noopener">أو اطلبه على واتساب</a>
                     <a class="zr-underlink" href="#zk-doors">شوف الأبواب</a>
                 </div>
 
@@ -1367,28 +1367,33 @@
                 <p class="zr-eyebrow">SHOP / 04</p>
                 <h2 class="zr-h2">المجموعة <span class="zr-em">بتاعة أثر</span></h2>
                 <p class="zr-lead">الشكل انت اللي تختاره. المحتوى واحد: صفحتكم، واللي بيحبكم يوصلها بلمسة واحدة.</p>
-                <div class="zr-forms">
-                    <div class="zr-form">
+                <div class="zr-forms" role="radiogroup" aria-label="شكل أثر">
+                    <button type="button" class="zr-form is-on" data-form="card" role="radio" aria-checked="true">
+                        <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
                         <span class="zr-form-ic"><svg viewBox="0 0 24 24"><rect x="2.6" y="6" width="18.8" height="12" rx="2"/><path d="M2.6 10h18.8"/></svg></span>
-                        <h3 class="zr-form-t">كارت</h3>
-                        <p class="zr-form-d">بحجم الكارت، بيدخل المحفظة.</p>
-                    </div>
-                    <div class="zr-form">
+                        <span class="zr-form-t">كارت</span>
+                        <span class="zr-form-d">بحجم الكارت، بيدخل المحفظة.</span>
+                    </button>
+                    <button type="button" class="zr-form" data-form="clear_sticker" role="radio" aria-checked="false">
+                        <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
                         <span class="zr-form-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="3"/></svg></span>
-                        <h3 class="zr-form-t">ستيكر شفاف</h3>
-                        <p class="zr-form-d">بيلزق على الموبايل ومش بيتشاف.</p>
-                    </div>
-                    <div class="zr-form">
+                        <span class="zr-form-t">ستيكر شفاف</span>
+                        <span class="zr-form-d">بيلزق على الموبايل ومش بيتشاف.</span>
+                    </button>
+                    <button type="button" class="zr-form" data-form="printed_sticker" role="radio" aria-checked="false">
+                        <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
                         <span class="zr-form-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9.5h8M8 13h8M8 16.5h4.6"/></svg></span>
-                        <h3 class="zr-form-t">ستيكر مطبوع</h3>
-                        <p class="zr-form-d">مطبوع بلون التصميم، وبيتحط على أي حاجة.</p>
-                    </div>
-                    <div class="zr-form">
+                        <span class="zr-form-t">ستيكر مطبوع</span>
+                        <span class="zr-form-d">مطبوع بلون التصميم، وبيتحط على أي حاجة.</span>
+                    </button>
+                    <button type="button" class="zr-form" data-form="medallion" role="radio" aria-checked="false">
+                        <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
                         <span class="zr-form-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M9 4h6"/><path d="M12 4v5"/></svg></span>
-                        <h3 class="zr-form-t">ميدالية</h3>
-                        <p class="zr-form-d">بتتعلّق مع المفاتيح أو الشنطة.</p>
-                    </div>
+                        <span class="zr-form-t">ميدالية</span>
+                        <span class="zr-form-d">بتتعلّق مع المفاتيح أو الشنطة.</span>
+                    </button>
                 </div>
+                <p class="zr-formnote">الشكل المختار: <b id="zk-form-pick">كارت</b></p>
                 <div class="zr-shopgrid">
                     <div data-open-studio="soulmate_fixed" role="button" tabindex="0" onclick="toggleStudio(true, 'soulmate_fixed')" class="zr-shopcard">
                         <div class="zr-shopart">
@@ -1487,7 +1492,7 @@
             <div class="zr-wrap">
                 <h2 class="zr-final-h">اطلبوا <mark>أثركم.</mark></h2>
                 <p class="zr-final-p">ابعتلنا الأسماء على واتساب، وإحنا نجهز الطلب ونوصله لحد عندكم.</p>
-                <a class="zr-ticket zr-ticket--light" href="https://wa.me/201090672847" target="_blank" rel="noopener">
+                <a class="zr-ticket zr-ticket--light" data-wa-order href="https://wa.me/201090672847" target="_blank" rel="noopener">
                     <span class="zr-notch zr-notch--r" aria-hidden="true"></span>
                     <span class="zr-notch zr-notch--l" aria-hidden="true"></span>
                     <span class="zr-ticket-tx">افتح واتساب</span>
@@ -1498,6 +1503,36 @@
         </section>
 
     </div> <!-- END HOME VIEW -->
+
+    <script>
+    /* the four NFC forms: one choice, and it rides with the order */
+    (function () {
+        var LABELS = { card: 'كارت', clear_sticker: 'ستيكر شفاف', printed_sticker: 'ستيكر مطبوع', medallion: 'ميدالية' };
+        var chosen = 'card';
+        window.ZKFormChoice = function () { return { id: chosen, label: LABELS[chosen] || '' }; };
+        function paint() {
+            var tiles = document.querySelectorAll('.zr-form');
+            for (var i = 0; i < tiles.length; i++) {
+                var on = tiles[i].getAttribute('data-form') === chosen;
+                tiles[i].classList.toggle('is-on', on);
+                tiles[i].setAttribute('aria-checked', on ? 'true' : 'false');
+            }
+            var pick = document.getElementById('zk-form-pick');
+            if (pick) pick.textContent = LABELS[chosen] || '';
+            var url = 'https://wa.me/201090672847?text=' + encodeURIComponent('مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + LABELS[chosen] + '.');
+            var links = document.querySelectorAll('[data-wa-order]');
+            for (var j = 0; j < links.length; j++) links[j].setAttribute('href', url);
+        }
+        document.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target.closest('.zr-form') : null;
+            if (!t) return;
+            chosen = t.getAttribute('data-form') || 'card';
+            paint();
+        });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+        else paint();
+    })();
+    </script>
 
 
 
@@ -4589,7 +4624,21 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 
 /* the four NFC forms */
 .zr-forms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
-.zr-form{background:var(--zr-tile);border:2px solid var(--zr-ink);border-radius:5px;padding:11px 11px 12px;box-shadow:4px 4px 0 var(--zr-shadow);}
+.zr-form{position:relative;display:block;width:100%;text-align:right;font:inherit;color:inherit;cursor:pointer;
+  background:var(--zr-tile);border:2px solid var(--zr-ink);border-radius:5px;padding:11px 11px 12px;box-shadow:4px 4px 0 var(--zr-shadow);}
+.zr-form:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--zr-shadow);}
+.zr-form:focus-visible{outline:3px solid var(--zr-ink);outline-offset:2px;}
+.zr-form.is-on{background:var(--zr-ink);color:var(--zr-surf);}
+.zr-form.is-on .zr-form-d{color:rgba(251,244,230,.74);}
+.zr-form.is-on .zr-form-ic{background:var(--zr-surf);color:var(--zr-ink);}
+.zr-form-tick{position:absolute;top:7px;left:7px;width:17px;height:17px;display:none;place-items:center;
+  background:var(--zr-surf);color:var(--zr-ink);border:2px solid var(--zr-ink);border-radius:50%;
+  font-size:10px;line-height:1;font-weight:700;}
+.zr-form.is-on .zr-form-tick{display:grid;}
+.zr-form-t{display:block;font-family:'Reem Kufi',sans-serif;font-size:14px;line-height:1.4;margin:0;}
+.zr-form-d{display:block;font-size:10.5px;line-height:1.7;color:var(--zr-ink50);margin:3px 0 0;}
+.zr-formnote{font-size:11px;color:var(--zr-ink70);margin:12px 0 0;}
+.zr-formnote b{font-family:'Reem Kufi',sans-serif;font-size:12px;color:var(--zr-ink);}
 .zr-form-ic{display:grid;place-items:center;width:34px;height:34px;background:var(--zr-ink);color:var(--zr-surf);border-radius:4px;margin-bottom:9px;}
 .zr-form-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .zr-form-t{font-size:14px;line-height:1.4;margin:0;}

@@ -464,7 +464,7 @@
             }
         } catch (e) { design = null; }
 
-        return {
+        var payload = {
             id: number,
             orderNumber: number,
             customerName: val('co-name'),
@@ -485,6 +485,15 @@
             status: 'pending',
             paymentStatus: 'awaiting_transfer'
         };
+        // the form the customer picked on the landing (card, sticker, medallion)
+        if (typeof window.ZKFormChoice === 'function') {
+            var form = window.ZKFormChoice();
+            if (form && form.id) {
+                payload.nfcForm = form.id;
+                payload.nfcFormLabel = form.label || '';
+            }
+        }
+        return payload;
     }
 
     var WRITE_TIMEOUT_MS = 12000;
@@ -514,6 +523,10 @@
             'Phone: ' + payload.customerPhone,
             'Address: ' + payload.customerCity + ', ' + payload.customerArea + ', ' + payload.customerAddress
         ];
+        if (payload.nfcFormLabel) {
+            var at = lines.indexOf('Card: ' + payload.itemName);
+            lines.splice(at + 1, 0, 'Form: ' + payload.nfcFormLabel);
+        }
         if (payload.customerNotes) lines.push('Notes: ' + payload.customerNotes);
         if (forHelp) lines.push('', 'I will attach the picture of my design.');
         return 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent(lines.join('\n'));
