@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" data-lang="ar">
 
 <head>
     <meta charset="UTF-8">
@@ -1197,6 +1197,35 @@
 
 <body class="ar-page zk-shop selection:bg-[var(--color-accent-soft)]" style="touch-action: pan-y; -webkit-user-select: none; user-select: none;">
 
+    <!-- LANGUAGE GATE: the customer picks Arabic or English as they come in -->
+    <style id="zk-gate-style">
+        #zk-lang-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:#A9C6D8;
+            font-family:'Almarai','IBM Plex Sans Arabic',sans-serif;}
+        #zk-lang-gate .zg-card{width:100%;max-width:330px;background:#FBF4E6;border:2px solid #121820;border-radius:6px;
+            box-shadow:7px 7px 0 rgba(18,24,32,.18);padding:24px 18px 20px;text-align:center;}
+        #zk-lang-gate .zg-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:27px;line-height:1.2;color:#121820;margin:0 0 10px;}
+        #zk-lang-gate .zg-q{font-family:'Reem Kufi',sans-serif;font-size:15px;color:#121820;margin:0 0 2px;}
+        #zk-lang-gate .zg-q2{font-size:11.5px;color:rgba(18,24,32,.6);margin:0 0 18px;direction:ltr;}
+        #zk-lang-gate .zg-opts{display:grid;gap:10px;}
+        #zk-lang-gate .zg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;
+            background:#121820;color:#FBF4E6;border:2px solid #121820;border-radius:4px;
+            font-family:'Almarai',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
+            box-shadow:4px 4px 0 rgba(18,24,32,.18);}
+        #zk-lang-gate .zg-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(18,24,32,.18);}
+        #zk-lang-gate .zg-btn:focus-visible{outline:3px solid #121820;outline-offset:3px;}
+    </style>
+    <div id="zk-lang-gate" role="dialog" aria-modal="true" aria-labelledby="zg-q">
+        <div class="zg-card">
+            <p class="zg-brand"><span dir="ltr">Athar</span><span class="zg-dot" aria-hidden="true">·</span><span dir="rtl">أثر</span></p>
+            <p class="zg-q" id="zg-q">اختار اللغة</p>
+            <p class="zg-q2">Choose your language</p>
+            <div class="zg-opts">
+                <button type="button" class="zg-btn" data-lang-pick="ar" lang="ar">العربي</button>
+                <button type="button" class="zg-btn" data-lang-pick="en" lang="en">English</button>
+            </div>
+        </div>
+    </div>
+
     <!-- GLOBAL STICKY HEADER -->
     <header id="global-header">
         <div class="flex items-center gap-4 cursor-pointer zk-brand" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
@@ -1507,9 +1536,16 @@
     <script>
     /* the four NFC forms: one choice, and it rides with the order */
     (function () {
-        var LABELS = { card: 'كارت', clear_sticker: 'ستيكر شفاف', printed_sticker: 'ستيكر مطبوع', medallion: 'ميدالية' };
+        var LABELS = {
+            card: { ar: 'كارت', en: 'Card' },
+            clear_sticker: { ar: 'ستيكر شفاف', en: 'Clear sticker' },
+            printed_sticker: { ar: 'ستيكر مطبوع', en: 'Printed sticker' },
+            medallion: { ar: 'ميدالية', en: 'Medallion' }
+        };
         var chosen = 'card';
-        window.ZKFormChoice = function () { return { id: chosen, label: LABELS[chosen] || '' }; };
+        function lang() { return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'; }
+        function label(id) { var l = LABELS[id] || LABELS.card; return l[lang()]; }
+        window.ZKFormChoice = function () { return { id: chosen, label: label(chosen) }; };
         function paint() {
             var tiles = document.querySelectorAll('.zr-form');
             for (var i = 0; i < tiles.length; i++) {
@@ -1518,11 +1554,15 @@
                 tiles[i].setAttribute('aria-checked', on ? 'true' : 'false');
             }
             var pick = document.getElementById('zk-form-pick');
-            if (pick) pick.textContent = LABELS[chosen] || '';
-            var url = 'https://wa.me/201090672847?text=' + encodeURIComponent('مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + LABELS[chosen] + '.');
+            if (pick) pick.textContent = label(chosen);
+            var msg = lang() === 'en'
+                ? 'Hello Athar, I would like to order. Chosen form: ' + label(chosen) + '.'
+                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '.';
+            var url = 'https://wa.me/201090672847?text=' + encodeURIComponent(msg);
             var links = document.querySelectorAll('[data-wa-order]');
             for (var j = 0; j < links.length; j++) links[j].setAttribute('href', url);
         }
+        window.ZKFormRepaint = paint;
         document.addEventListener('click', function (e) {
             var t = e.target && e.target.closest ? e.target.closest('.zr-form') : null;
             if (!t) return;
@@ -1533,6 +1573,186 @@
         else paint();
     })();
     </script>
+    <script>
+    /* the landing speaks Arabic or English, and the customer picks which */
+    (function () {
+        var EN = {
+            "NFC · صفحة خاصة": "NFC · a private page",
+            "احكوا حكايتكم": "Tell your story",
+            "في كام دقيقة.": "in a few minutes.",
+            "اعملوا صفحة حب تفاعلية، وحطوا فيها أحلى لحظاتكم، وخلّوا الكارت أو الستيكر يفتحها بلمسة واحدة.": "Make a page that holds your best moments, and let a card or a sticker open it with one tap.",
+            "اعمل صفحتك": "Make your page",
+            "أو اطلبه على واتساب": "Or order it on WhatsApp",
+            "شوف الأبواب": "See the doors",
+            "أثر": "Athar",
+            "يوسف و جودي": "Youssef & Goudy",
+            "ذكرياتك للأبد": "Yours forever",
+            "لمسة واحدة تفتح الصفحة": "One tap opens the page",
+            "من فين داخل؟": "Which door is yours?",
+            "كل باب وراه حاجة مختلفة. اختار اللي انت رايحله، وتقدر ترجع هنا في أي وقت.": "Every door leads somewhere different. Pick where you are going, and come back here any time.",
+            "بيننا": "Between Us",
+            "الموقع بتاعكم انتوا الاتنين. صور، لحظات، رسايل، خطط، وعداد أيام.": "Your space, the two of you only. Photos, moments, messages, plans, and a count of the days.",
+            "مفتاح": "Miftah",
+            "خزنتك لوحدك. حساباتك وهويتك، ومحدش يفتحها غيرك.": "Your own safe. Your accounts and your identity, and nobody opens it but you.",
+            "الدايرة": "The Circle",
+            "لأصحابك. لسه بتتبني.": "For your people. Still being built.",
+            "قريبًا": "Soon",
+            "إيه اللي جوه": "What's inside",
+            "صندوق أثر": "the Athar box",
+            "؟": "?",
+            "١": "1",
+            "٢": "2",
+            "٣": "3",
+            "٤": "4",
+            "الظرف": "The envelope",
+            "ورق متعمول بإيد، بيحفظ الكارت أو الستيكر ويخليه شكله حلو.": "Handmade paper that holds your card or sticker and makes it look good.",
+            "صور وذكريات": "Photos and memories",
+            "علّق أحلى لحظاتك على الحيطة، وتفضل عايشة على طول.": "Pin your best moments to the wall, and they stay alive.",
+            "أغنية الحكاية": "The story song",
+            "اختار اللحن اللي بيحكي حكايتكم.": "Pick the tune that tells your story.",
+            "شريحة أثر": "The Athar chip",
+            "في أي شكل تختاره، بلمسة واحدة بتفتح كل حاجة.": "In whichever form you pick, one tap opens everything.",
+            "النبتة اللي": "The plant that",
+            "بتكبر معاكم": "grows with you",
+            "جوه صفحتكم في نبتة واحدة. مش صورة ولا زينة، دي سجل بيحكي اللي بيحصل بينكم من غير كلام.": "There is one plant inside your page. Not a picture, not decoration: a record that says what is happening between you without words.",
+            "الفرع الحيّ": "The living branch",
+            "بيكبر من الكلام الحلو": "Grows on sweet notes",
+            "الفرع الميّت": "The dead branch",
+            "بيفضل معلّق لحد ما تتحل": "Hangs until resolved",
+            "كل كلمة حلوة بتكتبوها لبعض بتطلّع ورقة. خمس كلمات، ورقة جديدة، ولحد ما النبتة تبقى شجرة مليانة ورد. يعني حاجة بتكبر في إيديكم انتوا الاتنين، مش في إيد حد تاني.": "Every sweet note you write each other grows a leaf. Five notes, a new leaf, until the plant becomes a bush in full bloom. Something that grows in your two hands, not in anyone else’s.",
+            "وفي نفس الأصيص فرع تاني، ميّت. بيطلع لما تبقى في حاجة معلّقة بينكم، حاجة في «نتكلم فيه» محدش رد عليها. كل ما الحاجات المعلّقة تزيد، الفرع بيتدلدل أكتر.": "In the same pot there is another branch, dead. It grows when something is left hanging between you, something in “to talk about” that nobody answered. The more that is left hanging, the lower it droops.",
+            "وأول ما الحاجة تتحل، الفرع بيرجع يتلم، والنبتة تقف لوحدها تاني. مفيش حاجة بتتمسح، ومفيش عقاب. النبتة بس بتوريكم اللي انتوا الاتنين لسه بتقولوه.": "And the moment it is resolved, the branch pulls back up and the plant stands on its own again. Nothing is erased, and nothing is a punishment. The plant only shows you what you two are still not saying.",
+            "المجموعة": "The collection",
+            "بتاعة أثر": "from Athar",
+            "الشكل انت اللي تختاره. المحتوى واحد: صفحتكم، واللي بيحبكم يوصلها بلمسة واحدة.": "The form is your choice. The content is the same: your page, and the people who love you reach it with one tap.",
+            "كارت": "Card",
+            "بحجم الكارت، بيدخل المحفظة.": "Card-sized, it goes in the wallet.",
+            "ستيكر شفاف": "Clear sticker",
+            "بيلزق على الموبايل ومش بيتشاف.": "Sticks to a phone and stays invisible.",
+            "ستيكر مطبوع": "Printed sticker",
+            "مطبوع بلون التصميم، وبيتحط على أي حاجة.": "Printed in your colours, and it goes on anything.",
+            "ميدالية": "Medallion",
+            "بتتعلّق مع المفاتيح أو الشنطة.": "Hangs with your keys or your bag.",
+            "الشكل المختار:": "Chosen form:",
+            "له": "His",
+            "لها": "Hers",
+            "أثر · إصدار الأزواج": "Athar · Pairs edition",
+            "قالب جاهز": "Ready template",
+            "اختار القالب": "Pick the template",
+            "تصميم من الأول": "From scratch",
+            "على مزاجك": "Your way",
+            "ابدأ من صفحة فاضية": "Start from a blank page",
+            "تجربة جديدة": "Something new",
+            "قريب": "Soon",
+            "مقفول": "Locked",
+            "ثلاث خطوات": "Three steps",
+            "بتكلمنا على واتساب": "Message us on WhatsApp",
+            "تقولنا الأسماء، وتختار الشكل اللي عاجبكم.": "Tell us the names, and pick the form you want.",
+            "الشكل اللي اخترته يوصلك": "Your form arrives",
+            "واسمكم عليه، جاهز يتقدم.": "With your names on it, ready to give.",
+            "تلمسه بالموبايل": "Tap it with a phone",
+            "من غير تطبيق ومن غير تسجيل.": "No app, no sign-up.",
+            "تستخدمه": "When do you",
+            "امتى": "use it",
+            "عيد جوازكم": "Your anniversary",
+            "رجّع اللحظة اللي قلتم فيها \"أيوه\" للأبد.": "Bring back the moment you said “yes” forever.",
+            "عيد ميلاد": "A birthday",
+            "أقرب هدية وصلتهم في حياتهم.": "The closest gift they have ever had.",
+            "بعيد وقريب": "Far and near",
+            "تفضلوا قريبين حتى لو بينكم بلاد.": "Stay close even with countries between you.",
+            "من غير مناسبة": "No occasion",
+            "فاجئهم يوم تلات الصبح من غير سبب.": "Surprise them on a Tuesday morning for no reason.",
+            "ليه": "Why",
+            "قرب مالوش مثيل": "A closeness like no other",
+            "بيقرّبكم من بعض أكتر.": "It brings you closer to each other.",
+            "شغل بإيد": "Made by hand",
+            "فن تقدر تلمسه.": "Art you can touch.",
+            "سحر في ثانية": "Magic in a second",
+            "بيتظبط في ثواني.": "Set up in seconds.",
+            "حكايتنا": "Our story",
+            "«عملنا أثر لأننا لقينا إن الهدايا الغالية بتتراكم تراب على الرف، والذكريات الرقمية بتتفرّق وتضيع. عايزين نبني كوبري: حاجة تقدر تمسكها في إيدك، وتفتحلك في نفس اللحظة عالم رقمي معمول لكم انتوا الاتنين بس.»": "We made Athar because we found that the precious gifts pile up as dust on a shelf, and digital memories scatter and get lost. We wanted to build a bridge: something you hold in your hand that opens, in the same moment, a digital world made for the two of you alone.",
+            "اطلبوا": "Order",
+            "أثركم.": "yours.",
+            "ابعتلنا الأسماء على واتساب، وإحنا نجهز الطلب ونوصله لحد عندكم.": "Send us the names on WhatsApp, and we prepare the order and bring it to your door.",
+            "افتح واتساب": "Open WhatsApp",
+            "بيترد عليه في نفس اليوم.": "We reply the same day.",
+            "الأبواب": "Doors",
+            "© 2026 أثر ستوديوز.": "© 2026 Athar Studios."
+};
+        var all = [];
+
+        function textNodes(root) {
+            var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+            while ((n = w.nextNode())) {
+                var p = n.parentNode;
+                if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') continue;
+                if (p.closest && p.closest('#zk-form-pick')) continue;
+                out.push(n);
+            }
+            return out;
+        }
+        function collect() {
+            all = [];
+            ['home-view', 'global-header'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) all = all.concat(textNodes(el));
+            });
+            var f = document.querySelector('body > footer');
+            if (f) all = all.concat(textNodes(f));
+            all.forEach(function (n) { if (n.__ar === undefined) n.__ar = n.nodeValue; });
+        }
+        function apply(lang) {
+            all.forEach(function (n) {
+                var ar = n.__ar, key = ar.trim();
+                if (!key) return;
+                var en = EN[key];
+                if (en === undefined) { n.nodeValue = ar; return; }
+                n.nodeValue = (lang === 'en') ? ar.replace(key, en) : ar;
+            });
+            if (typeof window.ZKFormRepaint === 'function') window.ZKFormRepaint();
+        }
+        function setLang(lang, remember) {
+            document.documentElement.setAttribute('data-lang', lang);
+            document.documentElement.setAttribute('lang', lang);
+            apply(lang);
+            if (remember) { try { localStorage.setItem('zk_lang', lang); } catch (e) { } }
+        }
+        function openGate() {
+            var gate = document.getElementById('zk-lang-gate');
+            if (!gate) return;
+            gate.style.display = 'grid';
+            document.body.style.overflow = 'hidden';
+            var cur = document.documentElement.getAttribute('data-lang') || 'ar';
+            var b = gate.querySelector('[data-lang-pick="' + cur + '"]');
+            if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) { } }, 80);
+        }
+        function closeGate() {
+            var gate = document.getElementById('zk-lang-gate');
+            if (gate) gate.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        window.ZKSetLang = setLang;
+        window.ZKOpenLangGate = openGate;
+
+        document.addEventListener('click', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('[data-lang-pick]') : null;
+            if (!b) return;
+            setLang(b.getAttribute('data-lang-pick'), true);
+            closeGate();
+        });
+
+        function boot() {
+            collect();
+            var saved = null;
+            try { saved = localStorage.getItem('zk_lang'); } catch (e) { }
+            setLang(saved === 'en' ? 'en' : 'ar', false);
+            openGate();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+        else boot();
+    })();
+    </script>
+
 
 
 
@@ -4663,8 +4883,21 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 .zr-anno--dead{bottom:0;left:0;}
 .zr-plantp{font-size:12px;line-height:2;color:var(--zr-ink70);margin:14px 0 0;}
 
-/* WORDMARK: the site name, one word, one place. Change "Athar" to "أثر" when he answers. */
+/* English reads left to right inside the same layout */
+html[data-lang="en"] #home-view.zk-rose{direction:ltr;text-align:left;font-family:'Almarai','Inter',sans-serif;}
+html[data-lang="en"] #home-view .zr-h1{font-size:33px;line-height:1.3;}
+html[data-lang="en"] #home-view .zr-ticket-arrow{transform:scaleX(-1);}
+html[data-lang="en"] #home-view .zr-door-go svg{transform:scaleX(-1);}
+html[data-lang="en"] #home-view .zr-form,html[data-lang="en"] #home-view .zr-ticket{text-align:left;}
+html[data-lang="en"] #home-view .zr-form-tick{left:auto;right:7px;}
+html[data-lang="en"] #home-view .zr-em{padding-inline-end:2px;}
+html[data-lang="en"] #global-header{direction:ltr;}
+html[data-lang="en"] body > footer{direction:ltr;}
+
+/* WORDMARK: the site name in one place, and it follows the page language. */
 :root{--brand-name:"Athar";}
+html[data-lang="ar"]{--brand-name:"أثر";}
+html[data-lang="en"]{--brand-name:"Athar";}
 
 @media(min-width:640px){
   #home-view.zk-rose .zr-wrap{max-width:620px;}
