@@ -8610,6 +8610,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const uiN = document.getElementById('ui-n');
                     if (uiN) {
                         const sessionID = (SanctuaryEngine.getCurrentUser() && SanctuaryEngine.getCurrentUser().id) || 'Vault';
+                        /* the room's name has to survive a cold open with no
+                           connection: whatever name the room last resolved for
+                           this vault is kept beside the rest of the local state,
+                           so the header never greets a couple as strangers. */
+                        const zkNameKey = 'zk_room_name:' + String(sessionID || 'Vault');
                         let displayName = vaultState.n;
                         const isPlaceholderTitle = !displayName || /^(Parent\s*A\s*&\s*Parent\s*B|Partner\s*A\s*&\s*Partner\s*B|Vault)$/i.test(String(displayName).trim());
                         if (isPlaceholderTitle) {
@@ -8630,13 +8635,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (vaultOwnName && !/^v?[A-Za-z0-9]{20,}$/.test(vaultOwnName)) {
                     displayName = vaultOwnName;
                 } else {
-                    displayName = 'Our Sanctuary 🌸';
+                    /* nothing came with this open - offline, or the record has
+                       not arrived yet. The last name this room resolved is
+                       already on the phone, so use it before a generic one. */
+                    let keptName = '';
+                    try { keptName = localStorage.getItem(zkNameKey) || ''; } catch (e) { }
+                    if (keptName && !/^v?[A-Za-z0-9]{20,}$/.test(String(keptName).trim())) {
+                        displayName = keptName;
+                    } else {
+                        displayName = 'Our Sanctuary 🌸';
+                    }
                 }
                             }
                         }
                         /* and never let an id through, whatever path produced it */
                 if (/^v?[A-Za-z0-9]{20,}$/.test(String(displayName).trim())) displayName = 'Our Sanctuary 🌸';
                 uiN.innerText = displayName;
+                /* keep the name for the next cold open, whatever produced it */
+                try {
+                    const shownName = String(displayName || '').trim();
+                    if (shownName && shownName !== 'Our Sanctuary 🌸' && !/^v?[A-Za-z0-9]{20,}$/.test(shownName)) {
+                        localStorage.setItem(zkNameKey, shownName);
+                    }
+                } catch (e) { }
                         uiN.style.fontFamily = vaultState.userNameFont || "'Nunito'";
                         if (typeof window.applySmartPartnerNames === 'function') {
                             window.applySmartPartnerNames(window.__latestVaultMeta || { data: vaultState });
