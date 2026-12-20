@@ -976,6 +976,14 @@
             } catch (e) { /* session may already be cleared */ }
             localStorage.removeItem(Engine.SESSION_KEY);
             sessionStorage.clear();
+            try {
+                if (window.ZK_OFFLINE && typeof window.ZK_OFFLINE.forget === 'function') {
+                    await Promise.race([
+                        window.ZK_OFFLINE.forget(),
+                        new Promise(resolve => setTimeout(resolve, 1500))
+                    ]);
+                }
+            } catch (e) { /* the copy is best effort; the sign-out is not */ }
             window.location.replace("login.html");
         }
 

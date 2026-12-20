@@ -593,6 +593,29 @@
 
     window.ZK_OFFLINE = {
         isOffline: offlineNow,
+        /* Signing out is the one moment the copy has to go. The phone may be
+           handed on, and a vault that keeps a readable copy after its owner
+           left is not a vault. Deletes this vault's row and the pictures the
+           service worker kept for it; the app's own files stay. */
+        forget: function () {
+            var id = mem.vaultId || currentVaultId();
+            var jobs = [];
+            jobs.push(new Promise(function (resolve) {
+                openDB().then(function (db) {
+                    var t = db.transaction(STORE, 'readwrite');
+                    try { t.objectStore(STORE).delete(String(id)); } catch (e) { }
+                    t.oncomplete = function () { resolve(true); };
+                    t.onerror = function () { resolve(false); };
+                }).catch(function () { resolve(false); });
+            }));
+            jobs.push(new Promise(function (resolve) {
+                if (!window.caches) return resolve(false);
+                /* the cache name sw.js uses for pictures and media */
+                caches.delete('zk-media-v1').then(function () { resolve(true); }).catch(function () { resolve(false); });
+            }));
+            mem.row = null;
+            return Promise.all(jobs);
+        },
         mode: function () { return mem.mode; },
         savedAt: function () { return mem.row ? mem.row.savedAt : 0; },
         vaultId: function () { return mem.vaultId; },
