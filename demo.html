@@ -8975,6 +8975,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (items.length === 0) {
                                 const placeholder = document.createElement('div');
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
+                                placeholder.style.height = '300px'; placeholder.style.maxHeight = '320px';
                                 placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
                                 placeholder.onclick = () => openAdmin('gal');
                                 sc.appendChild(placeholder);
