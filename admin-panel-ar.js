@@ -219,13 +219,25 @@
 
     /* text nodes: only the ones whose whole trimmed text is a known label, so a
        sentence with a name or a number in it is never half-replaced */
+    /* the section rows carried their own emoji next to a remixicon, which is
+       what he called out as looking like a phone's emoji rather than the site's
+       icons; the panel shows the icon only */
+    var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+
     function walkText(root) {
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
         var node, changed = 0;
         while ((node = walker.nextNode())) {
-            var value = ar(node.nodeValue);
-            if (value === null) continue;
-            var keep = /^\s/.test(node.nodeValue) ? ' ' : '';
+            var original = node.nodeValue;
+            var value = ar(original);
+            if (value === null) {
+                if (EMOJI.test(original)) {
+                    node.nodeValue = original.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim() || original;
+                    changed++;
+                }
+                continue;
+            }
+            var keep = /^\s/.test(original) ? ' ' : '';
             node.nodeValue = keep + value;
             markArabic(node.parentElement || root);
             changed++;
