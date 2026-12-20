@@ -223,6 +223,7 @@
        what he called out as looking like a phone's emoji rather than the site's
        icons; the panel shows the icon only */
     var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+    var EMOJI_TEST = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/u;
 
     function walkText(root) {
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -231,7 +232,7 @@
             var original = node.nodeValue;
             var value = ar(original);
             if (value === null) {
-                if (EMOJI.test(original)) {
+                if (EMOJI_TEST.test(original)) {
                     node.nodeValue = original.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim() || original;
                     changed++;
                 }
