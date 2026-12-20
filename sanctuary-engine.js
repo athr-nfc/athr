@@ -182,6 +182,23 @@
          */
         static toLookupKey(str) {
             if (!str) return '';
+            let s = str.toString().trim();
+            /* A name can arrive already percent-encoded: from a link, from an
+               older build, or from a second pass through this function. Decode
+               it first so a name and its encoded form key the same row instead
+               of two rows, one of them unreachable. */
+            if (/%[0-9A-Fa-f]{2}/.test(s)) {
+                try { const dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+            }
+            /* The same Arabic name typed on two phones can arrive as different
+               code point sequences; NFC makes them one key. */
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            return Engine.toRawLookupKey(s);
+        }
+
+        /** The key without the repair above, which is how older rows were filed. */
+        static toRawLookupKey(str) {
+            if (!str) return '';
             return encodeURIComponent(str.toString().trim().toLowerCase())
                 .replace(/\./g, '%2E')
                 .replace(/\$/g, '%24')
@@ -189,6 +206,41 @@
                 .replace(/\]/g, '%5D')
                 .replace(/#/g, '%23')
                 .replace(/\//g, '%2F');
+        }
+
+        /**
+         * The name as it should have arrived: decoded if it came percent-encoded,
+         * repaired if it came through a Latin-1 round trip, and NFC-normalised so
+         * the same Arabic name typed on two phones is one name. Returns the input
+         * unchanged when none of that applies.
+         */
+        static repairedName(str) {
+            let s = String(str == null ? '' : str).trim();
+            if (/%[0-9A-Fa-f]{2}/.test(s)) {
+                try { const dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+            }
+            const fixed = Engine.repairMojibake(s);
+            if (fixed) s = fixed;
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            return s;
+        }
+        /**
+         * Undo the classic mojibake: text that was UTF-8 and got read as
+         * Latin-1 ("ط¬" for "طج"). Returns '' when the bytes do not decode,
+         * which is the honest answer for a name whose bytes were lost.
+         */
+        static repairMojibake(str) {
+            const s = String(str == null ? '' : str);
+            if (!/[\u0080-\u00FF]/.test(s)) return '';
+            const bytes = [];
+            for (const ch of s) {
+                const cp = ch.codePointAt(0);
+                if (cp < 0x100) { bytes.push(cp); continue; }
+                const enc = new TextEncoder().encode(ch);
+                for (let i = 0; i < enc.length; i++) bytes.push(enc[i]);
+            }
+            try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)); }
+            catch (e) { return ''; }
         }
 
         /**
@@ -713,6 +765,16 @@
                 await Engine.useDeviceSession();
                 const prePass = String(password || '').trim().padEnd(6, '0');
                 const preCandidates = Engine.authEmailCandidates(username);
+                /* A name that arrived mangled - Arabic put through a bad encoding -
+                   has to reach the account it was made under. The repaired spelling
+                   is tried AFTER the name as typed, so every name that signs in
+                   today still maps to exactly the account it maps to today. */
+                const repairedTyped = Engine.repairedName(username);
+                if (repairedTyped && repairedTyped !== String(username == null ? '' : username).trim()) {
+                    Engine.authEmailCandidates(repairedTyped).forEach(function (v) {
+                        if (preCandidates.indexOf(v) === -1) preCandidates.push(v);
+                    });
+                }
                 for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
                     preTried[preCandidates[pi]] = true;
                     try {
@@ -729,8 +791,15 @@
             let partnerDisplayName = username;
 
             try {
-                const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
-                let rec = lookupSnap.val();
+                /* A refused read means "not this key", not "stop looking": the
+                   rules only let an account read the row of its own vault, and a
+                   name that arrived in another shape lands on a key this account
+                   has no row under. The fallbacks below are the whole point. */
+                let rec = null;
+                try {
+                    const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
+                    rec = lookupSnap.val();
+                } catch (directErr) { /* try the shapes below */ }
                 
                 // If direct key not found, search the lookup table. Reading the whole
                 // node is master-only now, so a denial here must not stop the login:
@@ -747,6 +816,22 @@
                         }
                     } catch (legacyErr) {
                         console.debug('Legacy lookup skipped:', legacyErr && legacyErr.message);
+                    }
+                    /* Rows filed by an older build under a key this one no longer
+                       builds: the raw pass (name taken as it was typed, even if it
+                       already looked encoded) and, for a name that came through a
+                       Latin-1 round trip, the repaired spelling. */
+                    if (!rec) {
+                        const altKeys = [Engine.toRawLookupKey(username)];
+                        const repaired = Engine.repairMojibake(username);
+                        if (repaired) altKeys.push(Engine.toLookupKey(repaired));
+                        for (const k of altKeys) {
+                            if (!k || k === lookupKey) continue;
+                            try {
+                                const altSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + k).once('value');
+                                if (altSnap.val()) { rec = altSnap.val(); break; }
+                            } catch (altErr) { /* try the next shape */ }
+                        }
                     }
                 }
 
@@ -1030,6 +1115,12 @@
             if (typeof folderAuthEmail === 'string' && folderAuthEmail) pushEmail(folderAuthEmail);
             if (lowerUser.includes('@')) pushEmail(lowerUser);
             Engine.authEmailCandidates(lowerUser).forEach(pushEmail);
+            /* The name may have arrived mangled. The repaired spelling is where
+               the account really is, and the pre-auth step has already proved it
+               with this password, so its address goes to the front. */
+            const repairedUser = Engine.repairedName(lowerUser);
+            if (repairedUser && repairedUser !== lowerUser) Engine.authEmailCandidates(repairedUser).forEach(pushEmail);
+            if (preAuth && preAuth.email) { const _i = emailCandidates.indexOf(preAuth.email); if (_i > 0) { emailCandidates.splice(_i, 1); } emailCandidates.unshift(preAuth.email); }
             const email = emailCandidates[0] || (lowerUser + "@zekra.app");
             
             try {
@@ -1693,7 +1784,7 @@
                     partnerB: nameB,
                     locked: false,
                     sd: '',
-                    dualAuth: { a_u: nameA, a_pv: a.pv, b_u: nameB, b_pv: b.pv },
+                    dualAuth: { a_u: nameA, b_u: nameB },
                     authEmails: {
                         a: mailOf(nameA),
                         b: mailOf(nameB),
