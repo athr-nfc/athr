@@ -10976,7 +10976,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            document.getElementById('c-adm').onclick = () => closeAdminPanel();
+            /* These three elements live on the room, and the master's console
+               replaces the room. When one is absent the old line threw here, and
+               because the whole console lives in this one block, everything after
+               it was never defined: every card sat on "Loading..." and every
+               Refresh button threw "is not defined". */
+            const cAdmEl = document.getElementById('c-adm');
+            if (cAdmEl) cAdmEl.onclick = () => closeAdminPanel();
 
             document.querySelectorAll('.b-svadm').forEach(btn => {
                 btn.onclick = async () => {
@@ -11106,7 +11112,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // dropped the auto-sync proxy so the session stopped syncing. Clearing the
             // browser's copy and reloading does the honest version of the same thing: the
             // page comes back from the vault, and nothing is written.
-            document.getElementById('b-res').onclick = () => {
+            const bResEl = document.getElementById('b-res');
+            if (bResEl) bResEl.onclick = () => {
                 if (!confirm('Clear the copy of this page kept in this browser and reload it from your vault?\n\nThe vault itself is not touched: nothing is deleted and nothing changes for your partner.')) return;
                 try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
                 window.location.reload();
@@ -11135,12 +11142,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     setTimeout(() => { btn.innerHTML = orig; }, 3000);
                 }
             };
-            document.getElementById('b-fx').onclick = () => { adminPanel.classList.remove('open'); fxGo(); };
+            const bFxEl = document.getElementById('b-fx');
+            if (bFxEl) bFxEl.onclick = () => { adminPanel.classList.remove('open'); fxGo(); };
 
             // INITIALIZE vaultState RENDER
-            buildUI(true);
-            if (vaultState.t && !window.ZEKRA_IS_MOBILE) trx();
-            bSwp();
+            /* one failure in the room's own paint must not take the console with it */
+            try { buildUI(true); } catch (e) { window.__vaultBootError = e; console.error('vault paint failed:', e); }
+            try { if (vaultState.t && !window.ZEKRA_IS_MOBILE) trx(); } catch (e) { }
+            try { bSwp(); } catch (e) { }
 
 
 
@@ -13006,7 +13015,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     <div data-action="toggleTree" data-user="${username}" class="p-6 flex justify-between items-center cursor-pointer hover:bg-white/5 transition-all">
                                         <div class="flex items-center gap-4 pointer-events-none">
                                             <div class="w-12 h-12 ${isSoulmate ? 'bg-purple-500/10 text-purple-400' : 'bg-white/5 text-gray-500'} rounded-2xl flex items-center justify-center relative">
-                                                <i class="${isSoulmate ? 'ri-folder-heart-line' : 'ri-shield-keyhole-line'} text-2xl"></i>
+                                                <i class="${isSoulmate ? 'ri-heart-3-line' : 'ri-shield-keyhole-line'} text-2xl"></i>
                                             </div>
                                             <div>
                                                 <h4 class="text-white font-black text-xs tracking-widest flex items-center gap-2" dir="auto">${vaultName}</h4>
@@ -14286,9 +14295,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (confirmPhrase !== username) return alert("Confirmation failed. Deletion aborted.");
 
                 try {
-                    await SanctuaryEngine.deleteUserAccount(username);
-                    alert(`🗑️ SUCCESS: Vault "${username}" and associated Auth account purged.`);
+                    const res = await SanctuaryEngine.deleteUserAccount(username);
+                    window.__hqIndex = null;
+                    /* say exactly what went: the vault node, and whether the sign-in
+                       record went with it. A vault deleted but a sign-in left behind
+                       is a half-deletion, and he should hear that. */
+                    alert(res && res.authRemoved
+                        ? `🗑️ Deleted vault "${res.folder}" and its sign-in record.`
+                        : `🗑️ Deleted vault "${res && res.folder ? res.folder : username}". Its sign-in record is still in Firebase Authentication - remove it there if you want the address free again.`);
                     if (typeof loadMasterUsers === 'function') loadMasterUsers();
+                    if (typeof window.loadHqNeedsYou === 'function') window.loadHqNeedsYou();
                 } catch (e) {
                     alert("❌ DELETION FAILED: " + e.message);
                 }
@@ -14297,7 +14313,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.loadMasterOrders = function() {
                 if (!window.firebaseData) return;
                 const ORDERS_PATH = 'orders_database';
-                window.firebaseData.ref(ORDERS_PATH).on('value', snap => {
+                window.firebaseData.ref(ORDERS_PATH).on('value', async snap => {
                     const listEl = document.getElementById('orders-container');
                     const dashboardFeed = document.getElementById('active-orders-feed');
                     const dashboardContainer = document.getElementById('dashboard-live-orders');
@@ -14319,6 +14335,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         .filter(r => r.status === 'pending')
                         .sort((a, b) => b.createdAt - a.createdAt);
 
+                    /* does this order's name belong to a vault that exists? An
+                       order that never became a vault is the one worth chasing. */
+                    let vIdx = { byName: {} };
+                    try { vIdx = await window.hqVaultIndex(); } catch (e) { }
+                    const escV = function (v) {
+                        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+                            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+                        });
+                    };
+                    pendingList.forEach(function (r) {
+                        const k = String(r.customerName || '').trim().toLowerCase();
+                        r.__vault = (k && vIdx.byName[k]) ? vIdx.byName[k] : null;
+                    });
+                    const vaultLine = function (r) {
+                        return r.__vault
+                            ? '<p class="text-[9px] font-black uppercase tracking-widest" style="color:#3E9B6B">vault: ' + escV(r.__vault.label) + ' · ' + escV(r.__vault.folder) + '</p>'
+                            : '<p class="text-[9px] font-black uppercase tracking-widest text-gray-500">no vault under this name yet</p>';
+                    };
+
                     if (pendingList.length === 0) {
                         const emptyHtml = '<p class="text-center text-gray-500/50 py-10 font-black text-xs tracking-widest uppercase italic">Queue Clear 🕊️</p>';
                         listEl.innerHTML = emptyHtml;
@@ -14337,6 +14372,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <div>
                                             <h4 class="text-white font-black text-[10px] uppercase tracking-widest">${r.customerName}</h4>
                                             <p class="text-blue-400 text-[11px] font-bold">${r.action}</p>
+                                            ${vaultLine(r)}
                                         </div>
                                         <button onclick="rejectOrder('${r.id}')" class="text-gray-500 hover:text-red-500 transition-colors"><i class="ri-delete-bin-line"></i></button>
                                     </div>
@@ -14353,6 +14389,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <span class="text-green-400 text-[9px] font-black bg-green-400/10 border border-green-400/20 px-2 py-1 rounded-lg">${r.customerPhone || 'N/A'}</span>
                                         <span class="text-blue-400 text-[8px] font-bold uppercase tracking-widest bg-blue-400/10 px-2 py-1 rounded-lg">${r.channel || 'web'}</span>
                                     </div>
+                                    ${vaultLine(r)}
                                     <div class="grid grid-cols-2 gap-2 mt-4">
                                         <button onclick="approveOrder('${r.id}')" class="bg-green-600 text-white py-2 rounded-lg font-black uppercase tracking-widest text-[8px]">Approve</button>
                                         <button onclick="rejectOrder('${r.id}')" class="bg-red-500/10 text-red-500 py-2 rounded-lg font-black uppercase tracking-widest text-[8px]">Deny</button>
@@ -15644,36 +15681,278 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 });
             };
 
+            /* ---- who is really on a vault, and who is not -------------------
+               The room writes one row per device to users/<id>/sessions (see
+               SanctuaryEngine.recordSession). The console used to count
+               users/<id>/devices, which nothing writes, so every vault read
+               "0 devices" and every presence dot read offline while a vault was
+               open. Everything below reads the path the room actually writes,
+               and finds the vault's real key whatever casing was typed. */
+            window.hqVaultIndex = function (force) {
+                const cached = window.__hqIndex;
+                if (!force && cached && Date.now() - cached.at < 60000) return Promise.resolve(cached);
+                return firebase.database().ref('users').once('value').then(function (snap) {
+                    const byLower = {}, byName = {}, list = [];
+                    snap.forEach(function (c) {
+                        const key = String(c.key || '');
+                        const v = c.val() || {};
+                        const st = v.settings || {};
+                        const auth = st.dualAuth || {};
+                        const a = String(auth.a_u || st.partnerA || '');
+                        const b = String(auth.b_u || st.partnerB || '');
+                        const label = String(st.vaultName || v.u || (a && b ? a + ' and ' + b : key));
+                        const row = {
+                            folder: key, label: label, a: a, b: b,
+                            created: Number(v.created) || 0,
+                            sessions: v.sessions || {},
+                            presence: v.presence || {}
+                        };
+                        byLower[key.toLowerCase()] = row;
+                        [key, label, a, b, String(v.u || '')].forEach(function (n) {
+                            const k = String(n || '').trim().toLowerCase();
+                            if (k && !byName[k]) byName[k] = row;
+                        });
+                        list.push(row);
+                    });
+                    const data = { byLower: byLower, byName: byName, list: list, at: Date.now() };
+                    window.__hqIndex = data;
+                    return data;
+                });
+            };
+            window.hqLastSeenOf = function (row) {
+                if (!row) return 0;
+                let last = 0;
+                const sess = row.sessions || {};
+                Object.keys(sess).forEach(function (k) {
+                    const d = sess[k] || {};
+                    const t = Number(d.lastSeen) || Number(d.at) || 0;
+                    if (t > last) last = t;
+                });
+                const pr = row.presence || {};
+                const p = Number(pr.lastSeen) || Number(pr.lastActive) || 0;
+                if (p > last) last = p;
+                return last;
+            };
+            window.hqAgo = function (ms) {
+                const n = Number(ms) || 0;
+                if (!n) return 'never';
+                const mins = Math.floor((Date.now() - n) / 60000);
+                if (mins < 1) return 'just now';
+                if (mins < 60) return mins + ' min ago';
+                const hrs = Math.floor(mins / 60);
+                if (hrs < 24) return hrs + (hrs === 1 ? ' hr ago' : ' hrs ago');
+                const days = Math.floor(hrs / 24);
+                return days + (days === 1 ? ' day ago' : ' days ago');
+            };
             // Get device count helper for Master HQ
-            window.getDeviceCount = async function(username) {
+            window.getDeviceCount = async function (username) {
                 try {
-                    const snap = await window.firebaseData.ref('users/' + username.toLowerCase() + '/devices').once('value');
-                    const devices = snap.val();
-                    return devices ? Object.keys(devices).length : 0;
-                } catch(e) { return 0; }
+                    const idx = await window.hqVaultIndex();
+                    const row = idx.byLower[String(username || '').trim().toLowerCase()];
+                    return row ? Object.keys(row.sessions || {}).length : 0;
+                } catch (e) { return 0; }
             };
 
             // Get presence status helper for Master HQ
-            window.getPresenceStatus = async function(username) {
+            window.getPresenceStatus = async function (username) {
                 try {
-                    const snap = await window.firebaseData.ref('users/' + username.toLowerCase() + '/presence/online').once('value');
-                    return snap.val() === true ? 'online' : 'offline';
-                } catch(e) { return 'offline'; }
+                    const idx = await window.hqVaultIndex();
+                    const row = idx.byLower[String(username || '').trim().toLowerCase()];
+                    if (!row) return 'offline';
+                    const last = window.hqLastSeenOf(row);
+                    /* the room writes a heartbeat every five minutes while it is
+                       open, so fifteen minutes of silence is closed */
+                    return (last && Date.now() - last < 15 * 60000) ? 'online' : 'offline';
+                } catch (e) { return 'offline'; }
             };
 
             // Get last seen helper for Master HQ
-            window.getLastSeen = async function(username) {
+            window.getLastSeen = async function (username) {
                 try {
-                    const snap = await window.firebaseData.ref('users/' + username.toLowerCase() + '/presence/lastSeen').once('value');
-                    const ts = snap.val();
-                    if (ts) {
-                        const d = new Date(ts);
-                        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-                    }
-                    return 'N/A';
-                } catch(e) { return 'N/A'; }
+                    const idx = await window.hqVaultIndex();
+                    const row = idx.byLower[String(username || '').trim().toLowerCase()];
+                    const last = window.hqLastSeenOf(row);
+                    if (!last) return 'never';
+                    return new Date(last).toLocaleDateString() + ' ' + new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                } catch (e) { return 'never'; }
             };
 
+            /* ---- the console's two new screens ------------------------------
+               "Needs you" is the short list of things that will cost him money
+               if nobody looks: links that died unused, vaults gone quiet, and
+               vaults made that no device ever opened. "This week" is the only
+               number that says whether the product is moving. */
+            window.hqRow = function (tone, title, sub, btn, fn) {
+                const b = btn ? '<button class="hq-mini" onclick="' + fn + '">' + btn + '</button>' : '';
+                return '<div class="hq-row"><div style="min-width:0">' +
+                    '<p class="hq-row-t"><span class="hq-dot ' + tone + '"></span>' + title + '</p>' +
+                    (sub ? '<p class="hq-row-s">' + sub + '</p>' : '') +
+                    '</div>' + b + '</div>';
+            };
+            window.hqSetBadge = function (id, n) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = String(n || 0);
+                el.classList.toggle('zero', !n);
+            };
+            window.loadHqNeedsYou = async function () {
+                const box = document.getElementById('hq-needs-list');
+                if (!box) return;
+                box.innerHTML = '<p class="hq-empty">Checking…</p>';
+                const esc = function (v) {
+                    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+                        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+                    });
+                };
+                const now = Date.now();
+                let idx = { list: [], byLower: {} };
+                try { idx = await window.hqVaultIndex(true); } catch (e) { }
+                let invites = [];
+                try {
+                    const snap = await firebase.database().ref('invites').once('value');
+                    snap.forEach(function (c) { invites.push(Object.assign({ token: c.key }, c.val() || {})); });
+                } catch (e) { }
+                let openErrors = 0, critical = 0;
+                try {
+                    const snap = await firebase.database().ref('errors').once('value');
+                    snap.forEach(function (c) {
+                        const v = c.val() || {};
+                        if ((v.status || 'open') === 'resolved') return;
+                        openErrors++;
+                        if (v.severity === 'critical') critical++;
+                    });
+                } catch (e) { }
+                const openInv = invites.filter(function (i) { return (i.state || 'open') === 'open'; });
+                const expired = openInv.filter(function (i) { return Number(i.expiresAt) && Number(i.expiresAt) < now; });
+                window.hqSetBadge('hq-n-invites', openInv.length);
+                window.hqSetBadge('hq-n-errors', openErrors);
+
+                const silent = idx.list.filter(function (r) {
+                    const last = window.hqLastSeenOf(r);
+                    return r.created && now - r.created > 7 * 86400000 && (!last || now - last > 7 * 86400000);
+                });
+                const neverOpened = idx.list.filter(function (r) {
+                    return r.created && now - r.created > 86400000 && !window.hqLastSeenOf(r);
+                });
+                const rows = [];
+                if (expired.length) {
+                    rows.push(window.hqRow('warn', expired.length + (expired.length === 1 ? ' invite link expired' : ' invite links expired') + ' unused',
+                        'Nobody finished signing up on ' + expired.length + '. A fresh link takes ten seconds.', 'Invites', "hqTab('invites')"));
+                }
+                if (neverOpened.length) {
+                    rows.push(window.hqRow('warn', neverOpened.length + (neverOpened.length === 1 ? ' vault was made' : ' vaults were made') + ' and never opened',
+                        esc(neverOpened.slice(0, 3).map(function (r) { return r.label; }).join(', ')) + (neverOpened.length > 3 ? ' and more' : '') + '. Worth a message to them.', 'Vaults', "hqTab('vaults')"));
+                }
+                if (silent.length) {
+                    rows.push(window.hqRow('warn', silent.length + (silent.length === 1 ? ' vault has' : ' vaults have') + ' been quiet for over a week',
+                        'Last opened: ' + esc(silent.slice(0, 3).map(function (r) { return r.label + ' (' + window.hqAgo(window.hqLastSeenOf(r)) + ')'; }).join(', ')), 'Vaults', "hqTab('vaults')"));
+                }
+                if (critical) {
+                    rows.push(window.hqRow('bad', critical + (critical === 1 ? ' critical error' : ' critical errors') + ' open',
+                        openErrors + ' open in total. The error center names the cause of each one.', 'Errors', "hqTab('errors')"));
+                } else if (openErrors) {
+                    rows.push(window.hqRow('warn', openErrors + ' open ' + (openErrors === 1 ? 'error' : 'errors'),
+                        'Nothing critical. Worth a look when you have a minute.', 'Errors', "hqTab('errors')"));
+                }
+                box.innerHTML = rows.length ? rows.join('')
+                    : '<p class="hq-empty">Nothing needs you. Every link that should be moving is moving.</p>';
+            };
+            window.loadHqWeek = async function () {
+                const box = document.getElementById('hq-week-stats');
+                const note = document.getElementById('hq-week-note');
+                if (!box) return;
+                const now = Date.now(), week = 7 * 86400000;
+                let idx = { list: [] };
+                try { idx = await window.hqVaultIndex(true); } catch (e) { }
+                let invites = [];
+                try {
+                    const snap = await firebase.database().ref('invites').once('value');
+                    snap.forEach(function (c) { invites.push(c.val() || {}); });
+                } catch (e) { }
+                const opened = idx.list.filter(function (r) { const l = window.hqLastSeenOf(r); return l && now - l < week; });
+                const made = idx.list.filter(function (r) { return r.created && now - r.created < week; });
+                const neverOpened = made.filter(function (r) { return !window.hqLastSeenOf(r); });
+                const claimed = invites.filter(function (i) {
+                    const done = Number(i.doneAt) || Number(i.claimedAt) || 0;
+                    const isDone = i.state === 'claimed' || i.state === 'done';
+                    return isDone && (!done || now - done < week);
+                });
+                const cell = function (n, label) {
+                    return '<div class="hq-stat"><b>' + n + '</b><span>' + label + '</span></div>';
+                };
+                box.innerHTML = cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
+                    + cell(claimed.length, 'invites finished') + cell(idx.list.length, 'vaults in all');
+                if (note) {
+                    note.textContent = made.length
+                        ? (neverOpened.length + ' of the ' + made.length + ' started this week have not been opened yet.')
+                        : 'No new vault started this week.';
+                }
+            };
+            /* A console button that names a loader which is not on the page used to
+               throw "is not defined" and leave the card on "Loading..." for ever.
+               This says what is missing instead of pretending to work. */
+            window.hqRefresh = function (fnName, boxId) {
+                const fn = window[fnName];
+                if (typeof fn === 'function') {
+                    try { fn(); } catch (e) { console.error('console refresh failed:', fnName, e); }
+                    return;
+                }
+                const box = document.getElementById(boxId);
+                if (box) {
+                    box.innerHTML = '<p class="hq-empty" style="color:#C0392B">This screen did not load: ' +
+                        fnName + ' is missing on this page. Reload the console.</p>';
+                }
+            };
+            /* The console's screens all live in this page's script. If that script
+               stopped early, say so at the top of the console instead of showing
+               eight cards that each look empty for no reason. */
+            window.hqSelfCheck = function () {
+                const el = document.getElementById('hq-selfcheck');
+                if (!el) return;
+                const need = ['loadMasterUsers', 'loadMasterVaults', 'loadOverviewCounts', 'loadMasterInvites', 'loadMasterOrders', 'loadErrors', 'loadMasterFeedback', 'loadSupport'];
+                const missing = need.filter(function (n) { return typeof window[n] !== 'function'; });
+                if (!missing.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+                el.style.display = 'block';
+                el.innerHTML = '<p class="hq-row-t" style="color:#C0392B">The console loaded only partly</p>' +
+                    '<p class="hq-row-s">' + missing.length + ' of its screens are missing from this page (' +
+                    missing.join(', ') + '). Reload the console; if it stays like this, the page threw an error before it finished loading.</p>';
+            };
+            window.hqTab = function (p) {
+                document.querySelectorAll('#master-hq-admin .hq-page').forEach(function (el) {
+                    el.classList.toggle('on', el.getAttribute('data-page') === p);
+                });
+                document.querySelectorAll('#master-hq-admin .hq-tab').forEach(function (b) {
+                    b.classList.toggle('on', b.getAttribute('data-p') === p);
+                });
+                const root = document.getElementById('master-hq-admin');
+                if (root) root.scrollTop = 0;
+                try { window.scrollTo(0, 0); } catch (e) { }
+                if (p === 'today') {
+                    if (window.loadOverviewCounts) window.loadOverviewCounts();
+                    window.loadHqNeedsYou();
+                    window.loadHqWeek();
+                    if (window.loadMasterOrders) window.loadMasterOrders();
+                }
+                if (p === 'vaults') {
+                    if (window.loadMasterUsers) window.loadMasterUsers();
+                    if (window.loadMasterVaults) window.loadMasterVaults();
+                }
+                if (p === 'invites' && window.loadMasterInvites) window.loadMasterInvites();
+                if (p === 'inbox') {
+                    if (window.loadMasterFeedback) window.loadMasterFeedback();
+                    if (window.loadSupport) window.loadSupport();
+                }
+                if (p === 'errors' && window.loadErrors) window.loadErrors();
+                if (p === 'orders') {
+                    if (window.loadMasterOrders) window.loadMasterOrders();
+                    if (window.loadTopupRequests) window.loadTopupRequests();
+                }
+                if (p === 'log' && window.loadMasterLogs) window.loadMasterLogs();
+            };
+            window.loadHqAll = function () {
+                if (window.hqSelfCheck) window.hqSelfCheck();
+                window.hqTab('today');
+            };
 </script>
         <!-- BROADCAST OVERLAY 🛰️ -->
         <div id="broadcast-overlay" style="display: none;"
@@ -18895,6 +19174,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (hq) { hq.style.display = 'flex'; }
                 try { if (window.initMasterHQValues) window.initMasterHQValues(); } catch (e) { }
                 try { if (window.loadMasterInvites) window.loadMasterInvites(); } catch (e) { }
+                /* the console opens on Today, so Today has to be filled: it used
+                   to sit on "Loading..." until he pressed Refresh on each card */
+                try { if (window.loadHqAll) window.loadHqAll(); } catch (e) { }
+                try { if (window.loadMasterUsers) window.loadMasterUsers(); } catch (e) { }
+                try { if (window.loadMasterOrders) window.loadMasterOrders(); } catch (e) { }
                 return true;
             })
             .catch(function () { mount.dataset.loaded = '0'; return false; });

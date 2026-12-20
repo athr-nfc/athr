@@ -1803,36 +1803,71 @@
 
         static async deleteUserAccount(username) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
-            
-            // 1. Get user data to find UID and password
-            const snap = await firebase.database().ref(`users/${username.toLowerCase()}`).once('value');
-            const data = snap.val();
-            if (!data) throw new Error("User not found in database.");
+            const wanted = String(username == null ? '' : username).trim();
+            if (!wanted) throw new Error("No vault named.");
 
-            const lowerUser = username.toLowerCase();
-            const email = lowerUser.includes('@') ? lowerUser : `${lowerUser}@zekra.app`;
-            // A migrated vault keeps a verifier and no password, so this can no longer
-            // sign in to delete the Firebase Auth account. The database node is still
-            // removed; the Auth account is left for the master.
-            const password = data.settings?.dualAuth?.a_p || data.p; 
-            
-            if (password) {
-                const secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
+            /* The vault's key is whatever it was created with, and this is called
+               with a name typed by hand or copied from a row, so the casing can
+               differ. Reading users/<lowercased> missed every vault whose id was
+               not already lower case, and the error said "not found in database". */
+            let folder = wanted;
+            let snap = await firebase.database().ref('users/' + wanted).once('value');
+            if (!snap.exists()) {
+                const all = await firebase.database().ref('users').once('value');
+                let found = '';
+                all.forEach(function (c) {
+                    const k = String(c.key || '');
+                    if (!found && k.toLowerCase() === wanted.toLowerCase()) found = k;
+                });
+                if (!found) throw new Error('No vault with the id "' + wanted + '".');
+                folder = found;
+                snap = await firebase.database().ref('users/' + folder).once('value');
+            }
+            const data = snap.val() || {};
+            const st = data.settings || {};
+            const auth = st.dualAuth || {};
+            const emails = st.authEmails || {};
+            const email = String(emails.a || emails.google || '').trim();
+
+            /* A real vault keeps a verifier (a_pv), not a password, so there is
+               nothing here to sign in with. The sign-in record is removed only for
+               an older vault that still carries the plaintext; the return value
+               says which of the two happened, so the console can say it too. */
+            const password = auth.a_p || data.p || '';
+            let authRemoved = false;
+            if (password && email) {
+                let secondary = null;
                 try {
+                    secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
                     await secondary.auth().signInWithEmailAndPassword(email, password);
                     await secondary.auth().currentUser.delete();
+                    authRemoved = true;
                 } catch (e) {
-                    console.error("Auth account deletion failed:", e);
+                    console.warn('Auth account not removed for', folder, e && e.message);
                 } finally {
-                    await secondary.delete();
+                    try { if (secondary) await secondary.delete(); } catch (e) { }
                 }
             }
 
-            // 2. Delete from Database
-            await firebase.database().ref(`users/${username.toLowerCase()}`).remove();
-            return true;
-        }
+            await firebase.database().ref('users/' + folder).remove();
 
+            /* The name table is what the sign-in screen answers to. A deleted
+               vault that still answers to a name sends a couple to a page that
+               cannot open, so its rows go with it. */
+            try {
+                const lookup = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                const drops = [];
+                lookup.forEach(function (c) {
+                    const v = c.val() || {};
+                    if (String(v.folder || '') === folder) drops.push(c.key);
+                });
+                await Promise.all(drops.map(function (k) {
+                    return firebase.database().ref('admin_recovery/partner_lookup/' + k).remove();
+                }));
+            } catch (e) { /* the vault is gone either way */ }
+
+            return { folder: folder, authRemoved: authRemoved, email: email };
+        }
 
         static syncFrame(callback) {
             return (window.requestAnimationFrame || (cb => setTimeout(cb, 16)))(callback);
