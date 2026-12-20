@@ -6223,7 +6223,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">Our page</h1>
             <span id="zk-couple-rule" aria-hidden="true"></span>
             <p id="ui-story-text" onclick="editTopContent('w')"
-                class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">story!</p>
+                class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">Our Story</p>
             <img id="zk-couple-plant" src="plant/7-full.webp" alt="" aria-hidden="true">
         </header>
 
@@ -6372,7 +6372,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <p class="f-qs" style="font-size:12px;color:#9E8C85;margin:0;text-align:center;max-width:230px;">
                             This is where your song goes - the one that is yours.
                         </p>
-                        <button type="button" onclick="if(window.openSoulChat) openSoulChat();"
+                        <button type="button" onclick="if(window.openAdminSheet){var p=openAdminSheet();if(p&&p.then){p.then(function(){var el=document.getElementById('m-spotify-url');if(el){try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(e){}}});}}"
                             style="font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#121820;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;">
                             Add our song
                         </button>
@@ -8860,7 +8860,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
-                        uiMsg.innerHTML = vaultState.w || "story!";
+                        uiMsg.innerHTML = vaultState.w || "Our Story";
                         uiMsg.style.fontFamily = "'Dancing Script', cursive";
                     }
 
@@ -17308,7 +17308,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (authorInp && !authorInp.value) {
                     const session = (typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.getCurrentUser() : null);
                     const { a: nameA, b: nameB } = getStoryPartnerNames();
-                    authorInp.value = cleanStoryName(window.currentPartnerName) || cleanStoryName(session && (session.displayName || session.username)) || (currentGender === 'male' ? nameA : nameB);
+                    /* the author of a note is the person holding the phone, so the
+                       name comes from the side this session is on - not from the
+                       partner's name, which used to be prefilled here and made a
+                       note written by one partner read as the other's. */
+                    let mySide = 'A';
+                    try { mySide = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A'; } catch (e) { }
+                    const ownName = cleanStoryName(mySide === 'B' ? nameB : nameA);
+                    authorInp.value = ownName || cleanStoryName(session && (session.displayName || session.username)) || (currentGender === 'male' ? nameA : nameB);
                 }
                 if (dateInp && !dateInp.value) {
                     dateInp.value = new Date().toISOString().split('T')[0];
@@ -19386,12 +19393,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        was being clipped and the letter column sat on top of the colour row.
        Everything below moves inside the sheet, or into the gap under it. */
     @media (max-width: 480px) {
-        /* DRAW / TYPE: a row inside the top of the sheet, not tabs off the edge */
+        /* DRAW / TYPE: a row in the space reserved above the sheet, so the
+           buttons never sit on the ruled lines and never hang off the page */
+        #journal-main { margin-top: 46px; }
         .journal-tabs {
-            left: 8px;
-            top: 8px;
+            left: 50%;
+            right: auto;
+            top: -42px;
+            transform: translateX(-50%);
             flex-direction: row;
-            gap: 6px;
+            justify-content: center;
+            gap: 8px;
         }
         .mode-tab,
         .mode-tab:hover,
