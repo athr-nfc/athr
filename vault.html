@@ -14659,13 +14659,40 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                are unreadable there and the page is read-only - inspect-mode.js does
                that part - so the button shows him the page without handing him the
                couple's room. */
-            window.viewUserSide = function(user, side) {
+            /* One door for "open a vault from the console".
+               The master's own vault is not a preview of anything: inspecting it
+               made his own room read-only, so the journal refused ink and typing
+               and he could not write or draw on his own page. When the target is
+               one of his own identities, the room opens as himself - nothing
+               hidden, nothing blocked. Everything else still opens in inspect. */
+            window.zkOwnVaultIds = function () {
+                var ids = {};
+                var add = function (v) { var t = String(v == null ? '' : v).trim().toLowerCase(); if (t) ids[t] = 1; };
+                try { add(window.currentUser); } catch (e) { }
+                try { add((window.SanctuaryEngine && SanctuaryEngine.getCurrentUser && (SanctuaryEngine.getCurrentUser() || {}).id)); } catch (e) { }
+                try { add(JSON.parse(localStorage.getItem('zekra_session_id') || '{}').id); } catch (e) { }
+                try { add(firebase.auth().currentUser && firebase.auth().currentUser.uid); } catch (e) { }
+                return ids;
+            };
+            window.zkOpenVaultFromConsole = function (user) {
                 if (!user) return;
+                var target = String(user).trim();
+                var own = window.zkOwnVaultIds();
                 try {
-                    sessionStorage.setItem('zekra_master_view_uid', user);
+                    if (own[target.toLowerCase()]) {
+                        sessionStorage.removeItem('zekra_master_view_uid');
+                        sessionStorage.removeItem('zekra_master_inspect');
+                        window.location.href = 'vault.html';
+                        return;
+                    }
+                    sessionStorage.setItem('zekra_master_view_uid', target);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
                 window.location.href = 'vault.html?inspect=1';
+            };
+
+            window.viewUserSide = function(user, side) {
+                window.zkOpenVaultFromConsole(user);
             };
 
             window.editUserSide = function(user, side) {
@@ -15498,12 +15525,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.superAdminViewAs = function () {
                 if (!superAdminTarget) return;
-                /* inspect, never their room: see inspect-mode.js */
-                try {
-                    sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
-                    sessionStorage.setItem('zekra_master_inspect', '1');
-                } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* inspect, never their room - unless it is his own: see zkOpenVaultFromConsole */
+                window.zkOpenVaultFromConsole(superAdminTarget);
             };
 
             window.closeSuperPanel = function () {
@@ -15892,18 +15915,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     else uid = username;
                 }
                 if (!uid) return alert("Error: Could not resolve user UID.");
-                
+
                 // Store preview context
                 window.__masterPreviewUID = uid;
                 window.__masterPreviewName = username;
 
-                // Set the session override so vault reads this user's data
-                SanctuaryEngine.setActiveUID(uid);
-                sessionStorage.setItem('zekra_master_view_uid', uid);
                 /* and open it the only way the master opens somebody's page now:
-                   in inspect mode, with their content unreadable */
-                sessionStorage.setItem('zekra_master_inspect', '1');
-                window.location.href = 'vault.html?inspect=1';
+                   in inspect mode, with their content unreadable - or, when it is
+                   his own vault, as himself */
+                window.zkOpenVaultFromConsole(uid);
             };
 
 
@@ -19378,10 +19398,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        was being clipped and the letter column sat on top of the colour row.
        Everything below moves inside the sheet, or into the gap under it. */
     @media (max-width: 480px) {
-        /* DRAW / TYPE: a row inside the top of the sheet, not tabs off the edge */
+        /* DRAW / TYPE: a row above the sheet, not on its first ruled lines.
+           It used to sit at top:8px inside the paper and covered the top of
+           the writing area, so a page of lines had its first line under a
+           button. Same chips, same order, moved into the empty gap under the
+           heading. */
         .journal-tabs {
-            left: 8px;
-            top: 8px;
+            left: auto;
+            right: 8px;
+            top: -36px;
             flex-direction: row;
             gap: 6px;
         }
@@ -19665,8 +19690,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             try { who = JSON.parse(localStorage.getItem('zekra_session_id') || '{}').displayName || ''; } catch (e) { }
             var nameEl = document.getElementById('master-preview-name');
             if (nameEl) nameEl.textContent = who || viewing;
-            var bar = document.getElementById('master-preview-bar');
-            if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
+            /* Inspect mode draws its own bar and pushes the page down by the
+               bar's height. The old black strip sat on top of the content
+               instead - it covered the "Our Musings" heading - so when inspect
+               is on, that strip stays down. One bar, not two. */
+            var inspecting = false;
+            try { inspecting = sessionStorage.getItem('zekra_master_inspect') === '1'; } catch (e) { }
+            if (!inspecting) {
+                var bar = document.getElementById('master-preview-bar');
+                if (bar) { bar.classList.remove('hidden'); bar.style.display = 'flex'; }
+            }
             return;
         }
         window.loadMasterHQ();
