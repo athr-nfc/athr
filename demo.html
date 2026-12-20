@@ -8760,7 +8760,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const mpIdent = document.getElementById('my-pre');
                         const spIdent = document.getElementById('so-pre');
                         const maIdent = document.getElementById('msg-avatar');
-                        const defaultAvatar = "plant/7-full.png";
+                        const defaultAvatar = "assets/athar-avatar.svg";
                         
                         if (mpIdent) {
                             mpIdent.src = vaultState[meIdent + '_img'] || defaultAvatar;
@@ -11361,7 +11361,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     : { A: 'Soul A', B: 'Soul B' };
 
                 const me_n = isY ? (vaultState.y_n || extractedNames.A || "Partner A") : (vaultState.m_n || extractedNames.B || "Partner B");
-                const defImg = vaultState.p_theme === 'midnight-gold' || vaultState.p_theme === 'crimson-velvet' || vaultState.p_theme === 'noir-lux' ? SVG_GOLD : SVG_ROSE;
+                /* the avatar slot defaults to his mark; a photo, character or plant set in settings still wins */
+                const defImg = "assets/athar-avatar.svg";
 
                 const me_img = isY ? (vaultState.y_img && vaultState.y_img !== '' ? vaultState.y_img : defImg) : (vaultState.m_img && vaultState.m_img !== '' ? vaultState.m_img : defImg);
                 const so_n = isY ? (vaultState.m_n || extractedNames.B || "Partner B") : (vaultState.y_n || extractedNames.A || "Partner A");
