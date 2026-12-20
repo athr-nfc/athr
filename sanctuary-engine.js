@@ -2151,6 +2151,13 @@ window.SanctuaryEngine = Engine;
 
 /* The default for every sign-in on this page is the tab. The partner path and
    the Google account path set LOCAL back before they sign in. */
-try { Engine.useTabOnlySession(); } catch (e) { }
+/* A card names a vault, so a device already signed in to it should stay signed
+   in: a card tap is meant to open the vault, not to ask for a password this
+   phone has already typed. Everywhere else keeps the tab-only session, so the
+   console still ends with the tab. */
+try {
+    var _cardLink = Engine.resolveCardLink();
+    if (!(_cardLink && _cardLink.resolved)) Engine.useTabOnlySession();
+} catch (e) { try { Engine.useTabOnlySession(); } catch (e2) { } }
 
 })();
