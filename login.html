@@ -263,7 +263,7 @@
     </div>
 
     <p id="from-vault-note" style="display:none;margin:0 0 14px;font-size:13px;line-height:1.55;color:#6B5B52;background:#FFF6EC;border:1px solid #F3D9C2;border-radius:14px;padding:12px 14px">
-        This link opens a vault that belongs to two people. It opens by itself only in a browser that is already signed in to that vault, or as the master. Sign in here to open it.
+        This link opens a vault that belongs to two people. It opens by itself only in a browser that is already signed in to that vault. Sign in here to open it.
     </p>
 
     <form id="f">
@@ -349,7 +349,7 @@ function friendlyError(err){
     var code=(err&&err.code)?String(err.code):'';
     var m=(err&&err.message)?String(err.message):'';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
-    if(err&&err.masterAuthFailed) return 'That is the master name, but the password was not accepted.';
+    if(err&&err.masterAuthFailed) return 'That name and password did not work.';
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
     if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
     if(code==='auth/weak-password') return 'That password is short. Use at least 8 characters.';
@@ -363,14 +363,11 @@ function friendlyError(err){
 }
 window.addEventListener('load',function(){
     localStorage.removeItem('zekra_lock_status');
-    // A vault session can outlive its Firebase Auth session. When that happens the
-    // user is sent back here, so put their name back in the box and ask only for the
-    // password.
-    try{
-        var s=(window.SanctuaryEngine&&SanctuaryEngine.getCurrentUser)?SanctuaryEngine.getCurrentUser():null;
-        var uEl=document.getElementById('u');
-        if(s&&uEl&&!uEl.value){uEl.value=s.partnerName||s.id||'';}
-    }catch(e){}
+    /* The name box starts empty, always. It used to be filled from whatever
+       session this device last had, and that put a name on the screen that the
+       person opening the link had not typed: a vault's folder, or the master's
+       own name after he had been in the console. A sign-in page suggests
+       nothing and fills in nothing. */
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
         b.disabled=true; b.textContent='Signing in...';
