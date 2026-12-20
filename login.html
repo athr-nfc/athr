@@ -204,7 +204,47 @@
         }
         /* 84 CSS px is the native size of the cut, and the size he asked for */
         @media (max-width: 420px) { .ar-mark-img { width: 84px; } }
-    </style>
+            /* A door for someone who cannot get in: the same support row the room
+           writes, opened from a quiet link under the password field. */
+        .sup-open { color: inherit; text-decoration: underline; }
+        .sup-ov {
+            position: fixed; inset: 0; z-index: 100200;
+            display: none; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(18,24,32,0.42);
+        }
+        .sup-ov.on { display: flex; }
+        .sup-card {
+            width: 100%; max-width: 330px; background: var(--zk-surf);
+            border: 2px solid var(--zk-ink); border-radius: 6px;
+            box-shadow: 7px 7px 0 var(--zk-shadow); padding: 18px 16px 16px;
+            text-align: right; direction: rtl;
+            font-family: 'Almarai', 'IBM Plex Sans Arabic', sans-serif;
+        }
+        .sup-h { font-size: 16px; font-weight: 800; color: var(--zk-ink); margin-bottom: 4px; }
+        .sup-sub { font-size: 11.5px; font-weight: 600; color: var(--zk-ink50); line-height: 1.6; margin-bottom: 12px; }
+        .sup-ta, .sup-mail {
+            width: 100%; font-family: inherit; font-size: 13px; color: var(--zk-ink);
+            background: var(--zk-tile); border: 2px solid var(--zk-ink); border-radius: 3px;
+            padding: 10px; margin-bottom: 8px; direction: rtl;
+        }
+        .sup-ta { min-height: 84px; resize: vertical; line-height: 1.55; }
+        .sup-ta:focus, .sup-mail:focus { outline: none; box-shadow: 3px 3px 0 var(--zk-shadow); }
+        .sup-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+        .sup-send {
+            flex: 1; background: var(--zk-ink); color: var(--zk-surf);
+            border: 2px solid var(--zk-ink); border-radius: 3px; padding: 11px;
+            font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .sup-send:disabled { opacity: 0.6; }
+        .sup-x {
+            background: none; border: 2px solid var(--zk-ink); border-radius: 3px;
+            width: 42px; height: 42px; font-size: 18px; line-height: 1; cursor: pointer;
+            color: var(--zk-ink); font-family: inherit;
+        }
+        .sup-msg { font-size: 11px; font-weight: 700; color: var(--zk-ink50); margin-top: 8px; min-height: 14px; }
+        .sup-msg.bad { color: #B3261E; }
+        .sup-msg.ok { color: #1E7A4B; }
+</style>
     <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="athr-favicon-32.png">
@@ -272,7 +312,7 @@
         </div>
         <div class="w"><label class="lbl" for="p">PASSWORD</label><input type="password" id="p" name="password" autocomplete="current-password" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
-        <p style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#6B5B52"><a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a> <span style="opacity:.5">·</span> <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy</a></p>
+        <p style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#6B5B52"><a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a> <span style="opacity:.5">·</span> <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy</a> <span style="opacity:.5">·</span> <a href="#" id="sup-open" class="sup-open" dir="auto">فيه حاجة غلط؟</a></p>
     </form>
 
     <form id="su-f" hidden>
@@ -610,6 +650,78 @@ if(window.ZekraAccount){
 (function(){try{var q=new URLSearchParams(location.search);if(q.get('from')!=='vault')return;
 var el=document.getElementById('from-vault-note');if(el)el.style.display='';
 try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(e){}})();
+</script>
+
+<div id="sup-ov" class="sup-ov" role="dialog" aria-modal="true" aria-labelledby="sup-h" aria-hidden="true">
+    <div class="sup-card">
+        <div class="sup-h" id="sup-h">فيه حاجة غلط؟</div>
+        <div class="sup-sub">قولنا إيه اللي حصل، وهنشوفه على طول. لو مش قادر تدخل حسابك، اكتب الإيميل اللي سجلت بيه عشان نقدر نرد عليك.</div>
+        <textarea id="sup-text" class="sup-ta" maxlength="1200" placeholder="إيه اللي حصل؟"></textarea>
+        <input id="sup-mail" class="sup-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="إيميلك (اختياري)" dir="ltr">
+        <div class="sup-row">
+            <button type="button" id="sup-send" class="sup-send">ابعت</button>
+            <button type="button" id="sup-x" class="sup-x" aria-label="إغلاق">&times;</button>
+        </div>
+        <p class="sup-msg" id="sup-msg" role="status" aria-live="polite"></p>
+    </div>
+</div>
+<script>
+(function () {
+    var ov = document.getElementById('sup-ov');
+    var open = document.getElementById('sup-open');
+    var ta = document.getElementById('sup-text');
+    var mail = document.getElementById('sup-mail');
+    var btn = document.getElementById('sup-send');
+    var msg = document.getElementById('sup-msg');
+    if (!ov || !open) return;
+    /* the page has no language switch of its own, so the link follows the one
+       the invitation page last asked for; Arabic is the default here */
+    try {
+        if ((localStorage.getItem('zk_lang') || 'ar') === 'en') open.textContent = 'Something wrong?';
+    } catch (e) { }
+    function say(text, tone) {
+        msg.textContent = text || '';
+        msg.className = 'sup-msg' + (tone ? ' ' + tone : '');
+    }
+    function show(on) {
+        ov.classList.toggle('on', !!on);
+        ov.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) { say(''); setTimeout(function () { try { ta.focus(); } catch (e) { } }, 80); }
+    }
+    open.addEventListener('click', function (e) { e.preventDefault(); show(true); });
+    document.getElementById('sup-x').addEventListener('click', function () { show(false); });
+    ov.addEventListener('click', function (e) { if (e.target === ov) show(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) show(false); });
+    btn.addEventListener('click', async function () {
+        var text = String(ta.value || '').trim();
+        if (text.length < 4) { say('اكتب إيه اللي حصل الأول.', 'bad'); return; }
+        if (!window.firebase || !firebase.database) { say('مش متوصلين دلوقتي. جرّب تاني بعد شوية.', 'bad'); return; }
+        btn.disabled = true; btn.textContent = 'بيبعت...';
+        try {
+            /* the rules accept a row with t, at and page; the rest is context */
+            var row = {
+                t: text.slice(0, 1200),
+                at: Date.now(),
+                page: 'login.html',
+                kind: 'support',
+                screen: 'login.html · sign-in',
+                lang: 'ar',
+                ua: (navigator.userAgent || '').slice(0, 160)
+            };
+            var addr = String(mail.value || '').trim();
+            if (addr) row.contact = addr.slice(0, 120);
+            var pushed = await firebase.database().ref('feedback').push(row);
+            var ticket = String((pushed && pushed.key) || '').slice(-6);
+            ta.value = ''; mail.value = '';
+            say(ticket ? ('تم. رقم التذكرة #' + ticket + ' — وصلت عندنا.') : 'تم، وصلت عندنا.', 'ok');
+            setTimeout(function () { show(false); }, 1600);
+        } catch (e) {
+            say('مبعتتش: ' + ((e && e.message) || 'الرفض من السيرفر'), 'bad');
+        } finally {
+            btn.disabled = false; btn.textContent = 'ابعت';
+        }
+    });
+})();
 </script>
 </body>
 </html>
