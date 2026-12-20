@@ -1,0 +1,230 @@
+/* ==========================================================================
+   Athar - the admin panel in the reader's language
+
+   The panel shipped in English on a site that opens in Arabic, and nothing
+   translated it: window.ZK_I18N is referenced in a few places but is not
+   defined anywhere in the repo, so zkApplyLang() stored a choice and changed
+   nothing on screen.
+
+   This file is the panel's own dictionary. It replaces the exact strings the
+   panel is written with, in place, when the panel opens - text nodes,
+   placeholders and the hover titles on the section tabs. A string that is not
+   in the dictionary is left exactly as it is, so a missed label shows up as
+   English rather than as a blank.
+
+   The language comes from the same per-person key the language switch writes
+   (zk_lang_<vault>_<side>). Nothing stored, or "ar", means Arabic: this site
+   is Arabic first and he asked for the panel in Arabic. "en" keeps English.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var AR = {
+        /* head */
+        'Admin settings': 'إعدادات الأدمن',
+        'Master key': 'المفتاح الرئيسي',
+        'Log out': 'خروج',
+        'Close settings': 'إقفال الإعدادات',
+        'Settings sections': 'أقسام الإعدادات',
+
+        /* the section tabs */
+        'Theme, story and type': 'الشكل والحكاية والخط',
+        'Section order': 'ترتيب الأقسام',
+        'Music': 'الأغنية',
+        'Gallery': 'الصور',
+        'Wallet cards': 'الكروت',
+        'Background': 'الخلفية',
+        'Moods': 'المزاج',
+        'Dates': 'التواريخ',
+        'Time capsule': 'كبسولة الزمن',
+        'Profile': 'البروفايل',
+        'Reset and sync': 'تصفير ومزامنة',
+
+        /* tab 1 - branding */
+        'Something wrong?': 'فيه حاجة غلط؟',
+        'Tell us what happened. We read every one.': 'قولنا إيه اللي حصل. إحنا بنقرا كل واحد.',
+        'What went wrong?': 'إيه اللي حصل؟',
+        'Send': 'ابعت',
+        'Theme': 'الشكل',
+        'Our page': 'صفحتنا',
+        'pink': 'بينك',
+        'Paper': 'ورقة',
+        'ink': 'حبر',
+        'Night': 'ليل',
+        'dark': 'غامق',
+        'Clay': 'طيني',
+        'olive': 'زيتوني',
+        'Between us room': 'أوضة بيننا',
+        'Pink': 'بينك',
+        'default': 'الأساسي',
+        'Cream': 'كريمي',
+        'warm paper': 'ورق دافي',
+        'How the two of you are shown': 'شكل الاتنين',
+        'One line': 'سطر واحد',
+        'editorial': 'تحريري',
+        'The plate': 'الشريحة',
+        'badge shape': 'شكل الشارة',
+        'Plant between': 'النبتة في النص',
+        'Floating': 'عايم',
+        'Trigger Image': 'صورة الزرار',
+        'Choose Trigger': 'اختار الزرار',
+        'Image': 'صورة',
+        'Your story': 'حكايتك',
+        'Write your story...': 'اكتب حكايتك...',
+        'Bold': 'عريض',
+        'Italic': 'مايل',
+        'Underline': 'تحته خط',
+        'Page type': 'نوع الصفحة',
+        'Name': 'الاسم',
+        'Font': 'الخط',
+        'Nunito (Default)': 'نونيتو (الأساسي)',
+        'Montserrat (ExtraBold)': 'مونتسيرات (عريض جداً)',
+        'Changa (ExtraBold)': 'تشانجا (عريض جداً)',
+        'Tajawal (Black)': 'تجوّل (أسود)',
+        'Why You Mad Custom Font 🔒': 'خطك إنت 🔒',
+        'Header': 'العنوان',
+        'Font (Message)': 'خط الرسالة',
+        'Photo Motion & Performance': 'حركة الصور والأداء',
+        '⚡ Ultra-Fast 60-120 FPS': '⚡ سريع جداً 60-120 إطار',
+        '🌸 Smooth & Floating': '🌸 ناعم وعايم',
+        '🃏 Classic Tinder': '🃏 كلاسيك',
+        '📱 Battery Saver': '📱 توفير البطارية',
+        'Start Date / Days Together': 'تاريخ البداية / الأيام مع بعض',
+        'Save date': 'احفظ التاريخ',
+        'Save': 'احفظ',
+        'branding': 'الهوية',
+
+        /* section order */
+        'Page Layout & Section Order': 'ترتيب الصفحة والأقسام',
+        'The song and music player': 'الأغنية والمشغّل',
+        'Photo and memory cards': 'الصور والذكريات',
+        'The daily message and the day counter': 'رسالة اليوم والعدّاد',
+        'Our words and feelings': 'كلامنا وإحساسنا',
+        'Mood and live heartbeat': 'المزاج والقلب',
+        'The love letters box': 'صندوق الرسايل',
+        'Plans and wishes': 'الخطط والأمنيات',
+        'The first date card': 'أول يوم',
+        'Reset to Default': 'رجّع للأساسي',
+
+        /* music */
+        'Supported formats:': 'الصيغ المدعومة:',
+        'Music URL': 'لينك الأغنية',
+        'Spotify, YouTube, or .mp3 URL': 'لينك سبوتيفاي أو يوتيوب أو mp3',
+        'Song': 'الأغنية',
+        'Title': 'الاسم',
+        'Artist': 'الفنان',
+        'Spotify Widget': 'مشغّل سبوتيفاي',
+        'Style': 'الستايل',
+        'Glass Clear': 'زجاج شفاف',
+        'Vibrant Glow': 'لمعة قوية',
+        'Deep Noir': 'أسود غامق',
+        'Retro Frosted': 'قديم مطفي',
+        'Lyrics': 'الكلمات',
+        'Paste lyrics here if auto-fetch fails...': 'الصق الكلمات هنا لو مجابتش لوحدها...',
+        '& fetch music': 'وهات الأغنية',
+
+        /* gallery */
+        'Upload New Memory': 'ارفع ذكرى جديدة',
+        'Click to Choose Media': 'اختار صورة أو فيديو',
+        'Memory Caption / Note': 'تعليق على الذكرى',
+        'Add a short note...': 'اكتب سطر صغير...',
+        'Place (Optional)': 'المكان (اختياري)',
+        'Date (Optional)': 'التاريخ (اختياري)',
+        'e.g. Zamalek': 'مثلاً الزمالك',
+        'Upload to Vault': 'ارفع للخزنة',
+
+        /* identity */
+        'Identity & Experience': 'الهوية والتجربة',
+        'Account Security Management': 'أمان الحساب',
+        'Your Public Display Name': 'اسمك اللي بيظهر',
+        'Enter Name...': 'اكتب الاسم...',
+        'Your Secure Password': 'الباسورد',
+        'Enter Password...': 'اكتب الباسورد...',
+        'Update my profile': 'حدّث البروفايل',
+        'Card Background': 'خلفية الكارت'
+    };
+
+    function storedLang() {
+        try {
+            var id = window.currentUser || 'vault';
+            var side = window.currentSide || 'A';
+            var v = localStorage.getItem('zk_lang_' + id + '_' + side);
+            if (v) return v;
+            return localStorage.getItem('zk_lang_' + id + '_A') || '';
+        } catch (e) { return ''; }
+    }
+    function wantsArabic() {
+        return storedLang() !== 'en';
+    }
+
+    function ar(text) {
+        if (!text) return null;
+        var key = String(text).replace(/\s+/g, ' ').trim();
+        return Object.prototype.hasOwnProperty.call(AR, key) ? AR[key] : null;
+    }
+
+    function markArabic(el) {
+        try { el.setAttribute('dir', 'auto'); } catch (e) { }
+    }
+
+    /* text nodes: only the ones whose whole trimmed text is a known label, so a
+       sentence with a name or a number in it is never half-replaced */
+    function walkText(root) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node, changed = 0;
+        while ((node = walker.nextNode())) {
+            var value = ar(node.nodeValue);
+            if (value === null) continue;
+            var keep = /^\s/.test(node.nodeValue) ? ' ' : '';
+            node.nodeValue = keep + value;
+            markArabic(node.parentElement || root);
+            changed++;
+        }
+        return changed;
+    }
+
+    function walkAttrs(root) {
+        var changed = 0;
+        var els = root.querySelectorAll('[placeholder],[title],[aria-label]');
+        Array.prototype.forEach.call(els, function (el) {
+            ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+                var value = ar(el.getAttribute(attr));
+                if (value === null) return;
+                el.setAttribute(attr, value);
+                changed++;
+            });
+        });
+        return changed;
+    }
+
+    var done = false;
+    window.zkAdminArabic = function (force) {
+        var panel = document.getElementById('admin-panel');
+        if (!panel) return 0;
+        if (!wantsArabic()) return 0;
+        if (done && !force) return 0;
+        var n = walkText(panel) + walkAttrs(panel);
+        done = true;
+        try { panel.setAttribute('lang', 'ar'); } catch (e) { }
+        return n;
+    };
+
+    function hook() {
+        var panel = document.getElementById('admin-panel');
+        if (!panel) return;
+        /* the panel is filled and shown by openAdminSheet(); translate on the
+           class flip rather than on a timer, so nothing flashes in English */
+        try {
+            new MutationObserver(function () {
+                if (panel.classList.contains('open')) window.zkAdminArabic(false);
+            }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+        } catch (e) { }
+        if (panel.classList.contains('open')) window.zkAdminArabic(false);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hook);
+    } else {
+        hook();
+    }
+})();
