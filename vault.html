@@ -5787,6 +5787,19 @@ setTimeout(function () {
 
     <div id="sync-i" class="c-icon">☁️✔️</div>
     <div id="v2-watermark">V2</div>
+<!-- Capture flag, vault page: ?clean=1 hides the floating verification watermark
+     and the floating controls so a still frame of the cover has nothing sitting on
+     top of it. It changes nothing else. Without the flag the page is exactly as it
+     was. Mirrors the same flag on the landing page. -->
+<style>
+html.zk-clean #v2-watermark,html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
+</style>
+<script>
+(function(){try{
+  if (/([?&])clean=1/.test(location.search)) document.documentElement.classList.add("zk-clean");
+}catch(e){}})();
+</script>
+
 
     <!-- VAULT LOCKED OVERLAY -->
     <div id="vault-locked-overlay"
@@ -6194,7 +6207,7 @@ setTimeout(function () {
         <!-- the mark is the plant, his own drawing: no written wordmark here -->
         <img id="zk-brand-mark" src="plant/7-full.webp" alt="بيننا"
             style="height:44px;width:auto;object-fit:contain;display:none">
-        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="أثر">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-vault-mark.png" width="916" height="916" alt="أثر" onerror="this.style.visibility='hidden'">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -19775,67 +19788,58 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     setInterval(tidy, 4000);
 })();
 </script>
+<!-- the opening cover: his plant grows from the seed to the full rose tree -->
 <style id="zk-plant-loader-css">
-/* ==========================================================================
-   The opening cover: Nile blue, and the plant is the loader.
-
-   No spinner. His plant grows from the seed to the full rose tree, one stage
-   at a time, each new stage opening as it arrives, and the last one holds
-   until the room is ready. His own art, the same frames the room uses.
-   Under reduced motion it is a still plant, fully grown.
-   ========================================================================== */
-#global-loading.loading-overlay {
-    background: #A9C6D8 !important;
-}
-#global-loading .heart-spinner { display: none !important; }
-#global-loading .zk-plant-load {
-    position: relative;
-    width: 190px;
-    height: 210px;
-    margin: 0 auto 14px;
-}
-#global-loading .zk-plant-load img {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 152px;          /* one width for every stage, so the pot holds still
-                              and only the plant above it grows */
-    height: auto;
-    max-height: none;
-    transform: translateX(-50%) scale(.97);
-    opacity: 0;
-    animation: zkPlantStage 4.9s ease-in-out infinite both;
-}
-#global-loading .zk-plant-load img:nth-child(1) { animation-delay: 0s; }
-#global-loading .zk-plant-load img:nth-child(2) { animation-delay: .7s; }
-#global-loading .zk-plant-load img:nth-child(3) { animation-delay: 1.4s; }
-#global-loading .zk-plant-load img:nth-child(4) { animation-delay: 2.1s; }
-#global-loading .zk-plant-load img:nth-child(5) { animation-delay: 2.8s; }
-#global-loading .zk-plant-load img:nth-child(6) { animation-delay: 3.5s; }
-#global-loading .zk-plant-load img:nth-child(7) { animation-delay: 4.2s; }
-@keyframes zkPlantStage {
-    0%   { opacity: 0; transform: translateX(-50%) scale(.94); }
-    4%   { opacity: 1; transform: translateX(-50%) scale(1.015); }
-    7%   { opacity: 1; transform: translateX(-50%) scale(1); }
-    13%  { opacity: 1; transform: translateX(-50%) scale(1); }
-    15%  { opacity: 0; transform: translateX(-50%) scale(1); }
-    100% { opacity: 0; transform: translateX(-50%) scale(.94); }
-}
-#global-loading .zk-load-line {
-    margin: 0;
-    font-family: 'Nunito', sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #23404E;
-    opacity: .72;
-}
-@media (prefers-reduced-motion: reduce) {
-    #global-loading .zk-plant-load img { animation: none; opacity: 0; transform: translateX(-50%); }
-    #global-loading .zk-plant-load img:nth-child(7) { opacity: 1; }
-}
+#global-loading.loading-overlay{background:#A9C6D8!important}
+#global-loading .heart-spinner{display:none!important}
+#global-loading .zk-mark-load{display:none!important}
+#global-loading .zk-plant-load{position:relative!important;width:140px!important;height:160px!important;margin:0 auto 14px!important;display:block!important;visibility:visible!important}
+#global-loading .zk-plant-load img{position:absolute!important;left:50%!important;bottom:0!important;width:112px!important;height:auto!important;max-height:none!important;display:block!important;visibility:visible!important;opacity:0}
+/* with no script at all, the seed is still on the cover rather than an empty ground */
+#global-loading .zk-plant-load img:first-child{opacity:1}
+#global-loading .zk-load-line{margin:0;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#23404E;opacity:.72}
 </style>
+<script>
+/* The stages are driven here rather than by a keyframe animation, so the plant
+   is on screen at every moment of the cover instead of only between handovers.
+   Under reduced motion it is the full plant, still. */
+(function(){
+  function start(){
+    var box=document.querySelector('#global-loading .zk-plant-load');
+    if(!box) return;
+    var imgs=[].slice.call(box.querySelectorAll('img'));
+    if(!imgs.length) return;
+    var still=false;
+    try{ still=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    imgs.forEach(function(im){
+      im.style.transition='opacity .26s ease, transform .26s ease';
+      im.style.opacity='0';
+    });
+    function paint(i){
+      imgs.forEach(function(im,k){
+        im.style.opacity = (k===i) ? '1' : '0';
+        im.style.transform = 'translateX(-50%) scale(' + ((k===i)?1:0.96) + ')';
+      });
+    }
+    /* the line follows the reader, the same key the rest of the page uses */
+    var lang='';
+    try{
+      lang=document.documentElement.getAttribute('data-zk-lang')||'';
+      if(!lang){
+        var id=''; try{ var sess=JSON.parse(localStorage.getItem('zekra_session_id')||'{}'); id=sess.id||''; }catch(e){}
+        var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
+        lang=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side)||'ar';
+      }
+    }catch(e){ lang='ar'; }
+    var line=document.querySelector('#global-loading .zk-load-line');
+    if(line) line.textContent = (lang==='en') ? 'Opening your page...' : 'بنجهّز صفحتك...';
+    if(still){ paint(imgs.length-1); return; }
+    var i=0; paint(0);
+    setInterval(function(){ i=(i+1)%imgs.length; paint(i); }, 700);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 <style id="zk-couple-style-css">
 /* ==========================================================================
    How the two of you are shown.
@@ -20097,5 +20101,41 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
         window.zkPaintSongEmpty = paint;
     })();
 </script>
+<!-- the corner carries his mark: one box, one colour variable, one size variable, one glow -->
+<style id="zk-corner-css">
+:root{
+  /* one mark, two scripts: the Arabic أثر, or his English wordmark */
+  --zk-corner-mark:url("assets/athar-vault-mark.png");   /* his Arabic logo: dropped in when it arrives, no stand-in */
+  --zk-corner-mark-en:url("assets/athr-wordmark-pale.png");
+  /* the English wordmark keeps his navy ink; only the light behind it is pale rose */
+  --zk-corner-glow-en:drop-shadow(0 0 6px rgba(240,183,200,.95)) drop-shadow(0 0 18px rgba(240,183,200,.75)) drop-shadow(0 0 34px rgba(240,183,200,.5));
+  --zk-corner-size:56px;
+  /* the whole glow lives in this one value: the strength he chose, leave it alone */
+  --zk-corner-glow:drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 28px rgba(214,96,140,.55));
+  --zk-corner-glow-anim:none;
+}
+@keyframes zk-corner-breathe{0%,100%{opacity:.74}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#zekra-logo .zk-corner-word{animation:none!important}}
+#zekra-logo{position:fixed!important;top:16px!important;left:16px!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;padding:0!important;margin:0!important;gap:0!important;line-height:0!important;z-index:100}
+#zekra-logo>*:not(.zk-corner-word){display:none!important}
+#zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
+/* the English page carries his English wordmark; the box widens to the artwork */
+html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
+html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
+</style>
+<script>
+/* the corner follows the language already stored for this person and side;
+   nothing on the page set one before, so absent a choice it stays Arabic */
+(function(){try{
+  var id='';try{var s=JSON.parse(localStorage.getItem('zekra_session_id')||'{}');id=s.id||'';}catch(e){}
+  var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
+  var l=null;try{l=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side);}catch(e){}
+  document.documentElement.setAttribute('data-zk-lang',(l==='en')?'en':'ar');
+}catch(e){}})();
+</script>
+<!-- the word بيننا is gone from the card: he asked for it removed, and nothing takes its place -->
+<style id="zk-drop-baynna">
+#zk-couple-eyebrow{display:none!important}
+</style>
 </body>
 </html>
