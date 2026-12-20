@@ -5787,6 +5787,19 @@ setTimeout(function () {
 
     <div id="sync-i" class="c-icon">☁️✔️</div>
     <div id="v2-watermark">V2</div>
+<!-- Capture flag, vault page: ?clean=1 hides the floating verification watermark
+     and the floating controls so a still frame of the cover has nothing sitting on
+     top of it. It changes nothing else. Without the flag the page is exactly as it
+     was. Mirrors the same flag on the landing page. -->
+<style>
+html.zk-clean #v2-watermark,html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
+</style>
+<script>
+(function(){try{
+  if (/([?&])clean=1/.test(location.search)) document.documentElement.classList.add("zk-clean");
+}catch(e){}})();
+</script>
+
 
     <!-- VAULT LOCKED OVERLAY -->
     <div id="vault-locked-overlay"
@@ -19780,8 +19793,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 #global-loading.loading-overlay{background:#A9C6D8!important}
 #global-loading .heart-spinner{display:none!important}
 #global-loading .zk-mark-load{display:none!important}
-#global-loading .zk-plant-load{position:relative!important;width:190px!important;height:210px!important;margin:0 auto 14px!important;display:block!important;visibility:visible!important}
-#global-loading .zk-plant-load img{position:absolute!important;left:50%!important;bottom:0!important;width:152px!important;height:auto!important;max-height:none!important;display:block!important;visibility:visible!important;opacity:0}
+#global-loading .zk-plant-load{position:relative!important;width:140px!important;height:160px!important;margin:0 auto 14px!important;display:block!important;visibility:visible!important}
+#global-loading .zk-plant-load img{position:absolute!important;left:50%!important;bottom:0!important;width:112px!important;height:auto!important;max-height:none!important;display:block!important;visibility:visible!important;opacity:0}
 /* with no script at all, the seed is still on the cover rather than an empty ground */
 #global-loading .zk-plant-load img:first-child{opacity:1}
 #global-loading .zk-load-line{margin:0;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#23404E;opacity:.72}
@@ -19808,6 +19821,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         im.style.transform = 'translateX(-50%) scale(' + ((k===i)?1:0.96) + ')';
       });
     }
+    /* the line follows the reader, the same key the rest of the page uses */
+    var lang='';
+    try{
+      lang=document.documentElement.getAttribute('data-zk-lang')||'';
+      if(!lang){
+        var id=''; try{ var sess=JSON.parse(localStorage.getItem('zekra_session_id')||'{}'); id=sess.id||''; }catch(e){}
+        var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
+        lang=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side)||'ar';
+      }
+    }catch(e){ lang='ar'; }
+    var line=document.querySelector('#global-loading .zk-load-line');
+    if(line) line.textContent = (lang==='en') ? 'Opening your page...' : 'بنجهّز صفحتك...';
     if(still){ paint(imgs.length-1); return; }
     var i=0; paint(0);
     setInterval(function(){ i=(i+1)%imgs.length; paint(i); }, 700);
@@ -20097,30 +20122,6 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 /* the English page carries his English wordmark; the box widens to the artwork */
 html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
 html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
-</style>
-<!-- the opening cover: his mark is the thing that moves, not a ring -->
-<style id="zk-mark-loader-css">
-#global-loading .heart-spinner,
-#global-loading .zk-plant-load{display:none!important}
-#global-loading .zk-mark-load{
-  width:84px;height:84px;display:flex;align-items:center;justify-content:center;
-  animation:zkMarkBreathe 2.1s ease-in-out infinite;
-}
-#global-loading .zk-mark-load img{
-  width:100%;height:100%;object-fit:contain;display:block;
-  filter:drop-shadow(0 0 10px rgba(214,96,140,.30)) drop-shadow(0 0 26px rgba(214,96,140,.18));
-}
-#global-loading .zk-load-line{
-  margin:14px 0 0;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;
-  letter-spacing:.18em;text-transform:uppercase;color:#7A4A58;opacity:.72;
-}
-@keyframes zkMarkBreathe{
-  0%,100%{transform:scale(.94);opacity:.78}
-  50%{transform:scale(1.03);opacity:1}
-}
-@media (prefers-reduced-motion:reduce){
-  #global-loading .zk-mark-load{animation:none;transform:none;opacity:1}
-}
 </style>
 <script>
 /* the corner follows the language already stored for this person and side;
