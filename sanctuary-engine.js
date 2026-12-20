@@ -604,10 +604,28 @@
             // and neither should: admin_config is no longer readable and no password is
             // stored there. The master signs in through Firebase Auth above.
 
-            // ★ FOLDER LOOKUP: Find user by Global UID, Parent A, OR Parent B username
-            // âک… PUBLIC PARTNER & FOLDER LOOKUP
-            // Reads from admin_recovery/partner_lookup which has .read: true for all clients
+            /* SIGN IN FIRST, LOOK THE VAULT UP SECOND.
+               admin_recovery/partner_lookup is the list of our customers' names.
+               It used to be readable by anyone - no account needed - so a visitor
+               could walk it and learn who has a vault and which folder is theirs.
+               The rules now let a signed-in person read only the row of the vault
+               their own account belongs to, so the vault cannot be found before
+               the password is accepted. That is the right order anyway: the
+               account proves who you are, and only then does the database say
+               which vault is yours. */
             const lookupKey = Engine.toLookupKey(username);
+            let preAuth = null;
+            try {
+                await Engine.useDeviceSession();
+                const prePass = String(password || '').trim().padEnd(6, '0');
+                const preCandidates = Engine.authEmailCandidates(username);
+                for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
+                    try {
+                        const pc = await firebase.auth().signInWithEmailAndPassword(preCandidates[pi], prePass);
+                        if (pc && pc.user) preAuth = { user: pc.user, email: preCandidates[pi] };
+                    } catch (preErr) { /* try the next shape of the address */ }
+                }
+            } catch (preOuter) { /* the lookup below still has its own fallbacks */ }
             let targetFolder = null;
             let side = 'A';
             let matchedPassword = null;
@@ -781,7 +799,7 @@
                     // A partner stays signed in on their own device; only the
                     // master's session is tied to the tab. See useTabOnlySession.
                     await Engine.useDeviceSession();
-                    let attempt = null;
+                    let attempt = preAuth ? { user: preAuth.user, email: preAuth.email, pass: safeInputPass } : null;
                     for (let ci = 0; ci < candidates.length && !attempt; ci++) {
                         attempt = await trySignIn(candidates[ci], safeInputPass);
                     }

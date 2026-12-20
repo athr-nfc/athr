@@ -8365,7 +8365,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (typeof sideB.text === 'string' && sideB.text.trim()) payload.storyB = sideB.text;
                         }
                     } catch (storyErr) { console.warn('story mirror skipped:', storyErr && storyErr.message); }
-                    await firebase.database().ref(`users/${vaultId}/data`).set(payload);
+                    /* ONE FIELD AT A TIME.
+                       This used to write the whole document: every save replaced
+                       users/<vault>/data with this device's copy of everything, so
+                       when both partners were in the room at the same moment the
+                       second save erased whatever the first had just written.
+                       Now only the keys that changed on this device are written,
+                       so two people editing different things both keep their work.
+                       A key neither of us touched is never sent at all. */
+                    const updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
+                    const changed = Object.keys(updates).length;
+                    if (changed) {
+                        await firebase.database().ref(`users/${vaultId}/data`).update(updates);
+                        console.log('✅ ZEKRA: ' + changed + ' field(s) written for vault:', vaultId);
+                    } else {
+                        console.log('ZEKRA: nothing changed, nothing written');
+                    }
+                    window.__zkLastSent = JSON.parse(JSON.stringify(payload));
                     await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
                 } catch (e) {
@@ -8373,6 +8389,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
             window.pushToCloud = pushToCloud;
+
+            /* The difference between what this device last knew and what it holds
+               now: the exact set of fields to write. A field that did not change
+               here is left alone, whoever else may have changed it. */
+            window.__zkDiffPayload = function (prev, next) {
+                const out = {};
+                const p = (prev && typeof prev === 'object') ? prev : {};
+                const n = (next && typeof next === 'object') ? next : {};
+                const keys = new Set(Object.keys(p).concat(Object.keys(n)));
+                keys.forEach(function (k) {
+                    if (k === 'undefined') return;
+                    const a = p[k], b = n[k];
+                    let same;
+                    try { same = JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+                    catch (e) { same = false; }
+                    if (same) return;
+                    out[k] = (b === undefined) ? null : b;
+                });
+                return out;
+            };
 
             // INITIALIZE CLOUD SYNC
             try {
@@ -8485,6 +8521,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const data = vaultData.data;
                             if (data) {
                                 window._syncingFromCloud = true;
+                                /* the first copy of the document this device sees is
+                                   the baseline every later save is compared with */
+                                if (!window.__zkLastSent) {
+                                    try { window.__zkLastSent = JSON.parse(JSON.stringify(data)); } catch (e) { window.__zkLastSent = {}; }
+                                }
                                 try {
                                     // Source of Truth: Merge Cloud data into Local State in-place to preserve Proxy & window.vaultState
                                     const merged = Object.assign({}, DEF, data);
