@@ -20,6 +20,27 @@
     'use strict';
 
     var AR = {
+        /* the section-order list and the reset tab, which stayed English on an
+           Arabic screen: the names are the room's own section titles, so they are
+           replaced only here, in the panel, and the room is left alone */
+        'Our Song 🎵': 'أغنيتنا 🎵',
+        'Our Moments 📸': 'لحظاتنا 📸',
+        'Daily Msg & Days ⏳': 'رسالة اليوم والأيام ⏳',
+        'What We Feel 💬': 'اللي بنحسه 💬',
+        'Heartbeats in Sync 💫': 'نبضنا سوا 💫',
+        'Our Love Letters 💌': 'جوابات حبنا 💌',
+        'Our Next Memory ✨': 'ذكرانا الجاية ✨',
+        'Our First Date 💕': 'أول يوم 💕',
+        'Save layout order': 'احفظ ترتيب الأقسام',
+        'Reset': 'رجّع الافتراضي',
+        'Re-Sync All Data to Cloud': 'زامن كل البيانات على السحابة',
+        'Open master HQ': 'افتح لوحة الإدارة',
+        'The two names at the top of the room.': 'الاسمين اللي فوق في أول الأوضة.',
+        'is where the rose from your room stands in place of the &, because it is the one the two of you grow. Both of you see the choice.': 'هنا بتبقى الوردة اللي من أوضتكم بدل الـ &، لأنها اللي بتنموها سوا. انتوا الاتنين بتشوفوا الاختيار.',
+        'Text style': 'شكل الخط',
+        'Subtitle': 'سطر تحت',
+        'Write a message for your partner to find later...': 'اكتب رسالة لشريكك يلاقيها بعدين...',
+
         /* head */
         'Admin settings': 'إعدادات الأدمن',
         'Master key': 'المفتاح الرئيسي',
@@ -227,6 +248,18 @@
         return Object.prototype.hasOwnProperty.call(AR, key) ? AR[key] : null;
     }
 
+    /* Two labels carry a name or a number inside them, so they never match a
+       whole string: the note about the other side's story, and the day counter.
+       Both are matched by shape, and the Arabic keeps the name and the number. */
+    function arPattern(text) {
+        var t = String(text || '');
+        var m = t.match(/^Only you can write this\. (.+?)'s story is theirs alone: it shows on the page, and you cannot edit it\.$/);
+        if (m) return 'إنت بس اللي تقدر تكتب ده. حكاية ' + m[1] + ' حكايته لوحده: بتظهر على الصفحة، ومش هتقدر تعدّلها.';
+        m = t.match(/^❤️\s*(\d+)\s*Days$/);
+        if (m) return '❤️ ' + m[1] + ' يوم';
+        return null;
+    }
+
     function markArabic(el) {
         try { el.setAttribute('dir', 'auto'); } catch (e) { }
     }
@@ -238,7 +271,16 @@
         var node, changed = 0;
         while ((node = walker.nextNode())) {
             var value = ar(node.nodeValue);
-            if (value === null) continue;
+            if (value === null) {
+                var trimmed = String(node.nodeValue || '').replace(/\s+/g, ' ').trim();
+                var patterned = arPattern(trimmed);
+                if (patterned === null) continue;
+                var lead = /^\s/.test(node.nodeValue) ? ' ' : '';
+                node.nodeValue = lead + patterned;
+                markArabic(node.parentElement || root);
+                changed++;
+                continue;
+            }
             var keep = /^\s/.test(node.nodeValue) ? ' ' : '';
             node.nodeValue = keep + value;
             markArabic(node.parentElement || root);
