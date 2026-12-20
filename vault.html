@@ -10377,9 +10377,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
                         await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        try {
-                            await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        } catch (e2) {}
+                        /* No cards/ mirror: that tree has no rule, so nothing can read
+                           or write it - the write was always refused, inside a catch. */
                         setJournalStatus('Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
@@ -14462,13 +14461,33 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!folder) return;
                 if (!window.confirm('Delete the vault ' + folder + '? This removes its data and cannot be undone.')) return;
                 try {
-                    await firebase.database().ref('users/' + folder).remove();
+                    /* A vault is not one node. The presence row and the daily-question
+                       answers are keyed by the vault id, so an erase that only removed
+                       users/<folder> left a couple's answers in the database with no
+                       screen anywhere able to clear them. */
+                    const erasePaths = [
+                        'users/' + folder,
+                        'presence/' + folder,
+                        'dq/' + folder,
+                        'cards/' + folder
+                    ];
+                    const eraseResults = await Promise.allSettled(erasePaths.map(function (p) {
+                        return firebase.database().ref(p).remove();
+                    }));
+                    const refused = erasePaths.filter(function (p, i) { return eraseResults[i].status === 'rejected'; });
                     try { await firebase.database().ref('admin_recovery/partner_lookup').once('value').then(function (sn) {
                         const all = sn.val() || {}, kill = [];
                         Object.keys(all).forEach(function (k) { if (all[k] && all[k].folder === folder) kill.push(k); });
                         return Promise.all(kill.map(function (k) { return firebase.database().ref('admin_recovery/partner_lookup/' + k).remove(); }));
                     }); } catch (e) { /* the vault is gone either way */ }
                     if (typeof loadMasterVaults === 'function') loadMasterVaults();
+                    /* Said to the person who pressed the button, not only to the
+                       console: an erase that is refused in part looks like a clean
+                       erase from the outside. */
+                    if (refused.length) {
+                        alert('The vault is gone, but the database rules refused to clear: ' + refused.join(', ') +
+                              '.\n\nThose still hold this vault\'s data and have to be removed from the Firebase console.');
+                    }
                 } catch (e) {
                     alert('Could not delete it: ' + ((e && (e.code || e.message)) || 'unknown'));
                 }
@@ -15200,8 +15219,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!db) return alert('Not connected.');
                 const results = await Promise.allSettled([
                     db.ref(`users/${label}/data/g`).remove(),
-                    db.ref(`users/${label}/gallery`).remove(),
-                    db.ref(`cards/${label}/gallery`).remove()
+                    db.ref(`users/${label}/gallery`).remove()
                 ]);
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
@@ -15252,10 +15270,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     `users/${label}/daily_rituals`,
                     `users/${label}/journal`,
                     `users/${label}/data/ow`,
-                    `cards/${label}/notes`,
-                    `cards/${label}/moments_log`,
-                    `cards/${label}/daily_rituals`,
-                    `cards/${label}/journal`,
                     `dq/${label}`
                 ];
                 const results = await Promise.allSettled(paths.map(p => db.ref(p).remove()));
