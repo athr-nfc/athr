@@ -12066,7 +12066,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // QUICK EDIT HELPER
             window.editTopContent = function (type) {
                 if (currentUser !== 'master') {
-                    alert("Master HQ Access Required 🔒");
+                    /* The master gate belongs to the console, not to the room. A
+                       couple tapping their own story was being shown a locked-door
+                       message about master access, which is our copy leaking into
+                       their product. Their own editor opens instead, and if it
+                       cannot open, the tap does nothing at all. */
+                    try {
+                        const storyModal = document.getElementById('modal-story-editor');
+                        if (storyModal && typeof window.showFeatureModal === 'function') {
+                            window.showFeatureModal(storyModal);
+                        }
+                    } catch (e) { }
                     return;
                 }
                 const adminPanel = document.getElementById('admin-panel');
