@@ -72,6 +72,21 @@
          * سحب بيانات الماستر من قاعدة البيانات بدلاً من القيم الثابتة
          * عشان لو غيرت الباسورد من إعدادات الماستر يضبط
          */
+        /**
+         * Never let an optional read hold the sign-in. A denied or slow read on a
+         * phone network used to sit in front of the password check, and the page
+         * sat with it; a read that misses its deadline counts as no answer and the
+         * sign-in carries on to the check that actually decides.
+         */
+        static withDeadline(promise, ms, label) {
+            return Promise.race([
+                promise,
+                new Promise(function (_, reject) {
+                    setTimeout(function () { reject(new Error('deadline: ' + label)); }, ms);
+                })
+            ]);
+        }
+
         static async loadMasterConfig() {
             // Start from the constant every time, so an empty admin_config/master
             // leaves the username form and the email form both working.
@@ -83,15 +98,15 @@
             Engine.RECOVERY_MASTER_USER = "";
             Engine.RECOVERY_MASTER_PASS = "";
             try {
-                const [uSnap, eSnap] = await Promise.all([
+                const [uSnap, eSnap] = await Engine.withDeadline(Promise.all([
                     firebase.database().ref('admin_config/master/u').once('value'),
                     firebase.database().ref('admin_config/master/e').once('value')
-                ]);
+                ]), 1500, 'master config');
                 const u = uSnap.val();
                 const e = eSnap.val();
                 if (u) Engine.MASTER_USERNAME = u;
                 if (e) Engine.MASTER_EMAIL = e;
-                if (u || e) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
+                if (window.ZK_DEBUG && (u || e)) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
             } catch (e) {
                 console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
@@ -108,6 +123,27 @@
          * a Firebase Auth session whose email is the master email, which the
          * database rules check for themselves on every admin path.
          */
+        /**
+         * Where the sign-in session lives.
+         *
+         * The console is closed with a div, not a sign-out (master-hq.html, the
+         * X button), and the gate is the Firebase Auth session itself. With the
+         * SDK default (local) that session outlived the tab: whoever picked the
+         * device up next could reopen the console without a password, and it
+         * survived a browser restart too.
+         *
+         * So the instance defaults to a session that ends with the tab, and the
+         * partner path opts back into the device before it signs in. Partners
+         * stay signed in; the master does not outlive the tab he signed in on.
+         */
+        static async useTabOnlySession() {
+            try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { }
+        }
+
+        static async useDeviceSession() {
+            try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
+        }
+
         static isMaster() {
             try {
                 const user = firebase.auth().currentUser;
@@ -525,6 +561,83 @@
             };
         }
 
+        /**
+         * A sign-in may only open a vault that exists and that this account
+         * belongs to.
+         *
+         * There was a fall-through in login() that opened a room named after
+         * whatever was typed. An empty room looks exactly like a vault whose
+         * memories are gone, so a mistyped or moved name read as data loss.
+         * Nothing in this file opens a vault it has not confirmed: this is it.
+         */
+        /**
+         * The address that just signed in is proof that an account exists at it,
+         * and the only kind of proof the browser can get: Firebase Auth will not
+         * tell a client which addresses have accounts. So it is recorded here,
+         * which is what lets the reindex keep a working address that the name
+         * alone would never derive (yossifjojoo@zekra.app is one).
+         *
+         * Only a slot that repeats another slot's address is reused, so a
+         * distinct address is never evicted to make room.
+         */
+        /**
+         * Where a proven address may be written: the first slot that is empty, or
+         * the first slot that merely repeats another slot's address. A slot that
+         * holds an address nobody else holds is never reused, so recording one
+         * address can never evict another.
+         */
+        static _ownerSlotFor(list, email) {
+            const values = Object.keys(list).map((k) => String(list[k] || ''));
+            if (values.indexOf(String(email)) !== -1) return null;
+            const counts = {};
+            values.forEach((v) => { if (v) counts[v] = (counts[v] || 0) + 1; });
+            return Object.keys(list).filter((k) => {
+                const v = String(list[k] || '');
+                return !v || counts[v] > 1;
+            })[0] || null;
+        }
+
+        static async _rememberSignInAddress(folder, email) {
+            const name = String(folder || '').trim();
+            const addr = String(email || '').trim();
+            if (!name || !addr) return;
+            try {
+                const snap = await firebase.database().ref(`users/${name}/settings/authEmails`).once('value');
+                const list = snap.val() || {};
+                const free = Engine._ownerSlotFor(list, addr);
+                if (!free) return;
+                /* written at the folder, because the rules read the owner list from there */
+                const patch = {};
+                patch[`settings/authEmails/${free}`] = addr;
+                await firebase.database().ref(`users/${name}`).update(patch);
+            } catch (e) { /* never blocks a sign-in that already worked */ }
+        }
+
+        static async _requireVault(folder) {
+            const name = String(folder == null ? '' : folder).trim();
+            const missing = new Error('No vault with that name yet.');
+            missing.noVault = true;
+            missing.noAccount = true;
+            if (!name) throw missing;
+            const notMine = new Error('That account is not on this vault.');
+            notMine.wrongVault = true;
+            let exists = false;
+            try {
+                const snap = await firebase.database().ref(`users/${name}/settings`).once('value');
+                exists = snap.exists();
+                if (!exists) {
+                    /* every real vault has settings; a bare folder is not one */
+                    const markSnap = await firebase.database().ref(`users/${name}/u`).once('value');
+                    exists = markSnap.exists();
+                }
+            } catch (readErr) {
+                /* denied rather than empty: this account is not on that vault */
+                throw notMine;
+            }
+            if (!exists) throw missing;
+            return name;
+        }
+
         static async login(username, password) {
             const lowerUser = username.toLowerCase();
             const safePass = password.padEnd(6, '0');
@@ -583,10 +696,31 @@
             // and neither should: admin_config is no longer readable and no password is
             // stored there. The master signs in through Firebase Auth above.
 
-            // ★ FOLDER LOOKUP: Find user by Global UID, Parent A, OR Parent B username
-            // âک… PUBLIC PARTNER & FOLDER LOOKUP
-            // Reads from admin_recovery/partner_lookup which has .read: true for all clients
+            /* SIGN IN FIRST, LOOK THE VAULT UP SECOND.
+               admin_recovery/partner_lookup is the list of our customers' names.
+               It used to be readable by anyone - no account needed - so a visitor
+               could walk it and learn who has a vault and which folder is theirs.
+               The rules now let a signed-in person read only the row of the vault
+               their own account belongs to, so the vault cannot be found before
+               the password is accepted. That is the right order anyway: the
+               account proves who you are, and only then does the database say
+               which vault is yours. */
             const lookupKey = Engine.toLookupKey(username);
+            let preAuth = null;
+            const preTried = Object.create(null);
+            let preLastErr = null;
+            try {
+                await Engine.useDeviceSession();
+                const prePass = String(password || '').trim().padEnd(6, '0');
+                const preCandidates = Engine.authEmailCandidates(username);
+                for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
+                    preTried[preCandidates[pi]] = true;
+                    try {
+                        const pc = await firebase.auth().signInWithEmailAndPassword(preCandidates[pi], prePass);
+                        if (pc && pc.user) preAuth = { user: pc.user, email: preCandidates[pi] };
+                    } catch (preErr) { preLastErr = preErr; /* try the next shape of the address */ }
+                }
+            } catch (preOuter) { /* the lookup below still has its own fallbacks */ }
             let targetFolder = null;
             let side = 'A';
             let matchedPassword = null;
@@ -595,7 +729,7 @@
             let partnerDisplayName = username;
 
             try {
-                const lookupSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value');
+                const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
                 let rec = lookupSnap.val();
                 
                 // If direct key not found, search the lookup table. Reading the whole
@@ -608,7 +742,7 @@
                     try {
                         const legacyKey = Engine.toLegacyLookupKey(username);
                         if (legacyKey && legacyKey !== lookupKey) {
-                            const legacySnap = await firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value');
+                            const legacySnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value'), 2000, 'legacy lookup');
                             rec = legacySnap.val();
                         }
                     } catch (legacyErr) {
@@ -618,7 +752,7 @@
 
                 if (!rec) {
                     try {
-                        const allLookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                        const allLookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup').once('value'), 2000, 'lookup scan');
                         const allRecs = allLookupSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         for (const [k, v] of Object.entries(allRecs)) {
@@ -641,14 +775,15 @@
                                 if (Engine.MASTER_EMAIL && masterPw) {
                                     await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, masterPw);
                                     await Engine.noteMasterPassword(masterPw);
-                                } else {
-                                    await firebase.auth().signInAnonymously().catch(() => {});
                                 }
+                                /* No anonymous fallback: /users is master-only, so an
+                                   anonymous session could not read it, and it left a
+                                   user behind on every miss. */
                             } catch (e) {
-                                await firebase.auth().signInAnonymously().catch(() => {});
+                                console.debug('Registry scan needs the master session.');
                             }
                         }
-                        const usersSnap = await firebase.database().ref('users').once('value');
+                        const usersSnap = await Engine.withDeadline(firebase.database().ref('users').once('value'), 2500, 'users scan');
                         const allUsers = usersSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         
@@ -757,7 +892,10 @@
                         return null;
                     };
 
-                    let attempt = null;
+                    // A partner stays signed in on their own device; only the
+                    // master's session is tied to the tab. See useTabOnlySession.
+                    await Engine.useDeviceSession();
+                    let attempt = preAuth ? { user: preAuth.user, email: preAuth.email, pass: safeInputPass } : null;
                     for (let ci = 0; ci < candidates.length && !attempt; ci++) {
                         attempt = await trySignIn(candidates[ci], safeInputPass);
                     }
@@ -807,6 +945,10 @@
                         } catch (e) {}
                     }
 
+                    /* Nothing opens until the vault is confirmed to exist and
+                       to be this account's. See _requireVault. */
+                    targetFolder = await Engine._requireVault(targetFolder);
+
                     const sessionData = {
                         id: targetFolder,
                         uid: authUid,
@@ -825,6 +967,7 @@
                     localStorage.setItem('zekra_partner_side', side);
                     localStorage.setItem('zekra_partner_name', partnerDisplayName);
                     localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
+                    await Engine._rememberSignInAddress(targetFolder, usedAuthEmail);
 
                     // A row written by an older build still carries the sign-in
                     // address and a verifier of the password, on a node anyone can
@@ -867,6 +1010,9 @@
                     return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
                 }
             } catch (lookupErr) {
+                /* A vault that is missing, or not this account's, is the answer.
+                   Falling through would open a room named after the typed name. */
+                if (lookupErr && (lookupErr.noVault || lookupErr.wrongVault)) throw lookupErr;
                 if (lookupErr.message && lookupErr.message.includes("Invalid Password")) {
                     throw lookupErr;
                 }
@@ -889,15 +1035,26 @@
             try {
                 let cred = null, lastAuthErr = null;
                 for (let ci = 0; ci < emailCandidates.length; ci++) {
-                    try { cred = await firebase.auth().signInWithEmailAndPassword(emailCandidates[ci], safePass); break; }
+                    const em = emailCandidates[ci];
+                    /* The pre-auth loop has already asked Firebase about every shape
+                       of this name's address with this same password. Asking again
+                       with the same wrong password turned one auth round-trip into
+                       five, and on a phone network five round-trips into the
+                       fifteen-second sign-in. Skip what was already asked: the
+                       answer cannot change. */
+                    if (!preAuth && preTried[em]) { if (preLastErr) lastAuthErr = preLastErr; continue; }
+                    try { cred = await firebase.auth().signInWithEmailAndPassword(em, safePass); break; }
                     catch (oneErr) { lastAuthErr = oneErr; }
                 }
+                if (!cred && !lastAuthErr && preLastErr) lastAuthErr = preLastErr;
                 if (!cred) throw (lastAuthErr || new Error('Sign-in failed.'));
                 const user = cred.user;
                 const role = 'user';
 
-                // Use folder name as session id for proper data isolation
-                const sessionId = targetFolder || username;
+                /* The vault the lookup named, or the name itself when this is a
+                   vault whose folder is its name. Never the typed name as a
+                   stand-in: that is the empty room. _requireVault confirms it. */
+                const sessionId = await Engine._requireVault(targetFolder || username);
 
                 const sessionData = {
                     id: sessionId, uid: user.uid, role: role, lastLogin: Date.now()
@@ -906,6 +1063,7 @@
 
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                 localStorage.setItem('userRole', 'user');
+                await Engine._rememberSignInAddress(sessionId, user.email);
                 return { success: true, user: sessionId, role: role, side: side };
             } catch (authError) {
                 /* With email-enumeration protection on, a missing account and a wrong
@@ -916,8 +1074,16 @@
                 const code = String(authError && authError.code || '');
                 const msg = String(authError && authError.message || '');
                 if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || /INVALID_LOGIN_CREDENTIALS/i.test(msg)) {
-                    const noAccount = new Error('That name does not have a vault yet.');
+                    /* Enumeration protection makes a wrong password and an account
+                       that does not exist the same answer, so this cannot say which
+                       one happened. It used to say the vault did not exist, which
+                       sent people whose vault was fine off to create another one.
+                       The flag stays noAccount because the caller uses it to keep a
+                       customer's typo out of the error center; wrongCredentials is
+                       what the screen is allowed to say out loud. */
+                    const noAccount = new Error('That name and password did not work.');
                     noAccount.noAccount = true;
+                    noAccount.wrongCredentials = true;
                     noAccount.code = 'auth/invalid-credential';
                     throw noAccount;
                 }
@@ -934,6 +1100,14 @@
             } catch (e) { /* session may already be cleared */ }
             localStorage.removeItem(Engine.SESSION_KEY);
             sessionStorage.clear();
+            try {
+                if (window.ZK_OFFLINE && typeof window.ZK_OFFLINE.forget === 'function') {
+                    await Promise.race([
+                        window.ZK_OFFLINE.forget(),
+                        new Promise(resolve => setTimeout(resolve, 1500))
+                    ]);
+                }
+            } catch (e) { /* the copy is best effort; the sign-out is not */ }
             window.location.replace("login.html");
         }
 
@@ -1343,32 +1517,70 @@
 
         static async generateNfcToken(uid) {
             if (!Engine.isMaster()) throw new Error("Denied");
-            const token = Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            /* The vault goes into the token, so a card names its own vault with no
+               lookup table and no readable customer list: <folder>.<random>. The
+               random half is the secret; the folder is already on the card. */
+            const bytes = new Uint8Array(16);
+            try { crypto.getRandomValues(bytes); }
+            catch (e) { for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); }
+            let rand = '';
+            for (let i = 0; i < bytes.length; i++) rand += ('0' + bytes[i].toString(16)).slice(-2);
+            const token = String(uid).replace(/[.#$/\[\]]/g, '_') + '.' + rand;
             await firebase.database().ref(`users/${uid}/settings/nfcToken`).set(token);
             return token;
         }
 
-        static async loginWithToken(token) {
-            await Engine.ensureAuth();
-            const snap = await firebase.database().ref('users').once('value');
-            const users = snap.val() || {};
-            const urlSide = (new URLSearchParams(window.location.search).get('side') || '').toUpperCase();
-            for (let uid in users) {
-                if (users[uid].settings && users[uid].settings.nfcToken === token) {
-                    const user = users[uid];
-                    const side = (urlSide === 'A' || urlSide === 'B') ? urlSide : 'A';
-                    const auth = user.settings?.dualAuth || {};
-                    const partnerName = side === 'B' ? (auth.b_u || user.settings?.partnerB || '') : (auth.a_u || user.settings?.partnerA || user.u || '');
-                    localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
-                        id: uid, uid: uid, role: user.role || 'user', side: side, partnerName: partnerName, lastLogin: Date.now()
-                    }));
-                    localStorage.setItem('zekra_partner_side', side);
-                    if (partnerName) localStorage.setItem('zekra_partner_name', partnerName);
-                    localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
-                    return { success: true, user: uid, role: user.role || 'user', side: side };
-                }
+        /**
+         * What a card link carries, and nothing more.
+         *
+         * A card used to be a key: loginWithToken() walked the whole /users tree,
+         * found the vault whose nfcToken matched, and handed out a session with no
+         * password. The rules stopped that read (the customer list is master-only
+         * now), and a session from a token was the wrong shape anyway, because a
+         * card can be photographed. A card is an identifier: it names the vault
+         * and the person on it, the sign-in page fills the name in for them, and
+         * the password still opens the vault.
+         */
+        static cardLink() {
+            const out = { folder: '', name: '', side: '', token: '' };
+            try {
+                const p = new URLSearchParams(window.location.search);
+                out.folder = String(p.get('v') || '').trim();
+                out.name = String(p.get('n') || '').trim();
+                out.side = String(p.get('side') || '').trim().toUpperCase();
+                out.token = String(p.get('t') || '').trim();
+            } catch (e) { }
+            return out;
+        }
+
+        static resolveCardLink(link) {
+            const card = link || Engine.cardLink();
+            const out = {
+                folder: card.folder || '',
+                name: card.name || '',
+                side: (card.side === 'A' || card.side === 'B') ? card.side : '',
+                token: card.token || '',
+                resolved: false
+            };
+            /* a token minted by this build carries its own vault: <folder>.<random> */
+            if (!out.folder && out.token && out.token.indexOf('.') > 0) {
+                out.folder = out.token.split('.')[0];
             }
-            throw new Error("Invalid or expired NFC Token");
+            out.resolved = !!(out.folder || out.name);
+            return out;
+        }
+
+        /* Kept so an older caller still gets an answer instead of a crash. It
+           never writes a session: a card names a vault, the password opens it. */
+        static async loginWithToken(token) {
+            const card = Engine.resolveCardLink({ folder: '', name: '', side: '', token: String(token || '') });
+            return {
+                success: false,
+                needsSignIn: true,
+                folder: card.folder || '',
+                name: card.name || '',
+                side: card.side || ''
+            };
         }
 
         static async provisionPair(u1, p1, u2, p2, linkAuth, startDate) {
@@ -1715,35 +1927,94 @@
                     // database rules can hand each couple their own vault only. Every
                     // address the login screen may sign in with is listed, so nobody
                     // gets locked out when the rules go live.
-                    const owners = new Set();
-                    const addOwner = (value) => {
-                        if (!value) return;
-                        const clean = String(value).trim();
-                        if (clean) owners.add(Engine.toSafeAuthEmail(clean));
-                    };
-                    addOwner(userA || folderName);
-                    addOwner(userB);
-                    addOwner((userA || folderName) + '_' + folderName);
-                    if (userB) addOwner(userB + '_' + folderName);
-                    addOwner(folderName);
-                    for (const rec of Object.values(existingLookup)) {
-                        if (!rec || rec.folder !== folderName) continue;
-                        addOwner(rec.name);
-                        if (rec.name) addOwner(rec.name + '_' + folderName);
-                        addOwner(rec.authEmail);
-                    }
+                    /* AN ADDRESS IS EVIDENCE, NEVER AN INVENTION.
+                       This list is what the database rules use to decide who may
+                       open a vault, so an address on it is a door. The build that
+                       filled it with every address the sign-in page could derive
+                       put doors on vaults before any account existed behind them:
+                       whoever signed up with that name walked into somebody
+                       else's photos, journal and messages. That is how
+                       yossif@zekra.app, jody@zekra.app and jojoo@zekra.app came to
+                       be able to read a vault that was not theirs.
+                       What may go on the list now: an address the vault already
+                       lists, and an address that has actually signed in (each
+                       device records the address it used under settings/sessions).
+                       Nothing is derived here, and nothing is ever removed here. */
                     const slots = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i'];
-                    // Slots this backfill owns are rewritten; any other key already on the
-                    // node (a Google sign-in slot, a future one) is carried over untouched.
                     const existingAuthEmails = (data.settings && data.settings.authEmails) || {};
-                    const authEmails = {};
-                    Object.keys(existingAuthEmails).forEach((key) => {
-                        if (slots.indexOf(key) === -1) authEmails[key] = existingAuthEmails[key];
+                    const approvedRaw = (data.settings && data.settings.authEmailsApproved) || null;
+                    const approved = {};
+                    Object.keys(approvedRaw || {}).forEach((k) => { if (approvedRaw[k]) approved[k] = approvedRaw[k]; });
+                    const hasApproved = Object.keys(approved).length > 0;
+                    /* No approved copy means nothing to restore to, so this does
+                       nothing at all. It never empties a list, and it never adds
+                       to one either: without a record of what was approved there
+                       is no way to tell a correction from another invention. */
+                    if (!hasApproved) continue;
+
+                    /* THE APPROVED COPY IS THE ONE THAT COUNTS.
+                       A stale tab running an old build can still write invented
+                       addresses onto a list, and no database rule can tell an
+                       invented address from a real one. So each vault keeps a
+                       copy of the list as it was approved, and the live list is
+                       brought back to it here, plus every address a session
+                       proves. Without an approved copy there is nothing to
+                       restore to, so this does nothing at all rather than
+                       emptying somebody's list. */
+                    const base = {};
+                    Object.keys(hasApproved ? approved : existingAuthEmails).forEach((k) => {
+                        const v = hasApproved ? approved[k] : existingAuthEmails[k];
+                        if (v) base[k] = v;
                     });
-                    Array.from(owners).slice(0, slots.length).forEach((value, i) => {
-                        authEmails[slots[i]] = value;
+                    /* An approved copy can be shorter than the list that is live,
+                       because it lists addresses rather than the slots they sat in.
+                       A slot the live list already has is still a slot: keeping it
+                       as empty lets a proven address land there instead of being
+                       refused a place, which would leave the invented address on
+                       the list. Empty slots are pruned again before anything is
+                       written. */
+                    if (hasApproved) {
+                        Object.keys(existingAuthEmails).forEach((k) => { if (!(k in base)) base[k] = ''; });
+                    }
+
+                    const listed = new Set(Object.keys(base).map((k) => String(base[k])));
+                    const proven = new Set();
+                    /* Sessions live at users/<folder>/sessions. The older shape put
+                       them under settings, so both are read; reading only the one
+                       that is empty is how a harvest quietly finds nothing. */
+                    const knownSessions = Object.assign({},
+                        (data.sessions || {}),
+                        (data.settings && data.settings.sessions) || {});
+                    Object.keys(knownSessions).forEach((k) => {
+                        const s = knownSessions[k];
+                        if (s && s.email) proven.add(String(s.email));
                     });
-                    emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
+                    /* the master is on every vault through the rules already; his
+                       address is not a couple's address and does not belong here */
+                    const meEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
+                    if (meEmail && meEmail !== Engine.MASTER_EMAIL) proven.add(String(meEmail));
+
+                    proven.forEach((email) => {
+                        if (!email || listed.has(email)) return;
+                        const free = Engine._ownerSlotFor(base, email);
+                        if (!free) return;
+                        base[free] = email;
+                        listed.add(email);
+                    });
+
+                    /* A partner who has signed in is never dropped. If a proven
+                       address could not be placed, the list is left exactly as it
+                       is rather than rewritten without them. */
+                    let dropsProven = false;
+                    proven.forEach((email) => { if (email && !listed.has(email)) dropsProven = true; });
+
+                    Object.keys(base).forEach((k) => { if (!base[k]) delete base[k]; });
+
+                    const sameList = (a, b) => JSON.stringify(Object.keys(a).sort().map((k) => [k, a[k]])) ===
+                        JSON.stringify(Object.keys(b).sort().map((k) => [k, b[k]]));
+                    if (!dropsProven && !sameList(existingAuthEmails, base)) {
+                        emailUpdates[`users/${folderName}/settings/authEmails`] = base;
+                    }
                 }
 
                 // Purge plaintext passwords from every lookup record, including ones the
@@ -1950,5 +2221,16 @@ Engine.applyFontToNameAndMessages = function(fontNameFamily, fontMsgFamily) {
 };
 
 window.SanctuaryEngine = Engine;
+
+/* The default for every sign-in on this page is the tab. The partner path and
+   the Google account path set LOCAL back before they sign in. */
+/* A card names a vault, so a device already signed in to it should stay signed
+   in: a card tap is meant to open the vault, not to ask for a password this
+   phone has already typed. Everywhere else keeps the tab-only session, so the
+   console still ends with the tab. */
+try {
+    var _cardLink = Engine.resolveCardLink();
+    if (!(_cardLink && _cardLink.resolved)) Engine.useTabOnlySession();
+} catch (e) { try { Engine.useTabOnlySession(); } catch (e2) { } }
 
 })();

@@ -71,8 +71,24 @@
     return (code ? code + ': ' : '') + msg;
   }
 
+  /* A page served from a laptop is not the product. A harness on 127.0.0.1 used
+     to fill this center with its own failures - and the Firebase key refuses that
+     origin, so the "critical" it produced was the key saying no to a test page,
+     not a customer hitting anything. Only a real https origin reports. */
+  function isProductOrigin() {
+    try {
+      if (location.protocol !== 'https:') return false;
+      var h = String(location.hostname || '');
+      if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return false;
+      if (/\.local$|\.test$|\.invalid$|\.example$/.test(h)) return false;
+      if (/^(10|127)\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function capture(category, err, meta) {
     meta = meta || {};
+    if (!isProductOrigin()) return Promise.resolve(false);
     try {
       var title = clean(meta.title || message(err));
       if (!title) title = 'Unknown error';
@@ -146,8 +162,25 @@
 
   window.addEventListener('error', function (e) {
     if (!e) return;
+    /* A file that did not load fires an error event with no message and no
+       error object, which used to be stored as the words "Unknown error" - a
+       row nobody can act on. Name the file instead. */
+    var t = e.target;
+    if (t && t !== window && t.tagName) {
+      var tag = String(t.tagName).toLowerCase();
+      var url = String(t.currentSrc || t.src || t.href || '');
+      var file = url.split('?')[0].split('/').pop() || tag;
+      capture('resource', new Error('did not load: ' + tag + ' ' + url), {
+        component: file.slice(0, 80),
+        title: 'did not load: ' + tag + ' ' + url,
+        severity: 'warning'
+      });
+      return;
+    }
     var src = e.filename ? String(e.filename).split('/').pop() : '';
-    capture('runtime', e.error || e.message, { component: src || 'window', title: e.message || (e.error && e.error.message) });
+    var msg = e.message || (e.error && e.error.message) || '';
+    if (!msg) return;
+    capture('runtime', e.error || msg, { component: src || 'window', title: msg });
   }, true);
 
   window.addEventListener('unhandledrejection', function (e) {

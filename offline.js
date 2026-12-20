@@ -150,6 +150,9 @@
 
     function saveCopy(root, at) {
         if (!mem.vaultId || !root) return;
+        /* The master inspecting a vault must not leave that couple's room on his
+           phone. inspect-mode.js sets this flag and drops any copy already here. */
+        if (window.ZK_INSPECT) return;
         var payload = { vaultId: mem.vaultId, root: root, savedAt: at || Date.now(), schema: 1 };
         var size = 0;
         try { size = JSON.stringify(payload).length; } catch (e) { size = 0; }
@@ -586,6 +589,8 @@
     /* the plant and the gallery warm their own files as they draw; this picks
        up the vault's own pictures once the room has a copy of its data */
     document.addEventListener('zk:vault-ready', function () {
+        /* and their pictures are not pulled onto this phone to warm a cache */
+        if (window.ZK_INSPECT) return;
         setTimeout(function () {
             try { warmMedia(mediaFromVault(window.vaultState || {})); } catch (e) { }
         }, 2000);
@@ -593,6 +598,29 @@
 
     window.ZK_OFFLINE = {
         isOffline: offlineNow,
+        /* Signing out is the one moment the copy has to go. The phone may be
+           handed on, and a vault that keeps a readable copy after its owner
+           left is not a vault. Deletes this vault's row and the pictures the
+           service worker kept for it; the app's own files stay. */
+        forget: function () {
+            var id = mem.vaultId || currentVaultId();
+            var jobs = [];
+            jobs.push(new Promise(function (resolve) {
+                openDB().then(function (db) {
+                    var t = db.transaction(STORE, 'readwrite');
+                    try { t.objectStore(STORE).delete(String(id)); } catch (e) { }
+                    t.oncomplete = function () { resolve(true); };
+                    t.onerror = function () { resolve(false); };
+                }).catch(function () { resolve(false); });
+            }));
+            jobs.push(new Promise(function (resolve) {
+                if (!window.caches) return resolve(false);
+                /* the cache name sw.js uses for pictures and media */
+                caches.delete('zk-media-v1').then(function () { resolve(true); }).catch(function () { resolve(false); });
+            }));
+            mem.row = null;
+            return Promise.all(jobs);
+        },
         mode: function () { return mem.mode; },
         savedAt: function () { return mem.row ? mem.row.savedAt : 0; },
         vaultId: function () { return mem.vaultId; },

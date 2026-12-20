@@ -83,6 +83,21 @@
 }
 
 #admin-panel #c-adm { width: 40px !important; padding: 0 !important; color: var(--adm-ink) !important; }
+/* support sits beside log out, same tile as the close button */
+#admin-panel .adm-support {
+    background: var(--adm-surface) !important;
+    border: 1px solid var(--adm-line) !important;
+    color: var(--adm-ink) !important;
+    border-radius: var(--adm-rad) !important;
+    width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer;
+}
+#admin-panel .adm-support i { font-size: 19px; }
+#admin-panel .adm-head-actions { display: flex; align-items: center; gap: 8px; }
 #admin-panel #c-adm i { font-size: 20px; }
 
 /* --- tabs --------------------------------------------------------------- */
@@ -446,3 +461,40 @@
 #admin-panel #tp-order.p-act { display: block; }
 #admin-panel #tp-order .flex.gap-2 { gap: 8px; }
 #admin-panel #tp-order .flex.gap-2 > button { flex: 1 1 0; }
+
+/* --- the panel is a screen, not a card ----------------------------------
+   On a phone the panel used to size to its content, so it read as a floating
+   card over the room and the room's own toolbar showed through underneath it.
+   It takes the screen now, and it sits above everything the room puts on top
+   of itself (the chat button, the bottom bar) but below the report form. */
+#admin-panel.open {
+    z-index: 100150 !important;
+}
+@media (max-width: 720px) {
+    #admin-panel.open {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(26px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* the row of section tabs ran off the right edge with nothing to breathe */
+#admin-panel .adm-nav-row {
+    padding: 4px 16px 10px !important;
+    gap: 10px !important;
+    scroll-padding-inline: 16px;
+}
+
+/* Arabic labels: the browser shapes and orders them; nothing else may touch
+   their spacing, and no label gets a stretched or capitalised look */
+#admin-panel [dir="auto"] {
+    unicode-bidi: plaintext;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif !important;
+}

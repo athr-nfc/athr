@@ -1879,7 +1879,7 @@
         if (!existing) {
             img.id = 'zk-couple-plant-inline';
             img.className = 'zk-cs-plant-inline';
-            img.src = 'plant/7-full.png';
+            img.src = 'plant/7-full.webp';
             img.alt = '';
             img.setAttribute('aria-hidden', 'true');
         }

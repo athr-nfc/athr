@@ -1,0 +1,202 @@
+/* the landing speaks Arabic or English, and the customer picks which */
+    (function () {
+        var EN = {
+            "NFC · صفحة خاصة": "NFC · a private page",
+            "احكوا حكايتكم": "Tell your story",
+            "في كام دقيقة.": "in a few minutes.",
+            "اعملوا صفحة حب تفاعلية، وحطوا فيها أحلى لحظاتكم، وخلّوا الكارت أو الستيكر يفتحها بلمسة واحدة.": "Make a page that holds your best moments, and let a card or a sticker open it with one tap.",
+            "اعمل صفحتك": "Make your page",
+            "أو اطلبه على واتساب": "Or order it on WhatsApp",
+            "شوف الأبواب": "See the doors",
+            "أثر": "Athr",
+            "سارة و عمر": "Sara & Omar",
+            "ذكرياتك للأبد": "Yours forever",
+            "ميدالية أثر": "The Athr medallion",
+            "معاها:": "With it:",
+            "كارت": "Card",
+            "ستيكر": "Sticker",
+            "ذكريات للأبد": "Memories forever",
+            "لمسة واحدة تفتح الصفحة": "One tap opens the page",
+            "من فين داخل؟": "Which door is yours?",
+            "كل باب وراه حاجة مختلفة. اختار اللي انت رايحله، وتقدر ترجع هنا في أي وقت.": "Every door leads somewhere different. Pick where you are going, and come back here any time.",
+            "بيننا": "Between Us",
+            "الموقع بتاعكم انتوا الاتنين. صور، لحظات، رسايل، خطط، وعداد أيام.": "Your space, for the two of you only. Photos, moments, messages, plans, and a count of the days.",
+            "مفتاح": "Miftah",
+            "خزنتك لوحدك. حساباتك وهويتك، ومحدش يفتحها غيرك.": "Your own safe. Your accounts, your identity, and nobody opens it but you.",
+            "الدايرة": "The Circle",
+            "لأصحابك. لسه بتتبني.": "For your people. Still being built.",
+            "قريبًا": "Soon",
+            "إيه اللي جوه": "What's in",
+            "صندوق أثر": "the Athr box",
+            "؟": "?",
+            "١": "1",
+            "٢": "2",
+            "٣": "3",
+            "٤": "4",
+            "الظرف": "The envelope",
+            "ورق متعمول بإيد، بيحفظ الكارت أو الستيكر ويخليه شكله حلو.": "Handmade paper that holds your card or sticker and makes it look good.",
+            "صور وذكريات": "Photos and memories",
+            "علّق أحلى لحظاتك على الحيطة، وتفضل عايشة على طول.": "Pin your best moments to the wall, and they stay alive.",
+            "أغنية الحكاية": "The story song",
+            "اختار اللحن اللي بيحكي حكايتكم.": "Pick the tune that tells your story.",
+            "شريحة أثر": "The Athr chip",
+            "في أي شكل تختاره، بلمسة واحدة بتفتح كل حاجة.": "In whichever form you pick, one tap opens everything.",
+            "النبتة اللي": "The plant that",
+            "بتكبر معاكم": "grows with you",
+            "جوه صفحتكم في نبتة واحدة. مش صورة ولا زينة، دي سجل بيحكي اللي بيحصل بينكم من غير كلام.": "There is one plant inside your page. Not a picture, not decoration: a record that says what is happening between you without words.",
+            "الفرع الحيّ": "The living branch",
+            "بيكبر من الكلام الحلو": "Grows with sweet notes",
+            "الفرع الميّت": "The dead branch",
+            "بيفضل معلّق لحد ما تتحل": "Hangs until resolved",
+            "كل كلمة حلوة بتكتبوها لبعض بتطلّع ورقة. خمس كلمات، ورقة جديدة، ولحد ما النبتة تبقى شجرة مليانة ورد. يعني حاجة بتكبر في إيديكم انتوا الاتنين، مش في إيد حد تاني.": "Every sweet note you write to each other grows a leaf. Five notes, a new leaf, until the plant becomes a bush in full bloom. Something that grows in your two hands, not in anyone else’s.",
+            "وفي نفس الأصيص فرع تاني، ميّت. بيطلع لما تبقى في حاجة معلّقة بينكم، حاجة في «نتكلم فيه» محدش رد عليها. كل ما الحاجات المعلّقة تزيد، الفرع بيتدلدل أكتر.": "In the same pot there is another branch, dead. It grows when something is left hanging between you, something in “To talk about” that nobody answered. The more that is left hanging, the lower it droops.",
+            "وأول ما الحاجة تتحل، الفرع بيرجع يتلم، والنبتة تقف لوحدها تاني. مفيش حاجة بتتمسح، ومفيش عقاب. النبتة بس بتوريكم اللي انتوا الاتنين لسه بتقولوه.": "And the moment it is resolved, the branch pulls itself back up and the plant stands on its own again. Nothing is erased, and nothing is a punishment. The plant only shows you what you two are still not saying.",
+            "المجموعة": "The collection",
+            "بتاعة أثر": "from Athr",
+            "الشكل انت اللي تختاره. المحتوى واحد: صفحتكم، واللي بيحبكم يوصلها بلمسة واحدة.": "The form is your choice. The content is the same: your page, which the people who love you open with one tap.",
+            "كارت": "Card",
+            "بحجم الكارت، بيدخل المحفظة.": "Card-sized, so it fits in a wallet.",
+            "ستيكر شفاف": "Clear sticker",
+            "بيلزق على الموبايل ومش بيتشاف.": "Sticks to a phone and stays invisible.",
+            "ستيكر مطبوع": "Printed sticker",
+            "مطبوع بلون التصميم، وبيتحط على أي حاجة.": "Printed in your colours, and it sticks to anything.",
+            "ميدالية": "Medallion",
+            "بتتعلّق مع المفاتيح أو الشنطة.": "Hangs with your keys or your bag.",
+            "الشكل المختار:": "Chosen form:",
+            "له": "His",
+            "لها": "Hers",
+            "أثر · إصدار الأزواج": "Athr · Pairs edition",
+            "قالب جاهز": "Ready-made template",
+            "اختار القالب": "Pick the template",
+            "تصميم من الأول": "From scratch",
+            "على مزاجك": "Your way",
+            "ابدأ من صفحة فاضية": "Start from a blank page",
+            "تجربة جديدة": "Something new",
+            "قريب": "Soon",
+            "مقفول": "Locked",
+            "ثلاث خطوات": "Three steps",
+            "بتكلمنا على واتساب": "Message us on WhatsApp",
+            "تقولنا الأسماء، وتختار الشكل اللي عاجبكم.": "Tell us the names, and pick the form you want.",
+            "الشكل اللي اخترته يوصلك": "Your form arrives",
+            "واسمكم عليه، جاهز يتقدم.": "With your names on it, ready to hand over.",
+            "تلمسه بالموبايل": "Tap it with a phone",
+            "من غير تطبيق ومن غير تسجيل.": "No app, no sign-up.",
+            "تستخدمه": "When do you",
+            "امتى": "use it",
+            "عيد جوازكم": "Your anniversary",
+            "رجّع اللحظة اللي قلتم فيها \"أيوه\" للأبد.": "Bring back the moment you said “yes”, forever.",
+            "عيد ميلاد": "A birthday",
+            "أقرب هدية وصلتهم في حياتهم.": "The closest gift they have ever been given.",
+            "بعيد وقريب": "Far and near",
+            "تفضلوا قريبين حتى لو بينكم بلاد.": "Stay close, even with countries between you.",
+            "من غير مناسبة": "No occasion",
+            "فاجئهم يوم تلات الصبح من غير سبب.": "Surprise them on a Tuesday morning for no reason.",
+            "ليه": "Why",
+            "قرب مالوش مثيل": "A closeness like no other",
+            "بيقرّبكم من بعض أكتر.": "It brings you closer to each other.",
+            "شغل بإيد": "Made by hand",
+            "فن تقدر تلمسه.": "Art you can touch.",
+            "سحر في ثانية": "Magic in a second",
+            "بيتظبط في ثواني.": "Set up in seconds.",
+            "حكايتنا": "Our story",
+            "«عملنا أثر لأننا لقينا إن الهدايا الغالية بتتراكم تراب على الرف، والذكريات الرقمية بتتفرّق وتضيع. عايزين نبني كوبري: حاجة تقدر تمسكها في إيدك، وتفتحلك في نفس اللحظة عالم رقمي معمول لكم انتوا الاتنين بس.»": "We made Athr because we found that the gifts we treasure end up gathering dust on a shelf, and digital memories scatter and get lost. We wanted to build a bridge: something you hold in your hand that, in the same moment, opens a digital world made for the two of you alone.",
+            "اطلبوا": "Order",
+            "أثركم.": "yours.",
+            "ابعتلنا الأسماء على واتساب، وإحنا نجهز الطلب ونوصله لحد عندكم.": "Send us the names on WhatsApp, and we’ll prepare the order and bring it to your door.",
+            "افتح واتساب": "Open WhatsApp",
+            "بيترد عليه في نفس اليوم.": "We reply the same day.",
+            "الأبواب": "Doors",
+            "© 2026 أثر ستوديوز.": "© 2026 Athr Studios.",
+            "الشروط": "Terms",
+            "الخصوصية": "Privacy",
+            /* aria-labels: screen readers read them, so they follow the language too */
+            "أبواب أثر": "Athr doors",
+            "نبتة أثر: الفرع الحيّ في النص، والفرع الميّت معلّق على الشمال": "Athr plant: the living branch in the middle, the dead branch hanging on the left",
+            "شكل أثر": "Athr forms"
+};
+        var all = [], allLabels = [];
+
+        function textNodes(root) {
+            var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+            while ((n = w.nextNode())) {
+                var p = n.parentNode;
+                if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') continue;
+                if (p.closest && p.closest('#zk-form-pick')) continue;
+                out.push(n);
+            }
+            return out;
+        }
+        function collect() {
+            all = [];
+            ['home-view', 'global-header'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) all = all.concat(textNodes(el));
+            });
+            var f = document.querySelector('body > footer');
+            if (f) all = all.concat(textNodes(f));
+            ['home-view', 'global-header'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) allLabels = allLabels.concat([].slice.call(el.querySelectorAll('[aria-label]')));
+            });
+            allLabels.forEach(function (el) {
+                if (el.__arLabel === undefined) el.__arLabel = el.getAttribute('aria-label') || '';
+            });
+            all.forEach(function (n) { if (n.__ar === undefined) n.__ar = n.nodeValue; });
+        }
+        function apply(lang) {
+            all.forEach(function (n) {
+                var ar = n.__ar, key = ar.trim();
+                if (!key) return;
+                var en = EN[key];
+                if (en === undefined) { n.nodeValue = ar; return; }
+                n.nodeValue = (lang === 'en') ? ar.replace(key, en) : ar;
+            });
+            allLabels.forEach(function (el) {
+                var ar = el.__arLabel, en = EN[ar];
+                el.setAttribute('aria-label', (lang === 'en' && en !== undefined) ? en : ar);
+            });
+            if (typeof window.ZKFormRepaint === 'function') window.ZKFormRepaint();
+        }
+        function setLang(lang, remember) {
+            document.documentElement.setAttribute('data-lang', lang);
+            document.documentElement.setAttribute('lang', lang);
+            apply(lang);
+            if (remember) { try { localStorage.setItem('zk_lang', lang); } catch (e) { } }
+        }
+        function openGate() {
+            var gate = document.getElementById('zk-lang-gate');
+            if (!gate) return;
+            gate.style.display = 'grid';
+            document.body.style.overflow = 'hidden';
+            var cur = document.documentElement.getAttribute('data-lang') || 'ar';
+            var b = gate.querySelector('[data-lang-pick="' + cur + '"]');
+            if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) { } }, 80);
+        }
+        function closeGate() {
+            var gate = document.getElementById('zk-lang-gate');
+            if (gate) gate.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        window.ZKSetLang = setLang;
+        window.ZKOpenLangGate = openGate;
+
+        document.addEventListener('click', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('[data-lang-pick]') : null;
+            if (!b) return;
+            setLang(b.getAttribute('data-lang-pick'), true);
+            closeGate();
+        });
+
+        function boot() {
+            collect();
+            var saved = null;
+            try { saved = localStorage.getItem('zk_lang'); } catch (e) { }
+            var known = (saved === 'en' || saved === 'ar');
+            setLang(saved === 'en' ? 'en' : 'ar', false);
+            /* The gate is a first-visit question, not a toll gate. Once a
+               language is stored, opening the site must not ask again. */
+            if (!known) openGate();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+        else boot();
+    })();
