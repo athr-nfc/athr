@@ -388,6 +388,11 @@ function friendlyError(err){
     // existence and raw JSON, and neither belongs under the button.
     var code=(err&&err.code)?String(err.code):'';
     var m=(err&&err.message)?String(err.message):'';
+    /* A wrong password and an account that does not exist look identical from
+       here, so this says neither. Telling someone their vault does not exist
+       when the password is simply wrong is the worst answer available: it sends
+       them to create a second vault for a name they already own. */
+    if(err&&err.wrongCredentials) return 'That name or password did not work. If you have not signed in with this name before, tap Create above. / الاسم أو الباسورد مش صح. لو أول مرة تدخل بالاسم ده، اضغط Create فوق.';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
     if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help. / الحساب ده مش على الفولت ده.';
     if(err&&err.noVault) return 'No vault with that name yet. Check the spelling, or tap Create above. / مفيش فولت بالاسم ده.';
