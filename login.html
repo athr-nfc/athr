@@ -458,9 +458,24 @@ window.addEventListener('load',function(){
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
+        /* A door that fails after it has made an account used to leave the
+           account behind, holding the name. That is how yossif@zekra.app came
+           to belong to nobody while the owner of that name could not use it:
+           the account was made, the vault write was refused, and the account
+           stayed. Everything this attempt creates is deleted if it fails
+           before the vault is written. */
+        var secondary=null, partnerCred=null, madePrimary=false, vaultWritten=false;
+        var dropCreatedAccounts=async function(){
+            try{ if(!vaultWritten&&partnerCred&&secondary&&secondary.auth().currentUser){ await secondary.auth().currentUser.delete(); } }catch(e){}
+            try{ if(secondary){ await secondary.delete(); } }catch(e){}
+            secondary=null; partnerCred=null;
+            try{ if(!vaultWritten&&madePrimary&&firebase.auth().currentUser){ await firebase.auth().currentUser.delete(); } }catch(e){}
+            madePrimary=false;
+        };
         try{
             try{ await SanctuaryEngine.useDeviceSession(); }catch(e){}
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
+            madePrimary=true;
             var uid=cred.user.uid;
             /* The partner gets an account of her own, with the same password, so
                she can sign in with her own name and land in the same vault. The
@@ -470,11 +485,11 @@ window.addEventListener('load',function(){
                If her name already belongs to someone else, that is refused. */
             var partnerEmail=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(partner):(partner.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
             if(partnerEmail===email){ throw new Error('Those are the same name. Two different people, please.'); }
+            secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
             try{
-                var secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
-                try{ await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass); }
-                finally{ try{ await secondary.delete(); }catch(eDel){} }
+                partnerCred=await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass);
             }catch(err2){
+                await dropCreatedAccounts();
                 if(err2&&err2.code==='auth/email-already-in-use'){
                     btn.disabled=false; btn.textContent='Create our vault';
                     return say('That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.',true);
@@ -497,6 +512,7 @@ window.addEventListener('load',function(){
                     dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
                 }
             });
+            vaultWritten=true;
             /* both names resolve to this vault, so either partner can sign in by name */
             var lk=function(x){ return SanctuaryEngine.toLookupKey(x); };
             /* Routing only. This node is readable without an account, so it carries
@@ -516,12 +532,15 @@ window.addEventListener('load',function(){
             var mine=null;
             try{ var own=await firebase.database().ref('users/'+folder+'/settings/ownerUid').once('value'); mine=own.val(); }catch(e){ mine=uid; }
             if(mine && mine!==uid){ throw new Error('That name already belongs to another vault. Pick another name.'); }
+            try{ if(secondary){ await secondary.delete(); secondary=null; } }catch(e){}
             localStorage.setItem('zekra_session_id',JSON.stringify({id:folder,uid:uid,role:'user',side:'A',partnerName:partner,lastLogin:Date.now()}));
             try{ SanctuaryEngine.recordSession(folder,'A'); }catch(e){}
             localStorage.setItem('userRole','user');
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
+            /* no half-made accounts, no name held by a vault that does not exist */
+            try{ await dropCreatedAccounts(); }catch(e2){}
             /* a buyer who cannot create a vault is the loudest failure there is */
             if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){} }
             btn.disabled=false; btn.textContent='Create our vault';
