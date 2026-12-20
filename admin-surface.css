@@ -83,6 +83,21 @@
 }
 
 #admin-panel #c-adm { width: 40px !important; padding: 0 !important; color: var(--adm-ink) !important; }
+/* support sits beside log out, same tile as the close button */
+#admin-panel .adm-support {
+    background: var(--adm-surface) !important;
+    border: 1px solid var(--adm-line) !important;
+    color: var(--adm-ink) !important;
+    border-radius: var(--adm-rad) !important;
+    width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer;
+}
+#admin-panel .adm-support i { font-size: 19px; }
+#admin-panel .adm-head-actions { display: flex; align-items: center; gap: 8px; }
 #admin-panel #c-adm i { font-size: 20px; }
 
 /* --- tabs --------------------------------------------------------------- */

@@ -23,6 +23,7 @@
         /* head */
         'Admin settings': 'إعدادات الأدمن',
         'Master key': 'المفتاح الرئيسي',
+        'Report a problem': 'قولنا على مشكلة',
         'Log out': 'خروج',
         'Close settings': 'إقفال الإعدادات',
         'Settings sections': 'أقسام الإعدادات',
@@ -246,29 +247,38 @@
         return changed;
     }
 
-    var done = false;
-    window.zkAdminArabic = function (force) {
+    /* The panel builds and re-builds its own content: opening it fills the
+       visible tab, and switching tabs, changing the theme or saving a field
+       replaces whole blocks with fresh English markup. So this is not a
+       one-time pass - every change inside the panel is translated again, on a
+       short debounce. A second pass over already-Arabic text changes nothing,
+       so it settles. */
+    var scheduled = false;
+    function translateNow() {
         var panel = document.getElementById('admin-panel');
         if (!panel) return 0;
         if (!wantsArabic()) return 0;
-        if (done && !force) return 0;
         var n = walkText(panel) + walkAttrs(panel);
-        done = true;
         try { panel.setAttribute('lang', 'ar'); } catch (e) { }
         return n;
-    };
+    }
+    window.zkAdminArabic = function () { return translateNow(); };
+
+    function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(function () { scheduled = false; translateNow(); }, 60);
+    }
 
     function hook() {
         var panel = document.getElementById('admin-panel');
         if (!panel) return;
-        /* the panel is filled and shown by openAdminSheet(); translate on the
-           class flip rather than on a timer, so nothing flashes in English */
         try {
             new MutationObserver(function () {
-                if (panel.classList.contains('open')) window.zkAdminArabic(false);
-            }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+                if (panel.classList.contains('open')) schedule();
+            }).observe(panel, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
         } catch (e) { }
-        if (panel.classList.contains('open')) window.zkAdminArabic(false);
+        if (panel.classList.contains('open')) schedule();
     }
 
     if (document.readyState === 'loading') {

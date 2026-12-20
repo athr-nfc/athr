@@ -7043,6 +7043,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <p class="adm-sub">Master key</p>
             </div>
             <div class="adm-head-actions">
+                <div class="adm-support" role="button" tabindex="0" aria-label="Report a problem" title="Report a problem"
+                     onclick="if(window.openSupport) window.openSupport()"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); if(window.openSupport) window.openSupport();}"><i class="ri-lifebuoy-line"></i></div>
                 <button type="button" class="adm-logout" onclick="SanctuaryEngine.logout()">Log out</button>
                 <div id="c-adm" role="button" aria-label="Close settings">
                     <i class="ri-close-line"></i>
