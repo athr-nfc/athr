@@ -8624,8 +8624,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 displayName = `${vaultState.parentA_name} & ${vaultState.parentB_name}`;
                             } else {
                                 /* a vault id is not a title. It used to be printed here at
-                   68px when no name could be resolved. */
-                displayName = 'Our Sanctuary 🌸';
+                   68px when no name could be resolved. Before falling back to a
+                   generic name, use the name the vault itself carries: an invite
+                   writes the couple's two names into u and into data.n, and a
+                   room that ignores them greets two real people as strangers. */
+                const vaultOwnName = String((window.__latestVaultMeta && (window.__latestVaultMeta.u || (window.__latestVaultMeta.data && window.__latestVaultMeta.data.n))) || vaultState.u || '').trim();
+                if (vaultOwnName && !/^v?[A-Za-z0-9]{20,}$/.test(vaultOwnName)) {
+                    displayName = vaultOwnName;
+                } else {
+                    displayName = 'Our Sanctuary 🌸';
+                }
                             }
                         }
                         /* and never let an id through, whatever path produced it */
@@ -13797,8 +13805,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try {
                         if (typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest') row.uid = String(currentUser).slice(0, 128);
                     } catch (e) { }
-                    await firebase.database().ref('feedback').push(row);
-                    say('Sent. It is in the support list now.', 'ok');
+                    /* keep the row's own key: it is the only handle the person
+                       can quote back to us, and the settings box already shows
+                       one. Same wording here so both doors read the same. */
+                    const pushed = await firebase.database().ref('feedback').push(row);
+                    const ticket = String((pushed && pushed.key) || '').slice(-6);
+                    say(ticket ? ('Sent. Ticket #' + ticket + ' - it is in the support list now.') : 'Sent. It is in the support list now.', 'ok');
                     if (ta) ta.value = '';
                     if (fileEl) fileEl.value = '';
                     setTimeout(function () { window.closeSupport(); }, 1400);
