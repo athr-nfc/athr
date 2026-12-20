@@ -854,6 +854,10 @@
                         if (preCandidates.indexOf(v) === -1) preCandidates.push(v);
                     });
                 }
+                /* Every shape is a real sign-in attempt against Firebase, so the
+                   list is capped: the likely spellings come first and a long
+                   tail of near-misses would only slow the door down. */
+                if (preCandidates.length > 10) preCandidates.length = 10;
                 for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
                     preTried[preCandidates[pi]] = true;
                     try {
