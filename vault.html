@@ -3135,13 +3135,16 @@
     #zk-floating-pet-orb .zk-pet-emoji { display: none !important; }
     /* the name slot is a wordmark, not a badge: no bubble around it */
     #zk-floating-pet-orb {
-        background: transparent;
-        border-color: transparent;
-        box-shadow: none;
-        width: auto;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        width: auto !important;
         min-width: 54px;
+        height: 54px;
         padding: 0 6px;
     }
+    #zk-floating-pet-orb::after,
+    #zk-floating-pet-orb::before { display: none !important; }
     .zk-room-word {
         position: absolute;
         inset: 0;
