@@ -312,13 +312,14 @@
         </div>
         <div class="w"><label class="lbl" for="p">PASSWORD</label><input type="password" id="p" name="password" autocomplete="current-password" placeholder="your password" class="i"></div>
         <button type="submit" id="b" class="btn">Enter our world</button>
-        <p style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#6B5B52"><a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a> <span style="opacity:.5">·</span> <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy</a> <span style="opacity:.5">·</span> <a href="#" id="sup-open" class="sup-open" dir="auto">فيه حاجة غلط؟</a></p>
+        <p style="margin:14px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#6B5B52"><a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a> <span style="opacity:.5">·</span> <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy</a> <span style="opacity:.5">·</span> <a href="#" id="sup-open" class="sup-open">Something wrong?</a></p>
     </form>
 
     <form id="su-f" hidden>
         <div class="w"><label class="lbl" for="su-him">YOUR NAME</label><input type="text" id="su-him" name="username" autocomplete="username" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-partner">YOUR PARTNER'S NAME</label><input type="text" id="su-partner" name="partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-vault">THE NAME OF YOUR VAULT</label><input type="text" id="su-vault" name="vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><label class="lbl" for="su-alias">THE NAME YOU SIGN IN WITH <span style="opacity:.55;font-weight:400">(optional)</span></label><input type="text" id="su-alias" name="alias" class="i" dir="ltr" autocapitalize="none" autocomplete="off" maxlength="40" placeholder="Latin letters, if your name is written in Arabic"><span class="fieldmsg" style="color:#8a7b70;font-size:11px;line-height:1.5;display:block;margin-top:6px">Leave it empty and you sign in with the name above. Fill it in and both spellings open this vault.</span></div>
         <div class="w"><label class="lbl" for="su-pass">PASSWORD</label><input type="password" id="su-pass" name="new-password" class="i" autocomplete="new-password" maxlength="72"></div>
         <button type="submit" id="su-b" class="btn">Create our vault</button>
         <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
@@ -392,15 +393,19 @@ function friendlyError(err){
        here, so this says neither. Telling someone their vault does not exist
        when the password is simply wrong is the worst answer available: it sends
        them to create a second vault for a name they already own. */
-    if(err&&err.wrongCredentials) return 'That name or password did not work. If you have not signed in with this name before, tap Create above. / الاسم أو الباسورد مش صح. لو أول مرة تدخل بالاسم ده، اضغط Create فوق.';
+    /* The name table is closed to anyone without an account, so on a failed
+       sign-in this page knows nothing about which vault the name belongs to and
+       cannot name its spelling. What it can do is say the one thing that sends
+       people in circles: a name written in Arabic has to be typed in Arabic. */
+    if(err&&err.wrongCredentials) return 'That name or password did not work. If the vault was made with a name written in Arabic, type that name in Arabic - the Latin spelling of it will not find the vault. If you have not signed in with this name before, tap Create above.';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
-    if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help. / الحساب ده مش على الفولت ده.';
-    if(err&&err.noVault) return 'No vault with that name yet. Check the spelling, or tap Create above. / مفيش فولت بالاسم ده.';
+    if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help.';
+    if(err&&err.noVault) return 'No vault with that name yet. Check the spelling, or tap Create above.';
     if(err&&err.masterAuthFailed) return 'That name and password did not work.';
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
     if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
     if(code==='auth/weak-password') return 'That password is short. Use at least 8 characters.';
-    if(code==='auth/email-already-in-use') return 'That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.';
+    if(code==='auth/email-already-in-use') return 'That name is taken. Pick another name, or sign in if it is yours.';
     if(code==='auth/invalid-email') return 'That name cannot be used. Try letters and numbers.';
     if(code==='auth/user-disabled') return 'That account is switched off.';
     if(/invalid password|wrong-password|invalid-credential|invalid-login-credentials|user-not-found|no user record|INVALID_LOGIN_CREDENTIALS|auth\/invalid|auth\/wrong/i.test(code+' '+m)){
@@ -445,8 +450,9 @@ window.addEventListener('load',function(){
             try{ firebase.auth().onAuthStateChanged(function(u){ openWithSession(u); }); }catch(e){}
         }
         var uEl=document.getElementById('u');
+        try{ window.__zkCardTitle=card.name||''; }catch(e){}
         if(uEl&&card.name&&!uEl.value) uEl.value=card.name;
-        s.textContent='Card read. Type your password. / الكارت اتقرأ، اكتب الباسورد.';
+        s.textContent='Card read. Type your password.';
         s.style.color='';
         var pEl=document.getElementById('p');
         if(pEl){ try{pEl.focus();}catch(e){} }
@@ -457,7 +463,7 @@ window.addEventListener('load',function(){
         /* An older card carries a bare token with no vault in the link, and no
            readable table maps a token to a vault any more. Say what to do
            instead of failing at the password with nothing on screen. */
-        s.textContent='Card read. Type the name you chose, and your password. / اكتب الاسم اللي اخترته والباسورد.';
+        s.textContent='Card read. Type the name you chose, and your password.';
         s.style.color='';
         var pEl2=document.getElementById('p');
         if(pEl2){ try{pEl2.focus();}catch(e){} }
@@ -476,6 +482,7 @@ window.addEventListener('load',function(){
         var him=document.getElementById('su-him').value.trim();
         var partner=document.getElementById('su-partner').value.trim();
         var vault=document.getElementById('su-vault').value.trim();
+        var alias=(document.getElementById('su-alias')||{}).value?document.getElementById('su-alias').value.trim():'';
         var pass=document.getElementById('su-pass').value;
         var msg=document.getElementById('su-msg');
         var btn=document.getElementById('su-b');
@@ -483,6 +490,34 @@ window.addEventListener('load',function(){
         if(!him||!partner||!vault||!pass) return say('All four are needed.',true);
         if(him.toLowerCase()===partner.toLowerCase()) return say('Those are the same name. Two different people, please.',true);
         if(pass.length<8) return say('Use at least 8 characters.',true);
+        /* The other spelling of a name, so a vault made in Arabic can also be
+           opened by typing the name in Latin. It is a routing row and nothing
+           else: the address still comes from the name the vault was made with,
+           so nothing about the account changes. A name that already belongs to
+           somebody else is refused here, before an account is made for it. */
+        var aliasKey='';
+        if(alias){
+            try{
+                var _lk=SanctuaryEngine.toLookupKey;
+                var ka=_lk(alias), kh=_lk(him), kp=_lk(partner);
+                if(ka===kh||ka===kp||alias.toLowerCase()===him.toLowerCase()||alias.toLowerCase()===partner.toLowerCase()){
+                    alias='';
+                } else {
+                    var _ex=await firebase.database().ref('admin_recovery/partner_lookup/'+ka).once('value');
+                    var _ev=_ex.val();
+                    if(_ev && String(_ev.folder||'').toLowerCase()!==him.toLowerCase()){
+                        return say('That name is taken. Pick another one, or sign in with it if it is yours.',true);
+                    }
+                    aliasKey=ka;
+                }
+            }catch(e){
+                /* A row that exists can be read; a key with no row under it is
+                   refused. So a refusal here means the spelling is free, and
+                   dropping the alias on it would quietly lose the whole point of
+                   the field. Keep it and let the write say what it says. */
+                aliasKey=_lk(alias);
+            }
+        }
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
@@ -520,9 +555,34 @@ window.addEventListener('load',function(){
                 await dropCreatedAccounts();
                 if(err2&&err2.code==='auth/email-already-in-use'){
                     btn.disabled=false; btn.textContent='Create our vault';
-                    return say('That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.',true);
+                    return say('That name is taken. Pick another name, or sign in if it is yours.',true);
                 }
                 throw err2;
+            }
+            /* The second spelling has to be an account of its own, exactly like
+               the partner's. The lookup table is closed to anyone without an
+               account, so a routing row on its own cannot be read at the door:
+               the sign-in derives an address from the name that was typed and
+               signs in with it first. An alias with no account therefore fails
+               before the row is ever read. Same password, same vault. */
+            var aliasEmail='';
+            if(aliasKey){
+                aliasEmail=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(alias):(alias.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
+                if(aliasEmail===email||aliasEmail===partnerEmail){ aliasEmail=''; aliasKey=''; }
+                else {
+                    var aliasApp=null;
+                    try{
+                        aliasApp=firebase.initializeApp(firebaseConfig,'Alias_'+Date.now());
+                        await aliasApp.auth().createUserWithEmailAndPassword(aliasEmail,pass);
+                    }catch(err3){
+                        try{ if(aliasApp){ await aliasApp.delete(); } }catch(e){}
+                        await dropCreatedAccounts();
+                        btn.disabled=false; btn.textContent='Create our vault';
+                        if(err3&&err3.code==='auth/email-already-in-use') return say('That name is taken. Pick another one, or sign in with it if it is yours.',true);
+                        throw err3;
+                    }
+                    try{ await aliasApp.delete(); }catch(e){}
+                }
             }
             var pv=await SanctuaryEngine.hashSecret(pass);
             await firebase.database().ref('users/'+folder).set({
@@ -536,7 +596,7 @@ window.addEventListener('load',function(){
                     /* the account names its own address as the owner, which is what
                        the create rule checks; 'a' is the slot the rules read, 'google'
                        keeps the older deployed rule working too */
-                    authEmails: { a: email, b: partnerEmail, google: email, googleB: partnerEmail },
+                    authEmails: (aliasEmail ? { a: email, b: partnerEmail, c: aliasEmail, google: email, googleB: partnerEmail } : { a: email, b: partnerEmail, google: email, googleB: partnerEmail }),
                     dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
                 }
             });
@@ -547,10 +607,15 @@ window.addEventListener('load',function(){
                no sign-in address and no password verifier; the vault's own dualAuth
                record keeps the verifier where only the couple can read it. */
             var rec=function(name,side){ return { folder: folder, side: side, name: name, aname: him, owner: email }; };
-            await Promise.all([
+            var writes=[
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
-            ]);
+            ];
+            /* the second spelling points at the same vault and the same side,
+               and carries the vault's own name so the address is derived from
+               it, never from the spelling that was typed */
+            if(aliasKey) writes.push(firebase.database().ref('admin_recovery/partner_lookup/'+aliasKey).set(rec(him,'A')));
+            await Promise.all(writes);
             /* The name is the vault's address, so two people cannot share it.
                The account above is what makes a duplicate impossible - Firebase
                refuses the second account with that address - and this read-back
@@ -596,7 +661,13 @@ f.addEventListener('submit',function(e){
         s.textContent='Still signing in…';
         showError('This is slower than usual. Hold on a moment - do not tap again.');
     },12000);
-    SanctuaryEngine.login(u,pw).then(function(result){
+    /* The card link and ?v= already name the vault, and an account made by an
+       older build was filed under name+folder. Handing the vault id to the
+       sign-in is what lets one typed name reach that account. */
+    var knownVault='';
+    try{ var _cl=(SanctuaryEngine.resolveCardLink?SanctuaryEngine.resolveCardLink():null); if(_cl&&_cl.folder) knownVault=_cl.folder; }catch(e){}
+    if(!knownVault){ try{ knownVault=new URLSearchParams(window.location.search).get('v')||''; }catch(e){} }
+    SanctuaryEngine.login(u,pw,{folder:knownVault,cardName:(window.__zkCardTitle||'')}).then(function(result){
         done();
         s.textContent='Welcome back'; s.style.color='#4caf50';
         try{
@@ -745,13 +816,13 @@ try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(
 
 <div id="sup-ov" class="sup-ov" role="dialog" aria-modal="true" aria-labelledby="sup-h" aria-hidden="true">
     <div class="sup-card">
-        <div class="sup-h" id="sup-h">فيه حاجة غلط؟</div>
-        <div class="sup-sub">قولنا إيه اللي حصل، وهنشوفه على طول. لو مش قادر تدخل حسابك، اكتب الإيميل اللي سجلت بيه عشان نقدر نرد عليك.</div>
-        <textarea id="sup-text" class="sup-ta" maxlength="1200" placeholder="إيه اللي حصل؟"></textarea>
-        <input id="sup-mail" class="sup-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="إيميلك (اختياري)" dir="ltr">
+        <div class="sup-h" id="sup-h">Something wrong?</div>
+        <div class="sup-sub">Tell us what happened and we will look at it. If you cannot get into your account, leave the email you signed up with so we can reply.</div>
+        <textarea id="sup-text" class="sup-ta" maxlength="1200" placeholder="What happened?"></textarea>
+        <input id="sup-mail" class="sup-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="Your email (optional)" dir="ltr">
         <div class="sup-row">
-            <button type="button" id="sup-send" class="sup-send">ابعت</button>
-            <button type="button" id="sup-x" class="sup-x" aria-label="إغلاق">&times;</button>
+            <button type="button" id="sup-send" class="sup-send">Send</button>
+            <button type="button" id="sup-x" class="sup-x" aria-label="Close">&times;</button>
         </div>
         <p class="sup-msg" id="sup-msg" role="status" aria-live="polite"></p>
     </div>
@@ -785,9 +856,9 @@ try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) show(false); });
     btn.addEventListener('click', async function () {
         var text = String(ta.value || '').trim();
-        if (text.length < 4) { say('اكتب إيه اللي حصل الأول.', 'bad'); return; }
-        if (!window.firebase || !firebase.database) { say('مش متوصلين دلوقتي. جرّب تاني بعد شوية.', 'bad'); return; }
-        btn.disabled = true; btn.textContent = 'بيبعت...';
+        if (text.length < 4) { say('Tell us what happened first.', 'bad'); return; }
+        if (!window.firebase || !firebase.database) { say('We are not connected right now. Try again in a moment.', 'bad'); return; }
+        btn.disabled = true; btn.textContent = 'Sending...';
         try {
             /* the rules accept a row with t, at and page; the rest is context */
             var row = {
@@ -804,12 +875,12 @@ try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(
             var pushed = await firebase.database().ref('feedback').push(row);
             var ticket = String((pushed && pushed.key) || '').slice(-6);
             ta.value = ''; mail.value = '';
-            say(ticket ? ('تم. رقم التذكرة #' + ticket + ' — وصلت عندنا.') : 'تم، وصلت عندنا.', 'ok');
+            say(ticket ? ('Sent. Ticket #' + ticket + ' is with us.') : 'Sent. It is with us.', 'ok');
             setTimeout(function () { show(false); }, 1600);
         } catch (e) {
-            say('مبعتتش: ' + ((e && e.message) || 'الرفض من السيرفر'), 'bad');
+            say('Not sent: ' + ((e && e.message) || 'the server refused it'), 'bad');
         } finally {
-            btn.disabled = false; btn.textContent = 'ابعت';
+            btn.disabled = false; btn.textContent = 'Send';
         }
     });
 })();
