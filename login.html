@@ -559,6 +559,31 @@ window.addEventListener('load',function(){
                 }
                 throw err2;
             }
+            /* The second spelling has to be an account of its own, exactly like
+               the partner's. The lookup table is closed to anyone without an
+               account, so a routing row on its own cannot be read at the door:
+               the sign-in derives an address from the name that was typed and
+               signs in with it first. An alias with no account therefore fails
+               before the row is ever read. Same password, same vault. */
+            var aliasEmail='';
+            if(aliasKey){
+                aliasEmail=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(alias):(alias.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
+                if(aliasEmail===email||aliasEmail===partnerEmail){ aliasEmail=''; aliasKey=''; }
+                else {
+                    var aliasApp=null;
+                    try{
+                        aliasApp=firebase.initializeApp(firebaseConfig,'Alias_'+Date.now());
+                        await aliasApp.auth().createUserWithEmailAndPassword(aliasEmail,pass);
+                    }catch(err3){
+                        try{ if(aliasApp){ await aliasApp.delete(); } }catch(e){}
+                        await dropCreatedAccounts();
+                        btn.disabled=false; btn.textContent='Create our vault';
+                        if(err3&&err3.code==='auth/email-already-in-use') return say('That name is taken. Pick another one, or sign in with it if it is yours.',true);
+                        throw err3;
+                    }
+                    try{ await aliasApp.delete(); }catch(e){}
+                }
+            }
             var pv=await SanctuaryEngine.hashSecret(pass);
             await firebase.database().ref('users/'+folder).set({
                 /* no role here: the rules only let the master write a role, and a
@@ -571,7 +596,7 @@ window.addEventListener('load',function(){
                     /* the account names its own address as the owner, which is what
                        the create rule checks; 'a' is the slot the rules read, 'google'
                        keeps the older deployed rule working too */
-                    authEmails: { a: email, b: partnerEmail, google: email, googleB: partnerEmail },
+                    authEmails: (aliasEmail ? { a: email, b: partnerEmail, c: aliasEmail, google: email, googleB: partnerEmail } : { a: email, b: partnerEmail, google: email, googleB: partnerEmail }),
                     dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
                 }
             });
