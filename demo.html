@@ -10210,9 +10210,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
                         await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        try {
-                            await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        } catch (e2) {}
                         setJournalStatus('Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
@@ -10312,7 +10309,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 let latestSnapTs = 0;
 
                 const attach = () => {
-                    const paths = [`users/${vaultId}/journal/page_${journalPage}`, `cards/${vaultId}/journal/page_${journalPage}`];
+                    const paths = [`users/${vaultId}/journal/page_${journalPage}`];
                     paths.forEach(p => {
                         const r = window.firebaseData.ref(p);
                         const cb = snap => {

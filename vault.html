@@ -10267,9 +10267,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
                         await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        try {
-                            await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        } catch (e2) {}
                         setJournalStatus('Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
@@ -10369,7 +10366,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 let latestSnapTs = 0;
 
                 const attach = () => {
-                    const paths = [`users/${vaultId}/journal/page_${journalPage}`, `cards/${vaultId}/journal/page_${journalPage}`];
+                    const paths = [`users/${vaultId}/journal/page_${journalPage}`];
                     paths.forEach(p => {
                         const r = window.firebaseData.ref(p);
                         const cb = snap => {
@@ -14973,8 +14970,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!db) return alert('Not connected.');
                 const results = await Promise.allSettled([
                     db.ref(`users/${label}/data/g`).remove(),
-                    db.ref(`users/${label}/gallery`).remove(),
-                    db.ref(`cards/${label}/gallery`).remove()
+                    db.ref(`users/${label}/gallery`).remove()
                 ]);
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
@@ -15025,10 +15021,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     `users/${label}/daily_rituals`,
                     `users/${label}/journal`,
                     `users/${label}/data/ow`,
-                    `cards/${label}/notes`,
-                    `cards/${label}/moments_log`,
-                    `cards/${label}/daily_rituals`,
-                    `cards/${label}/journal`,
                     `dq/${label}`
                 ];
                 const results = await Promise.allSettled(paths.map(p => db.ref(p).remove()));
@@ -16472,17 +16464,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     await window.firebaseData.ref(`users/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
                 } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-                try {
-                    await window.firebaseData.ref(`cards/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
-                } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
                 return sharedKey;
             }
             try {
                 await window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload);
             } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-            try {
-                await window.firebaseData.ref(`cards/${cardId}/${subPath}`).set(payload);
-            } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
             return null;
         }
 
@@ -16835,7 +16821,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
             const onErr = (err) => console.warn('stories listener error:', err && err.message);
             window.firebaseData.ref(`users/${cardId}/stories`).on('value', applySnap, onErr);
-            window.firebaseData.ref(`cards/${cardId}/stories`).on('value', applySnap, onErr);
         }
 
         let activeMoodRefs = [];
@@ -16948,7 +16933,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 localStorage.setItem(`zekra_my_vibe_${cardId}_${myRole}`, JSON.stringify(vibeData));
             } catch(e) {}
 
-            // Save independently to users/ and cards/
+            // one source of truth: users/<vault>/...
             await safeFbWrite(cardId, `moods/${myRole}`, vibeData, 'set');
             if (navigator.vibrate) navigator.vibrate(10);
         };
@@ -16969,7 +16954,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            [`users/${cardId}/moods/${partnerRole}`, `cards/${cardId}/moods/${partnerRole}`].forEach(path => {
+            [`users/${cardId}/moods/${partnerRole}`].forEach(path => {
                 try {
                     const r = window.firebaseData.ref(path);
                     r.on('value', handleMoodSnap, () => {});
@@ -16977,7 +16962,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {}
             });
 
-            // Merge custom moods from both users/ and cards/ while tracking all Firebase keys
+            // custom moods from the one node the page writes
             const customSources = { users: {}, cards: {} };
             const mergeCustomMoods = () => {
                 const byIdentity = new Map();
@@ -17005,10 +16990,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             uCustomRef.on('value', uCustomCb, () => {});
             activeCustomRefs.push({ r: uCustomRef, cb: uCustomCb });
 
-            const cCustomRef = window.firebaseData.ref(`cards/${cardId}/custom_moods`);
-            const cCustomCb = snap => { customSources.cards = snap.val() || {}; mergeCustomMoods(); };
-            cCustomRef.on('value', cCustomCb, () => {});
-            activeCustomRefs.push({ r: cCustomRef, cb: cCustomCb });
         }
 
         function updatePartnerVibeUI(data) {
@@ -17241,9 +17222,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             for (const k of uKeys) {
                 try { await window.firebaseData.ref(`users/${cardId}/notes/${k}`).update(payload); } catch (e) { /* the other path may carry it */ }
             }
-            for (const k of cKeys) {
-                try { await window.firebaseData.ref(`cards/${cardId}/notes/${k}`).update(payload); } catch (e) { /* refused, nothing to do */ }
-            }
         }
 
         window.submitNewNote = async function() {
@@ -17420,10 +17398,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/notes`).on('value', snap => {
                 sources.users = snap.val() || {};
-                mergeNotes();
-            }, () => {});
-            window.firebaseData.ref(`cards/${cardId}/notes`).on('value', snap => {
-                sources.cards = snap.val() || {};
                 mergeNotes();
             }, () => {});
         }
@@ -17779,7 +17753,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
             const logErr = (err) => { console.warn('first_date listener error:', err && err.message); };
             window.firebaseData.ref(`users/${cardId}/first_date`).on('value', onFdSnap, logErr);
-            window.firebaseData.ref(`cards/${cardId}/first_date`).on('value', onFdSnap, logErr);
         }
 
         // --- 3. OUR NEXT MEMORY (FUTURE PLANS) ENGINE ---
@@ -17842,10 +17815,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 for (const k of userKeys) {
                     if (!k || String(k).startsWith('local_')) continue;
                     try { await window.firebaseData.ref(`users/${cardId}/future_plans/${k}/completed`).set(newStatus); } catch(e) {}
-                }
-                for (const k of cardKeys) {
-                    if (!k || String(k).startsWith('local_')) continue;
-                    try { await window.firebaseData.ref(`cards/${cardId}/future_plans/${k}/completed`).set(newStatus); } catch(e) {}
                 }
             }
             if (navigator.vibrate) navigator.vibrate(8);
@@ -17950,10 +17919,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/future_plans`).on('value', snap => {
                 sources.users = snap.val() || {};
-                mergePlans();
-            }, () => {});
-            window.firebaseData.ref(`cards/${cardId}/future_plans`).on('value', snap => {
-                sources.cards = snap.val() || {};
                 mergePlans();
             }, () => {});
         }
@@ -18102,11 +18067,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {
                     console.warn("Section order users/ save note:", e.message);
                 }
-                try {
-                    await window.firebaseData.ref(`cards/${cardId}/section_order`).set(newOrder);
-                } catch(e) {
-                    console.warn("Section order cards/ save note:", e.message);
-                }
             }
 
             alert("✅ The section order is saved.");
@@ -18123,7 +18083,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         function initSectionOrderListener() {
             if (!window.firebaseData) return;
             const cardId = (typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.getActiveUID() : null) || window.currentUser || 'global';
-            window.firebaseData.ref(`cards/${cardId}/section_order`).on('value', snap => {
+            /* the order is saved to users/<id>/settings/section_order, so it is read
+               from there - the mirror this listened to was never writable */
+            window.firebaseData.ref(`users/${cardId}/settings/section_order`).on('value', snap => {
                 const order = snap.val();
                 if (order && Array.isArray(order) && order.length) {
                     if (window.vaultState) window.vaultState.sectionOrder = order;
