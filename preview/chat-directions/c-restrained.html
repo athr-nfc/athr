@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athr chat - C, the quiet one</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FCE4EC;
+    --surface:#FFFFFF;
+    --ink:#1C1A1B;
+    --muted:rgba(28,26,27,.45);
+    --hair:rgba(28,26,27,.09);
+    --mine:#EFE9EB;
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;height:100%}
+  body{background:var(--pink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+  .phone{width:390px;height:820px;margin:0 auto;display:flex;flex-direction:column;background:var(--pink);overflow:hidden}
+
+  header{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;background:var(--surface);border-bottom:1px solid var(--hair)}
+  .back{width:20px;height:20px;flex:0 0 auto;color:#5F5B5C}
+  .ava{width:30px;height:30px;border-radius:50%;flex:0 0 auto;
+       filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px rgba(255,255,255,1)) drop-shadow(0 0 22px rgba(226,86,138,.5))}
+  .name{flex:1;min-width:0;font-size:14.5px;font-weight:600;letter-spacing:-.005em}
+  .gear{width:18px;height:18px;color:#7C7879;flex:0 0 auto}
+
+  main{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:7px}
+  .day{text-align:center;font-size:10.5px;color:var(--muted);padding:2px 0 8px}
+  .row{display:flex;max-width:100%}
+  .out{justify-content:flex-end}
+  .bub{margin:0;font-size:14.5px;line-height:1.42;padding:8px 12px;max-width:268px;border-radius:16px}
+  .in .bub{background:var(--surface);border:1px solid var(--hair);border-bottom-left-radius:5px}
+  .out .bub{background:var(--mine);border-bottom-right-radius:5px}
+  .photo{width:168px;height:136px;object-fit:cover;object-position:50% 42%;border-radius:12px;display:block;border:1px solid var(--hair)}
+  .voice{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--hair);border-radius:16px 16px 16px 5px;padding:8px 12px}
+  .voice i{width:17px;height:17px;border-radius:50%;background:#1C1A1B;display:block;flex:0 0 auto}
+  .bars{display:flex;align-items:center;gap:2px;height:14px}
+  .bars span{width:2px;background:rgba(28,26,27,.3);border-radius:2px;display:block}
+  .voice em{font-style:normal;font-size:11px;color:var(--muted)}
+  .stamp{font-size:10px;color:var(--muted);align-self:flex-end;padding:0 3px 3px}
+
+  footer{background:var(--surface);border-top:1px solid var(--hair);padding:10px 12px 24px;display:flex;align-items:center;gap:9px}
+  .plus{width:20px;height:20px;color:#6E6A6B;flex:0 0 auto}
+  .field{flex:1;display:flex;align-items:center;border:1px solid var(--hair);border-radius:20px;padding:0 6px 0 14px;height:38px;background:#FAF8F8}
+  .field input{flex:1;border:0;outline:0;background:transparent;font-family:inherit;font-size:14.5px;color:var(--ink)}
+  .field input::placeholder{color:var(--muted)}
+  .send{width:28px;height:28px;border-radius:50%;background:#1C1A1B;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .send svg{width:14px;height:14px;color:#fff}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    <img class="ava" src="../../assets/athar-mark-gold.svg" alt="">
+    <span class="name">Nour</span>
+    <svg class="gear" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+  </header>
+
+  <main>
+    <div class="day">Today</div>
+
+    <div class="row in"><p class="bub">The plant opened a new leaf this morning. I took it as a good sign.</p></div>
+    <div class="row out"><p class="bub">It did? Show me.</p></div>
+    <div class="row in"><img class="photo" src="../../plant/7-full.png" alt=""></div>
+    <div class="row out"><p class="bub">Nine weeks and it finally likes us.</p></div>
+    <div class="row in"><p class="bub">Nine weeks of you talking to it at one in the morning.</p></div>
+    <div class="row out"><p class="bub">It listens better than you do.</p></div>
+    <div class="row in">
+      <div class="voice">
+        <i></i>
+        <div class="bars">
+          <span style="height:5px"></span><span style="height:11px"></span><span style="height:14px"></span><span style="height:8px"></span>
+          <span style="height:12px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:5px"></span>
+        </div>
+        <em>0:12</em>
+      </div>
+    </div>
+    <div class="row out"><p class="bub">I'll have the kettle on.</p><span class="stamp">7:42</span></div>
+  </main>
+
+  <footer>
+    <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <div class="field">
+      <input placeholder="Message" aria-label="Message">
+      <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

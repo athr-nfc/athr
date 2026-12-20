@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athr chat - A, the column</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FCE4EC;
+    --ink:#2B2326;
+    --muted:rgba(43,35,38,.42);
+    --rose:#E2568A;
+    --hair:rgba(43,35,38,.10);
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;height:100%}
+  body{background:var(--pink);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+  .phone{width:390px;height:820px;margin:0 auto;display:flex;flex-direction:column;background:var(--pink);position:relative;overflow:hidden}
+
+  /* the top: his mark in the avatar slot, lit so it reads as the way in */
+  header{display:flex;align-items:center;gap:14px;padding:18px 20px 14px;border-bottom:1px solid var(--hair)}
+  .back{width:22px;height:22px;flex:0 0 auto;color:#6C5A61}
+  .who{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+  .ava{width:34px;height:34px;border-radius:50%;display:block;flex:0 0 auto;
+       filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgba(255,255,255,1)) drop-shadow(0 0 26px rgba(226,86,138,.55))}
+  .name{font-family:Poppins,sans-serif;font-size:15px;font-weight:600;letter-spacing:.01em}
+  .gear{width:19px;height:19px;color:#8A7A80;flex:0 0 auto}
+
+  /* one column, the day named, nothing boxed that does not need a box */
+  main{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 10px;display:flex;flex-direction:column;gap:16px}
+  .day{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+  .day::before,.day::after{content:"";height:1px;background:var(--hair);flex:1}
+  .row{display:flex;gap:10px;align-items:flex-end;max-width:100%}
+  .row .ava-sm{width:22px;height:22px;border-radius:50%;flex:0 0 auto;opacity:.95}
+  .row p{margin:0;font-size:14.5px;line-height:1.5}
+  .in p{max-width:280px}
+  .out{justify-content:flex-end}
+  .out p{max-width:270px;background:var(--rose);color:#fff;padding:10px 15px;border-radius:18px 18px 5px 18px;font-size:14px}
+  .photo{width:188px;height:150px;object-fit:cover;object-position:50% 42%;border-radius:14px;display:block;background:#fff}
+  .meta{align-self:flex-end;font-size:10px;color:var(--muted);padding:0 4px 2px}
+  .voice{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:9px 13px}
+  .voice i{width:18px;height:18px;border-radius:50%;background:var(--rose);display:block;flex:0 0 auto}
+  .bars{display:flex;align-items:center;gap:2.5px;height:16px}
+  .bars span{width:2px;background:rgba(43,35,38,.35);border-radius:2px;display:block}
+  .voice em{font-style:normal;font-size:11px;color:var(--muted)}
+
+  /* the composer sits on the bottom edge, not floating above it */
+  footer{border-top:1px solid var(--hair);padding:12px 18px 26px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.35)}
+  .plus{width:22px;height:22px;color:#8A7A80;flex:0 0 auto}
+  footer input{flex:1;border:0;outline:0;background:transparent;font-family:Inter,sans-serif;font-size:15px;color:var(--ink)}
+  footer input::placeholder{color:var(--muted)}
+  .send{width:34px;height:34px;border-radius:50%;background:var(--rose);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .send svg{width:16px;height:16px;color:#fff}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    <div class="who">
+      <img class="ava" src="../../assets/athar-mark-gold.svg" alt="">
+      <span class="name">Nour</span>
+    </div>
+    <svg class="gear" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+  </header>
+
+  <main>
+    <div class="day"><span>Today</span></div>
+
+    <div class="row in">
+      <img class="ava-sm" src="../../assets/athar-mark-gold.svg" alt="">
+      <p>The plant opened a new leaf this morning. I took it as a good sign.</p>
+    </div>
+
+    <div class="row out"><p>It did? Show me.</p></div>
+
+    <div class="row in">
+      <img class="ava-sm" src="../../assets/athar-mark-gold.svg" alt="">
+      <img class="photo" src="../../plant/7-full.png" alt="">
+    </div>
+
+    <div class="row out"><p>Nine weeks and it finally likes us.</p></div>
+
+    <div class="row in">
+      <img class="ava-sm" src="../../assets/athar-mark-gold.svg" alt="">
+      <p>Nine weeks of you talking to it at one in the morning.</p>
+    </div>
+
+    <div class="row out"><p>It listens better than you do.</p></div>
+
+    <div class="row in">
+      <img class="ava-sm" src="../../assets/athar-mark-gold.svg" alt="">
+      <div class="voice">
+        <i></i>
+        <div class="bars">
+          <span style="height:6px"></span><span style="height:12px"></span><span style="height:16px"></span><span style="height:9px"></span>
+          <span style="height:14px"></span><span style="height:7px"></span><span style="height:11px"></span><span style="height:5px"></span>
+          <span style="height:13px"></span><span style="height:8px"></span>
+        </div>
+        <em>0:12</em>
+      </div>
+    </div>
+
+    <div class="row out"><p>I'll have the kettle on.</p><span class="meta">7:42</span></div>
+  </main>
+
+  <footer>
+    <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <input placeholder="Message" aria-label="Message">
+    <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+  </footer>
+</div>
+</body>
+</html>
