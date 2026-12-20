@@ -6205,7 +6205,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 <header class="text-center w-full relative mb-10 mt-10">
             <div id="zk-couple-eyebrow"><span class="zk-cs-ar">بيننا</span><span class="zk-cs-dot">·</span><span class="zk-cs-en">BETWEEN US</span></div>
             <h1 id="ui-n" onclick="editTopContent('n')"
-                class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">Our page</h1>
+                class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">&nbsp;</h1>
             <span id="zk-couple-rule" aria-hidden="true"></span>
             <p id="ui-story-text" onclick="editTopContent('w')"
                 class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">Our Story</p>
@@ -8860,7 +8860,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                     } catch (e) { }
                 }
-                uiN.innerText = window.zkCoupleTitle(displayName) || displayName;
+                /* While the vault document is still on its way, the header says
+                   nothing. It used to say the generic name, which is the one string
+                   nobody asked to read: the couple's own names arrive a moment later
+                   and replace it, and until then the room shows the names it has.
+                   A blank line keeps the header's height exactly as it was. */
+                uiN.innerText = (displayName === 'Our Sanctuary 🌸')
+                    ? '\u00A0'
+                    : (window.zkCoupleTitle(displayName) || displayName);
                 /* keep the name for the next cold open, whatever produced it */
                 try {
                     const shownName = String(displayName || '').trim();
@@ -11482,7 +11489,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
                         // Dynamically pull partner names directly
-                        headerN.textContent = window.zkCoupleTitle(vaultState.n) || 'Our Sanctuary';
+                        headerN.textContent = window.zkCoupleTitle(vaultState.n) || '\u00A0';
                         /* the plant stands in front of the ampersand, and this line
                            has just replaced the span it was standing in front of */
                         try { if (window.ZekraCompanion && window.ZekraCompanion.refresh) window.ZekraCompanion.refresh(); } catch (e) { }
