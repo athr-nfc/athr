@@ -180,6 +180,49 @@
          * Converts any username/folder string (Arabic, English, special characters)
          * to a safe Firebase Realtime Database path key.
          */
+        /**
+         * A name as people actually type it: the same person in either script,
+         * in any case, with the spaces they put in by accident. Arabic carries
+         * letter shapes that look identical and encode differently (\u0623 \u0625
+         * \u0622 against \u0627, \u0649 against \u064A, \u0629 against \u0647), and a
+         * keyboard puts a tatweel or a haraka in when it feels like it. This
+         * folds all of that to one form so two spellings of one name are one
+         * name when they are compared, and nothing else changes: it is used
+         * for looking a name up, never for what is stored or shown.
+         */
+        static normalizeName(str) {
+            let s = String(str == null ? '' : str);
+            if (/%[0-9A-Fa-f]{2}/.test(s)) {
+                try { const dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+            }
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+            s = s.replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627');
+            s = s.replace(/\u0649/g, '\u064A');
+            s = s.replace(/\u0629/g, '\u0647');
+            s = s.replace(/\u0624/g, '\u0648');
+            s = s.replace(/\u0626/g, '\u064A');
+            s = s.replace(/[\u06A9]/g, '\u0643');
+            s = s.replace(/[\u06CC]/g, '\u064A');
+            s = s.replace(/\s+/g, ' ').trim().toLowerCase();
+            return s;
+        }
+
+        /**
+         * The names inside what was typed. A couple's cover reads "yossif & jody",
+         * and the card carries that title, so a person may type the whole title,
+         * one of the two names, or either of them with an Arabic "and" in it.
+         */
+        static nameParts(str) {
+            const raw = String(str == null ? '' : str).trim();
+            if (!raw) return [];
+            const out = [];
+            const push = function (v) { const t = String(v == null ? '' : v).trim(); if (t && out.indexOf(t) === -1) out.push(t); };
+            push(raw);
+            raw.split(/\s*(?:&|\+|\band\b|\u0648)\s*/i).forEach(push);
+            return out;
+        }
+
         static toLookupKey(str) {
             if (!str) return '';
             let s = str.toString().trim();
@@ -690,7 +733,13 @@
             return name;
         }
 
-        static async login(username, password) {
+        static async login(username, password, opts) {
+            /* The page may already know which vault this is - the card link and
+               a ?v= carry it - and an account made by an older build was filed
+               under name+folder rather than the name alone. Knowing the folder
+               is the difference between reaching that account and not. */
+            const knownFolder = String((opts && opts.folder) || '').trim().toLowerCase();
+            const knownTitle = String((opts && opts.cardName) || '').trim();
             const lowerUser = username.toLowerCase();
             const safePass = password.padEnd(6, '0');
 
@@ -758,6 +807,7 @@
                account proves who you are, and only then does the database say
                which vault is yours. */
             const lookupKey = Engine.toLookupKey(username);
+            const foldedLookupKey = Engine.toLookupKey(Engine.normalizeName(username));
             let preAuth = null;
             const preTried = Object.create(null);
             let preLastErr = null;
@@ -765,6 +815,35 @@
                 await Engine.useDeviceSession();
                 const prePass = String(password || '').trim().padEnd(6, '0');
                 const preCandidates = Engine.authEmailCandidates(username);
+                const addPre = function (v) { if (v && preCandidates.indexOf(v) === -1) preCandidates.push(v); };
+                /* The same person, spelled the way this build would spell it: a
+                   folded name (either script, any case, the extra spaces gone)
+                   and each of the two names inside a title. */
+                const foldedName = Engine.normalizeName(username);
+                if (foldedName && foldedName !== String(username == null ? '' : username).trim()) {
+                    Engine.authEmailCandidates(foldedName).forEach(addPre);
+                }
+                Engine.nameParts(username).forEach(function (part) {
+                    Engine.authEmailCandidates(part).forEach(addPre);
+                    const foldedPart = Engine.normalizeName(part);
+                    if (foldedPart) Engine.authEmailCandidates(foldedPart).forEach(addPre);
+                });
+                /* name + vault, the shape an older build filed accounts under */
+                if (knownFolder) {
+                    /* the title on the card is the couple's own two names, so
+                       either of them, spelled as the account was made, is a
+                       name this vault already carries */
+                    [username].concat(Engine.nameParts(username), Engine.nameParts(knownTitle)).forEach(function (part) {
+                        if (!part) return;
+                        Engine.authEmailCandidates(part + '_' + knownFolder).forEach(addPre);
+                        Engine.authEmailCandidates(knownFolder + '_' + part).forEach(addPre);
+                        const foldedPart = Engine.normalizeName(part);
+                        if (foldedPart && foldedPart !== part) {
+                            Engine.authEmailCandidates(foldedPart + '_' + knownFolder).forEach(addPre);
+                        }
+                    });
+                    Engine.authEmailCandidates(knownFolder).forEach(addPre);
+                }
                 /* A name that arrived mangled - Arabic put through a bad encoding -
                    has to reach the account it was made under. The repaired spelling
                    is tried AFTER the name as typed, so every name that signs in
@@ -800,6 +879,14 @@
                     const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
                     rec = lookupSnap.val();
                 } catch (directErr) { /* try the shapes below */ }
+                /* the same name written with another Arabic letter shape, or
+                   with the spaces collapsed, files under the folded key */
+                if (!rec && foldedLookupKey && foldedLookupKey !== lookupKey) {
+                    try {
+                        const foldedSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + foldedLookupKey).once('value'), 2000, 'folded lookup');
+                        rec = foldedSnap.val();
+                    } catch (foldedErr) { /* the shapes below still run */ }
+                }
                 
                 // If direct key not found, search the lookup table. Reading the whole
                 // node is master-only now, so a denial here must not stop the login:
