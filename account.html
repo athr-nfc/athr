@@ -77,6 +77,22 @@
             color: #fff; font-weight: 700; font-size: 13px; padding: 14px; border-radius: 14px; margin-top: 8px;
         }
         .skeleton { color: var(--muted); font-size: 12.5px; }
+        .pw { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+        .pw .lbl {
+            display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--muted); margin: 10px 0 6px;
+        }
+        .pw .inp {
+            width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+            padding: 12px 13px; font: inherit; font-size: 14px; color: var(--ink); outline: none;
+        }
+        .pw .inp:focus { border-color: var(--accent); }
+        .pw .btn {
+            width: 100%; margin-top: 14px; background: var(--accent); color: #fff; border: 0;
+            border-radius: 12px; padding: 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .pw .btn:disabled { opacity: 0.6; }
+        .pw .msg { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--muted); }
     </style>
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
@@ -101,6 +117,17 @@
     <div class="card">
         <h2>How you sign in</h2>
         <div id="methods"><p class="skeleton">Reading…</p></div>
+        <div class="pw" id="pw">
+            <p class="note">This changes the password you sign in with. It is the only place that can: the vault keeps a verifier for its own checks, but the password itself lives in Firebase and only the account that owns it can change it. You need the current one.</p>
+            <label class="lbl" for="pw-cur">Current password</label>
+            <input class="inp" id="pw-cur" type="password" autocomplete="current-password">
+            <label class="lbl" for="pw-new">New password</label>
+            <input class="inp" id="pw-new" type="password" autocomplete="new-password">
+            <label class="lbl" for="pw-new2">New password again</label>
+            <input class="inp" id="pw-new2" type="password" autocomplete="new-password">
+            <button class="btn" id="pw-go" type="button">Change my password</button>
+            <p class="msg" id="pw-msg"></p>
+        </div>
     </div>
 
     <div class="card">
@@ -248,12 +275,55 @@
 
     var renderRecovery = function (settings, account) {
         var html = '';
-        html += '<p class="note">If you forget the password, the owner of the site can set a new one for this vault from the console. Ask him, and he will tell you the new password here or on the phone.</p>';
+        html += '<p class="note">If you forget the password, nobody can reset it for you. This project sends no email, and no one, including the owner of the site, can set another account\'s password: Firebase only lets an account change its own. So change it above while you still know the current one, and if you and your partner use the same one, make sure you both know the new one before you change it.</p>';
         if (account && String(account.provider) === 'google') {
             html += '<p class="note">This account signs in with Google, so the way back is your Google account, not a password on this site.</p>';
         }
         html += '<p class="note">Miftah keeps its own recovery code on the device, in its settings. This page cannot see it, because Miftah never sends it anywhere.</p>';
         setHtml('recovery', html);
+    };
+
+    /* The one control on this page that writes. Firebase lets an account change
+       its own password after a recent sign-in and nobody else's, so this asks for
+       the current password and does exactly that. */
+    var wirePasswordChange = function () {
+        var go = document.getElementById('pw-go');
+        if (!go) return;
+        go.addEventListener('click', async function () {
+            var cur = document.getElementById('pw-cur').value;
+            var n1 = document.getElementById('pw-new').value;
+            var n2 = document.getElementById('pw-new2').value;
+            var msg = document.getElementById('pw-msg');
+            var say = function (t, bad) {
+                msg.textContent = t;
+                msg.style.color = bad ? 'var(--accent)' : '#2F6B45';
+            };
+            if (!cur || !n1) return say('Type your current password and the new one.', true);
+            if (n1.length < 8) return say('Use at least 8 characters.', true);
+            if (n1 !== n2) return say('The two new ones do not match.', true);
+            if (n1 === cur) return say('That is the same as the current password.', true);
+            var user = firebase.auth().currentUser;
+            if (!user || !user.email) return say('Sign in again, then change it here.', true);
+            go.disabled = true;
+            say('Changing…', false);
+            try {
+                await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, cur));
+                await user.updatePassword(n1);
+                document.getElementById('pw-cur').value = '';
+                document.getElementById('pw-new').value = '';
+                document.getElementById('pw-new2').value = '';
+                say('Done. The new password is the one that works now.', false);
+            } catch (e) {
+                var code = String((e && e.code) || '');
+                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') say('That current password is not the one on this account.', true);
+                else if (code === 'auth/weak-password') say('That password is short. Use at least 8 characters.', true);
+                else if (code === 'auth/requires-recent-login') say('Sign out and back in, then change it here.', true);
+                else if (code === 'auth/too-many-requests') say('Too many tries. Wait a few minutes, then try again.', true);
+                else say('Could not change it: ' + ((e && e.message) || 'unknown error'), true);
+            } finally {
+                go.disabled = false;
+            }
+        });
     };
 
     var finish = function (settings, account) {
@@ -275,6 +345,8 @@
     };
 
     if (!session || !session.id) {
+        var pwBox = document.getElementById('pw');
+        if (pwBox) pwBox.style.display = 'none';
         setHtml('who', '<p class="empty">You are not signed in on this device.</p><a class="signin" href="login.html">Sign in</a>');
         setHtml('methods', '<p class="empty">Nothing to show until you sign in.</p>');
         setHtml('devices', '<p class="empty">Nothing to show until you sign in.</p>');
@@ -282,6 +354,8 @@
         setHtml('recovery', '<p class="empty">Nothing to show until you sign in.</p>');
         return;
     }
+
+    wirePasswordChange();
 
     if (!db) return fail('the database is not loaded');
 

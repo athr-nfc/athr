@@ -389,6 +389,8 @@ function friendlyError(err){
     var code=(err&&err.code)?String(err.code):'';
     var m=(err&&err.message)?String(err.message):'';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
+    if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help. / الحساب ده مش على الفولت ده.';
+    if(err&&err.noVault) return 'No vault with that name yet. Check the spelling, or tap Create above. / مفيش فولت بالاسم ده.';
     if(err&&err.masterAuthFailed) return 'That name and password did not work.';
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
     if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
@@ -407,13 +409,30 @@ window.addEventListener('load',function(){
        session this device last had, and that put a name on the screen that the
        person opening the link had not typed: a vault's folder, or the master's
        own name after he had been in the console. A sign-in page suggests
-       nothing and fills in nothing. */
+       nothing and fills in nothing.
+       One exception, and only one: a card link. It carries the name the couple
+       chose (n=) and the vault it belongs to (v=), so the person holding the
+       card types the password and nothing else. A card names the vault; it
+       never signs anyone in on its own. */
+    var card=(window.SanctuaryEngine&&SanctuaryEngine.resolveCardLink)?SanctuaryEngine.resolveCardLink():null;
+    if(card&&card.resolved){
+        var uEl=document.getElementById('u');
+        if(uEl&&card.name&&!uEl.value) uEl.value=card.name;
+        s.textContent='Card read. Type your password. / الكارت اتقرأ، اكتب الباسورد.';
+        s.style.color='';
+        var pEl=document.getElementById('p');
+        if(pEl){ try{pEl.focus();}catch(e){} }
+        return;
+    }
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
-        b.disabled=true; b.textContent='Signing in...';
-        SanctuaryEngine.loginWithToken(t).then(function(){window.location.href='vault.html'+(window.location.search||'')}).catch(function(e){
-            b.disabled=false; b.textContent='Enter our world'; s.textContent=e.message;
-        });
+        /* An older card carries a bare token with no vault in the link, and no
+           readable table maps a token to a vault any more. Say what to do
+           instead of failing at the password with nothing on screen. */
+        s.textContent='Card read. Type the name you chose, and your password. / اكتب الاسم اللي اخترته والباسورد.';
+        s.style.color='';
+        var pEl2=document.getElementById('p');
+        if(pEl2){ try{pEl2.focus();}catch(e){} }
     }
 });
 /* --- CREATE ACCOUNT ------------------------------------------------------
@@ -439,9 +458,24 @@ window.addEventListener('load',function(){
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
+        /* A door that fails after it has made an account used to leave the
+           account behind, holding the name. That is how yossif@zekra.app came
+           to belong to nobody while the owner of that name could not use it:
+           the account was made, the vault write was refused, and the account
+           stayed. Everything this attempt creates is deleted if it fails
+           before the vault is written. */
+        var secondary=null, partnerCred=null, madePrimary=false, vaultWritten=false;
+        var dropCreatedAccounts=async function(){
+            try{ if(!vaultWritten&&partnerCred&&secondary&&secondary.auth().currentUser){ await secondary.auth().currentUser.delete(); } }catch(e){}
+            try{ if(secondary){ await secondary.delete(); } }catch(e){}
+            secondary=null; partnerCred=null;
+            try{ if(!vaultWritten&&madePrimary&&firebase.auth().currentUser){ await firebase.auth().currentUser.delete(); } }catch(e){}
+            madePrimary=false;
+        };
         try{
             try{ await SanctuaryEngine.useDeviceSession(); }catch(e){}
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
+            madePrimary=true;
             var uid=cred.user.uid;
             /* The partner gets an account of her own, with the same password, so
                she can sign in with her own name and land in the same vault. The
@@ -451,11 +485,11 @@ window.addEventListener('load',function(){
                If her name already belongs to someone else, that is refused. */
             var partnerEmail=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(partner):(partner.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
             if(partnerEmail===email){ throw new Error('Those are the same name. Two different people, please.'); }
+            secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
             try{
-                var secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
-                try{ await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass); }
-                finally{ try{ await secondary.delete(); }catch(eDel){} }
+                partnerCred=await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass);
             }catch(err2){
+                await dropCreatedAccounts();
                 if(err2&&err2.code==='auth/email-already-in-use'){
                     btn.disabled=false; btn.textContent='Create our vault';
                     return say('That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.',true);
@@ -478,6 +512,7 @@ window.addEventListener('load',function(){
                     dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
                 }
             });
+            vaultWritten=true;
             /* both names resolve to this vault, so either partner can sign in by name */
             var lk=function(x){ return SanctuaryEngine.toLookupKey(x); };
             /* Routing only. This node is readable without an account, so it carries
@@ -497,12 +532,15 @@ window.addEventListener('load',function(){
             var mine=null;
             try{ var own=await firebase.database().ref('users/'+folder+'/settings/ownerUid').once('value'); mine=own.val(); }catch(e){ mine=uid; }
             if(mine && mine!==uid){ throw new Error('That name already belongs to another vault. Pick another name.'); }
+            try{ if(secondary){ await secondary.delete(); secondary=null; } }catch(e){}
             localStorage.setItem('zekra_session_id',JSON.stringify({id:folder,uid:uid,role:'user',side:'A',partnerName:partner,lastLogin:Date.now()}));
             try{ SanctuaryEngine.recordSession(folder,'A'); }catch(e){}
             localStorage.setItem('userRole','user');
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
+            /* no half-made accounts, no name held by a vault that does not exist */
+            try{ await dropCreatedAccounts(); }catch(e2){}
             /* a buyer who cannot create a vault is the loudest failure there is */
             if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){} }
             btn.disabled=false; btn.textContent='Create our vault';

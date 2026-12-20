@@ -14991,18 +14991,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // Hook into existing overlay functions to update Nav state
             window.addEventListener('load', async () => {
-                // NFC TOKEN CHECK
-                const urlParams = new URLSearchParams(window.location.search);
-                const token = urlParams.get('t');
-                if (token && typeof SanctuaryEngine !== 'undefined') {
-                    try {
-                        const authResult = await SanctuaryEngine.loginWithToken(token);
-                        if (authResult.role === 'master') throw new Error("Admin tokens not allowed.");
-                        // Strip token from URL
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                        alert("Direct Access Granted 🔓");
-                    } catch (e) { console.warn("Token login failed", e); }
-                }
+                /* A card link is handled on the sign-in page and only there.
+                   The card names the vault and the person on it, the sign-in page
+                   fills the name in, and the password opens the vault. Nothing
+                   on this page grants a session from a token: that is what the
+                   old "Direct Access Granted" path did, and it cannot work now
+                   that the customer list is master-only, nor should it. */
 
                 // AUTO-OPEN MASTER HQ IF REDIRECTED FROM PORTAL
                 if (window.location.hash === '#hq') {
@@ -15811,6 +15805,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const newEmail = SanctuaryEngine.toSafeAuthEmail(newName + '_' + cardId);
                     const safeNewPass = newPass.padEnd(6, '0');
+                    /* The vault keeps a verifier, and a verifier is not the sign-in
+                       password. Firebase Auth is the only place that lives, and only
+                       the signed-in account can change it. Try it for real, and say
+                       afterwards which of the two actually changed. */
+                    let authPasswordChanged = false;
                     const newKey = SanctuaryEngine.toLookupKey(newName);
                     if (newKey) {
                         /* Routing only, same reason as everywhere else: this node
@@ -15860,7 +15859,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (typeof window.applySmartPartnerNames === 'function') {
                         window.applySmartPartnerNames(window.__latestVaultMeta);
                     }
-                    alert("✅ Profile Updated! Your credentials have been synced with the Vault & Master HQ.");
+                    try {
+                        const me = firebase.auth().currentUser;
+                        if (me && me.email === newEmail && safeNewPass) {
+                            await me.updatePassword(safeNewPass);
+                            authPasswordChanged = true;
+                        }
+                    } catch (eAuth) { }
+                    alert(authPasswordChanged
+                        ? "✅ Profile updated. Your new password is the one you sign in with now."
+                        : "✅ Profile saved. The password on the vault was updated, but the one you sign in with did not change. Change that in Account & security.");
                 } catch (e) {
                     alert("Update Failed: " + e.message);
                 }
