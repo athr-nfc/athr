@@ -108,6 +108,27 @@
          * a Firebase Auth session whose email is the master email, which the
          * database rules check for themselves on every admin path.
          */
+        /**
+         * Where the sign-in session lives.
+         *
+         * The console is closed with a div, not a sign-out (master-hq.html, the
+         * X button), and the gate is the Firebase Auth session itself. With the
+         * SDK default (local) that session outlived the tab: whoever picked the
+         * device up next could reopen the console without a password, and it
+         * survived a browser restart too.
+         *
+         * So the instance defaults to a session that ends with the tab, and the
+         * partner path opts back into the device before it signs in. Partners
+         * stay signed in; the master does not outlive the tab he signed in on.
+         */
+        static async useTabOnlySession() {
+            try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { }
+        }
+
+        static async useDeviceSession() {
+            try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
+        }
+
         static isMaster() {
             try {
                 const user = firebase.auth().currentUser;
@@ -757,6 +778,9 @@
                         return null;
                     };
 
+                    // A partner stays signed in on their own device; only the
+                    // master's session is tied to the tab. See useTabOnlySession.
+                    await Engine.useDeviceSession();
                     let attempt = null;
                     for (let ci = 0; ci < candidates.length && !attempt; ci++) {
                         attempt = await trySignIn(candidates[ci], safeInputPass);
@@ -1950,5 +1974,9 @@ Engine.applyFontToNameAndMessages = function(fontNameFamily, fontMsgFamily) {
 };
 
 window.SanctuaryEngine = Engine;
+
+/* The default for every sign-in on this page is the tab. The partner path and
+   the Google account path set LOCAL back before they sign in. */
+try { Engine.useTabOnlySession(); } catch (e) { }
 
 })();

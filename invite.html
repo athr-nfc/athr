@@ -229,6 +229,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     setTimeout(tick, 2000);
   }
   function signIn(email, pass) {
+    /* a partner stays signed in on their device */
+    try { firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
     return firebase.auth().createUserWithEmailAndPassword(email, pass).catch(function (err) {
       if (err && err.code === 'auth/email-already-in-use') return firebase.auth().signInWithEmailAndPassword(email, pass);
       throw err;
