@@ -814,6 +814,8 @@
         applyRoomWallpaper();
         requestAnimationFrame(() => modal.classList.add('is-open'));
         if (petEl) petEl.setAttribute('aria-expanded', 'true');
+        const openInlinePlant = document.getElementById('zk-couple-plant-inline');
+        if (openInlinePlant) openInlinePlant.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
         renderAll();
     }
@@ -826,6 +828,8 @@
         localState.modalOpen = false;
         modal.classList.remove('is-open');
         if (petEl) petEl.setAttribute('aria-expanded', 'false');
+        const closeInlinePlant = document.getElementById('zk-couple-plant-inline');
+        if (closeInlinePlant) closeInlinePlant.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
         setTimeout(() => {
             if (!localState.modalOpen) modal.hidden = true;
@@ -1881,7 +1885,28 @@
             img.className = 'zk-cs-plant-inline';
             img.src = 'plant/7-full.webp';
             img.alt = '';
-            img.setAttribute('aria-hidden', 'true');
+        }
+        /* In this layout the rose is the only plant on the page, so it is the
+           door to the corner sheet - the same call the floating orb makes. The
+           tap stops here: the names underneath open the name editor. */
+        if (!img.__zkPlantTap) {
+            img.__zkPlantTap = true;
+            img.removeAttribute('aria-hidden');
+            img.setAttribute('role', 'button');
+            img.tabIndex = 0;
+            img.setAttribute('aria-label', 'Open our rose');
+            img.setAttribute('aria-expanded', localState.modalOpen ? 'true' : 'false');
+            img.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (localState.modalOpen) closeModal(); else openModal();
+            });
+            img.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (localState.modalOpen) closeModal(); else openModal();
+                }
+            });
         }
         if (amp) {
             if (img.nextSibling !== amp || img.parentNode !== names) names.insertBefore(img, amp);

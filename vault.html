@@ -3175,10 +3175,6 @@
     #zekra-logo #zk-brand-mark { display: none !important; }
     .zk-corner-word { height: 40px; width: auto; display: block; }
     @media (min-width: 768px) { .zk-corner-word { height: 46px; } }
-    /* the top-right mascot orb leaves the top with it: nothing of the plant sits
-       above the room now */
-    #zk-floating-pet { display: none !important; }
-
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
 <style>
@@ -20371,6 +20367,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 #zk-couple-rule,
 #zk-couple-plant { display: none; }
 #zk-pair-tag { display: none; }
+/* One plant on screen, never two and never none: the rose either stands between
+   the names or it floats, and which one it is, is the couple's own choice in
+   "How the two of you are shown". The floating orb is the plant of the two
+   layouts that leave it out of the names. */
+html[data-zk-couple="plant"] #zk-floating-pet { display: none !important; }
 /* the plant that stands in for the ampersand is only ever shown by style 03 */
 #ui-n .zk-cs-plant-inline { display: none; }
 
@@ -20498,7 +20499,9 @@ html[data-zk-couple="plant"] #ui-n .zk-cs-plant-inline {
     height: auto;
     vertical-align: -13px;
     margin: 0 3px;
-    pointer-events: none;
+    /* the plant is the door to the corner sheet, so it takes the tap */
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 /* ==========================================================================
