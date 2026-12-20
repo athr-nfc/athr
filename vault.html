@@ -3164,6 +3164,17 @@
     .zk-room-word-en { width: 44px; display: none !important; }
     html[data-lang="en"] .zk-room-word-ar { display: none !important; }
     html[data-lang="en"] .zk-room-word-en { display: block !important; }
+    /* The corner carries the name, not the plant. The plant is the product's
+       character and it lives in the room itself; it does not stand at the top as
+       a mark, and the name is his artwork, not a font. Sized so the mark sits on
+       its own rather than being squeezed into the plant's 44px slot. */
+    #zekra-logo #zk-brand-mark { display: none !important; }
+    .zk-corner-word { height: 40px; width: auto; display: block; }
+    @media (min-width: 768px) { .zk-corner-word { height: 46px; } }
+    /* the top-right mascot orb leaves the top with it: nothing of the plant sits
+       above the room now */
+    #zk-floating-pet { display: none !important; }
+
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
 <style>
@@ -6175,7 +6186,8 @@ setTimeout(function () {
         title="Admin Settings (3-Clicks)">
         <!-- the mark is the plant, his own drawing: no written wordmark here -->
         <img id="zk-brand-mark" src="plant/7-full-420.webp" alt="بيننا"
-            style="height:44px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(75,19,38,.16))">
+            style="height:44px;width:auto;object-fit:contain;display:none">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="أثر">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
