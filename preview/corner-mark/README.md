@@ -89,3 +89,14 @@ There is no live language switch today - demo.html hardcodes the English wordmar
 
 An earlier pass made both gold. That was wrong: the gold read weak on the pink ground and he rejected it. The
 gold file is gone from the tree; there is one recoloured English wordmark, not two.
+
+## The English halo, two candidates
+
+His wordmark carries a cyan wash inside the PNG. Two candidate edits were rendered, changing only those pixels:
+
+1. `#C86D86` - the rose already in his maroon mark.
+2. `#F0B7C8` - the paler pink that sits closer to the page.
+
+Frames are `halo-1-rose-arabic.png`, `halo-1-rose-english.png`, `halo-2-pale-arabic.png`,
+`halo-2-pale-english.png`. The Arabic is identical in both - the halo question is only in his English artwork.
+The candidate PNGs themselves are not in the tree; when he picks one it becomes the single English asset.
