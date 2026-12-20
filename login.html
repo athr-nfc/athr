@@ -402,7 +402,7 @@ window.addEventListener('load',function(){
             /* Routing only. This node is readable without an account, so it carries
                no sign-in address and no password verifier; the vault's own dualAuth
                record keeps the verifier where only the couple can read it. */
-            var rec=function(name,side){ return { folder: folder, side: side, name: name, owner: email }; };
+            var rec=function(name,side){ return { folder: folder, side: side, name: name, aname: him, owner: email }; };
             await Promise.all([
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
