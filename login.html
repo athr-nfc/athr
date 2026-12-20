@@ -588,14 +588,15 @@ f.addEventListener('submit',function(e){
     busy=true; setButton(true); s.textContent=''; s.style.color='var(--color-accent)';
     var settled=false;
     function done(){ settled=true; busy=false; setButton(false); if(slowTimer){clearTimeout(slowTimer); slowTimer=null;} }
-    // Never leave the button spinning: if the sign-in call never settles, say so.
+    // Never leave the button spinning without a word, but never throw the
+    // result away either: the call often lands a moment later, and cancelling
+    // it here left people reading an error while their session had opened.
     slowTimer=setTimeout(function(){
         if(settled)return;
-        done();
-        showError('Sign-in is taking too long. Check your connection and try again.');
-    },15000);
+        s.textContent='Still signing in…';
+        showError('This is slower than usual. Hold on a moment - do not tap again.');
+    },12000);
     SanctuaryEngine.login(u,pw).then(function(result){
-        if(settled)return;
         done();
         s.textContent='Welcome back'; s.style.color='#4caf50';
         try{
@@ -608,7 +609,6 @@ f.addEventListener('submit',function(e){
         if (result && result.role === 'master') target = 'vault.html' + carry + '#hq';
         setTimeout(function(){window.location.replace(target)},300);
     }).catch(function(err){
-        if(settled)return;
         done();
         if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'sign in', severity:'warning'}); }catch(e){} }
         showError(friendlyError(err));

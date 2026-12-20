@@ -6668,7 +6668,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     <div class="relative z-10 mb-2 mt-11">
                         <h4 class="font-bold text-[#2b2427] text-[20px] mb-1 f-ser">Our First Date</h4>
-                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024 ♡</p>
+                        <p class="f-cur text-gray-500 text-[18px]">Add the day it started ♡</p>
                     </div>
 
                     <!-- Optional Free Text OR Photo inside First Date Card -->
@@ -17872,7 +17872,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const lbl = document.getElementById('first-date-file-label');
             const walC1 = document.getElementById('wal-c1');
             const curTitle = (window.vaultState && window.vaultState.c1t) || (walC1 && walC1.querySelector('h4')?.innerText) || 'Our First Date';
-            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024 ♡';
+            const curSubRaw = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || '';
+            /* the card shows an invitation, not a date, until a date is set; it
+               must never come back into the editor as if it were one */
+            const curSub = (curSubRaw.trim() === 'Add the day it started ♡') ? '' : curSubRaw;
             const { mode, freeText, imageUrl } = getFirstDateData();
 
             if (titleInp) titleInp.value = curTitle;
@@ -17913,7 +17916,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     finalSub = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
                 }
             }
-            if (!finalSub) finalSub = 'October 10, 2024 ♡';
+            if (!finalSub) finalSub = 'Add the day it started ♡';
 
             if (mode === 'image' && !imageUrl) {
                 alert('⚠️ Choose a picture or paste a link first, or switch to free text.');
