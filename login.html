@@ -194,7 +194,13 @@
         .brandline-h { margin: 0; }
         .brandmark { height: 64px; width: auto; display: block; margin: 0 auto 4px; }
         @media (max-width: 420px) { .brandmark { height: 56px; } }
-    </style>
+    
+/* one charm alone above the card: the couple's mark, not a logo */
+body{flex-wrap:wrap;align-content:flex-start}
+.zk-signin-charm{flex:0 0 100%;display:flex;justify-content:center;padding:34px 0 26px}
+.zk-signin-charm img{max-height:132px;width:auto;height:auto;display:block}
+@media(max-width:480px){.zk-signin-charm{padding:26px 0 20px}.zk-signin-charm img{max-height:108px}}
+</style>
     <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
     <link rel="icon" type="image/png" sizes="32x32" href="athr-favicon-32.png">
@@ -218,6 +224,7 @@
     </script>
 </head>
 <body>
+    <div class="zk-signin-charm"><img src="assets/charm-head.png" alt=""></div>
     <a class="zk-back" href="index.html" aria-label="Back to the landing"><span aria-hidden="true">&#8592;</span> Back</a>
 <div class="c">
     <div class="brandline">
