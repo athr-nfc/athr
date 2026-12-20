@@ -1907,13 +1907,49 @@
                        Nothing is derived here, and nothing is ever removed here. */
                     const slots = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i'];
                     const existingAuthEmails = (data.settings && data.settings.authEmails) || {};
-                    const authEmails = {};
-                    Object.keys(existingAuthEmails).forEach((key) => {
-                        if (existingAuthEmails[key]) authEmails[key] = existingAuthEmails[key];
+                    const approvedRaw = (data.settings && data.settings.authEmailsApproved) || null;
+                    const approved = {};
+                    Object.keys(approvedRaw || {}).forEach((k) => { if (approvedRaw[k]) approved[k] = approvedRaw[k]; });
+                    const hasApproved = Object.keys(approved).length > 0;
+                    /* No approved copy means nothing to restore to, so this does
+                       nothing at all. It never empties a list, and it never adds
+                       to one either: without a record of what was approved there
+                       is no way to tell a correction from another invention. */
+                    if (!hasApproved) continue;
+
+                    /* THE APPROVED COPY IS THE ONE THAT COUNTS.
+                       A stale tab running an old build can still write invented
+                       addresses onto a list, and no database rule can tell an
+                       invented address from a real one. So each vault keeps a
+                       copy of the list as it was approved, and the live list is
+                       brought back to it here, plus every address a session
+                       proves. Without an approved copy there is nothing to
+                       restore to, so this does nothing at all rather than
+                       emptying somebody's list. */
+                    const base = {};
+                    Object.keys(hasApproved ? approved : existingAuthEmails).forEach((k) => {
+                        const v = hasApproved ? approved[k] : existingAuthEmails[k];
+                        if (v) base[k] = v;
                     });
-                    const listed = new Set(Object.keys(authEmails).map((k) => String(authEmails[k])));
+                    /* An approved copy can be shorter than the list that is live,
+                       because it lists addresses rather than the slots they sat in.
+                       A slot the live list already has is still a slot: keeping it
+                       as empty lets a proven address land there instead of being
+                       refused a place, which would leave the invented address on
+                       the list. Empty slots are pruned again before anything is
+                       written. */
+                    if (hasApproved) {
+                        Object.keys(existingAuthEmails).forEach((k) => { if (!(k in base)) base[k] = ''; });
+                    }
+
+                    const listed = new Set(Object.keys(base).map((k) => String(base[k])));
                     const proven = new Set();
-                    const knownSessions = (data.settings && data.settings.sessions) || {};
+                    /* Sessions live at users/<folder>/sessions. The older shape put
+                       them under settings, so both are read; reading only the one
+                       that is empty is how a harvest quietly finds nothing. */
+                    const knownSessions = Object.assign({},
+                        (data.sessions || {}),
+                        (data.settings && data.settings.sessions) || {});
                     Object.keys(knownSessions).forEach((k) => {
                         const s = knownSessions[k];
                         if (s && s.email) proven.add(String(s.email));
@@ -1922,17 +1958,27 @@
                        address is not a couple's address and does not belong here */
                     const meEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
                     if (meEmail && meEmail !== Engine.MASTER_EMAIL) proven.add(String(meEmail));
+
                     proven.forEach((email) => {
                         if (!email || listed.has(email)) return;
-                        const free = Engine._ownerSlotFor(authEmails, email);
+                        const free = Engine._ownerSlotFor(base, email);
                         if (!free) return;
-                        authEmails[free] = email;
+                        base[free] = email;
                         listed.add(email);
                     });
+
+                    /* A partner who has signed in is never dropped. If a proven
+                       address could not be placed, the list is left exactly as it
+                       is rather than rewritten without them. */
+                    let dropsProven = false;
+                    proven.forEach((email) => { if (email && !listed.has(email)) dropsProven = true; });
+
+                    Object.keys(base).forEach((k) => { if (!base[k]) delete base[k]; });
+
                     const sameList = (a, b) => JSON.stringify(Object.keys(a).sort().map((k) => [k, a[k]])) ===
                         JSON.stringify(Object.keys(b).sort().map((k) => [k, b[k]]));
-                    if (!sameList(existingAuthEmails, authEmails)) {
-                        emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
+                    if (!dropsProven && !sameList(existingAuthEmails, base)) {
+                        emailUpdates[`users/${folderName}/settings/authEmails`] = base;
                     }
                 }
 
