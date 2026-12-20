@@ -5688,6 +5688,10 @@ setTimeout(function () {
         if (window.__zkVaultReady) return;
         var login = document.getElementById('login-screen');
         if (login && getComputedStyle(login).display !== 'none') return;
+        /* the master console is not the room: it opens on #hq and never reports
+           the room ready, so it is not a slow boot */
+        var hq = document.getElementById('master-hq-admin');
+        if (hq) return;
         if (window.zkError && window.zkError.capture) {
             window.zkError.capture('boot', new Error('room did not report ready'), { component: 'vault boot', page: 'vault.html', severity: 'warning' });
         } else if (window.console) {
@@ -6313,7 +6317,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
 /* panels and overlays */
 .locked-full-overlay{background-color:var(--bg) !important;}
-#master-hq-admin.locked-full-overlay{background-color:#0D0B10 !important;}
+#master-hq-admin.locked-full-overlay{background-color:#F7F3ED !important;}
 #admin-panel,.soul-settings-pane,#shop-overlay,.chat-container{background:var(--bg) !important;}
 .drawer{background-color:var(--bg) !important;}
 
@@ -8072,12 +8076,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             let zekraPresenceInit = false;
             const PRESENCE_INTERVAL = window.ZEKRA_IS_MOBILE ? 30000 : 5000;
             setInterval(() => {
-                if (typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest' && typeof firebase !== 'undefined' && firebase.apps.length) {
-                    firebase.database().ref(`presence/${currentUser}/lastActive`).set(firebase.database.ServerValue.TIMESTAMP);
+                /* window.currentUser, not the bare name: the bare one is a let that is
+                   declared further down, so on a page whose session guard bailed out it
+                   is still in its dead zone and this tick threw every 30 seconds. */
+                const me = window.currentUser;
+                if (me && me !== 'guest' && typeof firebase !== 'undefined' && firebase.apps.length) {
+                    firebase.database().ref(`presence/${me}/lastActive`).set(firebase.database.ServerValue.TIMESTAMP);
                     
                     if (!zekraPresenceInit) {
                         zekraPresenceInit = true;
-                        const presenceRef = firebase.database().ref(`presence/${currentUser}`);
+                        const presenceRef = firebase.database().ref(`presence/${me}`);
                         firebase.database().ref('.info/connected').on('value', snap => {
                             if (snap.val() === true) {
                                 const conRef = presenceRef.child('connections').push();
@@ -14011,6 +14019,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ov.style.display = 'flex';
                 setTimeout(function () { try { if (ta) ta.focus(); } catch (e) { } }, 80);
             };
+            /* The console header's support button. Same form, same write, one
+               difference: the ticket names the console instead of the room. */
+            window.openSupportFromConsole = function () {
+                window.openSupport();
+                const where = document.getElementById('support-where');
+                if (where) where.value = 'master console';
+            };
             window.closeSupport = function () {
                 const ov = document.getElementById('support-overlay');
                 if (!ov) return;
@@ -14186,9 +14201,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!grid) return;
                 const db = firebase.database();
                 const cell = function (label, value, tone) {
-                    return '<div class="bg-black/40 border border-white/10 rounded-2xl p-4">' +
-                        '<p class="text-2xl font-black ' + (tone || 'text-white') + '">' + value + '</p>' +
-                        '<p class="text-[9px] font-black uppercase tracking-widest text-gray-500 mt-1">' + label + '</p></div>';
+                    /* one cell style for the whole console: same tile as This week */
+                    return '<div class="hq-stat">' +
+                        '<b' + (tone ? ' style="color:' + tone + '"' : '') + '>' + value + '</b>' +
+                        '<span>' + label + '</span></div>';
                 };
                 const unreadable = [];
                 const count = async function (path, filter) {
@@ -14222,16 +14238,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 const invitesOpen = await count('invites', function (v) { return (v.state || 'open') === 'open'; });
                 const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
-                const errorsOpen = await count('errors', function (v) { return (v.status || 'open') !== 'resolved'; });
                 const feedback = await count('feedback');
 
                 grid.innerHTML =
                     cell('Vaults', show(vaults)) +
                     cell('Devices', show(devices)) +
-                    cell('Online now', show(devices === null ? null : online), 'text-emerald-300') +
+                    cell('Online now', show(devices === null ? null : online), '#3E9B6B') +
                     cell('Invites open', show(invitesOpen)) +
                     cell('Invites claimed', show(invitesClaimed)) +
-                    cell('Open errors', show(errorsOpen), (errorsOpen ? 'text-amber-300' : 'text-white')) +
                     cell('Feedback', show(feedback));
                 if (note) {
                     note.textContent = unreadable.length
@@ -16177,7 +16191,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     return '<div class="hq-stat"><b>' + n + '</b><span>' + label + '</span></div>';
                 };
                 box.innerHTML = cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
-                    + cell(claimed.length, 'invites finished') + cell(idx.list.length, 'vaults in all');
+                    + cell(claimed.length, 'invites finished');
                 if (note) {
                     note.textContent = made.length
                         ? (neverOpened.length + ' of the ' + made.length + ' started this week have not been opened yet.')
@@ -16244,6 +16258,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (window.loadTopupRequests) window.loadTopupRequests();
                 }
                 if (p === 'log' && window.loadMasterLogs) window.loadMasterLogs();
+            };
+            /* One button for the whole Today screen. It used to carry three,
+               one per card, all of them reloading the same database reads. */
+            window.hqRefreshAll = function () {
+                const btn = document.getElementById('hq-refresh-all');
+                if (btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
+                const done = function () { if (btn) { btn.disabled = false; btn.textContent = 'Refresh'; } };
+                try {
+                    const jobs = [];
+                    if (window.loadHqNeedsYou) jobs.push(window.loadHqNeedsYou());
+                    if (window.loadHqWeek) jobs.push(window.loadHqWeek());
+                    if (window.loadOverviewCounts) jobs.push(window.loadOverviewCounts());
+                    if (window.loadMasterOrders) jobs.push(window.loadMasterOrders());
+                    Promise.all(jobs.map(function (p) { return Promise.resolve(p).catch(function () { }); })).then(done, done);
+                } catch (e) { done(); }
             };
             window.loadHqAll = function () {
                 if (window.hqSelfCheck) window.hqSelfCheck();

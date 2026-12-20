@@ -329,6 +329,19 @@ function authMode(mode){
         if(btn) authMode(btn.dataset.mode);
     });
 })();
+/* Some answers are the customer, not a bug: a mistyped password, a name with no
+   vault, a short password, a duplicate name, a dropped connection. Recording
+   those in the error center buries the real failures under a customer's typos,
+   so they are shown to the customer and not logged. */
+function expectedAuthOutcome(err){
+    if(!err) return false;
+    if(err.noAccount || err.masterAuthFailed) return true;
+    var code=String(err.code||'');
+    var m=String(err.message||'');
+    if(/auth\/(invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|weak-password|email-already-in-use|too-many-requests|network-request-failed)/i.test(code)) return true;
+    if(/invalid password|invalid-credential|invalid-login-credentials|no user record|that name does not have a vault/i.test(code+' '+m)) return true;
+    return false;
+}
 function friendlyError(err){
     // Nothing the provider says ever reaches the screen: its strings carry account
     // existence and raw JSON, and neither belongs under the button.
@@ -425,7 +438,7 @@ window.addEventListener('load',function(){
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
             /* a buyer who cannot create a vault is the loudest failure there is */
-            try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){}
+            if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){} }
             btn.disabled=false; btn.textContent='Create our vault';
             say(friendlyError(err),true);
         }
@@ -465,7 +478,7 @@ f.addEventListener('submit',function(e){
     }).catch(function(err){
         if(settled)return;
         done();
-        try{ if(window.zkError) zkError.capture('auth', err, {component:'sign in', severity:'warning'}); }catch(e){}
+        if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'sign in', severity:'warning'}); }catch(e){} }
         showError(friendlyError(err));
     });
 });
@@ -512,7 +525,7 @@ if(window.ZekraAccount){
             if(acc) goVault();
             // Popup blocked: the page is being sent to Google and comes back here.
         }).catch(function(err){
-            try{ if(window.zkError) zkError.capture('auth', err, {component:'google sign in', severity:'warning'}); }catch(e){}
+            if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'google sign in', severity:'warning'}); }catch(e){} }
             gbtn.disabled=false;
             showError(window.ZekraAccount.friendlyError(err));
         });
