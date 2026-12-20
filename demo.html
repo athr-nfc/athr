@@ -12992,7 +12992,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const user = users[username];
                             const auth = user.settings?.dualAuth || {};
                             /* no invented names: twenty vaults all labelled
-                               "Yossif and Partner B" cannot be told apart */
+                               "Omar and Partner B" cannot be told apart */
                             const nameA = auth.a_u || '';
                             const nameB = auth.b_u || '';
                             
@@ -14240,7 +14240,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.createNewSoulmatePrompt = async function() {
                 const folderName = prompt("Enter Folder / Group Name (e.g., Solmit1):");
                 if (!folderName) return;
-                const userA = prompt("Enter Username for Partner A (e.g., Youssef):");
+                const userA = prompt("Enter Username for Partner A (e.g., Omar):");
                 if (!userA) return;
                 const passA = prompt("Enter Password for Partner A:");
                 if (!passA) return;
@@ -15210,7 +15210,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.execAdminProvision = async function() {
                 const u1 = document.getElementById('prov-u1').value.trim();
                 const p1 = document.getElementById('prov-p1').value.trim();
-                const pa = document.getElementById('prov-pa').value.trim() || "Yossif";
+                const pa = document.getElementById('prov-pa').value.trim() || "Omar";
                 const pb = document.getElementById('prov-pb').value.trim() || 'Partner B';
 
                 if (!u1 || !p1) return alert("❌ Username and Key are required.");

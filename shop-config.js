@@ -3,9 +3,16 @@
    Everything the studio and the checkout need to quote a price
    lives here, in one file. Edit the values, not the code.
 
-   Prices are the ones the studio already used:
-     custom design  -> 150 EGP
-     pairs edition  -> 250 EGP
+   PRICES ARE NOT SET. While a price is null the page keeps the price
+   position and shows a dash (—) in it, and the order carries the design
+   and the form only. Put the numbers here and they appear everywhere,
+   nothing else in the code needs to change:
+     items.custom          the custom design
+     items.pairs           the pairs edition
+     forms.card            NFC card
+     forms.clear_sticker   clear sticker
+     forms.printed_sticker printed sticker
+     forms.medallion       medallion
 
    delivery.fee: leave it null until the delivery price is set.
    While it is null the checkout shows the item total and says
@@ -20,8 +27,15 @@ window.ZEKRA_SHOP = {
     currency: 'EGP',
 
     items: {
-        custom: { label: 'Zekra card, custom design', price: 150 },
-        pairs: { label: 'Zekra Pairs edition', price: 250 }
+        custom: { label: 'Zekra card, custom design', price: null },
+        pairs: { label: 'Zekra Pairs edition', price: null }
+    },
+
+    forms: {
+        card: null,
+        clear_sticker: null,
+        printed_sticker: null,
+        medallion: null
     },
 
     delivery: {
