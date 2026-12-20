@@ -510,7 +510,13 @@ window.addEventListener('load',function(){
                     }
                     aliasKey=ka;
                 }
-            }catch(e){ alias=''; aliasKey=''; }
+            }catch(e){
+                /* A row that exists can be read; a key with no row under it is
+                   refused. So a refusal here means the spelling is free, and
+                   dropping the alias on it would quietly lose the whole point of
+                   the field. Keep it and let the write say what it says. */
+                aliasKey=_lk(alias);
+            }
         }
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
