@@ -53,6 +53,39 @@
 
     /* ---------------------------------------------------------------- identity */
 
+    function session() {
+        try {
+            var se = window.SanctuaryEngine;
+            return (se && typeof se.getCurrentUser === 'function') ? se.getCurrentUser() : null;
+        } catch (e) { return null; }
+    }
+
+    function isGuestSession() {
+        /* guest-mode.js sets this at parse time, before anything else can touch
+           the session record, so it is the reliable signal */
+        if (window.ATHAR_GUEST === true) return true;
+        var u = session();
+        if (u && u.role === 'guest') return true;
+        try {
+            var raw = JSON.parse(localStorage.getItem('zekra_session_id') || 'null');
+            if (raw && raw.role === 'guest') return true;
+        } catch (e) { }
+        return false;
+    }
+
+    /* Only the account that owns this vault keeps a copy of it.
+
+       A card session is a loan, not an account. Killing a card stops the
+       server answering it, but nothing can reach a copy already on the
+       phone - so a card must never leave one. A guest gets no stored copy,
+       and never reads one that an owner left on the same phone. */
+    function mayKeepCopy() {
+        if (window.ZK_INSPECT) return false;
+        var u = session();
+        if (!u || !u.id || u.role === 'guest') return false;
+        return String(mem.vaultId || '') === String(u.id);
+    }
+
     function currentVaultId() {
         try {
             var se = window.SanctuaryEngine;
@@ -151,6 +184,7 @@
         /* The master inspecting a vault must not leave that couple's room on his
            phone. inspect-mode.js sets this flag and drops any copy already here. */
         if (window.ZK_INSPECT) return;
+        if (!mayKeepCopy()) return;
         var payload = { vaultId: mem.vaultId, root: root, savedAt: at || Date.now(), schema: 1 };
         var size = 0;
         try { size = JSON.stringify(payload).length; } catch (e) { size = 0; }
@@ -172,9 +206,15 @@
         });
     }
 
+    /* A room that is busy keeps arriving snapshots every second or so. This is
+       a throttle, not a debounce: resetting the timer on every snapshot would
+       mean a busy room never writes its copy at all. */
     function saveSoon(root) {
-        if (mem.saveTimer) clearTimeout(mem.saveTimer);
-        mem.saveTimer = setTimeout(function () { saveCopy(root, Date.now()); }, 1200);
+        if (mem.saveTimer) return;
+        mem.saveTimer = setTimeout(function () {
+            mem.saveTimer = null;
+            saveCopy((mem.row && mem.row.root) || root, Date.now());
+        }, 1200);
     }
 
     /* ------------------------------------------------------------------- paths */
@@ -209,6 +249,7 @@
     }
 
     function cacheGet(path) {
+        if (!mayKeepCopy()) return undefined;
         if (!mem.row || !mem.row.root || !isOurs(path)) return undefined;
         var sc = scope(path);
         if (!sc) return undefined;
@@ -225,6 +266,7 @@
 
     function cacheSet(path, value) {
         if (!isOurs(path)) return;
+        if (!mayKeepCopy()) return;
         if (!mem.row || !mem.row.root) return;
         var sc = scope(path);
         if (!sc) return;
@@ -329,7 +371,34 @@
         } catch (e) { return new Date(ms).toString(); }
     }
 
+    /* A card session with no connection has nothing to show, and must not show
+       what an owner's copy left on this phone. It says so instead. */
+    function guestGate() {
+        if (!isGuestSession()) return;
+        var el = document.getElementById('zk-guest-offline');
+        if (!offlineNow()) {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            var app = document.getElementById('app-v');
+            if (app) app.style.removeProperty('display');
+            return;
+        }
+        var app2 = document.getElementById('app-v');
+        if (app2) app2.style.display = 'none';
+        if (el) return;
+        el = document.createElement('div');
+        el.id = 'zk-guest-offline';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;inset:0;z-index:100060;display:flex;align-items:center;' +
+            'justify-content:center;padding:28px;background:#FDFCF0;text-align:center';
+        el.innerHTML = '<p style="max-width:320px;margin:0;font:600 15px/1.7 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
+            'This card needs a connection to open the vault.<br>' +
+            '<span dir="rtl" style="display:block;margin-top:8px">الكارت ده محتاج نت عشان يفتح الخزنة.</span>' +
+            '</p>';
+        (document.body || document.documentElement).appendChild(el);
+    }
+
     function noteText() {
+        if (isGuestSession()) return '';
         if (mem.mode === 'cache' && !(mem.row && mem.row.savedAt)) {
             return 'No connection · this phone has nothing saved from an earlier visit';
         }
@@ -443,10 +512,14 @@
                     var value = null;
                     try { value = snap.val(); } catch (e) { }
                     /* the vault id is settled asynchronously at boot; a snapshot
-                       that beats it still has to be kept */
-                    ready().then(function () {
-                        try { if (isOurs(path)) cacheSet(path, value); } catch (e) { }
-                    });
+                       that beats it still has to be kept. A snapshot that arrives
+                       with no connection is the SDK echoing a local write, not a
+                       server answer, so the copy's time stays where it was. */
+                    if (!offlineNow()) {
+                        ready().then(function () {
+                            try { if (isOurs(path)) cacheSet(path, value); } catch (e) { }
+                        });
+                    }
                 }
                 /* .info/connected answers locally, so it is not proof of a
                    connection, and nothing can be live while the phone says it
@@ -588,6 +661,7 @@
     function boot() {
         patchFirebase();
         registerWorker();
+        guestGate();
         ready().then(function () {
             if (offlineNow()) {
                 if (mem.row && mem.row.savedAt) setMode('cache');
@@ -606,9 +680,12 @@
     });
 
     window.addEventListener('offline', function () {
+        guestGate();
         if (mem.row && mem.row.savedAt) setMode('cache');
         else if (mem.mode !== 'live') setMode('empty');
     });
+
+    window.addEventListener('online', function () { guestGate(); });
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
