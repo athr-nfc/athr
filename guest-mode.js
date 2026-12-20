@@ -1,0 +1,149 @@
+/* ==========================================================================
+   A card opens the vault to look at, not to change.
+
+   The card's Firebase identity is given read access to one vault and no write
+   access anywhere, so the rules already refuse every write. This file makes
+   the page behave like that instead of looking broken: writes stop at the
+   browser (so nothing lands in the error center as a permission denial), the
+   edit controls are not shown, and one quiet line says what this is.
+
+   It only runs when the session is a card session (role "guest"). A couple's
+   own session is untouched.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var session = null;
+    try { session = JSON.parse(localStorage.getItem('zekra_session_id') || 'null'); } catch (e) { session = null; }
+    if (!session || session.role !== 'guest' || !session.id) return;
+
+    window.ATHAR_GUEST = true;
+
+    var LANG = 'ar';
+    try {
+        var stored = localStorage.getItem('zk_lang_' + session.id + '_' + (session.side || 'A'));
+        if (stored && String(stored).toLowerCase().indexOf('en') === 0) LANG = 'en';
+    } catch (e) { }
+    var COPY = {
+        ar: { chip: 'عرض فقط · كارت أثر', toast: 'الكارت بيفتح الصفحة للعرض. عشان تعدّل، سجّل دخول بحسابك.' },
+        en: { chip: 'View only · Athar card', toast: 'A card opens the page to look at. To change anything, sign in to your own account.' }
+    };
+    var T = COPY[LANG];
+
+    /* ---- 1. no writes from a card -------------------------------------- */
+    var saidOnce = false;
+    function blocked() {
+        if (saidOnce) return;
+        saidOnce = true;
+        try { toast(T.toast); } catch (e) { }
+    }
+    var noop = function () { blocked(); return Promise.resolve(); };
+    try {
+        var proto = firebase.database.Reference && firebase.database.Reference.prototype;
+        if (proto) {
+            ['set', 'update', 'remove', 'transaction', 'setWithPriority', 'setPriority'].forEach(function (m) {
+                if (typeof proto[m] === 'function') proto[m] = noop;
+            });
+        }
+        var od = firebase.database.OnDisconnect && firebase.database.OnDisconnect.prototype;
+        if (od) {
+            ['set', 'update', 'remove', 'cancel'].forEach(function (m) {
+                if (typeof od[m] === 'function') od[m] = noop;
+            });
+        }
+    } catch (e) { }
+
+    /* ---- 2. the quiet line that says what this is ---------------------- */
+    function toast(text) {
+        if (document.getElementById('athar-guest-toast')) return;
+        var el = document.createElement('div');
+        el.id = 'athar-guest-toast';
+        el.textContent = text;
+        el.style.cssText = [
+            'position:fixed', 'left:50%', 'bottom:calc(22px + env(safe-area-inset-bottom))',
+            'transform:translateX(-50%)', 'z-index:2147483000', 'max-width:min(92vw,420px)',
+            'background:#2A211C', 'color:#FFF9F2', 'font:600 12.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif',
+            'padding:11px 16px', 'border-radius:14px', 'text-align:center', 'direction:' + (LANG === 'ar' ? 'rtl' : 'ltr'),
+            'box-shadow:0 10px 30px -18px rgba(42,33,28,.6)'
+        ].join(';');
+        document.body.appendChild(el);
+        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 5200);
+    }
+
+    function chip() {
+        if (document.getElementById('athar-guest-chip')) return;
+        var el = document.createElement('div');
+        el.id = 'athar-guest-chip';
+        el.textContent = T.chip;
+        el.style.cssText = [
+            'position:fixed', 'left:50%', 'top:calc(8px + env(safe-area-inset-top))',
+            'transform:translateX(-50%)', 'z-index:2147482000',
+            'background:rgba(255,253,248,.92)', 'color:#6B625B', 'border:1px solid #E6DFD5',
+            'font:700 10px/1 "IBM Plex Sans Arabic",system-ui,sans-serif', 'letter-spacing:.06em',
+            'padding:7px 12px', 'border-radius:999px', 'white-space:nowrap',
+            'box-shadow:0 6px 18px -14px rgba(42,33,28,.5)', 'pointer-events:none',
+            'direction:' + (LANG === 'ar' ? 'rtl' : 'ltr')
+        ].join(';');
+        document.body.appendChild(el);
+    }
+
+    /* ---- 3. the controls that change things are not shown -------------- */
+    /* Everything that edits in this page carries an edit / add / delete
+       remixicon. Hiding the control that owns the icon keeps the reading
+       experience intact without listing every button in the room. */
+    var ICONS = [
+        'i.ri-edit-line', 'i.ri-edit-2-line', 'i.ri-edit-box-line', 'i.ri-edit-circle-line',
+        'i.ri-add-line', 'i.ri-add-circle-line', 'i.ri-delete-bin-line', 'i.ri-delete-bin-6-line',
+        'i.ri-upload-2-line', 'i.ri-upload-line', 'i.ri-image-add-line', 'i.ri-file-add-line',
+        'i.ri-camera-line', 'i.ri-mic-line', 'i.ri-save-line', 'i.ri-close-circle-line'
+    ].join(',');
+
+    function sweep(root) {
+        if (!root || !root.querySelectorAll) return;
+        try {
+            root.querySelectorAll(ICONS).forEach(function (icon) {
+                var host = icon.closest('button, [role="button"], a, .plan-cat-btn');
+                if (host && host.getAttribute('data-guest-kept') !== '1') {
+                    host.style.setProperty('display', 'none', 'important');
+                }
+            });
+        } catch (e) { }
+    }
+
+    function hideFixed() {
+        /* the chat, the shop and the console are actions, not reading */
+        ['zk-chat-btn', 'master-hq-admin', 'zk-shop-btn', 'shop-panel'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.style.setProperty('display', 'none', 'important');
+        });
+    }
+
+    function ready() {
+        chip();
+        hideFixed();
+        sweep(document.body);
+        try {
+            var mo = new MutationObserver(function (records) {
+                for (var i = 0; i < records.length; i++) {
+                    var added = records[i].addedNodes || [];
+                    for (var j = 0; j < added.length; j++) {
+                        var node = added[j];
+                        if (node.nodeType !== 1) continue;
+                        if (node.id === 'athar-guest-chip' || node.id === 'athar-guest-toast') continue;
+                        sweep(node);
+                        if (node.matches && node.matches(ICONS)) sweep(node.parentElement || document.body);
+                    }
+                }
+                hideFixed();
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        } catch (e) { }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ready);
+    } else {
+        ready();
+    }
+    window.addEventListener('load', ready);
+})();

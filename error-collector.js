@@ -12,6 +12,10 @@
  * Every page loads this before anything else it can fail in.
  */
 (function () {
+  /* A card opens a vault to look at. Its identity is given read access to one
+     vault and no write access anywhere, so the page is expected to have some
+     refused reads, and none of them are the owner's bugs to read. */
+  if (window.ATHAR_GUEST) return;
   var CID_KEY = 'zk_err_cid';
   var MAX_TITLE = 200;
   var BUILD = 'v2';
