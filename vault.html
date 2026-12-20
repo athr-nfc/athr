@@ -1055,30 +1055,46 @@
     }
 
     /* Mode Tabs */
-    .journal-tabs {
-        position: absolute;
-        left: -35px;
-        top: 40px;
+    /* The sketchbook's controls are a column above the sheet, in the page's own
+       flow: off the paper, never clipped by the page edge, never over a line. */
+    .zk-sk-top {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+        position: relative;
+        z-index: 40;
+    }
+    .journal-tabs {
+        position: static;
+        left: auto;
+        right: auto;
+        top: auto;
+        transform: none;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
         z-index: 30;
     }
 
     .mode-tab {
-        width: 35px;
-        height: 60px;
+        width: auto;
+        height: 28px;
+        min-width: 0;
+        padding: 0 12px;
+        line-height: 1;
         background: rgba(180, 83, 9, 0.85);
         backdrop-filter: blur(8px);
         /* Gold/Leather accent with glassmorphism */
-        border-radius: 12px 0 0 12px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        writing-mode: vertical-lr;
-        transform: rotate(180deg);
-        padding: 5px 0;
+        writing-mode: horizontal-tb;
+        transform: none;
         font-size: 9px;
         font-weight: 900;
         color: rgba(255, 255, 255, 0.7);
@@ -1091,22 +1107,22 @@
     }
 
     .mode-tab:hover {
-        width: 40px;
+        width: auto;
         color: #fff;
     }
 
     .mode-tab.active {
         background: rgba(217, 119, 6, 0.95);
         /* Brighter gold */
-        width: 48px;
+        width: auto;
         color: #fff;
-        box-shadow: -6px 8px 20px rgba(0, 0, 0, 0.35);
-        transform: rotate(180deg) scale(1.08);
-        border-right: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        transform: none;
+        border-right: 1px solid #78350f;
     }
 
     .mode-tab:active {
-        transform: rotate(180deg) scale(0.95);
+        transform: scale(0.96);
     }
 
     /* Font Sidebar (Type Mode) */
@@ -1129,10 +1145,21 @@
         pointer-events: none;
     }
 
+    .font-sidebar {
+        position: static;
+        right: auto;
+        top: auto;
+        transform: none;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 14px;
+    }
     .font-sidebar.visible {
         opacity: 1;
         pointer-events: auto;
-        right: 15px;
     }
 
     .font-btn {
@@ -6884,10 +6911,22 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- THE PREMIUM JOURNAL -->
             <div class="journal-container draw-mode" id="journal-main">
-                <!-- Bookmark Tabs -->
-                <div class="journal-tabs">
-                    <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw 🎨</div>
-                    <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type ✍️</div>
+                <!-- The sketchbook's controls live above the sheet, never on the
+                     paper: the paper clips anything outside its own edge, and a
+                     control inside it sat on top of the writing. -->
+                <div class="zk-sk-top">
+                    <div class="journal-tabs">
+                        <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw 🎨</div>
+                        <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type ✍️</div>
+                    </div>
+                    <div class="font-sidebar" id="js-font-sidebar">
+                        <button class="font-btn active" onclick="setJournalFont('f-cur')" title="Dancing Script">D</button>
+                        <button class="font-btn" onclick="setJournalFont('f-ser')" title="Playfair">P</button>
+                        <button class="font-btn" onclick="setJournalFont('f-ms')" title="Montserrat">M</button>
+                        <button class="font-btn" onclick="setJournalFont('f-lb')" title="Baskerville">B</button>
+                        <button class="font-btn text-[10px]" onclick="setJournalFont('f-amiri')" title="Amiri">Aa</button>
+                        <button class="font-btn text-[10px]" onclick="setJournalFont('f-cairo')" title="Cairo">C</button>
+                    </div>
                 </div>
 
                 <!-- Floating Paging Arrows -->
@@ -6927,18 +6966,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <input type="range" id="pen-size" min="1" max="15" value="4" class="w-16 accent-gray-500">
                         </div>
 
-                        <!-- Font Sidebar (Type Mode) -->
-                        <div class="font-sidebar" id="js-font-sidebar">
-                            <button class="font-btn active" onclick="setJournalFont('f-cur')"
-                                title="Dancing Script">D</button>
-                            <button class="font-btn" onclick="setJournalFont('f-ser')" title="Playfair">P</button>
-                            <button class="font-btn" onclick="setJournalFont('f-ms')" title="Montserrat">M</button>
-                            <button class="font-btn" onclick="setJournalFont('f-lb')" title="Baskerville">B</button>
-                            <button class="font-btn text-[10px]" onclick="setJournalFont('f-amiri')"
-                                title="Amiri">Aa</button>
-                            <button class="font-btn text-[10px]" onclick="setJournalFont('f-cairo')"
-                                title="Cairo">C</button>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -19733,17 +19760,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        was being clipped and the letter column sat on top of the colour row.
        Everything below moves inside the sheet, or into the gap under it. */
     @media (max-width: 480px) {
-        /* DRAW / TYPE: a row in the space reserved above the sheet, so the
-           buttons never sit on the ruled lines and never hang off the page */
-        #journal-main { margin-top: 46px; }
+        /* DRAW / TYPE: a row above the sheet, in the page's flow */
         .journal-tabs {
-            left: 50%;
-            right: auto;
-            top: -42px;
-            transform: translateX(-50%);
-            flex-direction: row;
-            justify-content: center;
-            gap: 8px;
+            gap: 6px;
         }
         .mode-tab,
         .mode-tab:hover,
@@ -19762,30 +19781,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
         .mode-tab:active { transform: scale(0.96); }
 
-        /* the letter picker: one row under the tabs, clear of the pens */
+        /* the letter picker: a row above the sheet, beside the tabs */
         .font-sidebar,
         .font-sidebar.visible {
-            left: 8px;
-            right: 8px;
-            top: 44px;
-            transform: none;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 8px;
-            padding: 6px 8px;
-            border-radius: 14px;
-        }
-
-        /* when it shows, the letter picker rides above the sheet too, so nothing
-           sits on the paper in type mode; the sheet makes room for it */
-        #journal-main:has(.font-sidebar.visible) { margin-top: 100px; }
-        .font-sidebar.visible {
-            left: 0;
-            right: 0;
-            top: -92px;
-            transform: none;
-            justify-content: center;
+            gap: 6px;
         }
         .font-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; font-size: 12px !important; flex: 0 0 auto; }
         @media (max-width: 380px) {
