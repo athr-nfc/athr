@@ -13,7 +13,7 @@
         },
         "claims": {
           "$side": {
-            ".write": "!data.exists() && newData.exists() && ($side === 'A' || $side === 'B')",
+            ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && !data.exists() && data.parent().parent().child('state').val() !== 'revoked' && ($side === 'A' || $side === 'B')",
             ".validate": "newData.hasChildren(['him','at','pv','uid']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('at').isNumber() && newData.child('pv').isString() && newData.child('pv').val().length > 20 && newData.child('pv').val().length <= 200 && newData.child('uid').isString() && newData.child('uid').val().length > 5 && newData.child('uid').val().length <= 128 && !newData.child('pass').exists() && !newData.child('password').exists()"
           }
         },
