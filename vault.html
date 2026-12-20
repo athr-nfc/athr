@@ -7077,8 +7077,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <div class="adm-tab-icon t-btn" data-t="4" title="Gallery"><i class="ri-image-line"></i></div>
             <div class="adm-tab-icon t-btn" data-t="5" title="Wallet cards"><i class="ri-wallet-3-line"></i></div>
             <div class="adm-tab-icon t-btn" data-t="6" title="Background"><i class="ri-brush-line"></i></div>
-            <div class="adm-tab-icon t-btn" data-t="7" title="Moods"><i class="ri-emotion-happy-line"></i></div>
-            <div class="adm-tab-icon t-btn" data-t="8" title="Dates"><i class="ri-calendar-event-line"></i></div>
             <div class="adm-tab-icon t-btn" data-t="9" title="Time capsule"><i class="ri-mail-lock-line"></i></div>
             <div class="adm-tab-icon t-btn" data-t="identity" title="Profile"><i class="ri-user-heart-line"></i></div>
             <div class="adm-tab-icon t-btn" data-t="11" title="Reset and sync"><i class="ri-refresh-line"></i></div>
@@ -7093,18 +7091,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                      something is wrong. Both live at the top of the first tab so
                      they are found without hunting. -->
                 
-
-                <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Something wrong?</span>
-                <div class="bg-white border border-gray-100 rounded-2xl p-4 mb-6 shadow-sm">
-                    <p class="text-[11px] text-gray-500 mb-2" style="line-height:1.6">Tell us what happened. We read every one.</p>
-                    <textarea id="zk-feedback-text" rows="3" placeholder="What went wrong?"
-                        class="w-full bg-gray-50 rounded-xl p-3 text-[12px] outline-none mb-2" style="line-height:1.6"></textarea>
-                    <button type="button" onclick="window.zkSendFeedback && window.zkSendFeedback()"
-                        class="w-full bg-[#ff7096] text-white py-3 rounded-xl font-black text-[11px] uppercase tracking-widest active:scale-95">Send</button>
-                    <p id="zk-feedback-state" class="text-[10px] text-gray-400 mt-2"></p>
-                </div>
-
-                <div id="zk-feedback-mine" style="display:none;margin:-10px 0 24px;"></div>
 
                 <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Theme</span>
                 <div class="zk-theme-pick" id="zk-theme-pick">
@@ -7507,56 +7493,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <button
                     class="w-full bg-[#af7eeb] text-white rounded-[30px] py-5 font-black uppercase text-[12px] shadow-lg active:scale-95 b-svadm">Save
                     Design</button>
-            </div>
-
-            <!-- 7. Mood -->
-            <div class="t-pan" id="tp-7">
-                <label for="mood-file" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Emergency "Why
-                    Mad" Image</label>
-                <div
-                    class="w-full bg-gray-50 rounded-[20px] p-4 text-center border-2 border-dashed border-gray-200 mb-6 hover:border-blue-300 transition-colors cursor-pointer relative">
-                    <input type="file" id="mood-file" accept="image/*,video/*"
-                        class="absolute inset-0 opacity-0 cursor-pointer">
-                    <span id="mood-file-name"
-                        class="text-[11px] font-bold text-gray-400 uppercase truncate px-2 block">Choose Mood
-                        Image</span>
-                </div>
-                <label for="vaultState-emgr" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Reasons (One
-                    per line)</label>
-                <textarea id="vaultState-emgr" rows="4"
-                    class="w-full bg-gray-50 rounded-[20px] p-4 text-[12px] font-bold outline-none mb-6 shadow-sm"
-                    placeholder="De7ketek..."></textarea>
-
-                <label for="mood-font-input" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Mood
-                    Font</label>
-                <select id="mood-font-input"
-                    class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-6 shadow-sm">
-                    <option value="'Nunito'">Nunito (Default)</option>
-                    <option value="'Dancing Script'">Dancing Script</option>
-                    <option value="'Pacifico'">Pacifico</option>
-                    <option value="'Indie Flower'">Indie Flower</option>
-                    <option value="'Quicksand'">Quicksand</option>
-                    <option value="'Montserrat'">Montserrat</option>
-                </select>
-
-                <button
-                    class="w-full bg-gradient-to-r from-blue-400 to-purple-500 text-white rounded-[20px] py-4 font-black uppercase text-[12px] shadow-lg active:scale-95 b-svadm">Save
-                    mood settings</button>
-            </div>
-
-            <!-- 8. Events -->
-            <div class="t-pan" id="tp-8">
-                <label for="vaultState-sd" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Start Date / Days Together</label>
-                <input id="vaultState-sd" type="date"
-                    oninput="previewAdminStartDate(this.value)"
-                    class="w-full bg-gray-50 rounded-[20px] p-4 font-bold text-pink-500 outline-none mb-4 shadow-sm">
-                <label for="vaultState-d" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Gift Unlock
-                    Date</label>
-                <input id="vaultState-d" type="datetime-local"
-                    class="w-full bg-gray-50 rounded-[20px] p-4 font-bold text-pink-500 outline-none mb-6 shadow-sm">
-                <button id="btn-sv-date"
-                    class="w-full bg-yellow-400 text-yellow-900 rounded-[20px] py-4 font-black uppercase text-[12px] shadow-lg active:scale-95 b-svadm">Save
-                    Date</button>
             </div>
 
             <!-- 9. Secret -->
