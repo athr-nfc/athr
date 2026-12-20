@@ -1145,7 +1145,11 @@
         pointer-events: auto;
         left: 0;
         right: 0;
-        top: -110px;
+        /* the picker's own containing block is the paper, not the sheet's
+           wrapper, so it is placed from the paper's top edge upward: above the
+           tabs, clear of them */
+        top: auto;
+        bottom: calc(100% + 68px);
         transform: none;
         flex-direction: row;
         flex-wrap: wrap;
