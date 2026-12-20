@@ -319,6 +319,7 @@
         <div class="w"><label class="lbl" for="su-him">YOUR NAME</label><input type="text" id="su-him" name="username" autocomplete="username" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-partner">YOUR PARTNER'S NAME</label><input type="text" id="su-partner" name="partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-vault">THE NAME OF YOUR VAULT</label><input type="text" id="su-vault" name="vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
+        <div class="w"><label class="lbl" for="su-alias">THE NAME YOU SIGN IN WITH <span style="opacity:.55;font-weight:400">(optional)</span></label><input type="text" id="su-alias" name="alias" class="i" dir="ltr" autocapitalize="none" autocomplete="off" maxlength="40" placeholder="Latin letters, if your name is written in Arabic"><span class="fieldmsg" style="color:#8a7b70;font-size:11px;line-height:1.5;display:block;margin-top:6px">Leave it empty and you sign in with the name above. Fill it in and both spellings open this vault.</span></div>
         <div class="w"><label class="lbl" for="su-pass">PASSWORD</label><input type="password" id="su-pass" name="new-password" class="i" autocomplete="new-password" maxlength="72"></div>
         <button type="submit" id="su-b" class="btn">Create our vault</button>
         <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
@@ -392,6 +393,10 @@ function friendlyError(err){
        here, so this says neither. Telling someone their vault does not exist
        when the password is simply wrong is the worst answer available: it sends
        them to create a second vault for a name they already own. */
+    /* The vault was found under a different spelling of the name, and the
+       addresses built from the typed one did not sign in. Name the spelling the
+       vault holds: "did not work" cannot be acted on, a spelling can. */
+    if(err&&err.storedName) return 'That name did not sign in. This vault is under "' + err.storedName + '". Type it exactly that way - same language, same letters - and try again.';
     if(err&&err.wrongCredentials) return 'That name or password did not work. If you have not signed in with this name before, tap Create above.';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
     if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help.';
@@ -477,6 +482,7 @@ window.addEventListener('load',function(){
         var him=document.getElementById('su-him').value.trim();
         var partner=document.getElementById('su-partner').value.trim();
         var vault=document.getElementById('su-vault').value.trim();
+        var alias=(document.getElementById('su-alias')||{}).value?document.getElementById('su-alias').value.trim():'';
         var pass=document.getElementById('su-pass').value;
         var msg=document.getElementById('su-msg');
         var btn=document.getElementById('su-b');
@@ -484,6 +490,28 @@ window.addEventListener('load',function(){
         if(!him||!partner||!vault||!pass) return say('All four are needed.',true);
         if(him.toLowerCase()===partner.toLowerCase()) return say('Those are the same name. Two different people, please.',true);
         if(pass.length<8) return say('Use at least 8 characters.',true);
+        /* The other spelling of a name, so a vault made in Arabic can also be
+           opened by typing the name in Latin. It is a routing row and nothing
+           else: the address still comes from the name the vault was made with,
+           so nothing about the account changes. A name that already belongs to
+           somebody else is refused here, before an account is made for it. */
+        var aliasKey='';
+        if(alias){
+            try{
+                var _lk=SanctuaryEngine.toLookupKey;
+                var ka=_lk(alias), kh=_lk(him), kp=_lk(partner);
+                if(ka===kh||ka===kp||alias.toLowerCase()===him.toLowerCase()||alias.toLowerCase()===partner.toLowerCase()){
+                    alias='';
+                } else {
+                    var _ex=await firebase.database().ref('admin_recovery/partner_lookup/'+ka).once('value');
+                    var _ev=_ex.val();
+                    if(_ev && String(_ev.folder||'').toLowerCase()!==him.toLowerCase()){
+                        return say('That name is taken. Pick another one, or sign in with it if it is yours.',true);
+                    }
+                    aliasKey=ka;
+                }
+            }catch(e){ alias=''; aliasKey=''; }
+        }
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
@@ -548,10 +576,15 @@ window.addEventListener('load',function(){
                no sign-in address and no password verifier; the vault's own dualAuth
                record keeps the verifier where only the couple can read it. */
             var rec=function(name,side){ return { folder: folder, side: side, name: name, aname: him, owner: email }; };
-            await Promise.all([
+            var writes=[
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
-            ]);
+            ];
+            /* the second spelling points at the same vault and the same side,
+               and carries the vault's own name so the address is derived from
+               it, never from the spelling that was typed */
+            if(aliasKey) writes.push(firebase.database().ref('admin_recovery/partner_lookup/'+aliasKey).set(rec(him,'A')));
+            await Promise.all(writes);
             /* The name is the vault's address, so two people cannot share it.
                The account above is what makes a duplicate impossible - Firebase
                refuses the second account with that address - and this read-back
