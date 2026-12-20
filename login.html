@@ -416,6 +416,29 @@ window.addEventListener('load',function(){
        never signs anyone in on its own. */
     var card=(window.SanctuaryEngine&&SanctuaryEngine.resolveCardLink)?SanctuaryEngine.resolveCardLink():null;
     if(card&&card.resolved){
+        /* A card tap on the phone that is already signed in to this vault opens
+           the vault with no password: the card names the vault and the side, and
+           the open session is what proves who is holding it. On any other device
+           the card is only a name and a vault, so the password is still asked
+           for. A card never becomes a key by itself. */
+        var openWithSession=function(cur){
+            if(!cur||!cur.email||!card.folder) return false;
+            try{
+                firebase.database().ref('users/'+card.folder+'/settings/authEmails').once('value').then(function(snap){
+                    var list=snap.val()||{}, mine=false;
+                    Object.keys(list).forEach(function(k){ if(String(list[k]||'')===cur.email) mine=true; });
+                    if(!mine) return;
+                    var q='?v='+encodeURIComponent(card.folder)+(card.side?'&side='+card.side:'')+(card.name?'&n='+encodeURIComponent(card.name):'');
+                    window.location.replace('vault.html'+q);
+                }).catch(function(){});
+            }catch(e){ }
+            return true;
+        };
+        var curNow=null;
+        try{ curNow=firebase.auth().currentUser; }catch(e){}
+        if(!openWithSession(curNow)){
+            try{ firebase.auth().onAuthStateChanged(function(u){ openWithSession(u); }); }catch(e){}
+        }
         var uEl=document.getElementById('u');
         if(uEl&&card.name&&!uEl.value) uEl.value=card.name;
         s.textContent='Card read. Type your password. / الكارت اتقرأ، اكتب الباسورد.';
