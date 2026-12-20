@@ -156,6 +156,21 @@
         }
 
         /**
+         * The older invite page filed its lookup row under this key: lowercased,
+         * with every run of characters outside letters, digits and Arabic turned
+         * into an underscore. Rows written that way are still the only record
+         * some partners have, so a sign-in that misses the primary key tries this
+         * one before falling back to a full scan.
+         */
+        static toLegacyLookupKey(str) {
+            if (!str) return '';
+            return str.toString().trim().toLowerCase()
+                .replace(/[^a-z0-9\u0600-\u06FF]+/g, '_')
+                .replace(/^_+|_+$/g, '')
+                .slice(0, 40);
+        }
+
+        /**
          * Password verifiers for admin_recovery/partner_lookup.
          * The record keeps a PBKDF2-SHA256 verifier instead of the password, so a
          * leaked lookup entry cannot be used to sign in anywhere.
@@ -579,6 +594,21 @@
                 // If direct key not found, search the lookup table. Reading the whole
                 // node is master-only now, so a denial here must not stop the login:
                 // the exact-key read above is the path every normal sign-in takes.
+                if (!rec) {
+                    /* a partner who joined through the older invite page has their
+                       row under the legacy key; read that one directly, because the
+                       full scan below needs the master's credentials. */
+                    try {
+                        const legacyKey = Engine.toLegacyLookupKey(username);
+                        if (legacyKey && legacyKey !== lookupKey) {
+                            const legacySnap = await firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value');
+                            rec = legacySnap.val();
+                        }
+                    } catch (legacyErr) {
+                        console.debug('Legacy lookup skipped:', legacyErr && legacyErr.message);
+                    }
+                }
+
                 if (!rec) {
                     try {
                         const allLookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');

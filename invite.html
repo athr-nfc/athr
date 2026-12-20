@@ -248,6 +248,23 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   function lk(n) {
     return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
   }
+
+  /* The sign-in page looks a name up with SanctuaryEngine.toLookupKey: the
+     trimmed name, lowercased, then percent-encoded. This page used to file the
+     row under a different key (spaces and punctuation to underscores), so a
+     partner who joined here could not sign back in: their name resolved to
+     nothing and the room opened empty. File the row under the key the sign-in
+     reads, and keep the old key as a mirror so nothing already pointing at it
+     breaks. */
+  function signInKey(n) {
+    var raw = String(n == null ? '' : n).trim().toLowerCase();
+    try {
+      return encodeURIComponent(raw)
+        .replace(/\./g, '%2E').replace(/\$/g, '%24')
+        .replace(/\[/g, '%5B').replace(/\]/g, '%5D')
+        .replace(/#/g, '%23').replace(/\//g, '%2F');
+    } catch (e) { return raw; }
+  }
   /* the same rule as SanctuaryEngine.authEmailFor: lowercase, letters and
      digits only, and a hex form when a name has neither, so the address an
      account is made with here is the address the sign-in page will use */
@@ -320,10 +337,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     }).then(function (res) {
       if (!res.committed) throw new Error('used');
       /* so both of them can sign in by their own name later */
-      return db.ref('admin_recovery/partner_lookup/' + lk(name)).set({
+      var rec = {
         folder: vaultId(), side: mySide, name: name, authEmail: email,
         owner: email, pv: myPv, at: Date.now()
-      }).catch(function () { /* lookup is a convenience, never a blocker */ });
+      };
+      var primaryKey = signInKey(name), mirrorKey = lk(name);
+      var writes = [db.ref('admin_recovery/partner_lookup/' + primaryKey).set(rec)];
+      if (mirrorKey && mirrorKey !== primaryKey) {
+        writes.push(db.ref('admin_recovery/partner_lookup/' + mirrorKey).set(rec));
+      }
+      return Promise.all(writes).catch(function () { /* lookup is a convenience, never a blocker */ });
     }).then(function () {
       return ref.child('claims').once('value');
     }).then(function (cs) {
