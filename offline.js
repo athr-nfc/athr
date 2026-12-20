@@ -134,8 +134,6 @@
                     /* a vault that has never been kept on this phone still needs a
                        place to put what it reads now */
                     mem.row = (row && row.root) ? row : { vaultId: mem.vaultId, root: {}, savedAt: 0 };
-                    /* another account's copy does not stay on this phone */
-                    return purgeOthers(db, mem.vaultId).catch(function () { });
                 });
             }).then(function () { resolve(mem.row); })
               .catch(function () { resolve(null); });
@@ -162,7 +160,14 @@
             return;
         }
         mem.row = payload;
-        openDB().then(function (db) { return putRow(db, payload); }).catch(function (e) {
+        openDB().then(function (db) {
+            return putRow(db, payload).then(function () {
+                /* one couple's copy on a phone at a time: the account that has
+                   data here replaces whatever was here before. A vault that
+                   opens with nothing to keep leaves the last copy alone. */
+                return purgeOthers(db, mem.vaultId).catch(function () { });
+            });
+        }).catch(function (e) {
             console.warn('offline: could not keep a copy', e && e.message);
         });
     }
@@ -326,13 +331,13 @@
 
     function noteText() {
         if (mem.mode === 'cache' && !(mem.row && mem.row.savedAt)) {
-            return 'No connection · this phone has no copy of your vault yet';
+            return 'No connection · this phone has nothing saved from an earlier visit';
         }
         if (mem.mode === 'cache' && mem.row && mem.row.savedAt) {
             return 'No connection · showing your vault as it was on ' + whenText(mem.row.savedAt);
         }
         if (mem.mode === 'empty') {
-            return 'No connection · this phone has no copy of your vault yet';
+            return 'No connection · this phone has nothing saved from an earlier visit';
         }
         if (mem.mode === 'live' && mem.wasCache) return 'Back online';
         return '';
