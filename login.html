@@ -393,11 +393,11 @@ function friendlyError(err){
        here, so this says neither. Telling someone their vault does not exist
        when the password is simply wrong is the worst answer available: it sends
        them to create a second vault for a name they already own. */
-    /* The vault was found under a different spelling of the name, and the
-       addresses built from the typed one did not sign in. Name the spelling the
-       vault holds: "did not work" cannot be acted on, a spelling can. */
-    if(err&&err.storedName) return 'That name did not sign in. This vault is under "' + err.storedName + '". Type it exactly that way - same language, same letters - and try again.';
-    if(err&&err.wrongCredentials) return 'That name or password did not work. If you have not signed in with this name before, tap Create above.';
+    /* The name table is closed to anyone without an account, so on a failed
+       sign-in this page knows nothing about which vault the name belongs to and
+       cannot name its spelling. What it can do is say the one thing that sends
+       people in circles: a name written in Arabic has to be typed in Arabic. */
+    if(err&&err.wrongCredentials) return 'That name or password did not work. If the vault was made with a name written in Arabic, type that name in Arabic - the Latin spelling of it will not find the vault. If you have not signed in with this name before, tap Create above.';
     if(err&&err.noAccount) return 'No vault with that name yet. Tap Create above.';
     if(err&&err.wrongVault) return 'That account is not on this vault. Sign in with the name you joined with, or ask for help.';
     if(err&&err.noVault) return 'No vault with that name yet. Check the spelling, or tap Create above.';

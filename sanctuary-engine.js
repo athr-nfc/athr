@@ -1283,17 +1283,6 @@
                     noAccount.noAccount = true;
                     noAccount.wrongCredentials = true;
                     noAccount.code = 'auth/invalid-credential';
-                    /* The row was found, so the vault's own spelling of the name
-                       is known. When it differs from what was typed, say it: a
-                       name stored in Arabic and typed in Latin fails every
-                       address this build can derive, and "did not work" leaves
-                       the person with nothing to change. The name is not a
-                       secret - it is the thing they must type. */
-                    try {
-                        const typedFolded = String(username == null ? '' : username).trim().toLowerCase();
-                        const stored = rec && rec.name ? String(rec.name) : '';
-                        if (stored && stored.trim().toLowerCase() !== typedFolded) noAccount.storedName = stored;
-                    } catch (nameErr) { /* the message is a help, never a gate */ }
                     throw noAccount;
                 }
                 throw authError;
