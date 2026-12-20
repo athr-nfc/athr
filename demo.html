@@ -3156,6 +3156,12 @@
     /* the demo is the English film: its slot carries the English script */
     .zk-room-word-ar { width: 46px; display: none !important; }
     .zk-room-word-en { width: 44px; display: block !important; }
+    /* the corner is the name, not a mascot: his English script, sized to sit */
+    #zekra-logo #zk-brand-mark { display: none !important; }
+    .zk-corner-word { height: 30px; width: auto; display: block; }
+    @media (min-width: 768px) { .zk-corner-word { height: 36px; } }
+    #zk-floating-pet { display: none !important; }
+
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
 <style>
@@ -6170,6 +6176,7 @@ setTimeout(function () {
             class="w-7 h-7 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
             <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
         </div>
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athr-wordmark.png" width="457" height="236" alt="Athr">
         <img id="zk-brand-mark" src="athar-logo-navy-120.webp" alt="Athr" style="height:40px;width:40px;object-fit:contain;display:block" onerror="this.style.display='none';var w=document.getElementById('zk-brand-word');if(w)w.style.display=''"><span id="zk-brand-word" class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase" style="display:none;color: var(--soul-accent, #ec4899);">Athr</span>
     </div>
 
