@@ -1,4 +1,8 @@
 <meta name="robots" content="noindex,nofollow">
+<script>/* This file is a fragment that vault.html injects only when the session is
+   really the master. Opened on its own it is an empty console shell, so a
+   customer (or a stranger) who finds the URL is sent back to the vault. */
+if (window.top === window.self) { try { location.replace('vault.html'); } catch (e) { } }</script>
 <!-- The master console. vault.html fetches this file only when the session is
      really the master, so a couple's page never carries it. Every handler in
      here calls a function that vault.html defines. -->

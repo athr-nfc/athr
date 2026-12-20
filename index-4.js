@@ -191,8 +191,11 @@
             collect();
             var saved = null;
             try { saved = localStorage.getItem('zk_lang'); } catch (e) { }
+            var known = (saved === 'en' || saved === 'ar');
             setLang(saved === 'en' ? 'en' : 'ar', false);
-            openGate();
+            /* The gate is a first-visit question, not a toll gate. Once a
+               language is stored, opening the site must not ask again. */
+            if (!known) openGate();
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
         else boot();
