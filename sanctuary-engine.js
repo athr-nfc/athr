@@ -1108,6 +1108,12 @@
             if (typeof folderAuthEmail === 'string' && folderAuthEmail) pushEmail(folderAuthEmail);
             if (lowerUser.includes('@')) pushEmail(lowerUser);
             Engine.authEmailCandidates(lowerUser).forEach(pushEmail);
+            /* The name may have arrived mangled. The repaired spelling is where
+               the account really is, and the pre-auth step has already proved it
+               with this password, so its address goes to the front. */
+            const repairedUser = Engine.repairedName(lowerUser);
+            if (repairedUser && repairedUser !== lowerUser) Engine.authEmailCandidates(repairedUser).forEach(pushEmail);
+            if (preAuth && preAuth.email) { const _i = emailCandidates.indexOf(preAuth.email); if (_i > 0) { emailCandidates.splice(_i, 1); } emailCandidates.unshift(preAuth.email); }
             const email = emailCandidates[0] || (lowerUser + "@zekra.app");
             
             try {
