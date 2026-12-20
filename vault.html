@@ -12209,12 +12209,28 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     /* The master gate belongs to the console, not to the room. A
                        couple tapping their own story was being shown a locked-door
                        message about master access, which is our copy leaking into
-                       their product. Their own editor opens instead, and if it
-                       cannot open, the tap does nothing at all. */
+                       their product. Their own editor opens instead.
+                       The page has no standalone story modal: this used to look for
+                       #modal-story-editor, which is not in the page, so the one tap
+                       every couple tries first did nothing at all. The editor that
+                       does exist is the settings sheet, and the field in it is the
+                       signed-in side's own story. Open that, and put the caret in
+                       the field so the tap lands where they meant it to. */
                     try {
-                        const storyModal = document.getElementById('modal-story-editor');
-                        if (storyModal && typeof window.showFeatureModal === 'function') {
-                            window.showFeatureModal(storyModal);
+                        const openSheet = window.openAdminSheet
+                            || (typeof openAdminSheet === 'function' ? openAdminSheet : null);
+                        if (openSheet) {
+                            openSheet();
+                            /* the sheet animates in, and the animation takes the
+                               focus back once; ask again after it has settled */
+                            const landInStory = function () {
+                                const storyInput = document.getElementById('welcome-msg-input');
+                                if (!storyInput) return;
+                                try { storyInput.scrollIntoView({ block: 'center' }); } catch (e) { }
+                                try { storyInput.focus(); } catch (e) { }
+                            };
+                            setTimeout(landInStory, 350);
+                            setTimeout(landInStory, 750);
                         }
                     } catch (e) { }
                     return;
