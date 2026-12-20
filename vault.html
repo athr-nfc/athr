@@ -8557,6 +8557,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 return;
                             }
                             window.__latestVaultMeta = vaultData;
+                            /* the vault keeps the language per person; it decides the
+                               page and the settings panel, both ways */
+                            try {
+                                const _sideLang = (vaultData.settings && vaultData.settings.lang)
+                                    ? (vaultData.settings.lang[String(window.currentSide || 'A').toUpperCase()] || vaultData.settings.lang.A || vaultData.settings.lang.B)
+                                    : null;
+                                if (_sideLang && window.zkApplySiteLang) window.zkApplySiteLang(_sideLang);
+                            } catch (e) { }
                             if (typeof window.applySmartPartnerNames === 'function') {
                                 window.applySmartPartnerNames(vaultData);
                             }
@@ -20170,6 +20178,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     function cachedKey() { return 'zk_lang_' + (vaultId() || 'vault') + '_' + sideOf(); }
 
+    /* The site's own language, in one place: the page attribute the corner, the
+       loading line and the settings panel all read, and the stored choice. */
+    window.zkApplySiteLang = function (lang) {
+        var v = (lang === 'ar') ? 'ar' : 'en';
+        try { localStorage.setItem(cachedKey(), v); } catch (e) { }
+        try { document.documentElement.setAttribute('data-zk-lang', v); } catch (e) { }
+        try { if (window.zkAdminArabic) window.zkAdminArabic(); } catch (e) { }
+    };
+
     window.zkApplyLang = function (lang, save) {
         if (window.ZK_I18N) window.ZK_I18N.set(lang);
         if (window.zkPaintLangButtons) window.zkPaintLangButtons();
@@ -20385,9 +20402,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
       if(!lang){
         var id=''; try{ var sess=JSON.parse(localStorage.getItem('zekra_session_id')||'{}'); id=sess.id||''; }catch(e){}
         var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
-        lang=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side)||'ar';
+        lang=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side)||'en';
       }
-    }catch(e){ lang='ar'; }
+    }catch(e){ lang='en'; }
     var line=document.querySelector('#global-loading .zk-load-line');
     if(line) line.textContent = (lang==='en') ? 'Opening your page...' : 'بنجهّز صفحتك...';
     if(still){ paint(imgs.length-1); return; }
@@ -20688,7 +20705,7 @@ html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark
   var id='';try{var s=JSON.parse(localStorage.getItem('zekra_session_id')||'{}');id=s.id||'';}catch(e){}
   var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
   var l=null;try{l=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side);}catch(e){}
-  document.documentElement.setAttribute('data-zk-lang',(l==='en')?'en':'ar');
+  document.documentElement.setAttribute('data-zk-lang',(l==='ar')?'ar':'en');
 }catch(e){}})();
 </script>
 <!-- the word بيننا is gone from the card: he asked for it removed, and nothing takes its place -->

@@ -205,8 +205,20 @@
             return localStorage.getItem('zk_lang_' + id + '_A') || '';
         } catch (e) { return ''; }
     }
+    /* The panel follows the site. An explicit choice for this person and side
+       wins; with nothing stored, the page's own language decides - and the page
+       is English unless it says otherwise, because that is what the site is. */
+    function siteLang() {
+        try {
+            var l = String(document.documentElement.getAttribute('data-zk-lang') || '').toLowerCase();
+            if (l) return l.indexOf('ar') === 0 ? 'ar' : 'en';
+        } catch (e) { }
+        return 'en';
+    }
     function wantsArabic() {
-        return storedLang() !== 'en';
+        var stored = storedLang();
+        if (stored === 'ar' || stored === 'en') return stored === 'ar';
+        return siteLang() === 'ar';
     }
 
     function ar(text) {
