@@ -9121,7 +9121,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
-                                    const dateText = esc(obj.date || (vaultState && vaultState.sd) || 'Timeless');
+                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Timeless'));
 
                                     const card = document.createElement('div');
                                     card.className = 'scard';
@@ -9614,7 +9614,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             }
                         }
 
-                        const itemObj = { url: finalUrl, cap: cap || "Saved Memory" };
+                        const itemObj = { url: finalUrl, cap: cap || "Saved Memory", at: Date.now() };
                         if (place) itemObj.place = place;
                         if (date) itemObj.date = date;
                         vaultState.g.push(itemObj);
@@ -16837,6 +16837,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.applySmartPartnerNames = function(vaultData) {
             const { a, b } = resolveSmartPartnerNames(vaultData);
             window.__zkPartnerNames = { a, b };
+            /* The header is painted before the vault record arrives, so a cold open
+               shows the generic name and then never corrects itself. Once both real
+               names are known, the title is the couple's own names. */
+            try {
+                const uiN = document.getElementById('ui-n');
+                const unknown = !a || !b || a === 'My Love' || b === 'Beloved';
+                if (uiN && !unknown) {
+                    const title = a + ' & ' + b;
+                    if (String(uiN.innerText || '').trim() !== title) uiN.innerText = title;
+                }
+            } catch (e) { }
             const elA = document.getElementById('nf-a-name');
             const elB = document.getElementById('nf-b-name');
             if (elA) elA.innerText = String(a).substring(0, 12);
@@ -19438,6 +19449,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             gap: 8px;
             padding: 6px 8px;
             border-radius: 14px;
+        }
+
+        /* when it shows, the letter picker rides above the sheet too, so nothing
+           sits on the paper in type mode; the sheet makes room for it */
+        #journal-main:has(.font-sidebar.visible) { margin-top: 100px; }
+        .font-sidebar.visible {
+            left: 0;
+            right: 0;
+            top: -92px;
+            transform: none;
+            justify-content: center;
         }
         .font-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; font-size: 12px !important; flex: 0 0 auto; }
         @media (max-width: 380px) {
