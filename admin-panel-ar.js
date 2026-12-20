@@ -259,8 +259,15 @@
             var value = ar(original) || daysLabel(original);
             if (value === null) {
                 if (EMOJI_TEST.test(original)) {
-                    node.nodeValue = original.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim() || original;
-                    changed++;
+                    var stripped = original.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim();
+                    if (stripped) {
+                        /* a label can be emoji + words ("801 Days" after a heart);
+                           strip first, then translate what is left */
+                        var again = ar(stripped) || daysLabel(stripped);
+                        node.nodeValue = again ? ((/^\s/.test(original) ? ' ' : '') + again) : stripped;
+                        if (again) markArabic(node.parentElement || root);
+                        changed++;
+                    }
                 }
                 continue;
             }
