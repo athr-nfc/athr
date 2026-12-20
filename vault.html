@@ -19460,39 +19460,50 @@ html[data-zk-couple] #zk-couple-eyebrow .zk-cs-ar {
 html[data-zk-couple] #zk-couple-eyebrow .zk-cs-dot { padding: 0 8px; color: #C9AFA0; }
 body.zk-photo-bg #zk-couple-eyebrow { color: #4A3A32; text-shadow: 0 0 12px rgba(255, 255, 255, .95), 0 1px 2px rgba(255, 255, 255, .9); }
 
+
+/* ==========================================================================
+   The names themselves keep the face, the weight and the spacing the cover
+   has always had. The three treatments differ in what sits around the names -
+   a hairline, a plate, a rose in place of the ampersand - not in the type.
+   He asked for the old letterforms back: softer, heavier, a touch wider.
+   ========================================================================== */
+html[data-zk-couple] #ui-n {
+    font-family: 'Cairo', 'Nunito', sans-serif !important;
+    font-weight: 900 !important;
+    font-size: clamp(30px, 10.2vw, 52px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.01em !important;
+    color: #1e293b;
+    text-shadow: none;
+}
+html[data-zk-couple] #ui-n .zk-amp {
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    font-size: .92em;
+    font-style: normal;
+    padding: 0 .12em;
+    display: inline-block;
+    color: inherit;
+}
+html[data-zk-couple] #ui-story-text {
+    font-family: 'Dancing Script', cursive !important;
+    font-style: normal !important;
+    font-size: clamp(26px, 8.6vw, 40px) !important;
+    line-height: 1.15 !important;
+    color: #F472B6 !important;
+    margin-top: 8px !important;
+    text-shadow: none;
+}
+
 /* ==========================================================================
    01 - ONE LINE
    ========================================================================== */
-html[data-zk-couple="line"] #ui-n {
-    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
-    font-weight: 400 !important;
-    font-size: clamp(30px, 9.4vw, 40px) !important;
-    line-height: 1.14 !important;
-    letter-spacing: -0.005em !important;
-    color: #3B2A2E;
-}
-html[data-zk-couple="line"] #ui-n .zk-amp {
-    font-style: italic;
-    font-weight: 400;
-    font-size: .84em;
-    color: #B4737F;
-    padding: 0 .07em;
-}
 html[data-zk-couple="line"] #zk-couple-rule {
     display: block;
     width: 32px;
     height: 1px;
     background: #D9C0AF;
     margin: 15px auto 12px;
-}
-html[data-zk-couple="line"] #ui-story-text {
-    font-family: 'Amiri', serif !important;
-    font-style: italic !important;
-    font-size: 17px !important;
-    line-height: 1.35 !important;
-    color: #C4798C !important;
-    margin-top: 0 !important;
-    padding-bottom: 0 !important;
 }
 
 /* ==========================================================================
@@ -19525,30 +19536,6 @@ html[data-zk-couple="plate"] #zk-couple-eyebrow {
 }
 html[data-zk-couple="plate"] #zk-couple-eyebrow .zk-cs-en,
 html[data-zk-couple="plate"] #zk-couple-eyebrow .zk-cs-dot { display: none; }
-html[data-zk-couple="plate"] #ui-n {
-    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
-    font-weight: 400 !important;
-    font-size: clamp(21px, 6.4vw, 26px) !important;
-    line-height: 1.22 !important;
-    letter-spacing: -0.005em !important;
-    color: #4B1326;
-    text-shadow: none;
-}
-html[data-zk-couple="plate"] #ui-n .zk-amp {
-    font-style: italic;
-    font-size: .84em;
-    color: #B4737F;
-    padding: 0 .06em;
-}
-html[data-zk-couple="plate"] #ui-story-text {
-    font-family: 'Amiri', serif !important;
-    font-style: italic !important;
-    font-size: 14.5px !important;
-    line-height: 1.4 !important;
-    color: #B4737F !important;
-    margin-top: 8px !important;
-    text-shadow: none;
-}
 /* the plant hangs on the plate's bottom edge, half outside it, so a long pair
    of names can never run underneath it */
 html[data-zk-couple="plate"] #zk-couple-plant {
@@ -19562,18 +19549,11 @@ html[data-zk-couple="plate"] #zk-couple-plant {
     filter: drop-shadow(0 3px 6px rgba(75, 19, 38, .18));
 }
 
+html[data-zk-couple="plant"] #ui-n .zk-amp { display: none; }
+
 /* ==========================================================================
    03 - THE PLANT BETWEEN THEM  (default)
    ========================================================================== */
-html[data-zk-couple="plant"] #ui-n {
-    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
-    font-weight: 400 !important;
-    font-size: clamp(28px, 8.8vw, 38px) !important;
-    line-height: 1.18 !important;
-    letter-spacing: -0.005em !important;
-    color: #3B2A2E;
-}
-html[data-zk-couple="plant"] #ui-n .zk-amp { display: none; }
 html[data-zk-couple="plant"] #ui-n .zk-cs-plant-inline {
     display: inline-block;
     width: 52px;
@@ -19581,15 +19561,6 @@ html[data-zk-couple="plant"] #ui-n .zk-cs-plant-inline {
     vertical-align: -13px;
     margin: 0 3px;
     pointer-events: none;
-}
-html[data-zk-couple="plant"] #ui-story-text {
-    font-family: 'Amiri', serif !important;
-    font-style: italic !important;
-    font-size: 17px !important;
-    line-height: 1.35 !important;
-    color: #C4798C !important;
-    margin-top: 10px !important;
-    padding-bottom: 0 !important;
 }
 
 /* ==========================================================================
