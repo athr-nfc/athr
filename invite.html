@@ -58,7 +58,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <h1 id="c-title">You are invited</h1>
 
     <p class="sub" id="c-line">Your name, and a password you choose. That is all we need from you.</p>
-    <div class="lang-row">
+    <div class="lang-row" id="lang-row">
+      <button type="button" class="zk-lang-btn" data-l="ar" onclick="zkPickLang('ar')">العربية</button>
+      <button type="button" class="zk-lang-btn" data-l="en" onclick="zkPickLang('en')">English</button>
     </div>
     <form id="invite-form" autocomplete="off" novalidate>
       <label><span id="c-l-him">Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
@@ -134,16 +136,59 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name is already taken. Try another.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
+    },
+    /* The Arabic this page already carried, restored, with the three lines that
+       changed with the waiting screen. Same voice as the sign-in page. */
+    ar: {
+      brand: 'أثر',
+      loadingTitle: 'لحظة واحدة', loadingLine: 'بنتأكد من الدعوة.',
+      title: 'أنت مدعو',
+      line: 'اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.',
+      lHim: 'اسمك', lPartner: 'اسم شريكك', lVault: 'اسم خزنتكم', lPass: 'كلمة السر',
+      join: 'افتح', waitTitle: 'وصلنا اسمك',
+      waitLine: 'لما التاني يخلص، الخزنة بتتفتح لوحدها باسمكم انتو الاتنين. سيب الصفحة مفتوحة وهي هتدخّلك.',
+      waitFoot: 'لو قفلت الصفحة، نفس اللينك بيرجّعك.',
+      waitName: 'هتدخل باسم',
+      waitNameTail: 'وكلمة السر اللي اخترتها. الاسم ده هو المفتاح الوحيد لخزنتك، احفظه.',
+      resend: 'ابعتلهم لينكهم تاني',
+      resendDone: 'لينكهم اتنسخ. ابعتهولهم بالطريقة اللي بتتكلموا بيها.',
+      resendManual: 'انسخ ده وابعتهولهم:',
+      joinLine: 'انت بتكمّل خزنة ', doneFirst: 'وصلنا اسمك. الخزنة بتتفتح لما التاني يخلص.',
+      passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
+      send: 'افتح خزنتنا', sending: 'بيفتح...',
+      doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
+      done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
+      badTitle: 'اللينك مش صحيح', badLine: 'الدعوة مش موجودة. اطلب لينك جديد.',
+      usedTitle: 'اللينك ده اتستخدم', usedLine: 'الخزنة مفتوحة خلاص. ادخلوا بالطريقة العادية.',
+      claimedLine: 'وصلنا أسماءكم. بنفتح الخزنة، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
+      revokedTitle: 'اللينك اتلغى',
+      revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
+      expiredTitle: 'اللينك انتهى',
+      expiredLine: 'اللينك ده عدّى وقته. اطلب من صاحب الكارت يبعتلك واحد جديد.',
+      sideB: 'اللينك ده للشخص التاني: اسمك انت وكلمة سر تختارها انت.',
+      needAll: 'اسمك وكلمة السر مطلوبين.',
+      needName: 'اكتب اسمك الأول (حرفين على الأقل).',
+      firstLine: 'انت الأول. الخزنة بتتفتح لما التاني يخلص هو كمان.',
+      joinTail: '، والخزنة هتتسمى باسمكم انتو الاتنين. تقدر تغيّر الاسم بعدين.',
+      rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
+      weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
+      taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
+      failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
     }
   };
   /* the language is asked first, before the name and the password, and the
      answer travels with the claim so the vault can open in it */
-  var LANG = 'en';
-  /* one language, English: the picker is gone */
-  var T = COPY[LANG];
+  /* The language is the reader's, not ours: the one this phone already chose
+     on the site (zk_lang), and if it has never chosen, the same question the
+     rest of the site asks, right here before the form. */
+  var LANG = '';
+  try { LANG = localStorage.getItem('zk_lang') === 'ar' ? 'ar' : (localStorage.getItem('zk_lang') ? 'en' : ''); } catch (e) { }
+  var T = COPY[LANG] || COPY.en;
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
   function paint() {
-    T = COPY[LANG];
+    T = COPY[LANG] || COPY.en;
+    var row = document.getElementById('lang-row');
+    if (row) row.classList.toggle('hide', !!LANG);
     document.documentElement.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', LANG);
     set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
@@ -343,7 +388,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       /* the claim is written once, per side; the other side cannot overwrite it */
       return db.ref('invites/' + token + '/claims/' + mySide).transaction(function (cur) {
         if (cur) return;                       // already taken
-        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide, lang: LANG };
+        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide, lang: (LANG || 'en') };
       });
     }).then(function (res) {
       if (!res.committed) throw new Error('used');
