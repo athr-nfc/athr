@@ -1055,30 +1055,38 @@
     }
 
     /* Mode Tabs */
+    /* The tabs sit above the sheet, in space the sheet reserves for them, at
+       every width. Off the paper, never clipped by the page edge. */
     .journal-tabs {
         position: absolute;
-        left: -35px;
-        top: 40px;
+        left: 50%;
+        right: auto;
+        top: -44px;
+        transform: translateX(-50%);
         display: flex;
-        flex-direction: column;
-        gap: 10px;
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
         z-index: 30;
     }
+    #journal-main { margin-top: 52px; }
 
     .mode-tab {
-        width: 35px;
-        height: 60px;
+        width: auto;
+        height: 28px;
+        min-width: 0;
+        padding: 0 12px;
+        line-height: 1;
         background: rgba(180, 83, 9, 0.85);
         backdrop-filter: blur(8px);
         /* Gold/Leather accent with glassmorphism */
-        border-radius: 12px 0 0 12px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        writing-mode: vertical-lr;
-        transform: rotate(180deg);
-        padding: 5px 0;
+        writing-mode: horizontal-tb;
+        transform: none;
         font-size: 9px;
         font-weight: 900;
         color: rgba(255, 255, 255, 0.7);
@@ -1091,22 +1099,22 @@
     }
 
     .mode-tab:hover {
-        width: 40px;
+        width: auto;
         color: #fff;
     }
 
     .mode-tab.active {
         background: rgba(217, 119, 6, 0.95);
         /* Brighter gold */
-        width: 48px;
+        width: auto;
         color: #fff;
-        box-shadow: -6px 8px 20px rgba(0, 0, 0, 0.35);
-        transform: rotate(180deg) scale(1.08);
-        border-right: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        transform: none;
+        border-right: 1px solid #78350f;
     }
 
     .mode-tab:active {
-        transform: rotate(180deg) scale(0.95);
+        transform: scale(0.96);
     }
 
     /* Font Sidebar (Type Mode) */
@@ -1129,11 +1137,24 @@
         pointer-events: none;
     }
 
+    /* When the letter picker shows it rides above the sheet as a row, in space
+       the sheet reserves for it. Inside the sheet it sat over the right end of
+       every line, so a normal sentence lost its last words. */
     .font-sidebar.visible {
         opacity: 1;
         pointer-events: auto;
-        right: 15px;
+        left: 0;
+        right: 0;
+        top: -96px;
+        transform: none;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 14px;
     }
+    #journal-main:has(.font-sidebar.visible) { margin-top: 108px; }
 
     .font-btn {
         width: 32px;
