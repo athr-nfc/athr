@@ -104,6 +104,12 @@
 <script src="firebase-config.js"></script>
 <script src="sanctuary-engine.js"></script>
 <script src="offline.js?v=1"></script>
+<!-- The master console's View button opens the room in here: their content
+     unreadable, the page read-only, the mode impossible to miss. Loaded before
+     the room's own scripts so the read-only guard is in place before the page
+     captures any of its database references. -->
+<link rel="stylesheet" href="inspect-mode.css?v=1">
+<script src="inspect-mode.js?v=2"></script>
 <script>
     // --- ROUTE GUARDIAN ---
     SanctuaryEngine.checkSession();
@@ -13421,7 +13427,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideA" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${username}" data-side="sideA" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
                                                     <button data-action="editUser" data-user="${username}" data-side="sideA" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
@@ -13439,7 +13445,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideB" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${username}" data-side="sideB" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
                                                     <button data-action="editUser" data-user="${username}" data-side="sideB" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
@@ -14632,9 +14638,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (typeof loadSupport === 'function') loadSupport();
             };
 
+            /* The eye on a vault's row opens that vault's own page so the master can
+               see what is wrong with it. Their words, pictures, drawings and tasks
+               are unreadable there and the page is read-only - inspect-mode.js does
+               that part - so the button shows him the page without handing him the
+               couple's room. */
             window.viewUserSide = function(user, side) {
-                const s = side === 'sideA' ? 'bf' : 'gf';
-                window.open(`studio.html?v=${user}&side=${s}&mode=view`, '_blank');
+                if (!user) return;
+                try {
+                    sessionStorage.setItem('zekra_master_view_uid', user);
+                    sessionStorage.setItem('zekra_master_inspect', '1');
+                } catch (e) { }
+                window.location.href = 'vault.html?inspect=1';
             };
 
             window.editUserSide = function(user, side) {
@@ -15467,9 +15482,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.superAdminViewAs = function () {
                 if (!superAdminTarget) return;
-                if (!confirm(`Switch view to ${superAdminTarget}'s Vault?`)) return;
-                sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
-                window.location.href = 'vault.html';
+                /* inspect, never their room: see inspect-mode.js */
+                try {
+                    sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
+                    sessionStorage.setItem('zekra_master_inspect', '1');
+                } catch (e) { }
+                window.location.href = 'vault.html?inspect=1';
             };
 
             window.closeSuperPanel = function () {
@@ -15862,23 +15880,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // Store preview context
                 window.__masterPreviewUID = uid;
                 window.__masterPreviewName = username;
-                
+
                 // Set the session override so vault reads this user's data
                 SanctuaryEngine.setActiveUID(uid);
                 sessionStorage.setItem('zekra_master_view_uid', uid);
-                
-                // Show the back bar
-                const bar = document.getElementById('master-preview-bar');
-                const nameEl = document.getElementById('master-preview-name');
-                if (bar) bar.style.display = 'flex';
-                if (nameEl) nameEl.innerText = username || uid;
-                
-                // Hide Master HQ overlay if open
-                const hq = document.getElementById('master-hq-admin');
-                if (hq) hq.style.display = 'none';
-                
-                // Reload the vault with the target user's data
-                window.location.reload();
+                /* and open it the only way the master opens somebody's page now:
+                   in inspect mode, with their content unreadable */
+                sessionStorage.setItem('zekra_master_inspect', '1');
+                window.location.href = 'vault.html?inspect=1';
             };
 
 
