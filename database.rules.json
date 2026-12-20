@@ -90,6 +90,7 @@
     },
     "dq": {
       "$vault": {
+        ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
         "$day": {
           "$side": {
             ".validate": "$side === 'A' || $side === 'B'",
@@ -143,7 +144,7 @@
           ".validate": "newData.isString() && newData.val() === auth.token.email"
         },
         "vaultId": {
-          ".validate": "newData.isString() && (root.child('users').child(newData.val()).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child(newData.val()).child('settings').child('authEmails').child('googleB').val() === auth.token.email)"
+          ".validate": "(!newData.exists() || (newData.isString() && (root.child('users').child(newData.val()).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child(newData.val()).child('settings').child('authEmails').child('googleB').val() === auth.token.email)))"
         },
         "orders": {
           "$orderId": {
