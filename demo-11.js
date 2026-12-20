@@ -1009,8 +1009,8 @@
                                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                                     const media = isVideo
-                                        ? `<video src="${esc(url)}" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
-                                        : `<img src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null;">`;
+                                        ? `<video data-src="${esc(url)}" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
+                                        : `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null;">`;
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
@@ -1566,9 +1566,32 @@
                             requestAnimationFrame(() => { el.style.transition = ''; });
                         }
                     });
+                    hydrateDeck();
+                };
+
+                /* Only the cards a person can actually see get their picture:
+                   the top one and the two behind it. With a hundred memories
+                   open that is three downloads instead of a hundred, and the
+                   deck is unchanged - same order, same swipe, same look. Every
+                   swipe re-runs this, so the next card is already loaded before
+                   it reaches the top. */
+                const hydrateDeck = () => {
+                    const total = cs.length;
+                    for (let k = Math.max(0, total - 3); k < total; k++) {
+                        const el = cs[k];
+                        if (!el) continue;
+                        const im = el.querySelector('[data-src]');
+                        if (!im) continue;
+                        const src = im.getAttribute('data-src');
+                        if (!src) continue;
+                        im.setAttribute('src', src);
+                        im.removeAttribute('data-src');
+                        if (im.tagName === 'VIDEO' && im.play) { try { im.play(); } catch (e) { } }
+                    }
                 };
 
                 layoutDeck(true);
+                hydrateDeck();
 
                 cs.forEach((el, i) => {
                     el.onpointerdown = e => {
