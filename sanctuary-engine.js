@@ -182,6 +182,23 @@
          */
         static toLookupKey(str) {
             if (!str) return '';
+            let s = str.toString().trim();
+            /* A name can arrive already percent-encoded: from a link, from an
+               older build, or from a second pass through this function. Decode
+               it first so a name and its encoded form key the same row instead
+               of two rows, one of them unreachable. */
+            if (/%[0-9A-Fa-f]{2}/.test(s)) {
+                try { const dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+            }
+            /* The same Arabic name typed on two phones can arrive as different
+               code point sequences; NFC makes them one key. */
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            return Engine.toRawLookupKey(s);
+        }
+
+        /** The key without the repair above, which is how older rows were filed. */
+        static toRawLookupKey(str) {
+            if (!str) return '';
             return encodeURIComponent(str.toString().trim().toLowerCase())
                 .replace(/\./g, '%2E')
                 .replace(/\$/g, '%24')
@@ -189,6 +206,25 @@
                 .replace(/\]/g, '%5D')
                 .replace(/#/g, '%23')
                 .replace(/\//g, '%2F');
+        }
+
+        /**
+         * Undo the classic mojibake: text that was UTF-8 and got read as
+         * Latin-1 ("ط¬" for "طج"). Returns '' when the bytes do not decode,
+         * which is the honest answer for a name whose bytes were lost.
+         */
+        static repairMojibake(str) {
+            const s = String(str == null ? '' : str);
+            if (!/[\u0080-\u00FF]/.test(s)) return '';
+            const bytes = [];
+            for (const ch of s) {
+                const cp = ch.codePointAt(0);
+                if (cp < 0x100) { bytes.push(cp); continue; }
+                const enc = new TextEncoder().encode(ch);
+                for (let i = 0; i < enc.length; i++) bytes.push(enc[i]);
+            }
+            try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)); }
+            catch (e) { return ''; }
         }
 
         /**
@@ -747,6 +783,22 @@
                         }
                     } catch (legacyErr) {
                         console.debug('Legacy lookup skipped:', legacyErr && legacyErr.message);
+                    }
+                    /* Rows filed by an older build under a key this one no longer
+                       builds: the raw pass (name taken as it was typed, even if it
+                       already looked encoded) and, for a name that came through a
+                       Latin-1 round trip, the repaired spelling. */
+                    if (!rec) {
+                        const altKeys = [Engine.toRawLookupKey(username)];
+                        const repaired = Engine.repairMojibake(username);
+                        if (repaired) altKeys.push(Engine.toLookupKey(repaired));
+                        for (const k of altKeys) {
+                            if (!k || k === lookupKey) continue;
+                            try {
+                                const altSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + k).once('value');
+                                if (altSnap.val()) { rec = altSnap.val(); break; }
+                            } catch (altErr) { /* try the next shape */ }
+                        }
                     }
                 }
 
@@ -1693,7 +1745,7 @@
                     partnerB: nameB,
                     locked: false,
                     sd: '',
-                    dualAuth: { a_u: nameA, a_pv: a.pv, b_u: nameB, b_pv: b.pv },
+                    dualAuth: { a_u: nameA, b_u: nameB },
                     authEmails: {
                         a: mailOf(nameA),
                         b: mailOf(nameB),
