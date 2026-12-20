@@ -109,7 +109,7 @@
     window.addEventListener('load', async () => {
         const connected = await SanctuaryEngine.testConnection();
         if (!connected) {
-            console.warn("ZEKRA: Firebase heartbeat failed. Checking for domain blocks...");
+            if (window.ZK_DEBUG) console.warn("ZEKRA: Firebase heartbeat failed. Checking for domain blocks...");
         }
     });
 </script>
@@ -7831,9 +7831,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>
                 </div>
                 <div class="flex items-center gap-4 text-gray-500">
-                    <span id="hdr-coins"
-                        class="text-[12px] font-black text-amber-500 bg-amber-50 px-3 py-1 rounded-full border border-amber-100 flex items-center gap-1">🪙
-                        0</span>
                     <i class="ri-settings-4-fill msg-gear cursor-pointer" id="btn-msg-set" role="button" aria-label="Chat settings" style="font-size: 24px;"></i>
                 </div>
             </div>
@@ -7877,11 +7874,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-2xl font-black text-gray-800 f-ser">Settings</h2>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="window.refreshChatConnection && window.refreshChatConnection()"
-                            class="text-[9px] font-black bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full active:scale-95 transition-all">REFRESH
-                            ⚡</button>
                         <div id="fb-status-badge"
-                            class="text-[9px] font-black bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">CHECKING...
+                            class="text-[9px] font-black bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Connecting...
                         </div>
                     </div>
                 </div>
@@ -7929,6 +7923,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 class="w-full bg-slate-50 border border-slate-100 rounded-3xl p-4 text-center text-sm font-bold text-gray-700 outline-none focus:bg-white shadow-sm"
                                 placeholder="Your Nickname">
                         </div>
+                        <button type="button" onclick="window.zkSaveNames && window.zkSaveNames()"
+                            class="w-full bg-slate-900 text-white rounded-[20px] py-3.5 font-black uppercase tracking-widest text-[10px] shadow-sm">
+                            Save names
+                        </button>
                     </div>
 
                     <div class="w-full flex flex-col gap-3 mb-8">
@@ -7950,7 +7948,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             class="w-full bg-slate-100 text-slate-600 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center gap-2">
                             <i class="ri-lifebuoy-line text-lg"></i> Report a problem
                         </button>
-                        <button type="button" onclick="zkInvitePartnerByEmail()"
+                                                <div id="zk-partner-gmail-row" class="hidden w-full bg-slate-100 rounded-[20px] p-3">
+                            <label for="in-partner-gmail"
+                                class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Partner's
+                                Gmail</label>
+                            <div class="flex gap-2">
+                                <input id="in-partner-gmail" type="email" inputmode="email" autocomplete="email"
+                                    placeholder="partner@gmail.com"
+                                    class="flex-1 min-w-0 bg-white border border-slate-200 rounded-[16px] px-4 py-3 text-sm font-bold text-gray-700 outline-none">
+                                <button type="button" onclick="zkInvitePartnerByEmail(true)"
+                                    class="bg-slate-900 text-white rounded-[16px] px-4 py-3 font-black uppercase tracking-widest text-[10px]">Send</button>
+                            </div>
+                        </div>
+<button type="button" onclick="zkInvitePartnerByEmail()"
                             class="w-full bg-slate-100 text-slate-600 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center gap-2">
                             <i class="ri-mail-add-line text-lg"></i> Add your partner's Gmail
                         </button>
@@ -11500,10 +11510,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const badge = document.getElementById('fb-status-badge');
                 if (!badge) return;
                 if (connected) {
-                    badge.innerText = 'CONNECTED';
+                    badge.innerText = 'Connected';
                     badge.className = 'text-[9px] font-black bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full';
                 } else {
-                    badge.innerText = 'OFFLINE';
+                    badge.innerText = 'Offline';
                     badge.className = 'text-[9px] font-black bg-red-100 text-red-600 px-2.5 py-0.5 rounded-full';
                 }
             }
@@ -14296,7 +14306,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                Gmail here, and the partner signs in with Google and types this
                vault's code to join. The invite is a note, not a permission: the
                access is written by the invited account when it accepts. */
-            window.zkInvitePartnerByEmail = async function () {
+            window.zkInvitePartnerByEmail = async function (submitted) {
                 let folder = '';
                 try {
                     folder = String((typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest') ? currentUser : '');
@@ -14305,16 +14315,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try { folder = String((window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : ''); } catch (e) { }
                 }
                 if (!folder || folder === 'undefined' || folder === 'null') return alert('Sign in to the vault first.');
-                const typed = prompt("Your partner's Gmail. They sign in with Google on the sign-in page, then type this vault's code to join.");
-                if (!typed) return;
+                const gmailRow = document.getElementById('zk-partner-gmail-row');
+                const gmailField = document.getElementById('in-partner-gmail');
+                if (!submitted) {
+                    /* A native prompt over a couple's own settings sheet is the
+                       browser talking to them, not their product. The field is
+                       part of the sheet instead. */
+                    if (gmailRow) gmailRow.classList.remove('hidden');
+                    if (gmailField) { try { gmailField.focus(); } catch (e) { } }
+                    return;
+                }
+                const typed = gmailField ? gmailField.value : '';
+                if (!typed) return alert("Type your partner's Gmail first.");
                 const email = String(typed).trim().toLowerCase();
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('That does not look like an email address.');
                 try {
                     await firebase.database().ref('users/' + folder + '/settings/invite').set({ email: email, at: Date.now(), by: 'vault' });
                     alert('Saved. Your partner signs in with Google on the sign-in page, then types the vault code "' + folder + '" to join.');
+                    if (gmailField) gmailField.value = '';
+                    if (gmailRow) gmailRow.classList.add('hidden');
                 } catch (e) {
                     alert('Could not save that: ' + ((e && e.message) || 'the database refused'));
                 }
+            };
+
+            /* The names are kept in state as they are typed; the button is the
+               explicit "yes, keep this" a person goes looking for in a sheet. */
+            window.zkSaveNames = function () {
+                try {
+                    const isY = (typeof currentUser !== 'undefined' && currentUser === 'yossif') || (typeof currentSide !== 'undefined' && currentSide === 'A');
+                    const myNameEl = document.getElementById('in-my-name');
+                    const myNickEl = document.getElementById('in-my-nick');
+                    const soulNickEl = document.getElementById('in-soul-nick');
+                    if (myNameEl) { if (isY) vaultState.y_n = myNameEl.value; else vaultState.m_n = myNameEl.value; }
+                    if (myNickEl) { if (isY) vaultState.y_nick = myNickEl.value; else vaultState.m_nick = myNickEl.value; }
+                    if (soulNickEl) { if (isY) vaultState.m_nick = soulNickEl.value; else vaultState.y_nick = soulNickEl.value; }
+                    if (typeof svDB === 'function') svDB();
+                    if (typeof updateSoulUI === 'function') updateSoulUI();
+                    const btn = document.querySelector('[onclick*="zkSaveNames"]');
+                    if (btn) { const was = btn.getAttribute('data-was') || btn.innerText; btn.setAttribute('data-was', was); btn.innerText = 'Saved'; setTimeout(function () { btn.innerText = was; }, 1400); }
+                } catch (e) { }
             };
 
             /* The console refuses to open while the master password is the one
