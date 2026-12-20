@@ -15144,13 +15144,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const canHash = typeof SanctuaryEngine !== 'undefined' && typeof SanctuaryEngine.hashSecret === 'function';
                         const pvA = (canHash && passA) ? await SanctuaryEngine.hashSecret(passA) : null;
                         const pvB = (canHash && passB) ? await SanctuaryEngine.hashSecret(passB) : null;
-                        const recA = { folder: superAdminTarget, side: 'A', name: pa, authEmail: folderEmail };
-                        if (pvA) recA.pv = pvA; else if (passA) recA.pass = passA;
-                        const recB = { folder: superAdminTarget, side: 'B', name: pb, authEmail: folderEmail };
-                        if (pvB) recB.pv = pvB; else if (passB) recB.pass = passB;
-                        const recFolder = { folder: superAdminTarget, side: 'A', name: superAdminTarget, authEmail: folderEmail };
-                        if (pvA || passA) { if (pvA) recFolder.pv = pvA; else recFolder.pass = passA; }
-                        if (pvB || passB) { if (pvB) recFolder.altPv = pvB; else recFolder.altPass = passB; }
+                        /* Routing only: this node is readable without an account, so
+                           no address and no verifier go on it. */
+                        const recA = { folder: superAdminTarget, side: 'A', name: pa };
+                        const recB = { folder: superAdminTarget, side: 'B', name: pb };
+                        const recFolder = { folder: superAdminTarget, side: 'A', name: superAdminTarget };
                         if (pa) lookupUpdates[toKey(pa)] = recA;
                         if (pb) lookupUpdates[toKey(pb)] = recB;
                         lookupUpdates[toKey(superAdminTarget)] = recFolder;
@@ -15359,15 +15357,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const safeNewPass = newPass.padEnd(6, '0');
                     const newKey = SanctuaryEngine.toLookupKey(newName);
                     if (newKey) {
+                        /* Routing only, same reason as everywhere else: this node
+                           is public. The address is a rule the sign-in page derives
+                           from the name, so it does not need storing. */
                         const rec = {
                             folder: cardId,
                             side: side,
                             name: newName,
-                            authEmail: newEmail
+                            owner: (firebase.auth().currentUser && firebase.auth().currentUser.email) || newEmail
                         };
-                        const pv = (typeof SanctuaryEngine.hashSecret === 'function') ? await SanctuaryEngine.hashSecret(newPass) : null;
-                        if (pv) rec.pv = pv; else rec.pass = newPass;
-                        rec.owner = (firebase.auth().currentUser && firebase.auth().currentUser.email) || newEmail;
                         updates[`admin_recovery/partner_lookup/${newKey}`] = rec;
                         // The account that signs in changed with the name: keep the
                         // folder's owner list in step so the rules still let them in.

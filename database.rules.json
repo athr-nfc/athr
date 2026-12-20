@@ -43,10 +43,10 @@
       ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       "master": {
         "u": {
-          ".read": true
+          ".read": false
         },
         "e": {
-          ".read": true
+          ".read": false
         }
       }
     },
@@ -58,6 +58,8 @@
         "$key": {
           ".read": true,
           ".write": "auth != null && auth.token.email != null && ((data.exists() && data.child('owner').val() === auth.token.email) || (data.exists() && data.child('authEmail').val() === auth.token.email) || (!data.exists() && newData.child('owner').val() === auth.token.email) || (auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)))"
+,
+          ".validate": "(!newData.child('pv').exists() || newData.child('pv').val() === data.child('pv').val()) && (!newData.child('altPv').exists() || newData.child('altPv').val() === data.child('altPv').val()) && (!newData.child('pass').exists() || newData.child('pass').val() === data.child('pass').val()) && (!newData.child('altPass').exists() || newData.child('altPass').val() === data.child('altPass').val()) && (!newData.child('authPass').exists() || newData.child('authPass').val() === data.child('authPass').val())"
         }
       }
     },
