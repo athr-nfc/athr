@@ -1,0 +1,184 @@
+/* ==========================================================================
+   The site, with no connection.
+
+   Keeps the room's own files - the page, its scripts, its styles, the mark -
+   so a phone with no signal still opens it, and keeps whatever else was
+   already fetched from elsewhere (the Firebase SDK, the fonts, the plant's
+   drawings, the couple's photos) so the room opens looking like itself
+   instead of unstyled.
+
+   A page is fetched from the network first, so a deploy is seen on the next
+   open; the copy is the fallback, not the answer. Scripts and styles answer
+   from the copy immediately and refresh themselves in the background, so a
+   changed file arrives on the visit after it changed.
+
+   The master console is never served from the copy: if the network is gone,
+   it fails rather than running old admin code.
+   ========================================================================== */
+var VERSION = 'zk-offline-v1';
+var SHELL_CACHE = VERSION + '-shell';
+var RUNTIME_CACHE = VERSION + '-runtime';
+var MEDIA_CACHE = 'zk-media-v1';
+
+var SHELL = [
+    './',
+    'vault.html',
+    'offline.js',
+    'sanctuary-engine.js',
+    'firebase-config.js',
+    'theme-lab.js',
+    'theme-lab.css',
+    'plant-streak.js',
+    'plant-streak.css',
+    'zekra-companion.js',
+    'zk-notes.js',
+    'badges.js',
+    'arabic-runs.js',
+    'arabic.css',
+    'error-collector.js',
+    'feedback-prompt.js',
+    'athar-logo-navy-32.png',
+    'athar-logo-navy-180.png'
+];
+
+/* hosts whose files the room needs and whose responses are safe to keep */
+var KEEP_HOSTS = [
+    'fonts.googleapis.com',
+    'fonts.gstatic.com',
+    'www.gstatic.com',
+    'cdn.jsdelivr.net',
+    'unpkg.com',
+    'cdn.tailwindcss.com',
+    'firebasestorage.googleapis.com',
+    'res.cloudinary.com',
+    'images.unsplash.com',
+    'i.scdn.co'
+];
+
+var NEVER = [/master-hq\.html/];
+
+self.addEventListener('install', function (event) {
+    event.waitUntil(
+        caches.open(SHELL_CACHE).then(function (cache) {
+            /* one missing file must not fail the whole install */
+            return Promise.all(SHELL.map(function (url) {
+                return cache.add(new Request(url, { cache: 'reload' })).catch(function () { });
+            }));
+        }).then(function () { return self.skipWaiting(); })
+    );
+});
+
+self.addEventListener('activate', function (event) {
+    event.waitUntil(
+        caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) {
+                if (k === SHELL_CACHE || k === RUNTIME_CACHE || k === MEDIA_CACHE) return null;
+                return caches.delete(k);
+            }));
+        }).then(function () { return self.clients.claim(); })
+    );
+});
+
+function hostOf(url) {
+    try { return new URL(url).host; } catch (e) { return ''; }
+}
+
+function isSameOrigin(url) {
+    try { return new URL(url).origin === self.location.origin; } catch (e) { return false; }
+}
+
+function keepable(url) {
+    if (isSameOrigin(url)) return true;
+    return KEEP_HOSTS.indexOf(hostOf(url)) !== -1;
+}
+
+function never(url) {
+    return NEVER.some(function (re) { return re.test(url); });
+}
+
+function isAsset(url) {
+    return /\.(css|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
+}
+
+/* a page: the network answers, the copy is the fallback */
+function pageFetch(event) {
+    var req = event.request;
+    var fallback = function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+            if (hit) return hit;
+            if (/vault\.html|\/$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.slice(-1) === '/') {
+                return caches.match('vault.html');
+            }
+            return Response.error();
+        });
+    };
+    return Promise.race([
+        fetch(req).then(function (res) {
+            if (res && res.ok) {
+                var copy = res.clone();
+                caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+            }
+            return res;
+        }),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 3500); })
+    ]).catch(fallback);
+}
+
+self.addEventListener('fetch', function (event) {
+    var req = event.request;
+    if (req.method !== 'GET') return;
+    var url = req.url;
+    if (!/^https?:/i.test(url)) return;
+    if (never(url)) return;
+    if (!keepable(url)) return;                 /* Firebase's own socket and calls */
+
+    if (req.mode === 'navigate') {
+        event.respondWith(pageFetch(event));
+        return;
+    }
+
+    /* scripts and styles: the copy now, the network in the background */
+    if (isSameOrigin(url) && isAsset(url)) {
+        event.respondWith(
+            caches.match(req, { ignoreSearch: true }).then(function (hit) {
+                var network = fetch(req).then(function (res) {
+                    if (res && res.ok) {
+                        var copy = res.clone();
+                        caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+                    }
+                    return res;
+                }).catch(function () { return null; });
+                if (hit) { network.catch(function () { }); return hit; }
+                return network.then(function (res) {
+                    if (res) return res;
+                    return caches.match(req, { ignoreSearch: true }).then(function (h2) {
+                        return h2 || Response.error();
+                    });
+                });
+            })
+        );
+        return;
+    }
+
+    /* everything else - fonts, the SDK, pictures: the copy first, and keep
+       whatever comes back */
+    event.respondWith(
+        caches.match(req, { ignoreSearch: true }).then(function (hit) {
+            if (hit) return hit;
+            return fetch(req).then(function (res) {
+                try {
+                    if (res && (res.ok || res.type === 'opaque')) {
+                        var copy = res.clone();
+                        var store = /firebasestorage|googleusercontent|unsplash|scdn|cloudinary/i.test(url) ? MEDIA_CACHE : RUNTIME_CACHE;
+                        caches.open(store).then(function (c) { c.put(req, copy); }).catch(function () { });
+                    }
+                } catch (e) { }
+                return res;
+            }).catch(function () {
+                return caches.match(req, { ignoreSearch: true }).then(function (h) {
+                    return h || Response.error();
+                });
+            });
+        })
+    );
+});
