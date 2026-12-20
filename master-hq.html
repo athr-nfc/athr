@@ -1,12 +1,141 @@
 <meta name="robots" content="noindex,nofollow">
-<!-- The master console. Not part of the couple's page: vault.html fetches
-     this file only when the session is really the master, so a customer's
-     page never carries it. Every handler in here calls a function that
-     vault.html defines. -->
-    <div id="master-hq-admin" class="locked-full-overlay">
-        <!-- The console stays shut while the master password is the one that
-             was published in this repo's history. It cannot be dismissed. -->
-        <div id="master-rotate-gate" style="display:none;position:fixed;inset:0;z-index:100500;background:#0D0B10;align-items:center;justify-content:center;padding:24px;">
+<!-- The master console. vault.html fetches this file only when the session is
+     really the master, so a couple's page never carries it. Every handler in
+     here calls a function that vault.html defines. -->
+<style id="hq-style">
+/* ===== Athar console — paper, one ink, one accent ===================== */
+#master-hq-admin.locked-full-overlay{
+  background:#F7F3ED !important;
+  color:#2A211C !important;
+  text-align:left !important;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'IBM Plex Sans Arabic',Tahoma,sans-serif !important;
+  animation:none !important;
+}
+#master-hq-admin *,#master-hq-admin *::before,#master-hq-admin *::after{
+  box-shadow:none !important;text-shadow:none !important;
+}
+/* header */
+#master-hq-admin .hq-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 20px 10px;max-width:1040px;margin:0 auto;width:100%;
+  position:sticky;top:0;background:#F7F3ED;z-index:30;border-bottom:1px solid #E6DFD5;
+}
+#master-hq-admin .hq-brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+#master-hq-admin .hq-mark{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:22px;font-weight:700;color:#2A211C;letter-spacing:0}
+#master-hq-admin .hq-sub{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#9A8F84}
+#master-hq-admin .hq-actions{display:flex;gap:8px;align-items:center}
+#master-hq-admin .hq-ico{
+  width:38px;height:38px;border-radius:12px;border:1px solid #E6DFD5;background:#fff;
+  display:flex;align-items:center;justify-content:center;color:#6B625B;font-size:17px;cursor:pointer;
+}
+#master-hq-admin .hq-ico:active{transform:scale(.96)}
+#master-hq-admin .hq-ico.danger{color:#C0392B;border-color:#EFD3CE}
+/* tabs */
+#master-hq-admin .hq-tabs{
+  position:sticky;top:64px;z-index:29;background:#F7F3ED;
+  display:flex;flex-wrap:wrap;gap:4px;overflow-x:auto;scrollbar-width:none;
+  padding:8px 16px 10px;border-bottom:1px solid #E6DFD5;
+}
+#master-hq-admin .hq-tabs::-webkit-scrollbar{display:none}
+#master-hq-admin .hq-tab{
+  flex:0 0 auto;border:0;background:transparent;color:#7A6F66;
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;
+}
+#master-hq-admin .hq-tab.on{background:#2A211C;color:#FFF9F2}
+#master-hq-admin .hq-tab .n{
+  display:inline-block;margin-left:6px;min-width:16px;padding:1px 5px;border-radius:999px;
+  background:#FF7096;color:#fff;font-size:9px;font-weight:900;letter-spacing:0;
+}
+#master-hq-admin .hq-tab .n.zero{display:none}
+/* pages */
+#master-hq-admin .hq-main{flex:1 0 auto;width:100%;max-width:1040px;margin:0 auto;padding:16px 16px 80px}
+#master-hq-admin .hq-page{display:none}
+#master-hq-admin .hq-page.on{display:block}
+#master-hq-admin .hq-card{
+  background:#FFFDFA;border:1px solid #E6DFD5;border-radius:16px;padding:16px;margin-bottom:14px;
+}
+#master-hq-admin .hq-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#master-hq-admin .hq-h{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2A211C;margin:0}
+#master-hq-admin .hq-note{font-size:11px;line-height:1.6;color:#8A8078;margin:6px 0 0}
+#master-hq-admin .hq-mini{
+  border:1px solid #E6DFD5;background:#fff;color:#5E544C;border-radius:9px;
+  font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:8px 11px;cursor:pointer;
+}
+#master-hq-admin .hq-mini:active{transform:scale(.97)}
+#master-hq-admin .hq-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:10px 0;border-top:1px solid #F0EAE2;
+}
+#master-hq-admin .hq-row:first-child{border-top:0;padding-top:0}
+#master-hq-admin .hq-row-t{font-size:13px;font-weight:600;color:#2A211C;margin:0;line-height:1.4}
+#master-hq-admin .hq-row-s{font-size:11px;color:#8A8078;margin:3px 0 0;line-height:1.5}
+#master-hq-admin .hq-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:1px}
+#master-hq-admin .hq-dot.warn{background:#E0A33A}
+#master-hq-admin .hq-dot.bad{background:#C0392B}
+#master-hq-admin .hq-dot.ok{background:#3E9B6B}
+#master-hq-admin .hq-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){#master-hq-admin .hq-stats{grid-template-columns:repeat(4,1fr)}}
+#master-hq-admin .hq-stat{background:#fff;border:1px solid #E6DFD5;border-radius:14px;padding:13px 14px}
+#master-hq-admin .hq-stat b{display:block;font-size:26px;font-weight:800;color:#2A211C;line-height:1.1;font-variant-numeric:tabular-nums}
+#master-hq-admin .hq-stat span{display:block;margin-top:4px;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9A8F84}
+@media(min-width:820px){#master-hq-admin .hq-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+#master-hq-admin .hq-empty{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#A79C91;margin:4px 0}
+/* the settings sheet and the vault editor */
+#master-hq-admin .hq-sheet{
+  position:fixed;inset:0;z-index:100000;background:#F7F3ED;overflow-y:auto;display:none;
+}
+#master-hq-admin .hq-sheet.on{display:block}
+#master-hq-admin .hq-sheet-in{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+#master-hq-admin .hq-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#master-hq-admin #super-panel-form.on{display:flex !important}
+#master-hq-admin #super-panel-form{background:rgba(42,33,28,.45) !important}
+#master-hq-admin #super-panel-form>div{
+  background:#FFFDFA !important;border:1px solid #E6DFD5 !important;border-radius:18px !important;
+  box-shadow:none !important;color:#2A211C !important;
+}
+/* ===== turn the dark utility palette into paper, inside the console ===== */
+#master-hq-admin .text-white,#master-hq-admin .text-white\/90,#master-hq-admin .text-white\/80{color:#2A211C !important}
+#master-hq-admin .text-white\/60,#master-hq-admin .text-white\/50,#master-hq-admin .text-white\/40{color:#8A8078 !important}
+#master-hq-admin .text-white\/85,#master-hq-admin .text-white\/70{color:#2A211C !important}
+#master-hq-admin .bg-blue-600,#master-hq-admin .bg-blue-500{background:#2A211C !important;color:#FFF9F2 !important}
+#master-hq-admin .bg-amber-500\/20{background:#fff !important;color:#B4791F !important;border:1px solid #E6DFD5 !important}
+#master-hq-admin .text-gray-300,#master-hq-admin .text-gray-400,#master-hq-admin .text-gray-500,#master-hq-admin .text-gray-600{color:#8A8078 !important}
+#master-hq-admin .text-\[\#6E6B74\]{color:#8A8078 !important}
+#master-hq-admin .bg-white\/5,#master-hq-admin .bg-white\/10,#master-hq-admin .bg-black\/20,#master-hq-admin .bg-black\/40,#master-hq-admin .bg-black\/50,#master-hq-admin .bg-black\/60,#master-hq-admin .bg-\[\#1C1821\],#master-hq-admin .bg-\[\#151319\],#master-hq-admin .bg-\[\#111\]{background:#FFFDFA !important}
+#master-hq-admin .border-white\/5,#master-hq-admin .border-white\/10,#master-hq-admin .border-white\/15,#master-hq-admin .border-white\/20{border-color:#E6DFD5 !important}
+#master-hq-admin [class*="bg-gradient-to"]{background-image:none !important;background-color:#FFFDFA !important}
+#master-hq-admin [class*="rounded-\[32px\]"],[class*="rounded-\[40px\]"],[class*="rounded-\[48px\]"]{border-radius:16px !important}
+#master-hq-admin [class*="rounded-2xl"]{border-radius:12px !important}
+#master-hq-admin .bg-purple-500\/10,#master-hq-admin .bg-blue-500\/10,#master-hq-admin .bg-green-500\/5{background:#F3EEE7 !important}
+#master-hq-admin .border-purple-500\/20,#master-hq-admin .border-blue-500\/20,#master-hq-admin .border-green-500\/20{border-color:#E6DFD5 !important}
+#master-hq-admin .text-purple-400,#master-hq-admin .text-purple-300,#master-hq-admin .text-blue-400,#master-hq-admin .text-blue-300,#master-hq-admin .text-sky-400,#master-hq-admin .text-green-400,#master-hq-admin .text-emerald-400{color:#7A6F66 !important}
+#master-hq-admin .text-\[\#FFD700\]{color:#B4791F !important}
+#master-hq-admin .text-\[\#FF7096\]{color:#D6437A !important}
+#master-hq-admin .m-inp,#master-hq-admin input,#master-hq-admin textarea,#master-hq-admin select{
+  background:#fff !important;border:1px solid #E1D9CE !important;color:#2A211C !important;border-radius:10px !important;
+}
+#master-hq-admin .m-inp:focus{border-color:#FF7096 !important}
+#master-hq-admin .m-inp-label,#master-hq-admin .m-inp-grp span{color:#8A8078 !important}
+#master-hq-admin .m-sec-title{color:#D6437A !important;font-size:10px !important;letter-spacing:.14em !important}
+#master-hq-admin .m-card{background:#fff !important;border:1px solid #E6DFD5 !important;border-radius:14px !important}
+#master-hq-admin .m-card.active{border-color:#FF7096 !important;background:#FFF1F5 !important}
+#master-hq-admin .m-card-label{color:#5E544C !important}
+#master-hq-admin .m-sub-tab{background:#fff !important;border:1px solid #E6DFD5 !important;color:#7A6F66 !important;border-radius:10px !important;padding:9px 12px !important;font-size:10px !important}
+#master-hq-admin .m-sub-tab.active{background:#2A211C !important;border-color:#2A211C !important;color:#FFF9F2 !important}
+#master-hq-admin .err-chip{background:#fff !important;border:1px solid #E6DFD5 !important;color:#7A6F66 !important}
+#master-hq-admin .err-chip.on,#master-hq-admin .err-chip[data-on="1"]{background:#2A211C !important;border-color:#2A211C !important;color:#FFF9F2 !important}
+#master-hq-admin .m-switch{background:#DED6CB !important}
+/* the room's stylesheet centres text in places the console inherits; a list of
+   vaults reads wrong centred, so these two lists are pinned left */
+#master-hq-admin #users-tree-container *,#master-hq-admin #vaults-list *,#master-hq-admin #hq-needs-list *{text-align:left !important}
+#master-hq-admin #users-tree-container,#master-hq-admin #vaults-list{text-align:left !important}
+#master-hq-admin .hq-card{text-align:left}
+#master-hq-admin .m-switch.active{background:#3E9B6B !important}
+</style>
+
+<div id="master-hq-admin" class="locked-full-overlay">
+<div id="master-rotate-gate" style="display:none;position:fixed;inset:0;z-index:100500;background:#0D0B10;align-items:center;justify-content:center;padding:24px;">
             <div style="max-width:420px;width:100%;background:#151319;border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:24px;">
                 <p style="font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#FF7096;margin:0 0 10px;">Master password</p>
                 <h2 style="color:#fff;font-size:20px;font-weight:900;margin:0 0 10px;">This password is public</h2>
@@ -26,43 +155,118 @@
                 <p id="rotate-msg" style="color:#8C8390;font-size:11px;line-height:1.6;margin:12px 0 0;"></p>
             </div>
         </div>
-        <div class="m-header">
-            <div class="flex flex-col">
-                <span class="m-title-pk">Master Control</span>
-                <span class="m-title-lg">Athr HQ v2 🔑</span>
-            </div>
-            <div class="flex gap-3">
-                <div onclick="toggleAdminSettings()"
-                    class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform border border-white/10 hover:bg-white/10">
-                    <i class="ri-settings-4-line text-white/50 text-lg"></i>
-                </div>
-                <div onclick="SanctuaryEngine.logout()"
-                    class="h-10 px-4 bg-red-600 rounded-full flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-transform shadow-lg border border-red-500/30">
-                    <i class="ri-logout-box-line text-white text-lg"></i>
-                    <span class="text-white text-[10px] font-black uppercase tracking-widest">Logout</span>
-                </div>
-                <div onclick="gs('master-hq-admin','display','none')"
-                    class="w-10 h-10 bg-[#FF7096] rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform shadow-lg">
-                    <i class="ri-close-line text-white text-xl"></i>
-                </div>
-            </div>
-        </div>
+    <header class="hq-head">
+      <div class="hq-brand"><span class="hq-mark">أثر</span><span class="hq-sub">Console</span></div>
+      <div class="hq-actions">
+        <div class="hq-ico" onclick="toggleAdminSettings()" title="Settings" aria-label="Settings"><i class="ri-settings-4-line"></i></div>
+        <div class="hq-ico danger" onclick="SanctuaryEngine.logout()" title="Sign out" aria-label="Sign out"><i class="ri-logout-box-line"></i></div>
+        <div class="hq-ico" onclick="gs('master-hq-admin','display','none')" title="Close" aria-label="Close"><i class="ri-close-line"></i></div>
+      </div>
+    </header>
 
-        <!-- 🛰️ UNIFIED MASTER DASHBOARD (SINGLE VIEW) -->
-        <div id="m-tp-users" class="m-content active relative z-10 pt-6">
-            <!-- ⚡ LIVE ORDER FEED: Unified at the top -->
-            <div id="dashboard-live-orders" class="mb-10 hidden relative z-20">
+    <nav class="hq-tabs" id="hq-tabs">
+      <button class="hq-tab on" data-p="today" onclick="hqTab('today')">Today</button>
+      <button class="hq-tab" data-p="vaults" onclick="hqTab('vaults')">Vaults</button>
+      <button class="hq-tab" data-p="invites" onclick="hqTab('invites')">Invites<span class="n zero" id="hq-n-invites">0</span></button>
+      <button class="hq-tab" data-p="inbox" onclick="hqTab('inbox')">Inbox</button>
+      <button class="hq-tab" data-p="errors" onclick="hqTab('errors')">Errors<span class="n zero" id="hq-n-errors">0</span></button>
+      <button class="hq-tab" data-p="orders" onclick="hqTab('orders')">Orders</button>
+      <button class="hq-tab" data-p="log" onclick="hqTab('log')">Log</button>
+    </nav>
+
+    <main class="hq-main">
+    <section id="m-tp-users" class="hq-page on" data-page="today">
+      <div class="hq-card" id="hq-selfcheck" style="display:none;border-color:#EFD3CE;background:#FFF6F4"></div>
+
+      <div class="hq-card">
+        <div class="hq-card-head"><h3 class="hq-h">Needs you</h3>
+          <button class="hq-mini" onclick="loadHqNeedsYou()">Refresh</button></div>
+        <div id="hq-needs-list"><p class="hq-empty">Checking…</p></div>
+      </div>
+      <div class="hq-card">
+        <div class="hq-card-head"><h3 class="hq-h">This week</h3>
+          <button class="hq-mini" onclick="loadHqWeek()">Refresh</button></div>
+        <div class="hq-stats" id="hq-week-stats"></div>
+        <p class="hq-note" id="hq-week-note"></p>
+      </div>
+<div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-bar-chart-2-line text-[#FFD700] text-lg"></i>
+                        <h3 class="text-white font-black text-sm !mb-0">Right now</h3>
+                    </div>
+                    <button onclick="hqRefresh('loadOverviewCounts','ov-grid')" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                </div>
+                <div id="ov-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
+                </div>
+                <p class="text-[9px] font-black uppercase tracking-widest text-gray-600 mt-3" id="ov-note"></p>
+            </div>
+<div id="dashboard-live-orders" class="mb-10 hidden relative z-20">
                 <div class="flex items-center gap-3 mb-4">
                     <span class="w-3 h-3 bg-green-500 rounded-full md:animate-pulse shadow-[0_0_10px_rgba(34,197,94,0.5)]"></span>
-                    <h3 class="text-[11px] font-black text-white uppercase tracking-widest">Active Athr Production Orders</h3>
+                    <h3 class="text-[11px] font-black text-white uppercase tracking-widest">Orders waiting for you</h3>
                 </div>
                 <div id="active-orders-feed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- Populated via loadMasterOrders() logic -->
                 </div>
             </div>
-
-            <!-- 🚀 QUICK PROVISIONING (Merged as requested) -->
-            <div class="mb-10 relative z-20">
+    </section>
+    <section id="m-tp-vaults" class="hq-page " data-page="vaults">
+<div id="users-list-header" class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center mb-6 bg-purple-500/10 p-6 rounded-[32px] border border-purple-500/20 relative z-20">
+                <div class="flex flex-col min-w-0">
+                    <h3 class="text-white font-black text-lg !mb-0 break-words">Vaults</h3>
+                    <p class="text-[10px] text-purple-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] font-black break-words">Every vault, by name and id</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <input id="vault-id-search" type="search" dir="ltr" placeholder="Vault ID"
+                            oninput="if(window.filterVaultTree) window.filterVaultTree(this.value)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault(); if(window.openVaultById) window.openVaultById();}"
+                            class="bg-black/40 border border-purple-500/30 rounded-2xl px-4 py-3 text-[11px] text-white placeholder-gray-500 font-mono w-full sm:w-48 focus:outline-none focus:border-purple-400">
+                        <button onclick="if(window.openVaultById) window.openVaultById()"
+                            class="hq-mini" style="padding:11px 12px" aria-label="Open this vault id">
+                            <i class="ri-search-line"></i>
+                        </button>
+                    </div>
+                    <p id="vault-search-note" class="w-full text-[9px] font-black uppercase tracking-widest text-purple-300/70"></p>
+                    <button onclick="if(window.createNewSoulmatePrompt) window.createNewSoulmatePrompt()" class="hq-mini" style="background:#2A211C;color:#FFF9F2;border-color:#2A211C;padding:11px 14px">
+                        <i class="ri-user-add-line"></i> + New vault
+                    </button>
+                    <button onclick="hqRefresh('loadMasterUsers','users-tree-container')"
+                        class="hq-mini" style="padding:11px 14px">
+                        <i class="ri-refresh-line"></i> Refresh
+                    </button>
+                </div>
+            </div>
+<div id="users-tree-container" class="space-y-4 min-h-[500px] relative z-20 pb-20">
+                <div class="text-center py-20">
+                    <div class="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin mx-auto mb-4"></div>
+                    <p class="text-gray-500 font-black uppercase text-[10px] tracking-widest">Loading vaults...</p>
+                </div>
+            </div>
+      <details class="hq-card" style="margin-top:14px">
+        <summary style="cursor:pointer;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2A211C">Devices per vault</summary>
+<div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+                <div class="flex items-center justify-between mb-4 gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="ri-smartphone-line text-blue-400 text-lg"></i>
+                        <h3 class="text-white font-black text-sm !mb-0">Devices per vault</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2 justify-end">
+                        <button onclick="if(window.copyJunkVaultList) window.copyJunkVaultList()" class="bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy test vault ids</button>
+                        <button onclick="hqRefresh('loadMasterVaults','vaults-list')" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    </div>
+                </div>
+                <div id="vaults-list" class="space-y-3">
+                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
+                </div>
+            </div>
+      </details>
+      <details class="hq-card">
+        <summary style="cursor:pointer;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2A211C">Advanced: make a vault by hand</summary>
+        <p class="hq-note">Only for a vault that has to exist before anyone opens a link. A normal sale goes through Invites.</p>
+<div class="mb-10 relative z-20">
                 <details class="group bg-gradient-to-br from-green-500/5 to-emerald-500/5 border border-green-500/20 rounded-[32px] overflow-hidden transition-all">
                     <summary class="flex justify-between items-center p-6 cursor-pointer list-none">
                         <div class="flex items-center gap-4">
@@ -70,8 +274,8 @@
                                 <i class="ri-add-circle-line text-2xl"></i>
                             </div>
                             <div>
-                                <h3 class="text-white font-black text-sm !mb-0">Establish New Vault Identity </h3>
-                                <p class="text-[9px] text-green-500/60 uppercase tracking-widest font-bold">Quick Provisioning System</p>
+                                <h3 class="text-white font-black text-sm !mb-0">Make a vault by hand</h3>
+                                <p class="text-[9px] text-green-500/60 uppercase tracking-widest font-bold">A vault made by hand, before anyone opens a link</p>
                             </div>
                         </div>
                         <i class="ri-arrow-down-s-line text-green-500 group-open:rotate-180 transition-transform"></i>
@@ -97,65 +301,64 @@
                                 <input type="text" id="prov-pb" placeholder="Partner B" class="m-inp !bg-black/40">
                             </div>
                         </div>
-                        <button onclick="execAdminProvision()" id="btn-provision-user"
+                        <button onclick="if(window.execAdminProvision) window.execAdminProvision()" id="btn-provision-user"
                             class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white font-black rounded-2xl py-4 text-[12px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
-                            Generate Vault & Authenticate 🚀
+                            Create it
                         </button>
                     </div>
                 </details>
             </div>
+      </details>
 
-            <!-- ✉️ INVITATIONS -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+    </section>
+    <section id="m-tp-invites" class="hq-page " data-page="invites">
+<div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
                     <div class="flex items-center gap-3">
                         <i class="ri-mail-add-line text-[#FFD700] text-lg"></i>
-                        <h3 class="text-white font-black text-sm !mb-0">Invitations</h3>
+                        <h3 class="text-white font-black text-sm !mb-0">Invites</h3>
                     </div>
-                    <button onclick="createInviteLink()" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Create an invite link</button>
+                    <button onclick="if(window.createInviteLink) window.createInviteLink()" class="bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/30 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">New invite link</button>
                 </div>
                 <div id="invite-new" class="hidden mb-4"></div>
                 <div id="invite-list" class="space-y-3">
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">No invitations yet.</p>
                 </div>
             </div>
-
-            <!-- 💬 WHAT CUSTOMERS SAID -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+    </section>
+    <section id="m-tp-inbox" class="hq-page " data-page="inbox">
+<div class="hq-two"><div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
                     <div class="flex items-center gap-3">
                         <i class="ri-chat-3-line text-emerald-400 text-lg"></i>
-                        <h3 class="text-white font-black text-sm !mb-0">What customers said</h3>
+                        <h3 class="text-white font-black text-sm !mb-0">What people said</h3>
                     </div>
-                    <button onclick="loadMasterFeedback()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    <button onclick="hqRefresh('loadMasterFeedback','feedback-list')" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
                 </div>
                 <div id="feedback-list" class="space-y-3">
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Nothing yet.</p>
                 </div>
-            </div>
-
-            <!-- 🛟 SUPPORT: what people reported -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+            </div><div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
                     <div class="flex items-center gap-3">
                         <i class="ri-lifebuoy-line text-sky-400 text-lg"></i>
                         <h3 class="text-white font-black text-sm !mb-0">Support</h3>
                     </div>
-                    <button onclick="loadSupport()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    <button onclick="hqRefresh('loadSupport','support-list')" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
                 </div>
                 <div id="support-list" class="space-y-3">
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Nothing reported yet.</p>
                 </div>
-            </div>
-
-            <!-- 🚨 ERROR CENTER -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
+            </div></div>
+    </section>
+    <section id="m-tp-errors" class="hq-page " data-page="errors">
+<div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
                 <div class="flex items-center justify-between mb-4 gap-3">
                     <div class="flex items-center gap-3">
                         <i class="ri-error-warning-line text-red-400 text-lg"></i>
                         <h3 class="text-white font-black text-sm !mb-0">Error Center</h3>
                     </div>
-                    <button onclick="loadErrors()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
+                    <button onclick="hqRefresh('loadErrors','errors-list')" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
                 </div>
                 <p id="err-alert" class="hidden mb-3 text-[10px] font-black uppercase tracking-widest text-red-300"></p>
                 <div class="flex flex-wrap gap-2 mb-2" id="err-sev">
@@ -173,153 +376,118 @@
                     <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
                 </div>
             </div>
+    </section>
+    <section id="m-tp-ord" class="hq-page " data-page="orders">
 
-            <!-- 📊 THE NUMBERS THAT MATTER -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
-                <div class="flex items-center justify-between mb-4 gap-3">
-                    <div class="flex items-center gap-3">
-                        <i class="ri-bar-chart-2-line text-[#FFD700] text-lg"></i>
-                        <h3 class="text-white font-black text-sm !mb-0">Right now</h3>
+                <div class="flex justify-between items-center mb-6 bg-blue-500/10 p-4 rounded-3xl border border-blue-500/20">
+                    <div class="flex flex-col">
+                        <h3 class="text-white font-black text-sm !mb-0">Orders</h3>
+                        <p class="text-[9px] text-blue-400 uppercase tracking-widest font-bold">Top-ups and print orders, live</p>
                     </div>
-                    <button onclick="loadOverviewCounts()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
-                </div>
-                <div id="ov-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
-                </div>
-                <p class="text-[9px] font-black uppercase tracking-widest text-gray-600 mt-3" id="ov-note"></p>
-            </div>
-
-            <!-- 📱 VAULTS AND DEVICES -->
-            <div class="mb-8 bg-white/5 border border-white/10 rounded-[32px] p-6 relative z-20">
-                <div class="flex items-center justify-between mb-4 gap-3">
-                    <div class="flex items-center gap-3">
-                        <i class="ri-smartphone-line text-blue-400 text-lg"></i>
-                        <h3 class="text-white font-black text-sm !mb-0">Vaults and devices</h3>
-                    </div>
-                    <div class="flex flex-wrap gap-2 justify-end">
-                        <button onclick="if(window.copyJunkVaultList) window.copyJunkVaultList()" class="bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Copy test leftovers</button>
-                        <button onclick="loadMasterVaults()" class="bg-white/5 border border-white/10 text-white/60 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Refresh</button>
-                    </div>
-                </div>
-                <div id="vaults-list" class="space-y-3">
-                    <p class="text-gray-500 text-[10px] font-black uppercase tracking-widest">Loading...</p>
-                </div>
-            </div>
-
-            <!-- 🛰️ THE MASTER TREE (THE LIST) -->
-            <div id="users-list-header" class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center mb-6 bg-purple-500/10 p-6 rounded-[32px] border border-purple-500/20 relative z-20">
-                <div class="flex flex-col min-w-0">
-                    <h3 class="text-white font-black text-lg !mb-0 break-words">Global Athr Registry </h3>
-                    <p class="text-[10px] text-purple-400 uppercase tracking-[0.15em] sm:tracking-[0.2em] font-black break-words">Hierarchical Account Matrix</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
-                        <input id="vault-id-search" type="search" dir="ltr" placeholder="Vault ID"
-                            oninput="if(window.filterVaultTree) window.filterVaultTree(this.value)"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault(); if(window.openVaultById) window.openVaultById();}"
-                            class="bg-black/40 border border-purple-500/30 rounded-2xl px-4 py-3 text-[11px] text-white placeholder-gray-500 font-mono w-full sm:w-48 focus:outline-none focus:border-purple-400">
-                        <button onclick="if(window.openVaultById) window.openVaultById()"
-                            class="bg-purple-600/20 text-purple-300 border border-purple-500/30 px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap">
-                            <i class="ri-search-line"></i>
-                        </button>
-                    </div>
-                    <p id="vault-search-note" class="w-full text-[9px] font-black uppercase tracking-widest text-purple-300/70"></p>
-                    <button onclick="createNewSoulmatePrompt()" class="flex-1 min-w-[140px] sm:flex-none bg-[#FF7096] text-white px-4 sm:px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all whitespace-nowrap">
-                        <i class="ri-user-add-line"></i> [+ New Soulmate]
-                    </button>
-                    <button onclick="loadMasterUsers()" 
-                        class="flex-1 min-w-[140px] sm:flex-none bg-purple-600/20 text-purple-400 border border-purple-500/30 font-black px-4 sm:px-6 py-3 rounded-2xl text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2 sm:gap-3 whitespace-nowrap">
-                        <i class="ri-refresh-line"></i> Re-Sync Directory
+                    <button onclick="if(window.loadMasterOrders) window.loadMasterOrders(); if(window.loadTopupRequests) window.loadTopupRequests();" 
+                        class="bg-blue-600 text-white font-black px-5 py-2 rounded-xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2">
+                        <i class="ri-refresh-line"></i> Sync Feed
                     </button>
                 </div>
-            </div>
+                
+                <!-- TOPUP REQUESTS -->
+                <div class="mb-10">
+                    <h4 class="text-[#FF7096] font-black text-[13px] mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-[#FF7096] rounded-full md:animate-pulse"></span>
+                        Top-up requests
+                    </h4>
+                    <div id="topups-container" class="space-y-3 min-h-[100px] bg-black/20 p-6 rounded-[40px] border border-white/5">
+                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Top-ups...</p>
+                    </div>
+                </div>
+
+                <!-- PRINT ORDERS -->
+                <div>
+                    <h4 class="text-blue-400 font-black text-[13px] mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-400 rounded-full md:animate-pulse"></span>
+                        Print orders
+                    </h4>
+                    <div id="orders-container" class="space-y-3 min-h-[200px] bg-black/20 p-6 rounded-[40px] border border-white/5">
+                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Prints...</p>
+                    </div>
+                </div>
             
-            <div id="users-tree-container" class="space-y-4 min-h-[500px] relative z-20 pb-20">
-                <div class="text-center py-20">
-                    <div class="w-12 h-12 border-4 border-purple-500/20 border-t-purple-500 rounded-full animate-spin mx-auto mb-4"></div>
-                    <p class="text-gray-500 font-black uppercase text-[10px] tracking-widest">Loading vaults...</p>
-                </div>
-            </div>
+    </section>
+    <section id="m-tp-logs" class="hq-page " data-page="log">
 
-            <!-- 🔒 SYSTEM SETTINGS MODAL (GEAR ICON ONLY) -->
-            <div id="admin-settings-panel" style="display: none;" class="hidden fixed inset-0 z-[100000] bg-black/95 backdrop-blur-sm md:backdrop-blur-2xl p-8 overflow-y-auto">
-                <div class="max-w-2xl mx-auto py-10">
-                    <div class="flex justify-between items-center mb-12">
-                        <div class="flex flex-col">
-                            <h2 class="text-3xl font-black text-white uppercase tracking-tighter">System Console </h2>
-                            <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.3em]">Identity & Configuration</p>
-                        </div>
-                        <button onclick="toggleAdminSettings()" class="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-white/50 hover:text-white transition-colors text-3xl"><i class="ri-close-line"></i></button>
-                    </div>
-                    
-                    <div class="space-y-8">
-                        <!-- Credentials Moved Here -->
-                        <div class="bg-gradient-to-br from-pink-500/10 to-purple-500/10 p-8 rounded-[40px] border border-white/10 shadow-2xl">
-                            <div class="flex items-center gap-3 mb-6">
-                                <i class="ri-key-2-line text-pink-500 text-xl"></i>
-                                <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Master Root Credentials</h4>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="m-inp-grp mb-0">
-                                    <span class="m-inp-label">Admin Username</span>
-                                    <input id="admin-master-user" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" class="m-inp !bg-black/60" placeholder="Master username" aria-label="Master username">
-                                </div>
-                                <div class="m-inp-grp mb-0">
-                                    <span class="m-inp-label">Secret Root Key</span>
-                                    <input id="admin-master-pass" type="password" name="new-password" autocomplete="new-password" class="m-inp !bg-black/60" placeholder="New master password" aria-label="New master password">
-                                </div>
-                            </div>
-                            <button onclick="updateAdminCreds('master')" class="w-full mt-6 bg-white/5 border border-white/10 py-4 rounded-2xl text-[10px] font-black uppercase text-white hover:bg-white/10 transition-all">Update Encryption Keys</button>
-                        </div>
+                <h3 class="m-sec-title">Broadcast and activity</h3>
 
-                        <div id="system-nodes-container" class="space-y-3">
-                            <h4 class="text-gray-500 font-black text-[10px] uppercase tracking-widest mb-6">Legacy / System Identity Nodes</h4>
-                            <!-- Populated via loadMasterUsers() -->
-                            <div class="mt-8 pt-8 border-t border-white/5">
-                                <!-- The "rescue core accounts" button was removed: it called
-                                     rescueCoreAccounts(), which is defined nowhere in the
-                                     project, so it only ever threw. -->
-                        <!-- 📢 GLOBAL BROADCAST -->
-                        <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 p-8 rounded-[40px] border border-white/10 shadow-2xl">
-                            <div class="flex items-center gap-3 mb-6">
-                                <i class="ri-megaphone-fill text-amber-500 text-xl"></i>
-                                <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Global Broadcast </h4>
-                            </div>
-                            <div class="flex gap-3">
-                                <input id="global-broadcast-input" type="text" class="flex-1 m-inp !bg-black/60" placeholder="Enter broadcast message for all users...">
-                                <button onclick="pushGlobalBroadcast()" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/30 transition-all flex items-center gap-2">
-                                    <i class="ri-send-plane-fill"></i> Push
-                                </button>
-                            </div>
-                        </div>
-
-
-                            <!-- 🗑️ PURGE ALL USERS -->
-                            <div class="bg-gradient-to-br from-red-500/10 to-orange-500/10 p-8 rounded-[40px] border border-red-500/30 shadow-2xl mt-6">
-                                <div class="flex items-center gap-3 mb-6">
-                                    <i class="ri-skull-2-fill text-red-500 text-xl"></i>
-                                    <h4 class="text-white font-black text-[12px] uppercase tracking-widest">Danger Zone: Purge All Users</h4>
-                                </div>
-                                <p class="text-[9px] text-gray-500 mb-4 font-bold uppercase tracking-widest">⚠️ Deletes all user accounts EXCEPT Master root. Irreversible.</p>
-                                <button onclick="purgeAllUsersExceptMaster()" class="w-full bg-red-600/20 text-red-400 border border-red-500/30 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-red-600/30 transition-all flex items-center justify-center gap-2">
-                                    <i class="ri-delete-bin-7-line"></i> Purge All Users Except Master
-                                </button>
-                            </div>
-
-                            </div>
-                        </div>
+                <div class="bg-[#1C1821] border border-blue-500/20 p-8 rounded-[40px] shadow-lg mb-8">
+                    <h4 class="text-blue-400 font-black text-[13px] mb-3">Send a banner to every open vault</h4>
+                    <p class="text-[9px] text-[#6E6B74] mb-6 uppercase tracking-widest font-bold">Alert all active users
+                        instantly with a popup message.</p>
+                    <div class="flex gap-3">
+                        <input type="text" id="broadcast-msg" placeholder="e.g. New Feature Unlocked! 💎"
+                            class="m-inp border-blue-500/10 flex-1">
+                        <button onclick="sendBroadcast()"
+                            class="bg-blue-600 text-white font-black px-8 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">Transmit
+                            ⚡</button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Dedicated Remote Control Panel (MOVED FROM SUPER TAB) -->
-            <div id="super-panel-form" style="display: none;"
+                <div class="bg-black/20 p-6 rounded-[40px] border border-white/5">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="text-[11px] text-gray-400 font-black uppercase tracking-widest">Recent sign-ins
+                        </h4>
+                        <button onclick="hqRefresh('loadMasterLogs','master-logs-container')"
+                            class="text-xs text-blue-400 font-black hover:underline uppercase tracking-widest">Refresh</button>
+                    </div>
+                    <div id="master-logs-container" class="space-y-3 min-h-[300px]">
+                        <p class="text-center text-gray-600 py-20 font-black uppercase tracking-widest text-[10px]">
+                            Accessing Intelligence Feed...</p>
+                    </div>
+                </div>
+            
+    </section>
+    </main>
+
+
+      <div class="hq-sheet" id="admin-settings-panel">
+        <div class="hq-sheet-in">
+          <div class="hq-sheet-head">
+            <div><h2 style="font-size:20px;font-weight:800;margin:0;color:#2A211C">Settings</h2>
+            <p class="hq-note" style="margin-top:2px">Who can open the console, what goes out to every vault, and the two irreversible buttons.</p></div>
+            <div class="hq-ico" onclick="toggleAdminSettings()"><i class="ri-close-line"></i></div>
+          </div>
+          <div class="hq-card">
+            <h3 class="hq-h">Master sign-in</h3>
+            <p class="hq-note">This is the account that opens the console. Changing it here changes it for every device.</p>
+            <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px">
+              <div class="m-inp-grp" style="margin:0">
+                <span class="m-inp-label">Master username</span>
+                <input id="admin-master-user" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" class="m-inp" placeholder="Master username" aria-label="Master username">
+              </div>
+              <div class="m-inp-grp" style="margin:0">
+                <span class="m-inp-label">New master password</span>
+                <input id="admin-master-pass" type="password" name="new-password" autocomplete="new-password" class="m-inp" placeholder="New master password" aria-label="New master password">
+              </div>
+            </div>
+            <button onclick="updateAdminCreds('master')" class="hq-mini" style="margin-top:12px;width:100%;padding:12px">Update master sign-in</button>
+          </div>
+          <div class="hq-card">
+            <h3 class="hq-h">System nodes</h3>
+            <div id="system-nodes-container"><p class="hq-empty">Nothing here.</p></div>
+          </div>
+          <div class="hq-card" style="border-color:#EFD3CE">
+            <h3 class="hq-h" style="color:#C0392B">Danger zone</h3>
+            <p class="hq-note">Deletes every vault and every account except the master. There is no undo and no backup.</p>
+            <button onclick="if(window.purgeAllUsersExceptMaster) window.purgeAllUsersExceptMaster()" class="hq-mini" style="margin-top:12px;width:100%;padding:12px;color:#C0392B;border-color:#EFD3CE">Purge all users except the master</button>
+          </div>
+        </div>
+      </div>
+
+<div id="super-panel-form" style="display: none;"
                 class="hidden fixed inset-0 z-[50000] bg-black/90 backdrop-blur-sm md:backdrop-blur-xl p-6 flex flex-col items-center justify-center">
                 <div class="bg-[#1C1821] border border-[#FF7096]/30 p-8 rounded-[48px] shadow-2xl relative max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                     <div class="flex justify-between items-center mb-8">
                         <div class="flex flex-col">
-                            <h4 class="text-white font-black text-2xl tracking-tighter">Remote Overwrite</h4>
-                            <p class="text-[10px] text-[#FF7096] uppercase tracking-[0.2em] font-black">Targeting: <span id="sup-target-display"></span></p>
+                            <h4 class="text-white font-black text-2xl tracking-tighter">Vault editor</h4>
+                            <p class="text-[10px] text-[#FF7096] uppercase tracking-[0.2em] font-black">Editing: <span id="sup-target-display"></span></p>
                         </div>
                         <button onclick="closeSuperPanel()"
                             class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center text-white/50 hover:text-white transition-all active:scale-90">
@@ -339,11 +507,14 @@
                         <p class="text-[9px] font-black uppercase tracking-widest text-gray-600 mt-3 leading-relaxed">Signing a device out from here needs server-side admin, which this project does not have yet. What is shown is real: every device that opened this vault, when it first signed in, and when it was last here.</p>
                     </div>
 
-                    <div class="m-sub-tab-bar flex flex-wrap gap-2 pb-4 mb-6 border-b border-white/10">
-                        <button class="m-sub-tab active text-[10px] font-black px-6 py-3 bg-[#FF7096] rounded-2xl text-white shrink-0 shadow-lg" data-t="root" onclick="mSubTab('root')">IDENTITY</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="fx" onclick="mSubTab('fx')">EFFECTS</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="cnt" onclick="mSubTab('cnt')">CONTENT</button>
-                        <button class="m-sub-tab text-[10px] font-black px-6 py-3 bg-[#212121] rounded-2xl text-gray-400 shrink-0" data-t="ast" onclick="mSubTab('ast')">ASSETS</button>
+                    <div class="m-sub-tab-bar" style="display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #E6DFD5;">
+                        <button class="m-sub-tab active" data-t="root" onclick="mSubTab('root')">Identity</button>
+                        <button class="m-sub-tab" data-t="fx" onclick="mSubTab('fx')">Design</button>
+                        <button class="m-sub-tab" data-t="cnt" onclick="mSubTab('cnt')">Content</button>
+                        <button class="m-sub-tab" data-t="ast" onclick="mSubTab('ast')">Assets</button>
+                        <button class="m-sub-tab" data-t="str" onclick="mSubTab('str')">Store</button>
+                        <button class="m-sub-tab" data-t="sur" onclick="mSubTab('sur')">Surprise</button>
+                        <button class="m-sub-tab" data-t="sec" onclick="mSubTab('sec')">Access</button>
                     </div>
 
                     <div id="m-sub-root" class="m-sub-content active space-y-6">
@@ -378,7 +549,7 @@
                         <!-- The apply button stays pinned to the bottom of the card so a
                              phone can always reach it; the card itself still scrolls. -->
                         <div class="sticky bottom-0 z-20 -mx-1 px-1 pt-4 bg-[#1C1821]">
-                            <button onclick="superAdminSave()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-5 rounded-[24px] uppercase tracking-widest shadow-xl active:scale-95 transition-all">Apply Identity Matrix Change 🔥</button>
+                            <button onclick="superAdminSave()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 text-white font-black py-5 rounded-[24px] uppercase tracking-widest shadow-xl active:scale-95 transition-all">Save this vault</button>
                         </div>
                     </div>
                 <!-- TAB 1: FX -->
@@ -754,73 +925,4 @@
                     </div>
                 </div>
             </div>
-        </div>
-        </div>
-
-        <div id="m-tp-ord" class="m-content">
-                <div class="flex justify-between items-center mb-6 bg-blue-500/10 p-4 rounded-3xl border border-blue-500/20">
-                    <div class="flex flex-col">
-                        <h3 class="text-white font-black text-sm !mb-0">Operational HQ </h3>
-                        <p class="text-[9px] text-blue-400 uppercase tracking-widest font-bold">Real-time Command Feed</p>
-                    </div>
-                    <button onclick="loadMasterOrders(); loadTopupRequests();" 
-                        class="bg-blue-600 text-white font-black px-5 py-2 rounded-xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2">
-                        <i class="ri-refresh-line"></i> Sync Feed
-                    </button>
-                </div>
-                
-                <!-- TOPUP REQUESTS -->
-                <div class="mb-10">
-                    <h4 class="text-[#FF7096] font-black text-[13px] mb-4 flex items-center gap-2">
-                        <span class="w-2 h-2 bg-[#FF7096] rounded-full md:animate-pulse"></span>
-                        Top-up Requests (Economy)
-                    </h4>
-                    <div id="topups-container" class="space-y-3 min-h-[100px] bg-black/20 p-6 rounded-[40px] border border-white/5">
-                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Top-ups...</p>
-                    </div>
-                </div>
-
-                <!-- PRINT ORDERS -->
-                <div>
-                    <h4 class="text-blue-400 font-black text-[13px] mb-4 flex items-center gap-2">
-                        <span class="w-2 h-2 bg-blue-400 rounded-full md:animate-pulse"></span>
-                        Print Orders (Physical)
-                    </h4>
-                    <div id="orders-container" class="space-y-3 min-h-[200px] bg-black/20 p-6 rounded-[40px] border border-white/5">
-                        <p class="text-center text-gray-500 py-10 font-black uppercase tracking-widest text-[10px]">Monitoring Prints...</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 10: LOGS & BROADCAST 📜 -->
-            <div id="m-tp-logs" class="m-content">
-                <h3 class="m-sec-title">Global Activity & Broadcasts </h3>
-
-                <div class="bg-[#1C1821] border border-blue-500/20 p-8 rounded-[40px] shadow-lg mb-8">
-                    <h4 class="text-blue-400 font-black text-[13px] mb-3"> System Broadcast</h4>
-                    <p class="text-[9px] text-[#6E6B74] mb-6 uppercase tracking-widest font-bold">Alert all active users
-                        instantly with a popup message.</p>
-                    <div class="flex gap-3">
-                        <input type="text" id="broadcast-msg" placeholder="e.g. New Feature Unlocked! 💎"
-                            class="m-inp border-blue-500/10 flex-1">
-                        <button onclick="sendBroadcast()"
-                            class="bg-blue-600 text-white font-black px-8 rounded-2xl text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">Transmit
-                            ⚡</button>
-                    </div>
-                </div>
-
-                <div class="bg-black/20 p-6 rounded-[40px] border border-white/5">
-                    <div class="flex justify-between items-center mb-6">
-                        <h4 class="text-[11px] text-gray-400 font-black uppercase tracking-widest">Recent Activity Logs
-                        </h4>
-                        <button onclick="loadMasterLogs()"
-                            class="text-xs text-blue-400 font-black hover:underline uppercase tracking-widest">Refresh</button>
-                    </div>
-                    <div id="master-logs-container" class="space-y-3 min-h-[300px]">
-                        <p class="text-center text-gray-600 py-20 font-black uppercase tracking-widest text-[10px]">
-                            Accessing Intelligence Feed...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+</div>
