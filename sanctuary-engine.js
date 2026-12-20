@@ -91,7 +91,7 @@
                 const e = eSnap.val();
                 if (u) Engine.MASTER_USERNAME = u;
                 if (e) Engine.MASTER_EMAIL = e;
-                if (u || e) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
+                if (window.ZK_DEBUG && (u || e)) console.log("🛡️ Master config loaded from DB:", u || "(no username)");
             } catch (e) {
                 console.debug("🛡️ Master config not readable (DB unavailable or rules deny it)");
             }
