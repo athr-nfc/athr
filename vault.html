@@ -8784,6 +8784,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             let _buildUITimer = null;
             const _bgAttach = () => window.ZEKRA_IS_MOBILE ? 'scroll' : 'fixed';
 
+            /* The room's title is the two names with his plant between them. That
+               only happens when the title is written as "A & B": the ampersand is
+               what the plant is placed in front of, and what the plant replaces.
+               A vault made by an invite carries its own name string - "Omar Hassan
+               and Sara Adel" - so the invite's room printed that sentence instead
+               of the title the couple sees when they sign in. One normaliser, both
+               paths. */
+            window.zkCoupleTitle = function (raw) {
+                var t = String(raw == null ? '' : raw).trim();
+                if (!t) return '';
+                if (t.indexOf('&') !== -1) return t.replace(/\s*&\s*/g, ' & ');
+                var m = t.match(/^(.*?)\s+and\s+(.*)$/i);
+                if (!m) m = t.match(/^(.*?)\s+و\s+(.*)$/);
+                if (!m) return t;
+                var a = m[1].trim(), b = m[2].trim();
+                if (!a || !b) return t;
+                return a + ' & ' + b;
+            };
             function _buildUICore() {
                 try {
                     const uiN = document.getElementById('ui-n');
@@ -8842,7 +8860,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                     } catch (e) { }
                 }
-                uiN.innerText = displayName;
+                uiN.innerText = window.zkCoupleTitle(displayName) || displayName;
                 /* keep the name for the next cold open, whatever produced it */
                 try {
                     const shownName = String(displayName || '').trim();
@@ -11464,7 +11482,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
                         // Dynamically pull partner names directly
-                        headerN.innerHTML = vaultState.n ? vaultState.n.replace(" & ", "&<br>") : "Our<br>Sanctuary";
+                        headerN.textContent = window.zkCoupleTitle(vaultState.n) || 'Our Sanctuary';
+                        /* the plant stands in front of the ampersand, and this line
+                           has just replaced the span it was standing in front of */
+                        try { if (window.ZekraCompanion && window.ZekraCompanion.refresh) window.ZekraCompanion.refresh(); } catch (e) { }
                     }
                 }
 
