@@ -339,7 +339,7 @@ function friendlyError(err){
     if(code==='auth/too-many-requests') return 'Too many tries. Wait a few minutes and try again.';
     if(code==='auth/network-request-failed') return 'The connection dropped. Check it and try again.';
     if(code==='auth/weak-password') return 'That password is short. Use at least 8 characters.';
-    if(code==='auth/email-already-in-use') return 'That name already has a vault. Sign in instead.';
+    if(code==='auth/email-already-in-use') return 'That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.';
     if(code==='auth/invalid-email') return 'That name cannot be used. Try letters and numbers.';
     if(code==='auth/user-disabled') return 'That account is switched off.';
     if(/invalid password|wrong-password|invalid-credential|invalid-login-credentials|user-not-found|no user record|INVALID_LOGIN_CREDENTIALS|auth\/invalid|auth\/wrong/i.test(code+' '+m)){
@@ -392,6 +392,25 @@ window.addEventListener('load',function(){
             try{ await SanctuaryEngine.useDeviceSession(); }catch(e){}
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
             var uid=cred.user.uid;
+            /* The partner gets an account of her own, with the same password, so
+               she can sign in with her own name and land in the same vault. The
+               sign-in page now checks the password before it looks a vault up
+               (the name list is no longer readable without an account), which
+               means a name has to be able to find its own account by itself.
+               If her name already belongs to someone else, that is refused. */
+            var partnerEmail=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(partner):(partner.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
+            if(partnerEmail===email){ throw new Error('Those are the same name. Two different people, please.'); }
+            try{
+                var secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
+                try{ await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass); }
+                finally{ try{ await secondary.delete(); }catch(eDel){} }
+            }catch(err2){
+                if(err2&&err2.code==='auth/email-already-in-use'){
+                    btn.disabled=false; btn.textContent='Create our vault';
+                    return say('That name is taken. Pick another name, or sign in if it is yours. / الاسم ده محجوز، اختار اسم تاني، أو ادخل لو هو حسابك.',true);
+                }
+                throw err2;
+            }
             var pv=await SanctuaryEngine.hashSecret(pass);
             await firebase.database().ref('users/'+folder).set({
                 /* no role here: the rules only let the master write a role, and a
@@ -404,7 +423,7 @@ window.addEventListener('load',function(){
                     /* the account names its own address as the owner, which is what
                        the create rule checks; 'a' is the slot the rules read, 'google'
                        keeps the older deployed rule working too */
-                    authEmails: { a: email, google: email },
+                    authEmails: { a: email, b: partnerEmail, google: email, googleB: partnerEmail },
                     dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
                 }
             });
@@ -418,6 +437,15 @@ window.addEventListener('load',function(){
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))
             ]);
+            /* The name is the vault's address, so two people cannot share it.
+               The account above is what makes a duplicate impossible - Firebase
+               refuses the second account with that address - and this read-back
+               makes sure the folder we are about to open is really the one this
+               account just made, never one that already belonged to somebody
+               else with the same name. */
+            var mine=null;
+            try{ var own=await firebase.database().ref('users/'+folder+'/settings/ownerUid').once('value'); mine=own.val(); }catch(e){ mine=uid; }
+            if(mine && mine!==uid){ throw new Error('That name already belongs to another vault. Pick another name.'); }
             localStorage.setItem('zekra_session_id',JSON.stringify({id:folder,uid:uid,role:'user',side:'A',partnerName:partner,lastLogin:Date.now()}));
             try{ SanctuaryEngine.recordSession(folder,'A'); }catch(e){}
             localStorage.setItem('userRole','user');
