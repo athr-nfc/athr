@@ -8247,7 +8247,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.currentRole = currentRole;
             let currentSide = currentUserSession.side || localStorage.getItem('zekra_partner_side') || 'A';
             window.currentSide = currentSide;
-            let currentPartnerName = currentUserSession.partnerName || localStorage.getItem('zekra_partner_name') || '';
+            let currentPartnerName = currentUserSession.displayName || localStorage.getItem('zekra_partner_name') || currentUserSession.partnerName || '';
             window.currentPartnerName = currentPartnerName;
             window.gs = (id, prop, val) => { const e = document.getElementById(id); if (e) { if(val !== undefined) e.style[prop] = val; return e.style[prop]; } return null; };
 
@@ -11789,7 +11789,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const data = m.val() || {};
                             const { mySide } = getChatSides();
                             const sender = String(data.user || '').trim();
-                            const myName = String(window.currentPartnerName || (currentUserSession && currentUserSession.partnerName) || '').trim();
+                            const myName = String(window.currentPartnerName || (currentUserSession && (currentUserSession.displayName || currentUserSession.partnerName)) || '').trim();
                             const isMe = (sender === 'A' || sender === 'B')
                                 ? (sender === mySide)
                                 : (sender === mySide || (myName && sender.toLowerCase() === myName.toLowerCase()));
@@ -16123,7 +16123,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     const session = SanctuaryEngine.getCurrentUser() || {};
                     const side = String(session.side || window.currentSide || 'A').toUpperCase();
-                    const oldName = session.partnerName || '';
+                    const oldName = session.displayName || localStorage.getItem('zekra_partner_name') || session.partnerName || '';
                     const updates = {};
                     const newPv = await SanctuaryEngine.hashSecret(newPass);
                     if (!newPv) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
@@ -16187,7 +16187,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     } catch (e) {}
 
                     if (session && session.id) {
-                        session.partnerName = newName;
+                        session.displayName = newName;
                         session.authEmail = newEmail;
                         // A verifier of the four-digit code, never the password itself.
                         session.pinPv = await SanctuaryEngine.hashSecret(String(safeNewPass).slice(0, 4));
@@ -18454,13 +18454,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             const cardId = getFeatureCardId();
             const session = (typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.getCurrentUser() : null);
+            /* Who added the plan is the person at the keyboard. The vault's own
+               two names and the side they are signed in on decide it, so a stored
+               name that belongs to the other partner cannot label their plan. */
+            const planNames = (typeof getStoryPartnerNames === 'function') ? getStoryPartnerNames() : { a: '', b: '' };
+            const planMySide = (typeof getMyStorySide === 'function') ? getMyStorySide() : String(window.currentSide || 'A').toUpperCase();
+            const planVaultName = cleanStoryName(planMySide === 'B' ? planNames.b : planNames.a);
+            const planNameIsPlaceholder = !planVaultName || planVaultName === 'My Love' || planVaultName === 'Beloved';
+            const planAuthor = (!planNameIsPlaceholder ? planVaultName : '')
+                || cleanStoryName(window.currentPartnerName)
+                || cleanStoryName(session && (session.displayName || session.username))
+                || '';
             const planData = {
                 text,
                 category: selectedPlanCategory,
                 icon: selectedPlanIcon,
                 completed: false,
                 timestamp: Date.now(),
-                createdBy: cleanStoryName(window.currentPartnerName) || cleanStoryName(session && (session.displayName || session.username)) || (currentGender === 'male' ? getStoryPartnerNames().a : getStoryPartnerNames().b)
+                createdBy: planAuthor
             };
 
             const tempPlan = { id: 'local_' + planData.timestamp, ...planData, _userKeys: [], _cardKeys: [] };
