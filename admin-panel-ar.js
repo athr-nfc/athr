@@ -61,6 +61,8 @@
         'Cream': 'كريمي',
         'warm paper': 'ورق دافي',
         'How the two of you are shown': 'شكل الاتنين',
+        'The two names at the top of the room.': 'الاسمين اللي فوق في الأوضة.',
+        'is where the rose from your room stands in place of the &, because it is the one the two of you grow. Both of you see the choice.': 'هي مكان الوردة اللي في أوضتكم، بتحل محل الـ &، عشان دي اللي بتنموها سوا. الاتنين بيشوفوا الاختيار.',
         'One line': 'سطر واحد',
         'editorial': 'تحريري',
         'The plate': 'الشريحة',
@@ -194,6 +196,24 @@
         'The room keeps its own palette. Pink is what it has always been; Cream is the same room on warm paper. Both of you see the choice.': 'الأوضة بتحتفظ بألوانها. البينك هو اللي كانت عليه دايمًا؛ الكريمي نفس الأوضة على ورق دافي. الاتنين بيشوفوا الاختيار.'
     };
 
+    /* The section rows' titles follow the language too, and they use the same
+       words as the line under each one - he asked for exactly that, and for it
+       to switch with the reader rather than be fixed in either language. */
+    var SECTION_AR = {
+        msc: 'الأغنية والمشغّل',
+        gal: 'الصور والذكريات',
+        stt: 'رسالة اليوم والعدّاد',
+        qts: 'كلامنا وإحساسنا',
+        vibe: 'المزاج والقلب',
+        notes: 'صندوق الرسايل',
+        memory: 'الخطط والأمنيات',
+        first_date: 'أول يوم'
+    };
+    window.zkSectionTitle = function (key, fallback) {
+        if (!wantsArabic()) return fallback;
+        return SECTION_AR[key] || fallback;
+    };
+
     function storedLang() {
         try {
             var id = window.currentUser || 'vault';
@@ -267,11 +287,36 @@
        short debounce. A second pass over already-Arabic text changes nothing,
        so it settles. */
     var scheduled = false;
+    function paintSectionTitles() {
+        var list = document.getElementById('admin-section-order-list');
+        if (!list || !list.children) return 0;
+        var order = [];
+        try { order = (window.getCurrentSectionOrder && window.getCurrentSectionOrder()) || []; } catch (e) { }
+        var n = 0;
+        for (var i = 0; i < list.children.length; i++) {
+            var row = list.children[i];
+            var h = row.querySelector ? row.querySelector('h4') : null;
+            if (!h) continue;
+            var key = order[i];
+            var english = row.getAttribute('data-name') || '';
+            var nodes = h.childNodes;
+            for (var j = nodes.length - 1; j >= 0; j--) {
+                if (nodes[j].nodeType !== 3 || !nodes[j].nodeValue.replace(/\s/g, '')) continue;
+                var current = nodes[j].nodeValue.replace(/[\u{2300}-\u{27BF}\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+                if (!english) english = current;
+                var want = wantsArabic() ? (SECTION_AR[key] || english) : english;
+                if (current !== want) { nodes[j].nodeValue = ' ' + want; n++; }
+                break;
+            }
+        }
+        return n;
+    }
+
     function translateNow() {
         var panel = document.getElementById('admin-panel');
         if (!panel) return 0;
         if (!wantsArabic()) return 0;
-        var n = walkText(panel) + walkAttrs(panel);
+        var n = walkText(panel) + walkAttrs(panel) + paintSectionTitles();
         try { panel.setAttribute('lang', 'ar'); } catch (e) { }
         return n;
     }

@@ -18140,10 +18140,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between p-3.5 bg-gray-50 hover:bg-pink-50/50 rounded-[20px] border border-gray-100 transition-all shadow-xs';
+                row.setAttribute('data-name', cleanName);
+                const shownName = (window.zkSectionTitle ? window.zkSectionTitle(k, cleanName) : cleanName);
                 /* one icon per row: the names carried their own emoji as well as
                    a remixicon, which is what made the list look like a sticker
                    sheet on a phone */
-                const cleanName = String(def.name || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+                const cleanName = String(def.name || '').replace(/[\u{2300}-\u{27BF}\u{1F000}-\u{1FAFF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
                 row.innerHTML = `
                     <div class="flex items-center gap-3">
                         <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center text-xs font-black font-quicksand">
@@ -18151,7 +18153,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </span>
                         <div class="text-left">
                             <h4 class="text-xs font-black text-gray-800 flex items-center gap-1.5 font-quicksand">
-                                <i class="${def.icon} text-pink-500"></i> ${cleanName}
+                                <i class="${def.icon} text-pink-500"></i> ${shownName}
                             </h4>
                             <p class="text-[10px] text-gray-400 font-quicksand">${def.desc}</p>
                         </div>
