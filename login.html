@@ -616,7 +616,15 @@ f.addEventListener('submit',function(e){
                 firebase.database().ref('users/'+_sid+'/settings/status').once('value').then(function(sn){
                     var st=String(sn.val()||'active');
                     if(st==='suspended'||st==='banned'||st==='deleted'){
-                        try{ SanctuaryEngine.logout(); }catch(e){}
+                        /* Sign out here, without SanctuaryEngine.logout(): that
+                           one replaces the page with login.html, which threw away
+                           the sentence explaining why they were stopped. The
+                           person stays on this screen, signed out, with the
+                           reason in front of them. */
+                        try{ firebase.auth().signOut(); }catch(e){}
+                        try{ localStorage.removeItem('zekra_session_id'); }catch(e){}
+                        try{ sessionStorage.clear(); }catch(e){}
+                        try{ if(window.ZK_OFFLINE&&ZK_OFFLINE.forget) ZK_OFFLINE.forget(); }catch(e){}
                         showError(st==='suspended'?'This vault is suspended. Ask the owner to activate it again.':'This vault is closed.');
                         return;
                     }
