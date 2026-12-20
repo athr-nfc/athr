@@ -179,7 +179,7 @@
       }
     },
     "cards": {
-      ".read": false,
+      ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       ".write": false,
       "$token": {
         ".read": "auth != null && auth.token.email != null && ((auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || auth.token.email === data.child('e').val())",
