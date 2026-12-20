@@ -498,3 +498,90 @@
     text-transform: none !important;
     font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif !important;
 }
+
+/* --- one rhythm for the whole panel -------------------------------------
+   He said it reads "اي اي" - messy: uneven gaps between cards, a tab row with
+   no consistent step, section rows with their own padding and radius, and a
+   dead space between the tabs and the first card. This is spacing only; the
+   colours and the type stay as they are. */
+#admin-panel .adm-content {
+    padding: 0 16px !important;
+    max-width: 560px !important;
+}
+#admin-panel .t-pan { padding-top: 2px !important; }
+
+/* the tab row: one step, one size, and a clear active tile */
+#admin-panel .adm-nav-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 16px 14px !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    border-bottom: 1px solid var(--adm-line) !important;
+    margin-bottom: 14px !important;
+}
+#admin-panel .adm-tab-icon {
+    flex: 0 0 auto;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--adm-line) !important;
+    background: var(--adm-surface) !important;
+    color: var(--adm-muted) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+#admin-panel .adm-tab-icon i { font-size: 19px !important; }
+#admin-panel .adm-tab-icon.t-act {
+    background: var(--adm-ink) !important;
+    border-color: var(--adm-ink) !important;
+    color: #FFF9F2 !important;
+    box-shadow: none !important;
+}
+
+/* every block in a tab sits on the same rhythm */
+#admin-panel .t-pan > * + * { margin-top: 10px !important; }
+#admin-panel .t-pan > span:first-child { margin-top: 0 !important; }
+#admin-panel .t-pan .bg-white,
+#admin-panel .t-pan .m-card {
+    border-radius: 14px !important;
+    border: 1px solid var(--adm-line) !important;
+    box-shadow: none !important;
+}
+#admin-panel .t-pan > span {
+    margin-bottom: 6px !important;
+    color: var(--adm-muted) !important;
+    letter-spacing: .08em !important;
+}
+
+/* the section-order rows: one card shape, arrows as icons, tighter type */
+#admin-panel #admin-section-order-list > div {
+    border-radius: 14px !important;
+    border: 1px solid var(--adm-line) !important;
+    background: var(--adm-surface) !important;
+    padding: 12px !important;
+    box-shadow: none !important;
+    margin-bottom: 8px;
+}
+#admin-panel #admin-section-order-list > div:last-child { margin-bottom: 0; }
+#admin-panel #admin-section-order-list h4 { font-size: 12px !important; }
+#admin-panel #admin-section-order-list p { font-size: 10px !important; margin-top: 2px !important; }
+
+/* the support tile in the header reads as a button, not as decoration */
+#admin-panel .adm-support {
+    background: var(--adm-surface) !important;
+    border: 1px solid var(--adm-line) !important;
+    color: var(--adm-ink) !important;
+    width: auto !important;
+    min-width: 40px !important;
+    padding: 0 12px !important;
+    gap: 6px;
+}
+#admin-panel .adm-support::after {
+    content: 'دعم';
+    font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}

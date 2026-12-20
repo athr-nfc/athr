@@ -7078,7 +7078,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                      they are found without hunting. -->
                 
 
-                <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Something wrong?</span>
+                <!-- the form itself lives behind the support button in the
+                     header now; it stays here, hidden, so nothing that reads
+                     these ids breaks -->
+                <div id="zk-feedback-block" style="display:none">
                 <div class="bg-white border border-gray-100 rounded-2xl p-4 mb-6 shadow-sm">
                     <p class="text-[11px] text-gray-500 mb-2" style="line-height:1.6">Tell us what happened. We read every one.</p>
                     <textarea id="zk-feedback-text" rows="3" placeholder="What went wrong?"
@@ -7089,6 +7092,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
 
                 <div id="zk-feedback-mine" style="display:none;margin:-10px 0 24px;"></div>
+                </div>
 
                 <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Theme</span>
                 <div class="zk-theme-pick" id="zk-theme-pick">
@@ -18136,6 +18140,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between p-3.5 bg-gray-50 hover:bg-pink-50/50 rounded-[20px] border border-gray-100 transition-all shadow-xs';
+                /* one icon per row: the names carried their own emoji as well as
+                   a remixicon, which is what made the list look like a sticker
+                   sheet on a phone */
+                const cleanName = String(def.name || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
                 row.innerHTML = `
                     <div class="flex items-center gap-3">
                         <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center text-xs font-black font-quicksand">
@@ -18143,7 +18151,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </span>
                         <div class="text-left">
                             <h4 class="text-xs font-black text-gray-800 flex items-center gap-1.5 font-quicksand">
-                                <i class="${def.icon} text-pink-500"></i> ${def.name}
+                                <i class="${def.icon} text-pink-500"></i> ${cleanName}
                             </h4>
                             <p class="text-[10px] text-gray-400 font-quicksand">${def.desc}</p>
                         </div>
@@ -18151,11 +18159,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="window.moveSectionOrder(${idx}, -1)" ${isFirst ? 'disabled' : ''}
                             class="w-8 h-8 rounded-full flex items-center justify-center border text-xs font-bold transition-all ${isFirst ? 'opacity-30 border-gray-200 text-gray-300 cursor-not-allowed' : 'bg-white hover:bg-pink-100 border-gray-200 text-gray-700 shadow-xs active:scale-90 cursor-pointer'}">
-                            ▲
+                            <i class="ri-arrow-up-s-line text-base"></i>
                         </button>
                         <button type="button" onclick="window.moveSectionOrder(${idx}, 1)" ${isLast ? 'disabled' : ''}
                             class="w-8 h-8 rounded-full flex items-center justify-center border text-xs font-bold transition-all ${isLast ? 'opacity-30 border-gray-200 text-gray-300 cursor-not-allowed' : 'bg-white hover:bg-pink-100 border-gray-200 text-gray-700 shadow-xs active:scale-90 cursor-pointer'}">
-                            ▼
+                            <i class="ri-arrow-down-s-line text-base"></i>
                         </button>
                     </div>
                 `;
