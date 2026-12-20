@@ -227,131 +227,31 @@
         function refuse() {
             if (!said) { said = true; toast('Inspect mode is read-only · nothing was saved to their vault'); setTimeout(function () { said = false; }, 2500); }
         }
-
-        function isRef(x) { return !!(x && typeof x.on === 'function' && typeof x.once === 'function'); }
-
-        function wrapQuery(q) {
-            return new Proxy(q, {
-                get: function (t, k) {
-                    if (k === 'ref') return function () { return wrapRef(t.ref()); };
-                    var v = t[k];
-                    if (typeof v !== 'function') return v;
-                    return function () {
-                        var out = v.apply(t, arguments);
-                        if (isRef(out)) return wrapRef(out);
-                        if (out && typeof out === 'object' && typeof out.on === 'function') return wrapQuery(out);
-                        return out;
-                    };
-                }
-            });
-        }
-
-        function wrapOnDisconnect(od) {
-            var noop = function () { refuse(); return Promise.resolve(); };
-            return {
-                set: noop, update: noop, remove: noop, setWithPriority: noop, cancel: noop
-            };
-        }
-
-        function wrapRef(r) {
-            return new Proxy(r, {
-                get: function (t, k) {
-                    if (k === 'set' || k === 'update' || k === 'remove' || k === 'transaction' ||
-                        k === 'setWithPriority' || k === 'setPriority') {
-                        return function () { refuse(); return Promise.resolve({ committed: false }); };
-                    }
-                    if (k === 'push') {
-                        return function (v) {
-                            var child = t.push();
-                            if (arguments.length) refuse();
-                            return wrapRef(child);
-                        };
-                    }
-                    if (k === 'onDisconnect') {
-                        return function () { return wrapOnDisconnect(t.onDisconnect()); };
-                    }
-                    if (k === 'child') {
-                        return function (c) { return wrapRef(t.child(c)); };
-                    }
-                    var v = t[k];
-                    if (typeof v !== 'function') return v;
-                    return function () {
-                        var out = v.apply(t, arguments);
-                        if (isRef(out)) return wrapRef(out);
-                        if (out && typeof out === 'object' && typeof out.on === 'function') return wrapQuery(out);
-                        return out;
-                    };
-                }
-            });
-        }
-
-        function wrapDb(db) {
-            return new Proxy(db, {
-                get: function (t, k) {
-                    if (k === 'ref') {
-                        return function (p) { return wrapRef(t.ref(p)); };
-                    }
-                    if (k === 'refFromURL') {
-                        return function (u) { return wrapRef(t.refFromURL(u)); };
-                    }
-                    var v = t[k];
-                    if (typeof v !== 'function') return v;
-                    return v.bind(t);
-                }
-            });
-        }
-
+        /* The same door the card's view-only mode uses: the Firebase reference
+           itself refuses to write, so a reference the page took before this file
+           ran is closed too. */
+        var noop = function () { refuse(); return Promise.resolve(); };
+        var deny = function () { refuse(); return Promise.reject(new Error('Inspect mode is read-only')); };
         try {
             if (typeof firebase === 'undefined') return;
-            var realDb = firebase.database;
-            if (realDb && !realDb.__zkWrapped) {
-                var patched = function () { return wrapDb(realDb.apply(firebase, arguments)); };
-                patched.__zkWrapped = true;
-                try {
-                    Object.keys(realDb).forEach(function (k) { try { patched[k] = realDb[k]; } catch (e) { } });
-                } catch (e) { }
-                firebase.database = patched;
-            }
-            /* the page assigns window.firebaseData after this file has loaded, so
-               the assignment itself is where the wrapper goes */
-            var held = window.firebaseData || null;
-            try {
-                Object.defineProperty(window, 'firebaseData', {
-                    configurable: true,
-                    get: function () { return held; },
-                    set: function (v) { held = v ? wrapDb(v) : v; }
+            var refProto = firebase.database && firebase.database.Reference && firebase.database.Reference.prototype;
+            if (refProto) {
+                ['set', 'update', 'remove', 'transaction', 'setWithPriority', 'setPriority'].forEach(function (m) {
+                    if (typeof refProto[m] === 'function') refProto[m] = noop;
                 });
-            } catch (e) { }
-            if (held) held = wrapDb(held);
-
+            }
+            var odProto = firebase.database && firebase.database.OnDisconnect && firebase.database.OnDisconnect.prototype;
+            if (odProto) {
+                ['set', 'update', 'remove', 'cancel'].forEach(function (m) {
+                    if (typeof odProto[m] === 'function') odProto[m] = noop;
+                });
+            }
             /* uploads go to Storage, not the database, so they need the same door */
-            var realStorage = firebase.storage;
-            if (realStorage && !realStorage.__zkWrapped) {
-                var storagePatched = function () {
-                    var s = realStorage.apply(firebase, arguments);
-                    return new Proxy(s, {
-                        get: function (t, k) {
-                            if (k === 'ref') {
-                                return function () {
-                                    var ref = t.ref.apply(t, arguments);
-                                    return new Proxy(ref, {
-                                        get: function (r, kk) {
-                                            if (kk === 'put' || kk === 'putString' || kk === 'delete') {
-                                                return function () { refuse(); return Promise.reject(new Error('Inspect mode is read-only')); };
-                                            }
-                                            var v = r[kk];
-                                            return typeof v === 'function' ? v.bind(r) : v;
-                                        }
-                                    });
-                                };
-                            }
-                            var v = t[k];
-                            return typeof v === 'function' ? v.bind(t) : v;
-                        }
-                    });
-                };
-                storagePatched.__zkWrapped = true;
-                firebase.storage = storagePatched;
+            var stProto = firebase.storage && firebase.storage.Reference && firebase.storage.Reference.prototype;
+            if (stProto) {
+                ['put', 'putString', 'delete'].forEach(function (m) {
+                    if (typeof stProto[m] === 'function') stProto[m] = deny;
+                });
             }
         } catch (e) { console.warn('inspect: could not make the room read-only', e && e.message); }
     }
