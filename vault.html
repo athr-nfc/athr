@@ -19789,6 +19789,35 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 })();
 </script>
 <script>
+/* THE COVER IS ACTUALLY SHOWN.
+   The room's own boot code starts the cover hidden (the overlay carries no .show
+   class until something asks for it), so on the live vault the plant never
+   painted: the element was there, flex, with its stage images loaded, at
+   opacity 0, and the reader saw a bare cream screen with a ring on it instead.
+   This holds the cover up until the room takes it down itself, and gives it a
+   hard ceiling: past two seconds the cover fades out on its own, so a slow or
+   failed boot can never leave anyone behind a still picture. */
+(function () {
+    var opened = Date.now();
+    var iv = setInterval(function () {
+        var g = document.getElementById('global-loading');
+        if (!g) { clearInterval(iv); return; }
+        var cs = getComputedStyle(g);
+        if (cs.display === 'none') { clearInterval(iv); return; }   /* the room took it down */
+        if (Date.now() - opened > 2000) {
+            clearInterval(iv);
+            g.style.transition = 'opacity .45s ease';
+            g.style.opacity = '0';
+            g.style.pointerEvents = 'none';
+            setTimeout(function () { if (g.parentNode) g.style.display = 'none'; }, 480);
+            return;
+        }
+        g.style.opacity = '1';
+        g.style.pointerEvents = 'auto';
+    }, 60);
+})();
+</script>
+<script>
 /* If the opening cover is somehow still up long after the page has loaded, take
    it down: a cover that never lifts is worse than no cover at all. */
 (function () {
