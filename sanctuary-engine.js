@@ -791,8 +791,15 @@
             let partnerDisplayName = username;
 
             try {
-                const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
-                let rec = lookupSnap.val();
+                /* A refused read means "not this key", not "stop looking": the
+                   rules only let an account read the row of its own vault, and a
+                   name that arrived in another shape lands on a key this account
+                   has no row under. The fallbacks below are the whole point. */
+                let rec = null;
+                try {
+                    const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
+                    rec = lookupSnap.val();
+                } catch (directErr) { /* try the shapes below */ }
                 
                 // If direct key not found, search the lookup table. Reading the whole
                 // node is master-only now, so a denial here must not stop the login:
