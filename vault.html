@@ -19789,44 +19789,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 })();
 </script>
 <script>
-/* THE COVER IS ACTUALLY SHOWN.
-   The room's own boot starts the opening cover hidden (the overlay carries no
-   .show class until something asks for it), so on the live vault the plant never
-   painted: the element was there, flex, its stage images loaded, at opacity 0,
-   and the reader saw a bare cream screen with a small ring on it instead.
-
-   This watches the cover for the first two seconds. The moment it is on screen
-   but still transparent - which is the state the room leaves it in - it is
-   brought up. At two seconds it lets go: if it was us holding it, the cover
-   fades out on its own, so a slow or failed boot can never leave anyone behind
-   a still picture. If the room took it down itself, nothing happens. */
-(function () {
-    var opened = Date.now(), held = false;
-    var iv = setInterval(function () {
-        var g = document.getElementById('global-loading');
-        if (!g) { clearInterval(iv); return; }
-        if (Date.now() - opened > 2000) {
-            clearInterval(iv);
-            if (!held) return;
-            g.style.transition = 'opacity .45s ease';
-            g.style.opacity = '0';
-            g.style.pointerEvents = 'none';
-            setTimeout(function () {
-                if (g.parentNode && getComputedStyle(g).opacity === '0') g.style.display = 'none';
-            }, 500);
-            return;
-        }
-        var cs = getComputedStyle(g);
-        if (cs.display === 'none') return;            /* not on screen yet: keep watching */
-        if (parseFloat(cs.opacity) < 0.5) {           /* on screen but invisible: bring it up */
-            g.style.opacity = '1';
-            g.style.pointerEvents = 'auto';
-            held = true;
-        }
-    }, 60);
-})();
-</script>
-<script>
 /* If the opening cover is somehow still up long after the page has loaded, take
    it down: a cover that never lifts is worse than no cover at all. */
 (function () {
@@ -19875,7 +19837,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 </script>
 <!-- the opening cover: his plant grows from the seed to the full rose tree -->
 <style id="zk-plant-loader-css">
-#global-loading.loading-overlay{background:#A9C6D8!important}
+#global-loading.loading-overlay{background:#A9C6D8!important;opacity:1!important}
+/* THE COVER IS VISIBLE BY DEFAULT. The overlay ships at opacity 0 and only comes up when
+   something adds .show - and on the live vault nothing does, so the plant never painted and
+   the reader got a bare cream screen. The room still takes the cover down the way it always
+   has, by setting display:none on it, so this changes nothing about how it lifts. */
 #global-loading .heart-spinner{display:none!important}
 #global-loading .zk-mark-load{display:none!important}
 #global-loading .zk-plant-load{position:relative!important;width:140px!important;height:160px!important;margin:0 auto 14px!important;display:block!important;visibility:visible!important}
