@@ -1047,8 +1047,16 @@
                 const code = String(authError && authError.code || '');
                 const msg = String(authError && authError.message || '');
                 if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || /INVALID_LOGIN_CREDENTIALS/i.test(msg)) {
-                    const noAccount = new Error('That name does not have a vault yet.');
+                    /* Enumeration protection makes a wrong password and an account
+                       that does not exist the same answer, so this cannot say which
+                       one happened. It used to say the vault did not exist, which
+                       sent people whose vault was fine off to create another one.
+                       The flag stays noAccount because the caller uses it to keep a
+                       customer's typo out of the error center; wrongCredentials is
+                       what the screen is allowed to say out loud. */
+                    const noAccount = new Error('That name and password did not work.');
                     noAccount.noAccount = true;
+                    noAccount.wrongCredentials = true;
                     noAccount.code = 'auth/invalid-credential';
                     throw noAccount;
                 }
