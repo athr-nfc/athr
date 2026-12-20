@@ -10,3 +10,10 @@ a charm drawn larger than about 198 CSS px wide at 1x, or 99 CSS px at 2x, start
 
 `pair-lockup.png` - HAPPY + SHY threaded on one split ring (his ring, scaled 1.55x), 380x420.
 `pair-mark.png` - the reduced mark: the two pots alone, 200x94.
+
+## In the room's middle
+
+`mid-*.png` - the pair where the couple's names sit now. Measured in the live page: `.zr-medal-names`
+is 23px type, a 99x43 px block, inside a 236 px disc. The pair is built at 168 px tall and centred in a
+236 px box, so the block below it (caption, chips) keeps its exact position - the page does not shift.
+`mid-390-disc.png` keeps the old disc for comparison; the rest drop it.
