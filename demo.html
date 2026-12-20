@@ -6176,7 +6176,7 @@ setTimeout(function () {
             class="w-7 h-7 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
             <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
         </div>
-        <img id="zk-corner-word" class="zk-corner-word" src="assets/athr-wordmark.webp" width="457" height="236" alt="Athr">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-mark-maroon.svg" width="916" height="916" alt="أثر">
         <img id="zk-brand-mark" src="athar-logo-navy.webp" alt="Athr" style="height:40px;width:40px;object-fit:contain;display:block" onerror="this.style.display='none';var w=document.getElementById('zk-brand-word');if(w)w.style.display=''"><span id="zk-brand-word" class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase" style="display:none;color: var(--soul-accent, #ec4899);">Athr</span>
     </div>
 
@@ -19429,5 +19429,15 @@ html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none
         window.zkPaintSongEmpty = paint;
     })();
 </script>
+
+
+
+<!-- the corner carries his mark: one box, one colour variable, one size variable, nothing beside it -->
+<style>
+:root{--zk-corner-mark:url("assets/athar-mark-maroon.svg");--zk-corner-size:56px}
+#zekra-logo{position:fixed!important;top:16px!important;left:16px!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;padding:0!important;margin:0!important;gap:0!important;line-height:0!important;z-index:100}
+#zekra-logo>*:not(.zk-corner-word){display:none!important}
+#zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain}
+</style>
 </body>
 </html>
