@@ -21,27 +21,17 @@ it are left in place and now match nothing; the document title still reads "أث
 The pictures are demo.html, because vault.html's room needs a signed-in session to render. vault.html gets
 the identical corner rules and markup change; it was measured through demo.html only.
 
-## The glow (two intensities)
+## The glow (chosen: the middle one)
 
-The same mark, same place, plus a light around it. Two variables sit next to the size and colour ones:
+He picked the middle of the three strengths. It is the only one left, in one value:
 
-    --zk-corner-glow:   rgba(255,255,255,.95);   /* the near halo */
-    --zk-corner-glow-2: rgba(214,96,140,.42);    /* the wider rose light */
-    --zk-corner-glow-anim: none | zk-corner-breathe 5s ease-in-out infinite;
+    --zk-corner-glow: drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 28px rgba(214,96,140,.55));
 
-Applied as two stacked `drop-shadow()` filters, so the glow follows the ink rather than sitting in a box.
-No badge, no ring, no heavy shadow.
+Applied as stacked `drop-shadow()` filters, so the light follows the ink rather than sitting in a box. No badge,
+no ring, no heavy shadow. This is settled - do not soften or strengthen it.
 
-**Steady:** `--zk-corner-glow-anim: none`. The light is held at full strength.
-**Breathing:** `--zk-corner-glow-anim: zk-corner-breathe 5s ease-in-out infinite`. Opacity eases .74 to 1 and
-back over five seconds. Nothing flashes; the change is slow enough to read as a breath, not a blink.
-
-The two frames of the breathing cycle are captured frozen at trough and at peak (`animation-play-state:paused`
-with `animation-delay:0s` and `-2.5s`), so the range is visible rather than caught at a random moment.
-
-On a dark ground the same two variables carry cream instead: `rgba(251,244,230,.6)` and `rgba(214,96,140,.35)`.
-
-`prefers-reduced-motion` is not honoured yet. If the breathing version ships, it needs that guard.
+`--zk-corner-glow-anim` stays `none`. The breathing keyframe is still in the stylesheet but nothing uses it, and
+`prefers-reduced-motion` turns animation off, so no motion ships unless he asks for it.
 
 ## The chat button
 
