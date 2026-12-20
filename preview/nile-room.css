@@ -1,0 +1,54 @@
+/* Nile blue room - palette override, nothing else.
+   Drop this at the very end of demo.html (or vault.html) to preview the room
+   in the Nile blue world. No HTML or JS is touched; every rule is colour only.
+   Measured against demo.html at 81bdc01. */
+
+:root {
+  --bg: #A9C6D8;          /* room ground, Nile blue */
+  --cd: #FBF4E6;          /* cards, cream */
+  --surface: #FBF4E6;
+  --ink: #121820;
+  --muted: #3A4C59;
+  --accent: #1E4C68;      /* deep Nile, replaces the terracotta accent */
+  --accent-soft: #D3E3EC;
+  --line: #8FB0C4;
+}
+
+html, body { background-color: #A9C6D8 !important; }
+body { color: #121820; }
+
+/* names, the script line, the note */
+#ui-n { color: #0F2A3A !important; }
+header p#ui-story-text { color: #123A52 !important; }
+#ui-msg { color: #2C4250 !important; }
+
+/* Tailwind pink utilities used inside the room */
+[class*="text-pink-3"], [class*="text-pink-4"],
+[class*="text-pink-5"], [class*="text-pink-6"] { color: #1E4C68 !important; }
+[class*="bg-pink-4"], [class*="bg-pink-5"] { background-color: #1E4C68 !important; color: #FBF4E6 !important; }
+[class*="border-pink-1"], [class*="border-pink-2"] { border-color: #8FB0C4 !important; }
+[class*="text-slate-5"], [class*="text-slate-6"], [class*="text-gray-5"] { color: #2C4250 !important; }
+
+.g-pink { background-color: #D3E3EC !important; }
+.pink-bold { color: #1E4C68 !important; }
+.zk-btn-rose-soft { background: #D3E3EC !important; color: #121820 !important; }
+.scard, .g-card { background: #FBF4E6 !important; border-color: #C3D6E1 !important; }
+
+/* the floating chat bubble was the old terracotta gradient */
+#zk-chat-btn {
+  background: linear-gradient(140deg, #1E4C68, #0F2A3A) !important;
+  color: #FBF4E6 !important;
+  box-shadow: 0 10px 26px rgba(15, 42, 58, .32) !important;
+}
+#zk-chat-btn svg { stroke: #FBF4E6 !important; fill: none !important; }
+
+/* ---- variant B: cream ground, Nile blue chrome -------------------------
+   Same file, swap the four lines below in place of the :root block above if
+   you want the landing's cream ground with the blue only in the chrome.
+   :root { --bg:#FBF4E6; --cd:#FFFFFF; --surface:#FFFDFA; --ink:#121820;
+           --muted:#5C6B76; --accent:#1E4C68; --accent-soft:#DCE8EF; --line:#D9E3E9; }
+   html, body { background-color: #FBF4E6 !important; }
+   #ui-n { color: #121820 !important; }
+   #ui-msg { color: #55636D !important; }
+   #zk-chat-btn { background: linear-gradient(140deg,#2A5C7C,#123A52) !important; }
+   ---------------------------------------------------------------------- */
