@@ -204,7 +204,7 @@
         var vaultName = String(sess.id || folder || '');
         var status = String((settings && settings.status) || 'active');
         var tone = status === 'active' ? 'ok' : 'warn';
-        var name = (account && account.name) || (settings && settings.partnerA) || sess.partnerName || vaultName;
+        var name = (account && account.name) || (settings && settings.partnerA) || sess.displayName || sess.partnerName || vaultName;
         var html = '';
         html += row('Name', esc(name));
         html += row('Vault', esc(vaultName), true);

@@ -1034,12 +1034,28 @@
                        to be this account's. See _requireVault. */
                     targetFolder = await Engine._requireVault(targetFolder);
 
+                    /* Two different people live in one vault, and this session used
+                       to keep only one name, under the field called partnerName:
+                       the name of the person who had just signed in. The partner's
+                       name is read from the vault itself, so partnerName is the
+                       partner and displayName is the person at the keyboard. */
+                    let partnerNameForSession = '';
+                    try {
+                        const vaultSnap = await firebase.database().ref(`users/${targetFolder}`).once('value');
+                        const vaultNames = Engine.extractPartnerNames(vaultSnap.val() || {}, targetFolder);
+                        partnerNameForSession = (side === 'B' ? vaultNames.p1 : vaultNames.p2) || '';
+                        if (partnerNameForSession === partnerDisplayName) partnerNameForSession = '';
+                    } catch (nameErr) {
+                        console.debug('Partner name for the session skipped:', nameErr && nameErr.message);
+                    }
+
                     const sessionData = {
                         id: targetFolder,
                         uid: authUid,
                         role: 'user',
                         side: side,
-                        partnerName: partnerDisplayName,
+                        displayName: partnerDisplayName,
+                        partnerName: partnerNameForSession,
                         authEmail: usedAuthEmail,
                         // The four-dot pad on the vault compares against a verifier of the
                         // first four characters, so the password itself is not kept.
@@ -1307,8 +1323,10 @@
                     localStorage.setItem('zekra_user_gender', sessionData.side === 'B' ? 'female' : 'male');
                 }
                 if (targetName) {
+                    /* the name on the link is the person arriving, so it is the
+                       display name; the partner's name is read from the vault
+                       when the room opens, not guessed from a link */
                     sessionData.displayName = targetName;
-                    sessionData.partnerName = targetName;
                     localStorage.setItem('zekra_partner_name', targetName);
                 }
                 
@@ -1377,7 +1395,6 @@
                 }
                 if (o.targetName) {
                     sessionData.displayName = o.targetName;
-                    sessionData.partnerName = o.targetName;
                     localStorage.setItem('zekra_partner_name', o.targetName);
                 }
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
