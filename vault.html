@@ -6112,12 +6112,9 @@ setTimeout(function () {
     <!-- 1. Header Section: Small Top-Left Logo -->
     <div id="zekra-logo" class="absolute top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
-        <!-- the wordmark beside this is the mark: no logo image is asked for -->
-        <div id="nav-logo-icon"
-            class="w-7 h-7 rounded-full border border-pink-200 bg-white/80 backdrop-blur-sm md:backdrop-blur-md shadow-sm flex items-center justify-center">
-            <i class="ri-heart-3-fill text-pink-500 text-sm drop-shadow-sm"></i>
-        </div>
-        <img id="zk-brand-mark" src="athar-logo-navy.png" alt="Athr" style="height:40px;width:40px;object-fit:contain;display:block" onerror="this.style.display='none';var w=document.getElementById('zk-brand-word');if(w)w.style.display=''"><span id="zk-brand-word" class="f-nun font-black tracking-widest text-sm drop-shadow-sm uppercase" style="display:none;color: var(--soul-accent, #ec4899);">Athr</span>
+        <!-- the mark is the plant, his own drawing: no written wordmark here -->
+        <img id="zk-brand-mark" src="plant/7-full.png" alt="بيننا"
+            style="height:44px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(75,19,38,.16))">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -7753,10 +7750,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <!-- Global UI Components -->
     <!-- Global UI Components -->
     <div id="global-loading" class="loading-overlay">
-        <div class="heart-spinner">
-            <div></div>
+        <div class="zk-plant-load" aria-hidden="true">
+            <img src="plant/1-seed.png" alt="">
+            <img src="plant/2-sprout.png" alt="">
+            <img src="plant/3-bud.png" alt="">
+            <img src="plant/4-buds.png" alt="">
+            <img src="plant/5-blooms.png" alt="">
+            <img src="plant/6-fuller.png" alt="">
+            <img src="plant/7-full.png" alt="">
         </div>
-        <p class="text-[11px] font-black text-pink-500 uppercase tracking-widest mt-4">Opening your page...</p>
+        <p class="zk-load-line">Opening your page...</p>
     </div>
 
     <button id="zk-chat-btn" type="button" aria-label="Open our chat">
@@ -19416,6 +19419,67 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     setInterval(tidy, 4000);
 })();
 </script>
+<style id="zk-plant-loader-css">
+/* ==========================================================================
+   The opening cover: Nile blue, and the plant is the loader.
+
+   No spinner. His plant grows from the seed to the full rose tree, one stage
+   at a time, each new stage opening as it arrives, and the last one holds
+   until the room is ready. His own art, the same frames the room uses.
+   Under reduced motion it is a still plant, fully grown.
+   ========================================================================== */
+#global-loading.loading-overlay {
+    background: #A9C6D8 !important;
+}
+#global-loading .heart-spinner { display: none !important; }
+#global-loading .zk-plant-load {
+    position: relative;
+    width: 190px;
+    height: 210px;
+    margin: 0 auto 14px;
+}
+#global-loading .zk-plant-load img {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 152px;          /* one width for every stage, so the pot holds still
+                              and only the plant above it grows */
+    height: auto;
+    max-height: none;
+    transform: translateX(-50%) scale(.97);
+    opacity: 0;
+    animation: zkPlantStage 4.9s ease-in-out infinite both;
+}
+#global-loading .zk-plant-load img:nth-child(1) { animation-delay: 0s; }
+#global-loading .zk-plant-load img:nth-child(2) { animation-delay: .7s; }
+#global-loading .zk-plant-load img:nth-child(3) { animation-delay: 1.4s; }
+#global-loading .zk-plant-load img:nth-child(4) { animation-delay: 2.1s; }
+#global-loading .zk-plant-load img:nth-child(5) { animation-delay: 2.8s; }
+#global-loading .zk-plant-load img:nth-child(6) { animation-delay: 3.5s; }
+#global-loading .zk-plant-load img:nth-child(7) { animation-delay: 4.2s; }
+@keyframes zkPlantStage {
+    0%   { opacity: 0; transform: translateX(-50%) scale(.94); }
+    4%   { opacity: 1; transform: translateX(-50%) scale(1.015); }
+    7%   { opacity: 1; transform: translateX(-50%) scale(1); }
+    13%  { opacity: 1; transform: translateX(-50%) scale(1); }
+    15%  { opacity: 0; transform: translateX(-50%) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) scale(.94); }
+}
+#global-loading .zk-load-line {
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #23404E;
+    opacity: .72;
+}
+@media (prefers-reduced-motion: reduce) {
+    #global-loading .zk-plant-load img { animation: none; opacity: 0; transform: translateX(-50%); }
+    #global-loading .zk-plant-load img:nth-child(7) { opacity: 1; }
+}
+</style>
 <style id="zk-couple-style-css">
 /* ==========================================================================
    How the two of you are shown.
@@ -19459,6 +19523,9 @@ html[data-zk-couple] #zk-couple-eyebrow .zk-cs-ar {
     padding-right: 7px;
 }
 html[data-zk-couple] #zk-couple-eyebrow .zk-cs-dot { padding: 0 8px; color: #C9AFA0; }
+/* the eyebrow says بيننا and stops there: he asked for the English line to go */
+html[data-zk-couple] #zk-couple-eyebrow .zk-cs-en,
+html[data-zk-couple] #zk-couple-eyebrow .zk-cs-dot { display: none; }
 body.zk-photo-bg #zk-couple-eyebrow { color: #4A3A32; text-shadow: 0 0 12px rgba(255, 255, 255, .95), 0 1px 2px rgba(255, 255, 255, .9); }
 
 
