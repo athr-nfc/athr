@@ -8622,8 +8622,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 displayName = `${vaultState.parentA_name} & ${vaultState.parentB_name}`;
                             } else {
                                 /* a vault id is not a title. It used to be printed here at
-                   68px when no name could be resolved. */
-                displayName = 'Our Sanctuary 🌸';
+                   68px when no name could be resolved. Before falling back to a
+                   generic name, use the name the vault itself carries: an invite
+                   writes the couple's two names into u and into data.n, and a
+                   room that ignores them greets two real people as strangers. */
+                const vaultOwnName = String((window.__latestVaultMeta && (window.__latestVaultMeta.u || (window.__latestVaultMeta.data && window.__latestVaultMeta.data.n))) || vaultState.u || '').trim();
+                if (vaultOwnName && !/^v?[A-Za-z0-9]{20,}$/.test(vaultOwnName)) {
+                    displayName = vaultOwnName;
+                } else {
+                    displayName = 'Our Sanctuary 🌸';
+                }
                             }
                         }
                         /* and never let an id through, whatever path produced it */
@@ -11607,6 +11615,78 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 };
             }
 
+            /* An unread mark on the chat button. The couple writes at different
+               hours, and until now the room never told either of them that
+               something had arrived: the button looked the same with one new
+               message and with none. The marker is the newest message key this
+               side has seen; Firebase push keys sort in time order, so a simple
+               string compare is enough and no extra timestamp is stored. */
+            function zkChatReadKey() {
+                try {
+                    const uid = SanctuaryEngine.getActiveUID();
+                    const sides = getChatSides();
+                    if (!uid || !sides || !sides.mySide) return null;
+                    return 'zk_chat_read:' + uid + ':' + sides.mySide;
+                } catch (e) { return null; }
+            }
+
+            function zkPaintChatBadge(count) {
+                const btn = document.getElementById('zk-chat-btn');
+                if (!btn) return;
+                let dot = document.getElementById('zk-chat-badge');
+                if (!count) { if (dot) dot.remove(); return; }
+                if (!dot) {
+                    dot = document.createElement('span');
+                    dot.id = 'zk-chat-badge';
+                    dot.style.cssText = 'position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E4483C;color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none';
+                    btn.appendChild(dot);
+                }
+                dot.textContent = count > 9 ? '9+' : String(count);
+                dot.setAttribute('aria-label', count + ' unread messages');
+            }
+
+            function zkMarkChatRead() {
+                const key = zkChatReadKey();
+                if (!key) return;
+                const uid = SanctuaryEngine.getActiveUID();
+                try {
+                    window.firebaseData.ref('users/' + uid + '/messages').once('value').then(function (snap) {
+                        const rows = snap.val() || {};
+                        let newest = '';
+                        for (const k in rows) { if (k > newest) newest = k; }
+                        if (newest) localStorage.setItem(key, newest);
+                        zkPaintChatBadge(0);
+                    }).catch(function () { });
+                } catch (e) { }
+            }
+
+            function zkWatchChatBadge() {
+                const key = zkChatReadKey();
+                if (!key || !window.firebaseData) return;
+                const uid = SanctuaryEngine.getActiveUID();
+                const sides = getChatSides();
+                try {
+                    window.firebaseData.ref('users/' + uid + '/messages').on('value', function (snap) {
+                        const rows = snap.val() || {};
+                        const last = localStorage.getItem(key) || '';
+                        let count = 0, newest = '';
+                        for (const k in rows) {
+                            if (k > newest) newest = k;
+                            const row = rows[k] || {};
+                            const from = String(row.user || row.side || '').toUpperCase();
+                            if (from && from === String(sides.mySide).toUpperCase()) continue;
+                            if (!last || k > last) count++;
+                        }
+                        const overlay = document.getElementById('profile-overlay');
+                        const open = overlay && overlay.classList.contains('show');
+                        if (open) { if (newest) localStorage.setItem(key, newest); zkPaintChatBadge(0); }
+                        else zkPaintChatBadge(count);
+                    });
+                } catch (e) { }
+            }
+
+            window.addEventListener('load', function () { setTimeout(zkWatchChatBadge, 2500); });
+
             window.openSoulChat = function () {
                 if (!profileOverlay) profileOverlay = document.getElementById('profile-overlay');
                 if (!chatMsgs) chatMsgs = document.getElementById('soul-chat-msgs');
@@ -11616,6 +11696,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 listenChat();
                 closeAllOverlays();
                 profileOverlay.classList.add('show');
+                try { zkMarkChatRead(); } catch (e) { }
                 document.body.classList.add('chat-open');
                 document.body.classList.remove('drawer-open', 'locked-full-overlay', 'scroll-locked');
                 document.body.style.overflow = 'hidden';
@@ -13792,8 +13873,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try {
                         if (typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest') row.uid = String(currentUser).slice(0, 128);
                     } catch (e) { }
-                    await firebase.database().ref('feedback').push(row);
-                    say('Sent. It is in the support list now.', 'ok');
+                    /* keep the row's own key: it is the only handle the person
+                       can quote back to us, and the settings box already shows
+                       one. Same wording here so both doors read the same. */
+                    const pushed = await firebase.database().ref('feedback').push(row);
+                    const ticket = String((pushed && pushed.key) || '').slice(-6);
+                    say(ticket ? ('Sent. Ticket #' + ticket + ' - it is in the support list now.') : 'Sent. It is in the support list now.', 'ok');
                     if (ta) ta.value = '';
                     if (fileEl) fileEl.value = '';
                     setTimeout(function () { window.closeSupport(); }, 1400);
