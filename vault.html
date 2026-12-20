@@ -6206,7 +6206,7 @@ html.zk-clean #v2-watermark,html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{dis
         <!-- the mark is the plant, his own drawing: no written wordmark here -->
         <img id="zk-brand-mark" src="plant/7-full.webp" alt="بيننا"
             style="height:44px;width:auto;object-fit:contain;display:none">
-        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-vault-mark.png" width="916" height="916" alt="أثر" onerror="this.style.visibility='hidden'">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-mark-maroon-trim.png" width="828" height="536" alt="أثر">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -7865,7 +7865,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <img src="plant/6-fuller.webp" alt="">
             <img src="plant/7-full.webp" alt="">
         </div>
-        <p class="zk-load-line">Opening your page...</p>
+        <p class="zk-load-line">بنجهّز صفحتك...</p>
     </div>
 
     <button id="zk-chat-btn" type="button" aria-label="Open our chat">
@@ -20152,7 +20152,7 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 <style id="zk-corner-css">
 :root{
   /* one mark, two scripts: the Arabic أثر, or his English wordmark */
-  --zk-corner-mark:url("assets/athar-vault-mark.png");   /* his Arabic logo: dropped in when it arrives, no stand-in */
+  --zk-corner-mark:url("assets/athar-mark-maroon-trim.png");   /* his Arabic logo, the maroon cut: the letters read on the room's own light ground */
   --zk-corner-mark-en:url("assets/athr-wordmark-pale.png");
   /* the English wordmark keeps his navy ink; only the light behind it is pale rose */
   --zk-corner-glow-en:drop-shadow(0 0 6px rgba(240,183,200,.95)) drop-shadow(0 0 18px rgba(240,183,200,.75)) drop-shadow(0 0 34px rgba(240,183,200,.5));
@@ -20168,6 +20168,7 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 #zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
 /* the English page carries his English wordmark; the box widens to the artwork */
 html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
+html:not([data-zk-lang="en"]) #zekra-logo .zk-corner-word{width:calc(var(--zk-corner-size)*828/536)!important}
 html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
 </style>
 <script>

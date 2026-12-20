@@ -1218,22 +1218,22 @@
     <style id="zk-gate-style">
         #zk-lang-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:#A9C6D8;
             font-family:'Almarai','IBM Plex Sans Arabic',sans-serif;}
-        #zk-lang-gate .zg-card{width:100%;max-width:330px;background:#FBF4E6;border:2px solid #121820;border-radius:6px;
-            box-shadow:7px 7px 0 rgba(18,24,32,.18);padding:24px 18px 20px;text-align:center;}
-        #zk-lang-gate .zg-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:27px;line-height:1.2;color:#121820;margin:0 0 10px;}
-        #zk-lang-gate .zg-q{font-family:'Reem Kufi',sans-serif;font-size:15px;color:#121820;margin:0 0 2px;}
-        #zk-lang-gate .zg-q2{font-size:11.5px;color:rgba(18,24,32,.6);margin:0 0 18px;direction:ltr;}
+        #zk-lang-gate .zg-card{width:100%;max-width:330px;background:#F6EDE8;border:2px solid #4D1727;border-radius:6px;
+            box-shadow:7px 7px 0 rgba(77,23,39,.18);padding:24px 18px 20px;text-align:center;}
+        #zk-lang-gate .zg-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:27px;line-height:1.2;color:#4D1727;margin:0 0 10px;}
+        #zk-lang-gate .zg-q{font-family:'Reem Kufi',sans-serif;font-size:15px;color:#4D1727;margin:0 0 2px;}
+        #zk-lang-gate .zg-q2{font-size:11.5px;color:rgba(77,23,39,.6);margin:0 0 18px;direction:ltr;}
         #zk-lang-gate .zg-opts{display:grid;gap:10px;}
         #zk-lang-gate .zg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;
-            background:#121820;color:#FBF4E6;border:2px solid #121820;border-radius:4px;
+            background:#4D1727;color:#F6EDE8;border:2px solid #4D1727;border-radius:4px;
             font-family:'Almarai',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
-            box-shadow:4px 4px 0 rgba(18,24,32,.18);}
-        #zk-lang-gate .zg-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(18,24,32,.18);}
-        #zk-lang-gate .zg-btn:focus-visible{outline:3px solid #121820;outline-offset:3px;}
+            box-shadow:4px 4px 0 rgba(77,23,39,.18);}
+        #zk-lang-gate .zg-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(77,23,39,.18);}
+        #zk-lang-gate .zg-btn:focus-visible{outline:3px solid #4D1727;outline-offset:3px;}
     </style>
     <div id="zk-lang-gate" role="dialog" aria-modal="true" aria-labelledby="zg-q">
         <div class="zg-card">
-            <p class="zg-brand"><span dir="ltr">Athr</span><span class="zg-dot" aria-hidden="true">·</span><span dir="rtl">أثر</span></p>
+            <p class="zg-brand"><img class="zg-mark" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536"></p>
             <p class="zg-q" id="zg-q">اختار اللغة</p>
             <p class="zg-q2">Choose your language</p>
             <div class="zg-opts">
@@ -1248,7 +1248,7 @@
         <div class="flex items-center gap-4 cursor-pointer zk-brand" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
             ontouchstart="startAdminHold()" ontouchend="endAdminHold()" onclick="handleLogoClick()">
             <img class="zk-brandmark" src="assets/athr-wordmark.webp" alt="Athr" width="457" height="236" fetchpriority="high">
-            <span class="brand-wordmark zk-brandmark-ar"></span>
+            <img class="zk-brandmark zk-brandmark-ar" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536">
         </div>
 
         <div class="flex items-center gap-6">
@@ -1328,11 +1328,6 @@
                         <span class="zr-door-go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
                     </a>
                     <div class="zr-door zr-door--soon" aria-disabled="true">
-                        <span class="zr-door-ic"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/><path d="M20.8 12v3.2"/></svg></span>
-                        <span class="zr-door-tx"><span class="zr-door-nm">مفتاح</span><span class="zr-door-desc">خزنتك لوحدك. حساباتك وهويتك، ومحدش يفتحها غيرك.</span></span>
-                        <span class="zr-door-tag">قريبًا</span>
-                    </div>
-                    <div class="zr-door zr-door--soon" aria-disabled="true">
                         <span class="zr-door-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/></svg></span>
                         <span class="zr-door-tx"><span class="zr-door-nm">الدايرة</span><span class="zr-door-desc">لأصحابك. لسه بتتبني.</span></span>
                         <span class="zr-door-tag">قريبًا</span>
@@ -1390,13 +1385,13 @@
                             <defs>
                                 <marker id="zr-ar" viewBox="0 0 8 8" refX="6.6" refY="4" markerWidth="9" markerHeight="9"
                                         markerUnits="userSpaceOnUse" orient="auto">
-                                    <path d="M0 0 L8 4 L0 8 z" fill="#121820"/>
+                                    <path d="M0 0 L8 4 L0 8 z" fill="#4D1727"/>
                                 </marker>
                             </defs>
                             <image href="plant/7-full.webp" x="95" y="100" width="190" height="219"/>
-                            <path d="M233 48 C 237 70, 235 86, 233 100" fill="none" stroke="#121820" stroke-width="1.8"
+                            <path d="M233 48 C 237 70, 235 86, 233 100" fill="none" stroke="#4D1727" stroke-width="1.8"
                                   stroke-linecap="round" marker-end="url(#zr-ar)"/>
-                            <path d="M78 312 C 66 306, 56 302, 46 297" fill="none" stroke="#121820" stroke-width="1.8"
+                            <path d="M78 312 C 66 306, 56 302, 46 297" fill="none" stroke="#4D1727" stroke-width="1.8"
                                   stroke-linecap="round" marker-end="url(#zr-ar)"/>
                         </svg>
                         <div class="zr-anno zr-anno--live"><b>الفرع الحيّ</b><span>بيكبر من الكلام الحلو</span></div>
@@ -1448,8 +1443,8 @@
                 <div class="zr-shopgrid">
                     <div data-open-studio="soulmate_fixed" role="button" tabindex="0" onclick="toggleStudio(true, 'soulmate_fixed')" class="zr-shopcard">
                         <div class="zr-shopart">
-                            <div class="zr-minicard zr-minicard--a"><span class="zr-card-wordmark">أثر</span><span class="zr-minicard-label">له</span></div>
-                            <div class="zr-minicard zr-minicard--b"><span class="zr-card-wordmark">أثر</span><span class="zr-minicard-label">لها</span></div>
+                            <div class="zr-minicard zr-minicard--a"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536"><span class="zr-minicard-label">له</span></div>
+                            <div class="zr-minicard zr-minicard--b"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536"><span class="zr-minicard-label">لها</span></div>
                         </div>
                         <div class="zr-shopbody">
                             <h3 class="zr-tile-t">أثر · إصدار الأزواج</h3>
@@ -1960,10 +1955,10 @@
             </div>
             </div>
 
-            <!-- Front Zekra Watermark -->
+            <!-- Front watermark: his artwork, never the name as type -->
             <div
-            class="absolute bottom-2 right-4 z-40 opacity-40 pointer-events-none font-bold text-lg select-none zekra-decoration">
-            أثر
+            class="absolute bottom-2 right-4 z-40 opacity-40 pointer-events-none select-none zekra-decoration">
+            <img src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536" style="height:16px;width:auto;display:block">
             </div>
             </div>
 
@@ -1982,7 +1977,7 @@
             <div
             class="absolute bottom-2 left-4 z-40 opacity-30 pointer-events-none flex items-center gap-1 select-none zekra-decoration">
             <i class="ri-heart-pulse-fill text-pink-500"></i>
-            <span class="font-bold text-lg">أثر</span>
+            <img src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536" style="height:16px;width:auto;display:block">
             </div>
 
             <div id="canvas-header-back" class="absolute z-30"
@@ -2545,7 +2540,7 @@
 
                 <div class="zk-receipt">
                     <div class="zk-receipt-head">
-                        <span class="zk-brand">أثر</span>
+                        <img class="zk-brand" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536">
                         <span class="zk-stamp">Your order</span>
                     </div>
                     <div id="zk-review-rows"></div>
@@ -4573,7 +4568,7 @@ html[data-lang="en"] .zk-brand .zk-brandmark-ar{display:none}
         <aside class="zk-panel">
             <div class="zk-receipt">
                 <div class="zk-receipt-head">
-                    <span class="zk-brand">أثر</span>
+                    <img class="zk-brand" src="assets/athar-mark-maroon-trim.png" alt="أثر" width="828" height="536">
                     <span class="zk-stamp">Order summary</span>
                 </div>
                 <div id="co-summary-rows"></div>
@@ -4763,18 +4758,18 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 /* ===== Athr landing: Rose layout, Nile blue palette ===== */
 :root{
   --zr-field:#A9C6D8;
-  --zr-surf:#FBF4E6;
-  --zr-ink:#121820;
-  --zr-tile:#FDFAF4;
-  --zr-ink70:rgba(18,24,32,.78);
-  --zr-ink50:rgba(18,24,32,.56);
-  --zr-shadow:rgba(18,24,32,.18);
+  --zr-surf:#F6EDE8;
+  --zr-ink:#4D1727;
+  --zr-tile:#FFF9F3;
+  --zr-ink70:rgba(77,23,39,.78);
+  --zr-ink50:rgba(77,23,39,.56);
+  --zr-shadow:rgba(77,23,39,.18);
 }
 body{background:var(--zr-field);}
-#global-header{border-bottom:2px solid rgba(18,24,32,.14);}
-#global-header:hover{background:rgba(251,244,230,.35);border-bottom-color:rgba(18,24,32,.28);}
+#global-header{border-bottom:2px solid rgba(77,23,39,.14);}
+#global-header:hover{background:rgba(246,237,232,.35);border-bottom-color:rgba(77,23,39,.28);}
 .zk-doors-link{color:var(--zr-ink);border:1.5px solid var(--zr-ink);background:transparent;}
-.zk-doors-link:hover{color:var(--zr-ink);border-color:var(--zr-ink);background:rgba(251,244,230,.5);}
+.zk-doors-link:hover{color:var(--zr-ink);border-color:var(--zr-ink);background:rgba(246,237,232,.5);}
 
 #home-view.zk-rose{
   background:var(--zr-field);color:var(--zr-ink);
@@ -4798,7 +4793,7 @@ body{background:var(--zr-field);}
   background:var(--zr-ink);color:var(--zr-surf);border:2px solid var(--zr-ink);border-radius:3px;
   padding:16px 16px 15px;font-family:'Almarai',sans-serif;font-size:14.5px;font-weight:700;text-decoration:none;
   box-shadow:5px 5px 0 var(--zr-shadow);cursor:pointer;text-align:right;}
-.zr-ticket:before{content:"";position:absolute;top:6px;left:12px;right:12px;border-top:2px dashed rgba(251,244,230,.42);}
+.zr-ticket:before{content:"";position:absolute;top:6px;left:12px;right:12px;border-top:2px dashed rgba(246,237,232,.42);}
 .zr-ticket .zr-ticket-arrow{font-size:16px;line-height:1;opacity:.85;}
 .zr-notch{position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--zr-field);border:2px solid var(--zr-ink);}
 .zr-notch--r{right:-8px;}
@@ -4816,26 +4811,26 @@ body{background:var(--zr-field);}
 .zr-card-mid{margin-top:auto;}
 .zr-card-names{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:19px;}
 .zr-card-sub{font-size:10.5px;color:var(--zr-ink50);margin-top:2px;}
-.zr-card-foot{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(18,24,32,.25);padding-top:8px;font-size:9px;letter-spacing:.06em;color:var(--zr-ink50);}
-.zr-tape{position:absolute;top:-12px;right:34px;width:66px;height:20px;background:rgba(251,244,230,.72);border:1.5px solid rgba(18,24,32,.22);transform:rotate(4deg);z-index:2;}
+.zr-card-foot{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(77,23,39,.25);padding-top:8px;font-size:9px;letter-spacing:.06em;color:var(--zr-ink50);}
+.zr-tape{position:absolute;top:-12px;right:34px;width:66px;height:20px;background:rgba(246,237,232,.72);border:1.5px solid rgba(77,23,39,.22);transform:rotate(4deg);z-index:2;}
 
 /* the medallion is the hero object; card and sticker are what comes with it */
 .zr-medalwrap{margin:26px auto 4px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;}
 .zr-medal{position:relative;width:236px;height:236px;border-radius:50%;
-  background:radial-gradient(circle at 34% 28%,#ffffff 0%,#FBF4E6 42%,#EFE3CE 72%,#E2D2B8 100%);
+  background:radial-gradient(circle at 34% 28%,#ffffff 0%,#F6EDE8 42%,#EFE3CE 72%,#E2D2B8 100%);
   border:5px solid var(--zr-ink);
-  box-shadow:0 12px 22px rgba(18,24,32,.28),inset 0 2px 10px rgba(255,255,255,.9),inset 0 -8px 18px rgba(18,24,32,.12);
+  box-shadow:0 12px 22px rgba(77,23,39,.28),inset 0 2px 10px rgba(255,255,255,.9),inset 0 -8px 18px rgba(77,23,39,.12);
   display:flex;align-items:center;justify-content:center;}
 .zr-medal-face{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:0 12px;}
 .zr-medal-names{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:23px;line-height:1.2;color:#2b1f18;
-  text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(18,24,32,.10);}
+  text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(77,23,39,.10);}
 .zr-medal-mark{width:64px;height:auto;display:block;margin:1px 0 0;opacity:.94;}
 .zr-medal-latin{font-size:9.5px;letter-spacing:.32em;margin-inline-start:.32em;color:#7a6a5c;}
-.zr-medal-rule{width:52px;height:1.5px;background:rgba(18,24,32,.26);margin:2px 0;}
+.zr-medal-rule{width:52px;height:1.5px;background:rgba(77,23,39,.26);margin:2px 0;}
 .zr-medal-sub{font-size:11.5px;color:#6d5c4e;}
 .zr-medal-cap{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:17px;}
 .zr-medal-with{font-size:13px;color:#28323b;}
-.zr-chip{display:inline-block;border:2px solid var(--zr-ink);background:#FDFAF4;padding:3px 12px;font-weight:700;font-size:13px;margin:0 4px;}
+.zr-chip{display:inline-block;border:2px solid var(--zr-ink);background:#FFF9F3;padding:3px 12px;font-weight:700;font-size:13px;margin:0 4px;}
 .zr-q{margin-inline-start:-6px;}
 
 .zr-band{height:22px;background-color:var(--zr-surf);
@@ -4863,7 +4858,7 @@ body{background:var(--zr-field);}
 .zr-door-go{color:var(--zr-ink);opacity:.5;}
 .zr-door-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
 .zr-door--soon{background:transparent;border-style:dashed;box-shadow:none;}
-.zr-door--soon .zr-door-ic{background:rgba(18,24,32,.18);color:var(--zr-ink);}
+.zr-door--soon .zr-door-ic{background:rgba(77,23,39,.18);color:var(--zr-ink);}
 .zr-door-tag{font-family:'Reem Kufi',sans-serif;font-size:9.5px;border:1.5px solid var(--zr-ink);border-radius:100px;padding:2px 8px;}
 
 .zr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
@@ -4882,16 +4877,16 @@ body{background:var(--zr-field);}
 .zr-minicard .zr-card-wordmark{font-size:14px;}
 .zr-minicard-label{font-size:9px;color:var(--zr-ink50);}
 .zr-shopart--brush{color:var(--zr-ink);font-size:44px;}
-.zr-shopart--soon{color:rgba(18,24,32,.45);font-size:40px;}
+.zr-shopart--soon{color:rgba(77,23,39,.45);font-size:40px;}
 .zr-shopbody{padding:11px 12px 13px;}
 .zr-shopkicker{font-family:'Reem Kufi',sans-serif;font-size:10px;color:var(--zr-ink50);margin:2px 0 10px;}
 .zr-shopbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;
   background:var(--zr-ink);color:var(--zr-surf);border:2px solid var(--zr-ink);border-radius:4px;font-family:'Almarai',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;}
-.zr-shopbtn--off{background:transparent;color:var(--zr-ink50);border-color:rgba(18,24,32,.35);cursor:not-allowed;}
+.zr-shopbtn--off{background:transparent;color:var(--zr-ink50);border-color:rgba(77,23,39,.35);cursor:not-allowed;}
 .zr-shopcard--soon{box-shadow:none;border-style:dashed;cursor:default;}
 
 .zr-steps{margin-top:16px;display:grid;gap:0;}
-.zr-step{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:2px solid rgba(18,24,32,.22);}
+.zr-step{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:2px solid rgba(77,23,39,.22);}
 .zr-step:first-child{border-top:none;}
 .zr-step-n{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;background:var(--zr-surf);border:2px solid var(--zr-ink);
   border-radius:4px;box-shadow:3px 3px 0 var(--zr-shadow);font-family:'Reem Kufi',sans-serif;font-size:13px;font-weight:700;}
@@ -4903,11 +4898,11 @@ body{background:var(--zr-field);}
 .zr-final{background:var(--zr-ink);color:var(--zr-surf);padding:34px 0 30px;margin-top:0;}
 .zr-final-h{font-size:28px;line-height:1.4;margin:0 0 8px;}
 .zr-final-h mark{display:inline-block;background:var(--zr-surf);color:var(--zr-ink);padding:2px 9px 5px;border-radius:2px;line-height:1.4;}
-.zr-final-p{font-size:12px;line-height:1.9;color:rgba(251,244,230,.76);margin:0 0 18px;max-width:300px;}
+.zr-final-p{font-size:12px;line-height:1.9;color:rgba(246,237,232,.76);margin:0 0 18px;max-width:300px;}
 .zr-ticket--light{background:var(--zr-surf);color:var(--zr-ink);border-color:var(--zr-surf);box-shadow:5px 5px 0 rgba(0,0,0,.35);}
-.zr-ticket--light:before{border-top-color:rgba(18,24,32,.28);}
+.zr-ticket--light:before{border-top-color:rgba(77,23,39,.28);}
 .zr-ticket--light .zr-notch{background:var(--zr-ink);border-color:var(--zr-surf);}
-.zr-fine{font-size:10px;color:rgba(251,244,230,.5);margin:12px 0 0;}
+.zr-fine{font-size:10px;color:rgba(246,237,232,.5);margin:12px 0 0;}
 
 /* footer follows the palette */
 body > footer.bg-white{background:var(--zr-field);border-top:2px solid var(--zr-ink);}
@@ -4926,7 +4921,7 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 .zr-form:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--zr-shadow);}
 .zr-form:focus-visible{outline:3px solid var(--zr-ink);outline-offset:2px;}
 .zr-form.is-on{background:var(--zr-ink);color:var(--zr-surf);}
-.zr-form.is-on .zr-form-d{color:rgba(251,244,230,.74);}
+.zr-form.is-on .zr-form-d{color:rgba(246,237,232,.74);}
 .zr-form.is-on .zr-form-ic{background:var(--zr-surf);color:var(--zr-ink);}
 .zr-form-tick{position:absolute;top:7px;left:7px;width:17px;height:17px;display:none;place-items:center;
   background:var(--zr-surf);color:var(--zr-ink);border:2px solid var(--zr-ink);border-radius:50%;
@@ -4942,7 +4937,7 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 .zr-form-d{font-size:10.5px;line-height:1.7;color:var(--zr-ink50);margin:3px 0 0;}
 
 /* the plant */
-.zr-plant{border-top:2px solid rgba(18,24,32,.16);}
+.zr-plant{border-top:2px solid rgba(77,23,39,.16);}
 .zr-figure{background:var(--zr-field);border:2px solid var(--zr-ink);border-radius:5px;box-shadow:5px 5px 0 var(--zr-shadow);padding:10px;margin-top:18px;}
 .zr-figbox{position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:300/360;}
 .zr-figbox svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
@@ -4980,3 +4975,32 @@ html[data-lang="en"]{--brand-name:"Athr";}
 }
 </style>
 
+<!-- ============================================================
+     HIS ARTWORK IS THE NAME, AND THE PAGE WEARS ITS COLOURS
+     Every place the brand was set as type is his own cut of أثر now,
+     taken from the three colourways he sent: the maroon one here
+     (#4D1727 letters, #E89FB2 waves and sparkle, #F6EDE8 ground),
+     the cream one on the dark room. The page ink is the maroon of the
+     letters, the paper is the cream of his ground, the Nile stays the
+     field, and the pink only lives in the mark. No colour of his was
+     changed to make this work: the tokens are his own values.
+     ============================================================ -->
+<style>
+:root{
+  --zk-maroon:#4D1727;   /* the letters */
+  --zk-pink:#E89FB2;     /* the waves and the sparkle */
+  --zk-cream:#F6EDE8;    /* the ground of his artwork */
+  --zk-gold:#9C8762;     /* the fine gold from the same sheet */
+}
+.zg-brand{margin:0 0 18px}
+.zg-brand .zg-mark{height:66px;width:auto;display:block;margin:0 auto}
+.zk-brand .zk-brandmark-ar{height:40px!important;width:auto!important;display:block!important}
+html[data-lang="en"] .zk-brand .zk-brandmark-ar{display:none!important}
+html[data-lang="ar"] .zk-brand .zk-brandmark{display:none!important}
+@media(max-width:768px){.zk-brand .zk-brandmark-ar{height:32px!important}}
+img.zk-brand{height:22px;width:auto;display:block}
+.zk-receipt-head img.zk-brand{height:20px}
+img.zr-card-wordmark{height:16px;width:auto;display:block}
+.zr-minicard img.zr-card-wordmark{height:11px}
+.zr-medal-cap,.zr-h2,.zr-tile-t{text-wrap:balance}
+</style>
