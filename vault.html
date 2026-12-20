@@ -20821,33 +20821,44 @@ window.zkAddSignInName = async function () {
             app = firebase.initializeApp(firebaseConfig, 'AliasAdd_' + Date.now());
             var ownEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email)
                 || (side === 'B' ? (st.authEmails && st.authEmails.b) : (st.authEmails && st.authEmails.a)) || '';
-            if (!ownEmail) { try { await app.delete(); } catch (e) {} return say('This account has no address to check your password against. Ask for help.', true); }
+            if (!ownEmail) return say('This account has no address to check your password against. Ask for help.', true);
+            /* the password is checked against the account that is already signed
+               in, so a typo cannot quietly give the new name a different password */
             try {
                 await app.auth().signInWithEmailAndPassword(ownEmail, pass);
             } catch (pwErr) {
-                try { await app.delete(); } catch (e) {}
                 return say('That password did not work. Nothing was added.', true);
             }
             try { await app.auth().signOut(); } catch (e) {}
             try {
                 await app.auth().createUserWithEmailAndPassword(email, pass);
             } catch (mkErr) {
-                try { await app.delete(); } catch (e) {}
                 if (mkErr && mkErr.code === 'auth/email-already-in-use') return say('That name is taken. Pick another one.', true);
                 if (mkErr && mkErr.code === 'auth/invalid-email') return say('That name cannot be used. Try letters and numbers.', true);
                 if (mkErr && mkErr.code === 'auth/weak-password') return say('That password is too short for a new sign-in.', true);
                 return say('That did not go through. Try again in a moment.', true);
             }
+            /* The routing row is written by the session that is signed in, and the
+               rules only let the vault's owner write it. Someone signed in with the
+               second name is not the owner, so this is refused for them - say so
+               plainly instead of leaving a name that cannot be used. */
+            try {
+                await firebase.database().ref('admin_recovery/partner_lookup/' + key).set({
+                    folder: folder, side: side, name: ownName, aname: ownName,
+                    owner: (firebase.auth().currentUser && firebase.auth().currentUser.email) || ''
+                });
+            } catch (rowErr) {
+                try {
+                    var undo = firebase.initializeApp(firebaseConfig, 'AliasUndo_' + Date.now());
+                    await undo.auth().signInWithEmailAndPassword(email, pass);
+                    if (undo.auth().currentUser) await undo.auth().currentUser.delete();
+                    try { await undo.delete(); } catch (e) {}
+                } catch (e) { /* the name stays unused; it opens nothing */ }
+                return say('That name could not be saved. Sign in with your main name and try again. Nothing was added.', true);
+            }
         } finally {
             try { if (app) await app.delete(); } catch (e) {}
         }
-        var updates = {};
-        updates['admin_recovery/partner_lookup/' + key] = { folder: folder, side: side, name: ownName, aname: ownName };
-        var slots = (await firebase.database().ref('users/' + folder + '/settings/authEmails').once('value')).val() || {};
-        var free = null;
-        ['c', 'd', 'e', 'f', 'g', 'h', 'i'].some(function (k) { if (!slots[k]) { free = k; return true; } return false; });
-        if (free) updates['users/' + folder + '/settings/authEmails/' + free] = email;
-        await firebase.database().ref().update(updates);
         if (nameEl) nameEl.value = '';
         if (passEl) passEl.value = '';
         say('Done. You can now sign in with "' + alias + '". Your other name still works.', false);
