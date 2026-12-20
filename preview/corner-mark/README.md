@@ -47,21 +47,20 @@ On a dark ground the same two variables carry cream instead: `rgba(251,244,230,.
 
 The `Chat` word is off `#zk-chat-btn` in both files; the icon and its `aria-label="Open our chat"` stay.
 
-## Gold, and the two languages
+## One colour, two languages
 
-The corner is gold in both languages now. Arabic is `assets/athar-mark-gold.svg`; English is
-`assets/athr-wordmark-gold.png`, his navy wordmark recoloured to `#8A6E3C` with its alpha untouched - no redraw,
-no new artwork. The English box is wider because the wordmark is 457x236, so at 56 high it measures 108.44 wide.
+The corner is maroon in both languages - `#4E1727`, the ink of his Arabic mark. Arabic is
+`assets/athar-mark-maroon.svg`. English is `assets/athr-wordmark-maroon.png`: his own navy wordmark
+(`assets/athr-wordmark.png`) recoloured to that same maroon with its alpha untouched, no redraw. The English box
+is wider because the wordmark is 457x236, so at 56 high it measures 108.44 wide.
 
-Which one shows is read from the language already stored for this person and side
-(`zk_lang_<vault>_<side>`), written to `data-zk-lang` on `<html>`; absent a stored choice it stays Arabic.
-Nothing on either page set that attribute before.
+Which one shows is read from the language already stored for this person and side (`zk_lang_<vault>_<side>`),
+written to `data-zk-lang` on `<html>`; absent a stored choice it stays Arabic. Nothing on either page set that
+attribute before.
 
-Two facts worth knowing: `<html lang="en">` is static in both files, `window.ZK_I18N` is referenced three
-times and defined nowhere in the repo, and the `#zk-lang-pick` element the picker code looks for is not in
-either page. So there is no live language switch today - demo.html simply hardcodes the English wordmark by
-hiding `.zk-room-word-ar`.
+Two facts worth knowing: `<html lang="en">` is static in both files, `window.ZK_I18N` is referenced three times
+and defined nowhere in the repo, and the `#zk-lang-pick` element the picker code looks for is not in either page.
+There is no live language switch today - demo.html hardcodes the English wordmark by hiding `.zk-room-word-ar`.
 
-Gold on the pink ground is the weak spot: at 56px the pale gold of the mark nearly melts into #FCE4EC, and the
-English wordmark reads olive. Maroon was stronger on this ground. Both are in `corner-gold-ar-390.png` and
-`corner-gold-en-390-zoom.png` for the call.
+An earlier pass made both gold. That was wrong: the gold read weak on the pink ground and he rejected it. The
+gold file is gone from the tree; there is one recoloured English wordmark, not two.
