@@ -19435,7 +19435,9 @@ html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none
 <!-- the corner carries his mark: one box, one colour variable, one size variable, one glow -->
 <style>
 :root{
-  --zk-corner-mark:url("assets/athar-mark-maroon.svg");
+  /* one mark, two scripts, one gold: the Arabic أثر, or his English wordmark */
+  --zk-corner-mark:url("assets/athar-mark-gold.svg");
+  --zk-corner-mark-en:url("assets/athr-wordmark-gold.png");
   --zk-corner-size:56px;
   /* the whole glow lives in this one value - paste one of the three strengths below into it */
   --zk-corner-glow:drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 28px rgba(214,96,140,.55));
@@ -19450,6 +19452,19 @@ html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none
 #zekra-logo{position:fixed!important;top:16px!important;left:16px!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;padding:0!important;margin:0!important;gap:0!important;line-height:0!important;z-index:100}
 #zekra-logo>*:not(.zk-corner-word){display:none!important}
 #zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
+/* the English page carries his English wordmark, in the same gold; the box widens to the artwork */
+html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
+html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
 </style>
+<script>
+/* the corner follows the language already stored for this person and side;
+   nothing on the page set one before, so absent a choice it stays Arabic */
+(function(){try{
+  var id='';try{var s=JSON.parse(localStorage.getItem('zekra_session_id')||'{}');id=s.id||'';}catch(e){}
+  var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
+  var l=null;try{l=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side);}catch(e){}
+  document.documentElement.setAttribute('data-zk-lang',(l==='en')?'en':'ar');
+}catch(e){}})();
+</script>
 </body>
 </html>
