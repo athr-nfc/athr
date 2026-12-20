@@ -73,7 +73,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   <div id="view-wait" class="hide">
     <h1 id="c-wait-title">We have your name</h1>
     <p class="sub" id="c-wait-line"></p>
-    <p class="foot" id="c-wait-foot">Leave this page as it is, or come back with the same link.</p>
+    <p class="sub" id="c-wait-name"></p>
+    <button id="f-resend" type="button">Send them their link again</button>
+    <p class="msg ok" id="f-resend-msg"></p>
+    <p class="foot" id="c-wait-foot">If you close this page, the same link brings you back.</p>
   </div>
 
   <div id="view-done" class="hide">
@@ -103,8 +106,13 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       line: 'Your name, and a password you choose. That is all we need from you.',
       lHim: 'Your name', lPartner: "Your partner's name", lVault: 'The name of your vault', lPass: 'Your password',
       join: 'Join', waitTitle: 'We have your name',
-      waitLine: 'When the other person finishes, the vault opens by itself, named after the two of you. Do not open this link again.',
-      waitFoot: 'Leave this page as it is, or come back with the same link.',
+      waitLine: 'When the other person finishes, the vault opens by itself, named after the two of you. Leave this page open and it will walk you in.',
+      waitFoot: 'If you close this page, the same link brings you back.',
+      waitName: 'You will sign in as',
+      waitNameTail: 'with the password you chose. That name is the only key to your vault, so keep it.',
+      resend: 'Send them their link again',
+      resendDone: 'Their link is copied. Send it to them however you talk.',
+      resendManual: 'Copy this and send it to them:',
       joinLine: 'You are joining ', doneFirst: 'We have your name. The vault opens when the other person finishes.',
       passHint: 'At least 8 characters. This is what protects everything inside.',
       send: 'Open our vault', sending: 'Opening...',
@@ -142,6 +150,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     set('c-title', T.title); set('c-line', T.line);
     set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
     set('c-wait-title', T.waitTitle); set('c-wait-foot', T.waitFoot);
+    var rb = document.getElementById('f-resend'); if (rb) rb.textContent = T.resend;
     set('c-pass-hint', T.passHint); set('c-done-foot', T.doneFoot);
     var send = document.getElementById('f-send');
     if (send) send.textContent = T.send;
@@ -424,11 +433,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       var myName = mySide === 'A' ? nameA : nameB;
       var theirName = mySide === 'A' ? nameB : nameA;
       if (outcome === 'wait') {
+        var nm = String(name || '').trim();
+        var nl = document.getElementById('c-wait-name');
+        if (nl) nl.textContent = nm ? (T.waitName + ' ' + nm + ' ' + T.waitNameTail) : '';
         show('view-wait');
         watchForVault(theirName);
         return;
       }
       show('view-done');
+      var dl = document.getElementById('d-line');
+      if (dl) { var dn = String((mySide === 'A' ? nameA : nameB) || '').trim(); if (dn) dl.textContent = T.waitName + ' ' + dn + ' ' + T.waitNameTail; }
       enterRoom(theirName);
     }).catch(function (err) {
       btn.disabled = false;
@@ -449,6 +463,22 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     });
   });
 
+  (function () {
+    var btn = document.getElementById('f-resend');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var link = location.origin + location.pathname + '?t=' + encodeURIComponent(token) + '&s=' + otherSide;
+      var out = document.getElementById('f-resend-msg');
+      var showManual = function () {
+        if (out) { out.textContent = T.resendManual + ' ' + link; out.classList.remove('ok'); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () {
+          if (out) { out.textContent = T.resendDone; out.classList.add('ok'); }
+        }, showManual);
+      } else { showManual(); }
+    });
+  })();
 })();
 </script>
 <script src="error-collector.js" defer></script>
