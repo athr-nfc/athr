@@ -112,7 +112,10 @@
     window.addEventListener('load', async () => {
         const connected = await SanctuaryEngine.testConnection();
         if (!connected) {
-            console.warn("ZEKRA: Firebase heartbeat failed. Checking for domain blocks...");
+            /* A customer does not need our diagnostics in their console, and the
+               room already tells them plainly when it has no connection. Kept
+               behind a flag for the console and for a bug report. */
+            if (window.ZK_DEBUG) console.warn("ZEKRA: Firebase heartbeat failed. Checking for domain blocks...");
         }
     });
 </script>
@@ -1713,7 +1716,8 @@
 
     .msg-them {
         align-self: flex-start;
-        background: #f3f4f6;
+        background: #e6eaf0;      /* the other side has to be as readable as mine */
+        color: #1f2733;
         border-bottom-left-radius: 4px;
     }
 
@@ -2028,8 +2032,8 @@
 
     .msg-them {
         align-self: flex-start;
-        background: rgba(255, 255, 255, 0.8);
-        color: #334155;
+        background: #e4e9f0;      /* opaque enough to read on the room's own ground */
+        color: #1b2430;
         border-bottom-left-radius: 4px;
     }
 
@@ -7877,8 +7881,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <div class="soul-settings-pane rounded-[40px] backdrop-blur-[40px] bg-white/40 shadow-2xl border border-white/50"
                 id="soul-settings">
                 <div class="flex justify-between items-center mb-6">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Shared Group
-                        Identity</span>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Your shared
+                        space</span>
                     <i id="c-soul-set" class="ri-arrow-down-s-line text-2xl cursor-pointer text-slate-500"></i>
                 </div>
                 <div class="flex items-center justify-between mb-2">
