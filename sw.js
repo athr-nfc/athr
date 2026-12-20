@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v2';
+var VERSION = 'zk-offline-v3';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -127,6 +127,26 @@ function pageFetch(event) {
     ]).catch(fallback);
 }
 
+/* a script or a style: the network answers, the copy is the fallback */
+function assetFetch(event) {
+    var req = event.request;
+    var fallback = function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+            return hit || Response.error();
+        });
+    };
+    return Promise.race([
+        fetch(req).then(function (res) {
+            if (res && res.ok) {
+                var copy = res.clone();
+                caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+            }
+            return res;
+        }),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 4000); })
+    ]).catch(fallback);
+}
+
 self.addEventListener('fetch', function (event) {
     var req = event.request;
     if (req.method !== 'GET') return;
@@ -140,26 +160,14 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
-    /* scripts and styles: the copy now, the network in the background */
+    /* scripts and styles: the network answers, the copy is the fallback.
+       This used to be the copy first, so a changed script only arrived on the
+       visit after the deploy. That is how a page can be new and its engine old
+       at the same time - a fixed sign-in page still reading the name list the
+       old way - and it reads to a customer as "still broken". With no
+       connection the copy is still what answers. */
     if (isSameOrigin(url) && isAsset(url)) {
-        event.respondWith(
-            caches.match(req, { ignoreSearch: true }).then(function (hit) {
-                var network = fetch(req).then(function (res) {
-                    if (res && res.ok) {
-                        var copy = res.clone();
-                        caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
-                    }
-                    return res;
-                }).catch(function () { return null; });
-                if (hit) { network.catch(function () { }); return hit; }
-                return network.then(function (res) {
-                    if (res) return res;
-                    return caches.match(req, { ignoreSearch: true }).then(function (h2) {
-                        return h2 || Response.error();
-                    });
-                });
-            })
-        );
+        event.respondWith(assetFetch(event));
         return;
     }
 
