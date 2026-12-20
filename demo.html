@@ -3150,16 +3150,12 @@
         justify-content: center;
         pointer-events: none;
     }
-    .zk-room-word::before {
-        content: var(--room-brand);
-        font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Almarai', system-ui, sans-serif;
-        font-weight: 800;
-        font-size: 20px;
-        line-height: 1;
-        letter-spacing: -0.01em;
-        color: #121820;
-        white-space: nowrap;
-    }
+    /* the name is artwork, never a font: his Arabic lettering on an Arabic
+       room, his English script on an English one */
+    .zk-room-word img { display: block; height: auto; }
+    /* the demo is the English film: its slot carries the English script */
+    .zk-room-word-ar { width: 46px; display: none !important; }
+    .zk-room-word-en { width: 44px; display: block !important; }
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
 <style>
@@ -5787,7 +5783,10 @@ setTimeout(function () {
             </div>
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
-                    <span class="zk-room-word" aria-hidden="true"></span>
+                    <span class="zk-room-word" aria-hidden="true">
+                        <img class="zk-room-word-ar" src="assets/athar-ar-gold.png" width="84" height="57" alt="">
+                        <img class="zk-room-word-en" src="assets/athr-wordmark.png" width="457" height="236" alt="">
+                    </span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>

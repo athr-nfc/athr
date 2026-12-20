@@ -192,8 +192,18 @@
         .zk-back:focus-visible { outline: 3px solid var(--zk-ink); outline-offset: 3px; }
     
         .brandline-h { margin: 0; }
-        .brandmark { height: 64px; width: auto; display: block; margin: 0 auto 4px; }
-        @media (max-width: 420px) { .brandmark { height: 56px; } }
+        /* The Arabic أثر wordmark on the door, always, whatever language the page is
+           in: it is his own lettering cut from the keychain sheet, not a font.
+           Gold is his colour from that sheet and it holds on the cream card and
+           on Nile blue both, so one file serves every ground. */
+        .ar-mark-img {
+            display: block;
+            width: 84px;
+            height: auto;
+            margin: 6px auto 8px;
+        }
+        /* 84 CSS px is the native size of the cut, and the size he asked for */
+        @media (max-width: 420px) { .ar-mark-img { width: 84px; } }
     </style>
     <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
@@ -221,7 +231,7 @@
     <a class="zk-back" href="index.html" aria-label="Back to the landing"><span aria-hidden="true">&#8592;</span> Back</a>
 <div class="c">
     <div class="brandline">
-        <h1 class="brandline-h"><img class="brandmark" src="assets/athr-wordmark.png" alt="Athr" width="457" height="236"></h1>
+        <h1 class="brandline-h"><img class="ar-mark-img" src="assets/athar-ar-gold.png" width="84" height="57" alt="أثر"></h1>
     </div>
     <p class="sub">Our little secret world</p>
     <button type="button" id="google-btn" class="gbtn">
