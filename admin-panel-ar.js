@@ -142,6 +142,8 @@
         'Your Secure Password': 'الباسورد',
         'Enter Password...': 'اكتب الباسورد...',
         'Update my profile': 'حدّث البروفايل',
+        'Leaving?': 'خروج من الجهاز؟',
+        'Signing out closes this vault on this device. Your name and password bring it back, and nothing in it is lost.': 'لو خرجت، الخزنة دي هتقفل على الجهاز ده. الاسم والباسورد هيرجعوها، ومفيش حاجة فيها بتضيع.',
         'Card Background': 'خلفية الكارت',
         /* what was left in English after the first pass */
         'Floating Trigger Image': 'صورة الزرار العايم',

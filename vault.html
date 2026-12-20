@@ -7063,7 +7063,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="adm-support" role="button" tabindex="0" aria-label="Report a problem" title="Report a problem"
                      onclick="if(window.openSupport) window.openSupport()"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); if(window.openSupport) window.openSupport();}"><i class="ri-lifebuoy-line"></i></div>
-                <button type="button" class="adm-logout" onclick="SanctuaryEngine.logout()">Log out</button>
                 <div id="c-adm" role="button" aria-label="Close settings">
                     <i class="ri-close-line"></i>
                 </div>
@@ -7363,6 +7362,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 Update my profile
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Signing out lives here, not beside the close button. In the
+                         header it sat exactly where a close button sits, and a
+                         customer pressed it to shut the panel and lost the room. -->
+                    <div class="bg-white border border-gray-100 rounded-[24px] p-5 shadow-sm">
+                        <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Leaving?</span>
+                        <p class="text-[11px] text-gray-500 mb-3" style="line-height:1.6">Signing out closes this vault on this device. Your name and password bring it back, and nothing in it is lost.</p>
+                        <button type="button"
+                            onclick="if(confirm('Sign out of this device? Your name and password bring the vault back.')){SanctuaryEngine.logout()}"
+                            class="w-full bg-white border border-red-200 text-red-500 rounded-2xl py-3 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">
+                            Log out
+                        </button>
                     </div>
                 </div>
             </div>
