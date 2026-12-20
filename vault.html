@@ -20207,7 +20207,15 @@ html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark
 </script>
 <!-- the word بيننا is gone from the card: he asked for it removed, and nothing takes its place -->
 <style id="zk-drop-baynna">
-#zk-couple-eyebrow{display:none!important}
+/* the hide has to outrank the treatment rules above it, which are written as
+   html[data-zk-couple] #zk-couple-eyebrow and beat a plain id selector even
+   though this block comes later - that is how BETWEEN US came back on the
+   room after the word was taken off it. */
+#zk-couple-eyebrow,
+html[data-zk-couple] #zk-couple-eyebrow,
+html[data-zk-couple="line"] #zk-couple-eyebrow,
+html[data-zk-couple="plate"] #zk-couple-eyebrow,
+html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 </style>
 <!-- THE CHAT, DIRECTION B: the room shows through -->
 <style id="zk-chat-b">
