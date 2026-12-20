@@ -680,11 +680,12 @@
                                 if (Engine.MASTER_EMAIL && masterPw) {
                                     await firebase.auth().signInWithEmailAndPassword(Engine.MASTER_EMAIL, masterPw);
                                     await Engine.noteMasterPassword(masterPw);
-                                } else {
-                                    await firebase.auth().signInAnonymously().catch(() => {});
                                 }
+                                /* No anonymous fallback: /users is master-only, so an
+                                   anonymous session could not read it, and it left a
+                                   user behind on every miss. */
                             } catch (e) {
-                                await firebase.auth().signInAnonymously().catch(() => {});
+                                console.debug('Registry scan needs the master session.');
                             }
                         }
                         const usersSnap = await firebase.database().ref('users').once('value');
