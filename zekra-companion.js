@@ -1853,17 +1853,41 @@
             if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
             return;
         }
-        if (existing && existing.parentNode === names) return;
-        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-        const img = document.createElement('img');
-        img.id = 'zk-couple-plant-inline';
-        img.className = 'zk-cs-plant-inline';
-        img.src = 'plant/7-full.png';
-        img.alt = '';
-        img.setAttribute('aria-hidden', 'true');
-        const amp = names.querySelector('.zk-amp');
-        if (amp && amp.parentNode === names) names.insertBefore(img, amp);
-        else names.appendChild(img);
+        // The page rewrites the two names as plain text whenever it repaints the
+        // cover, which takes the ampersand's span with it. The plant has to stand
+        // where the ampersand was, so the span is put back here first - otherwise
+        // the plant lands after the second name instead of between the two.
+        let amp = names.querySelector('.zk-amp');
+        if (!amp) {
+            const raw = (names.textContent || '').trim();
+            if (raw.indexOf('&') !== -1) {
+                const parts = raw.split('&');
+                names.textContent = '';
+                parts.forEach((part, i) => {
+                    if (i) {
+                        const span = document.createElement('span');
+                        span.className = 'zk-amp';
+                        span.textContent = '&';
+                        names.appendChild(span);
+                    }
+                    names.appendChild(document.createTextNode(part));
+                });
+                amp = names.querySelector('.zk-amp');
+            }
+        }
+        const img = existing || document.createElement('img');
+        if (!existing) {
+            img.id = 'zk-couple-plant-inline';
+            img.className = 'zk-cs-plant-inline';
+            img.src = 'plant/7-full.png';
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+        }
+        if (amp) {
+            if (img.nextSibling !== amp || img.parentNode !== names) names.insertBefore(img, amp);
+        } else if (img.parentNode !== names) {
+            names.appendChild(img);
+        }
     }
 
     function applyCoupleStyle() {
@@ -1915,12 +1939,22 @@
             });
         }
         applyCoupleStyle();
-        // the names are editable, and the line is rewritten whenever they
-        // change, so the plant is put back if that rewrite took it away
+        // The names are editable and the page repaints them on its own schedule,
+        // so the plant is put back the moment that rewrite takes it away rather
+        // than up to four seconds later.
         if (!window.__zkCoupleWatch) {
-            window.__zkCoupleWatch = setInterval(() => {
-                if (coupleStyleNow() === 'plant') ensureInlinePlant(true);
-            }, 4000);
+            const repair = () => {
+                if (window.__zkCoupleRepairing) return;
+                if (coupleStyleNow() !== 'plant') return;
+                window.__zkCoupleRepairing = true;
+                try { ensureInlinePlant(true); } finally { window.__zkCoupleRepairing = false; }
+            };
+            const host = document.getElementById('ui-n');
+            if (host && window.MutationObserver) {
+                window.__zkCoupleWatch = new MutationObserver(repair);
+                window.__zkCoupleWatch.observe(host, { childList: true, characterData: true, subtree: true });
+            }
+            setInterval(repair, 4000);
         }
     }
 
