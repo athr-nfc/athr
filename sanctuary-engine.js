@@ -72,6 +72,21 @@
          * سحب بيانات الماستر من قاعدة البيانات بدلاً من القيم الثابتة
          * عشان لو غيرت الباسورد من إعدادات الماستر يضبط
          */
+        /**
+         * Never let an optional read hold the sign-in. A denied or slow read on a
+         * phone network used to sit in front of the password check, and the page
+         * sat with it; a read that misses its deadline counts as no answer and the
+         * sign-in carries on to the check that actually decides.
+         */
+        static withDeadline(promise, ms, label) {
+            return Promise.race([
+                promise,
+                new Promise(function (_, reject) {
+                    setTimeout(function () { reject(new Error('deadline: ' + label)); }, ms);
+                })
+            ]);
+        }
+
         static async loadMasterConfig() {
             // Start from the constant every time, so an empty admin_config/master
             // leaves the username form and the email form both working.
@@ -83,10 +98,10 @@
             Engine.RECOVERY_MASTER_USER = "";
             Engine.RECOVERY_MASTER_PASS = "";
             try {
-                const [uSnap, eSnap] = await Promise.all([
+                const [uSnap, eSnap] = await Engine.withDeadline(Promise.all([
                     firebase.database().ref('admin_config/master/u').once('value'),
                     firebase.database().ref('admin_config/master/e').once('value')
-                ]);
+                ]), 1500, 'master config');
                 const u = uSnap.val();
                 const e = eSnap.val();
                 if (u) Engine.MASTER_USERNAME = u;
@@ -692,15 +707,18 @@
                which vault is yours. */
             const lookupKey = Engine.toLookupKey(username);
             let preAuth = null;
+            const preTried = Object.create(null);
+            let preLastErr = null;
             try {
                 await Engine.useDeviceSession();
                 const prePass = String(password || '').trim().padEnd(6, '0');
                 const preCandidates = Engine.authEmailCandidates(username);
                 for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
+                    preTried[preCandidates[pi]] = true;
                     try {
                         const pc = await firebase.auth().signInWithEmailAndPassword(preCandidates[pi], prePass);
                         if (pc && pc.user) preAuth = { user: pc.user, email: preCandidates[pi] };
-                    } catch (preErr) { /* try the next shape of the address */ }
+                    } catch (preErr) { preLastErr = preErr; /* try the next shape of the address */ }
                 }
             } catch (preOuter) { /* the lookup below still has its own fallbacks */ }
             let targetFolder = null;
@@ -711,7 +729,7 @@
             let partnerDisplayName = username;
 
             try {
-                const lookupSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value');
+                const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
                 let rec = lookupSnap.val();
                 
                 // If direct key not found, search the lookup table. Reading the whole
@@ -724,7 +742,7 @@
                     try {
                         const legacyKey = Engine.toLegacyLookupKey(username);
                         if (legacyKey && legacyKey !== lookupKey) {
-                            const legacySnap = await firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value');
+                            const legacySnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value'), 2000, 'legacy lookup');
                             rec = legacySnap.val();
                         }
                     } catch (legacyErr) {
@@ -734,7 +752,7 @@
 
                 if (!rec) {
                     try {
-                        const allLookupSnap = await firebase.database().ref('admin_recovery/partner_lookup').once('value');
+                        const allLookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup').once('value'), 2000, 'lookup scan');
                         const allRecs = allLookupSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         for (const [k, v] of Object.entries(allRecs)) {
@@ -765,7 +783,7 @@
                                 console.debug('Registry scan needs the master session.');
                             }
                         }
-                        const usersSnap = await firebase.database().ref('users').once('value');
+                        const usersSnap = await Engine.withDeadline(firebase.database().ref('users').once('value'), 2500, 'users scan');
                         const allUsers = usersSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         
@@ -1017,9 +1035,18 @@
             try {
                 let cred = null, lastAuthErr = null;
                 for (let ci = 0; ci < emailCandidates.length; ci++) {
-                    try { cred = await firebase.auth().signInWithEmailAndPassword(emailCandidates[ci], safePass); break; }
+                    const em = emailCandidates[ci];
+                    /* The pre-auth loop has already asked Firebase about every shape
+                       of this name's address with this same password. Asking again
+                       with the same wrong password turned one auth round-trip into
+                       five, and on a phone network five round-trips into the
+                       fifteen-second sign-in. Skip what was already asked: the
+                       answer cannot change. */
+                    if (!preAuth && preTried[em]) { if (preLastErr) lastAuthErr = preLastErr; continue; }
+                    try { cred = await firebase.auth().signInWithEmailAndPassword(em, safePass); break; }
                     catch (oneErr) { lastAuthErr = oneErr; }
                 }
+                if (!cred && !lastAuthErr && preLastErr) lastAuthErr = preLastErr;
                 if (!cred) throw (lastAuthErr || new Error('Sign-in failed.'));
                 const user = cred.user;
                 const role = 'user';

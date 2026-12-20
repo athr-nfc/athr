@@ -413,6 +413,15 @@
         }
 
         /* FULL SCREEN STUDIO */
+        /* The studio and the checkout are English surfaces inside an Arabic
+           page. Without this the page's rtl direction mirrored every sentence:
+           the full stop jumped to the start of the line, the step counter read
+           backwards (08 / 04) and a label like BOYFRIEND ID: showed its colon
+           first. Typed fields keep plaintext bidi so an Arabic name still
+           renders the right way round. */
+        #studio-overlay, #checkout-view { direction: ltr; }
+        #studio-overlay input, #studio-overlay textarea,
+        #checkout-view input, #checkout-view textarea { direction: ltr; unicode-bidi: plaintext; }
         #studio-overlay {
             position: fixed;
             inset: 0;
