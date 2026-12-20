@@ -20402,36 +20402,5 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
   #profile-overlay .msg-body{padding-left:calc((100% - 680px)/2 + 16px);padding-right:calc((100% - 680px)/2 + 16px)}
 }
 </style>
-<script>
-/* THE TITLE IS THE COUPLE'S NAMES.
-   The header is painted before the vault record arrives, and nothing corrected
-   it afterwards: the render that would have done it runs before the names are
-   known, so a cold open kept the generic name for the whole session. This
-   watches the title itself, so whichever path writes it last, the couple's own
-   names win as soon as the page knows them. It writes only when the text
-   differs, so it cannot loop on its own write. */
-(function () {
-    function fix() {
-        var el = document.getElementById('ui-n');
-        if (!el) return;
-        var pn = window.__zkPartnerNames;
-        if (!pn || !pn.a || !pn.b) return;
-        if (pn.a === 'My Love' || pn.b === 'Beloved') return;
-        var want = pn.a + ' & ' + pn.b;
-        var now = String(el.innerText || '').replace(/\s+/g, ' ').trim();
-        if (now !== want.replace(/\s+/g, ' ').trim()) el.innerText = want;
-    }
-    function start() {
-        var el = document.getElementById('ui-n');
-        if (el) {
-            try { new MutationObserver(fix).observe(el, { childList: true, characterData: true, subtree: true }); } catch (e) { }
-        }
-        fix();
-        [400, 1200, 2500, 5000, 8000].forEach(function (ms) { setTimeout(fix, ms); });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
-})();
-</script>
 </body>
 </html>
