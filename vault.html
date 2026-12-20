@@ -13066,6 +13066,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (masterEmail && email.toLowerCase() === masterEmail.toLowerCase() && typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.bypassMasterLogin) {
                             res = await SanctuaryEngine.bypassMasterLogin(pw);
                         } else {
+                            /* the console session ends with the tab, not with the device */
+                            try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { }
                             const cred = await firebase.auth().signInWithEmailAndPassword(email, pw);
                             res = { success: !!(cred && cred.user) };
                         }

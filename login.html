@@ -389,6 +389,7 @@ window.addEventListener('load',function(){
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
         try{
+            try{ await SanctuaryEngine.useDeviceSession(); }catch(e){}
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
             var uid=cred.user.uid;
             var pv=await SanctuaryEngine.hashSecret(pass);
