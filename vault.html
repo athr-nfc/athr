@@ -8844,6 +8844,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                         /* and never let an id through, whatever path produced it */
                 if (/^v?[A-Za-z0-9]{20,}$/.test(String(displayName).trim())) displayName = 'Our Sanctuary 🌸';
+                /* The generic name is the last resort, not the first. Every path
+                   through this render ends here, so if the page already knows the
+                   couple's two names the title is their names - never the generic
+                   one - and that holds whichever arrives first, the paint or the
+                   vault record. */
+                if (displayName === 'Our Sanctuary 🌸') {
+                    try {
+                        const pn = window.__zkPartnerNames || (typeof resolveSmartPartnerNames === 'function' ? resolveSmartPartnerNames(window.__latestVaultMeta) : null);
+                        if (pn && pn.a && pn.b && pn.a !== 'My Love' && pn.b !== 'Beloved') {
+                            displayName = pn.a + ' & ' + pn.b;
+                        }
+                    } catch (e) { }
+                }
                 uiN.innerText = displayName;
                 /* keep the name for the next cold open, whatever produced it */
                 try {
