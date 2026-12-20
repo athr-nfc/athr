@@ -18299,6 +18299,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 return;
             }
 
+            /* The card's whole point is the day, and the counter reads it. Without
+               a date nothing was saved and the counter stayed at 0, while the
+               message said it had been saved. Refuse, and say what is missing. */
+            const knownStartDate = (window.vaultState && /^\d{4}-\d{2}-\d{2}$/.test(window.vaultState.sd || ''))
+                ? window.vaultState.sd : '';
+            if (!calDate && !knownStartDate) {
+                const dateField = document.getElementById('first-date-calendar-input');
+                if (dateField) {
+                    try { dateField.focus({ preventScroll: false }); } catch (e) {}
+                    try { dateField.scrollIntoView({ block: 'center' }); } catch (e) {}
+                }
+                alert('⚠️ Pick the day it started first. The counter stays at 0 until you do, so nothing was saved.');
+                return;
+            }
+
             firstDateExtraState = { mode, freeText, imageUrl, updatedAt: Date.now() };
             const cardId = getFeatureCardId();
 
