@@ -25,7 +25,18 @@
   <img src="athar-logo-navy-180.png" alt="أثر">
   <h1>الصفحة دي مش موجودة</h1>
   <p>يمكن الرابط قديم أو اتكتب غلط. ارجع من البداية وهتلاقي طريقك.</p>
-  <a href="/zekra/">ارجع لأثر</a>
+  <a id="home" href="./">ارجع لأثر</a>
+  <script>
+    /* The home link follows whatever the site is published under: the first
+       path segment is the project name, so a rename from zekra to athr keeps
+       this button working. */
+    (function () {
+      var seg = location.pathname.split('/').filter(Boolean);
+      var base = seg.length ? '/' + seg[0] + '/' : '/';
+      var home = document.getElementById('home');
+      if (home) home.setAttribute('href', base);
+    })();
+  </script>
 </main>
 </body>
 </html>

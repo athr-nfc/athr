@@ -15,4 +15,6 @@ Disallow: /wmtest.html
 Disallow: /wmtest3.html
 Disallow: /miftah.html
 
+# The sitemap line is the one thing here that cannot follow a rename by
+# itself: update it when the repository name or the domain changes.
 Sitemap: https://yossif94542.github.io/zekra/sitemap.xml
