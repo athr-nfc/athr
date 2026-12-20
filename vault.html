@@ -130,20 +130,6 @@
             --emoji-font: "Apple Color Emoji", "Segoe UI Emoji", "Twemoji Mozilla", "Noto Color Emoji";
         }
 
-        /* V2 Watermark - Verification Marker */
-        #v2-watermark {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            font-family: 'Nunito', sans-serif;
-            font-size: 14px;
-            font-weight: 900;
-            color: rgba(0, 0, 0, 0.08);
-            pointer-events: none;
-            user-select: none;
-            z-index: 999999;
-            letter-spacing: 2px;
-        }
 
         /* Dynamic Couple Names */
         .couple-names-container {
@@ -5791,7 +5777,7 @@ setTimeout(function () {
      top of it. It changes nothing else. Without the flag the page is exactly as it
      was. Mirrors the same flag on the landing page. -->
 <style>
-html.zk-clean #v2-watermark,html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
+html.zk-clean html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 </style>
 <script>
 (function(){try{
