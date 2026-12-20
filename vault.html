@@ -19945,5 +19945,52 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 }
 </style>
 <script>try{document.documentElement.setAttribute("data-zk-couple",document.documentElement.getAttribute("data-zk-couple")||"plant");}catch(e){}</script>
+<script>
+/* PREVIEW ONLY, nothing merged: the two header options and the two chat-button
+   options, chosen by ?hdr=a|b and ?chat=a|b, so both can be photographed from
+   the same build. Remove this block when one option is chosen. */
+(function () {
+    var q = new URLSearchParams(location.search);
+    var hdr = q.get('hdr') || '';
+    var chat = q.get('chat') || '';
+    function go() {
+        var logo = document.getElementById('zekra-logo');
+        var mark = document.getElementById('zk-corner-word');
+        var sync = document.getElementById('sync-i');
+        var main = document.getElementById('app-v');
+        var colLeft = 20, colW = 0;
+        if (main) { var mr = main.getBoundingClientRect(); colLeft = mr.left + 20; colW = mr.width - 40; }
+        if (logo && mark && hdr === 'a') {
+            /* the mark sits on the same edge the room's content is aligned to, on
+               one line with whatever the room shows on the right, and it is sized
+               as a mark rather than as a decoration */
+            logo.style.cssText = 'position:fixed;top:0;left:' + colLeft + 'px;width:' + colW + 'px;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0;z-index:100;pointer-events:none;';
+            mark.style.height = '32px'; mark.style.width = 'auto'; mark.style.display = 'block';
+            if (sync) { sync.style.top = '14px'; sync.style.right = 'auto'; sync.style.left = 'auto'; }
+            if (sync && logo) { logo.appendChild(sync); sync.style.position = 'static'; sync.style.top = ''; sync.style.right = ''; }
+        }
+        if (logo && mark && hdr === 'b') {
+            var strip = document.createElement('div');
+            strip.style.cssText = 'position:fixed;top:0;left:0;right:0;height:56px;background:rgba(255,255,255,0.55);border-bottom:1px solid rgba(0,0,0,0.06);z-index:99;pointer-events:none;';
+            document.body.appendChild(strip);
+            logo.style.cssText = 'position:fixed;top:0;left:' + colLeft + 'px;width:' + colW + 'px;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0;z-index:100;pointer-events:none;';
+            mark.style.height = '28px'; mark.style.width = 'auto'; mark.style.display = 'block';
+            if (sync && logo) { logo.appendChild(sync); sync.style.position = 'static'; sync.style.top = ''; sync.style.right = ''; }
+            if (main) main.style.paddingTop = '96px';
+        }
+        var btn = document.getElementById('zk-chat-btn');
+        if (btn && chat === 'a') {
+            var sp = btn.querySelector('span'); if (sp) sp.style.display = 'none';
+            btn.style.padding = '14px'; btn.style.gap = '0';
+        }
+        if (btn && chat === 'b') {
+            var sp2 = btn.querySelector('span');
+            var arabic = (document.documentElement.getAttribute('lang') === 'ar') || !!document.querySelector('.zk-cs-ar');
+            if (sp2) sp2.textContent = arabic ? '\u062f\u0631\u062f\u0634\u0629' : 'Chat';
+        }
+    }
+    window.addEventListener('load', function () { setTimeout(go, 1500); setTimeout(go, 3500); });
+})();
+</script>
 </body>
 </html>
