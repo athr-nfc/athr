@@ -527,10 +527,17 @@
                 var url = list[i++];
                 mediaQueued[url] = true;
                 cache.match(url).then(function (hit) {
-                    if (hit) return;
-                    return fetch(url, { mode: 'no-cors', credentials: 'omit' }).then(function (res) {
-                        if (res) return cache.put(url, res);
-                    }).catch(function () { });
+                    /* A picture the room draws with crossorigin="anonymous" is a
+                       CORS request. An opaque copy kept here cannot answer one,
+                       so it would leave the picture broken offline: throw it
+                       away and ask again the way the room will ask. */
+                    if (hit && hit.type !== 'opaque') return null;
+                    var clear = hit ? cache.delete(url) : Promise.resolve();
+                    return clear.then(function () {
+                        return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (res) {
+                            if (res && res.ok) return cache.put(url, res);
+                        }).catch(function () { });
+                    });
                 }).then(next);
             }
             next();
