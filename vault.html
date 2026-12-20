@@ -7003,6 +7003,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <!-- 🏠 ADMIN DRAWER (iOS Style - RE-CENTERED & CLEANED) -->
     <div id="admin-panel" class="locked-full-overlay">
         <!-- Header -->
+        <p id="zk-save-note" hidden style="margin:0 0 10px;font-size:11px;line-height:1.5;color:#b45309;"></p>
         <div class="adm-head">
             <div>
                 <h1 class="adm-title">Admin settings</h1>
@@ -8290,15 +8291,40 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.svDB = svDB;
 
             // ✅ CLOUD PUSH: used after intentional edits (Save/Sync)
+            /* A save that did not reach the vault has to say so to the person who
+               pressed it. It used to whisper in the console and close the panel, so
+               a couple saw a room that looked saved until the next open. The line
+               sits in the panel, stays quiet on success, and names the reason. */
+            function zkSaveNote(ok, text) {
+                try {
+                    var note = document.getElementById('zk-save-note');
+                    if (!note) {
+                        var panel = document.getElementById('admin-panel');
+                        if (!panel) return;
+                        note = document.createElement('p');
+                        note.id = 'zk-save-note';
+                        note.style.cssText = 'margin:0 0 10px;font-size:11px;line-height:1.5;color:#b45309;';
+                        panel.insertBefore(note, panel.firstChild);
+                    }
+                    if (ok) { note.hidden = true; note.textContent = ''; }
+                    else { note.hidden = false; note.textContent = String(text || 'Not saved to the vault.'); }
+                } catch (e) { }
+            }
+            window.zkSaveNote = zkSaveNote;
+
             const pushToCloud = async () => {
-                if (window._syncingFromCloud) return;
+                if (window._syncingFromCloud) return true;
                 
                 const vaultId = SanctuaryEngine.getActiveUID();
                 if (!vaultId || vaultId === 'undefined' || vaultId === 'null') {
                     console.warn('ZEKRA: Cloud push skipped — no valid UID.');
-                    return;
+                    zkSaveNote(false, 'Not saved to the vault yet: this page has no vault id. Close it and open the room again.');
+                    return false;
                 }
-                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return;
+                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') {
+                    zkSaveNote(false, 'Not saved to the vault yet: this page is not signed in. Open the room again.');
+                    return false;
+                }
 
                 try {
                     if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.ensureAuth) {
@@ -8328,9 +8354,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     } catch (storyErr) { console.warn('story mirror skipped:', storyErr && storyErr.message); }
                     await firebase.database().ref(`users/${vaultId}/data`).set(payload);
                     await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
+                    zkSaveNote(true);
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
+                    return true;
                 } catch (e) {
                     console.warn('Firebase cloud push failed:', e?.message || e);
+                    zkSaveNote(false, 'Not saved to the vault yet (' + ((e && (e.code || e.message)) || 'the database refused') + '). Try again in a moment.');
+                    return false;
                 }
             };
             window.pushToCloud = pushToCloud;
@@ -11154,7 +11184,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (typeof window.saveAdminStoriesToCloud === 'function' && btn.id === 'btn-sv-basics') {
                             await window.saveAdminStoriesToCloud(ownStoryText, ownSide);
                         }
-                        await pushToCloud();
+                        var reachedVault = await pushToCloud();
 
                         if (typeof updateSoulUI === 'function') updateSoulUI();
                         if (typeof syncUI === 'function') syncUI();
@@ -11168,7 +11198,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
 
                         console.log('✅ Saved locally & pushed to cloud.');
-                        closeAdminPanel();
+                        /* keep the panel open when the vault did not get it, so the
+                           line above the header is in front of the person who saved */
+                        if (reachedVault !== false) closeAdminPanel();
                     } catch (e) { alert("Save failed: " + e.message); }
                 };
             });
