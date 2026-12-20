@@ -19790,30 +19790,39 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 </script>
 <script>
 /* THE COVER IS ACTUALLY SHOWN.
-   The room's own boot code starts the cover hidden (the overlay carries no .show
-   class until something asks for it), so on the live vault the plant never
-   painted: the element was there, flex, with its stage images loaded, at
-   opacity 0, and the reader saw a bare cream screen with a ring on it instead.
-   This holds the cover up until the room takes it down itself, and gives it a
-   hard ceiling: past two seconds the cover fades out on its own, so a slow or
-   failed boot can never leave anyone behind a still picture. */
+   The room's own boot starts the opening cover hidden (the overlay carries no
+   .show class until something asks for it), so on the live vault the plant never
+   painted: the element was there, flex, its stage images loaded, at opacity 0,
+   and the reader saw a bare cream screen with a small ring on it instead.
+
+   This watches the cover for the first two seconds. The moment it is on screen
+   but still transparent - which is the state the room leaves it in - it is
+   brought up. At two seconds it lets go: if it was us holding it, the cover
+   fades out on its own, so a slow or failed boot can never leave anyone behind
+   a still picture. If the room took it down itself, nothing happens. */
 (function () {
-    var opened = Date.now();
+    var opened = Date.now(), held = false;
     var iv = setInterval(function () {
         var g = document.getElementById('global-loading');
         if (!g) { clearInterval(iv); return; }
-        var cs = getComputedStyle(g);
-        if (cs.display === 'none') { clearInterval(iv); return; }   /* the room took it down */
         if (Date.now() - opened > 2000) {
             clearInterval(iv);
+            if (!held) return;
             g.style.transition = 'opacity .45s ease';
             g.style.opacity = '0';
             g.style.pointerEvents = 'none';
-            setTimeout(function () { if (g.parentNode) g.style.display = 'none'; }, 480);
+            setTimeout(function () {
+                if (g.parentNode && getComputedStyle(g).opacity === '0') g.style.display = 'none';
+            }, 500);
             return;
         }
-        g.style.opacity = '1';
-        g.style.pointerEvents = 'auto';
+        var cs = getComputedStyle(g);
+        if (cs.display === 'none') return;            /* not on screen yet: keep watching */
+        if (parseFloat(cs.opacity) < 0.5) {           /* on screen but invisible: bring it up */
+            g.style.opacity = '1';
+            g.style.pointerEvents = 'auto';
+            held = true;
+        }
     }, 60);
 })();
 </script>
