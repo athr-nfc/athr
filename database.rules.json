@@ -103,7 +103,7 @@
       ".read": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
       "$orderId": {
-        ".write": "auth != null && !data.exists() && newData.exists() && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('customerName').val().length <= 120 && newData.child('channel').isString() && newData.child('channel').val().length > 0 && newData.child('channel').val().length <= 60 && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber()"
+        ".write": "!data.exists() && newData.exists() && newData.child('customerName').isString() && newData.child('customerName').val().length > 0 && newData.child('customerName').val().length <= 120 && newData.child('channel').isString() && newData.child('channel').val().length > 0 && newData.child('channel').val().length <= 60 && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber()"
       }
     },
     "system": {

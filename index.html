@@ -4258,12 +4258,9 @@
                     const orderId = "ORD-" + Math.random().toString(36).substr(2, 6).toUpperCase();
                     const state = captureState();
                     try {
-                        // The order is placed before the customer has an account, so the
-                        // write needs a session. Anonymous sign-in gives it one, and the
-                        // database rules only accept a create from a signed-in session.
-                        if (firebase.auth && !firebase.auth().currentUser) {
-                            await firebase.auth().signInAnonymously();
-                        }
+                        // The order is placed before the customer has an account, and the
+                        // rules accept that create from a visitor with no session: an
+                        // anonymous sign-in here only made a user nobody would ever delete.
                         const orderPayload = {
                             id: orderId,
                             customerName: userName,

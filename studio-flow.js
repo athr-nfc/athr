@@ -649,11 +649,9 @@
             };
 
             try {
-                if (firebase.auth && !firebase.auth().currentUser) {
-                    firebase.auth().signInAnonymously().then(write).catch(write);
-                } else {
-                    write();
-                }
+                /* No anonymous sign-in: the order rule takes the write from a visitor
+                   with no session, and the sign-in only made a user to clean up. */
+                write();
             } catch (e) {
                 write();
             }
