@@ -90,13 +90,14 @@ There is no live language switch today - demo.html hardcodes the English wordmar
 An earlier pass made both gold. That was wrong: the gold read weak on the pink ground and he rejected it. The
 gold file is gone from the tree; there is one recoloured English wordmark, not two.
 
-## The English halo, two candidates
+## The English halo, settled
 
-His wordmark carries a cyan wash inside the PNG. Two candidate edits were rendered, changing only those pixels:
+He picked the pale #F0B7C8 halo. `assets/athr-wordmark-pale.png` is the single English asset: his navy #1B3355
+ink, the cyan wash recoloured to #F0B7C8, every pixel's alpha kept, so the silhouette is byte-identical to his
+file. The rose #C86D86 candidate was never written to the tree.
 
-1. `#C86D86` - the rose already in his maroon mark.
-2. `#F0B7C8` - the paler pink that sits closer to the page.
+`--zk-corner-glow-en` carries the same #F0B7C8, so the halo and the light behind it read as one colour. That is
+Main's call, not a question for him.
 
-Frames are `halo-1-rose-arabic.png`, `halo-1-rose-english.png`, `halo-2-pale-arabic.png`,
-`halo-2-pale-english.png`. The Arabic is identical in both - the halo question is only in his English artwork.
-The candidate PNGs themselves are not in the tree; when he picks one it becomes the single English asset.
+His original `assets/athr-wordmark.png` stays where it is: `.zk-room-word-en` still uses it on both pages, so the
+room's English wordmark still carries the cyan wash. That was not in scope tonight.
