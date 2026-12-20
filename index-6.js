@@ -1,0 +1,44 @@
+document.addEventListener('DOMContentLoaded', () => {
+            if (typeof SanctuaryEngine !== 'undefined') {
+                const user = SanctuaryEngine.getCurrentUser();
+                if (user && user.id) {
+                    const btn = document.getElementById('btn-login-redirect');
+                    if (btn) {
+                        if (user.role === 'master') {
+                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-pink-500"></i> MASTER HQ';
+                            btn.href = 'vault.html';
+                        } else {
+                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT';
+                            btn.href = 'vault.html';
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- GLOBAL ASSET RECOVERY (CATCH-ALL) ---
+        window.addEventListener('error', function (e) {
+            if (e.target.tagName === 'IMG') {
+                const src = e.target.src || '';
+                if (src.includes('.html') || src === window.location.href || src === '') return;
+                // Bulletproof Fallback: Base64 Pink Heart
+                e.target.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmNGQ2ZCI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUwIDguNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+";
+            }
+        }, true);
+        // --- LOGO GESTURE LOGIC ---
+        let logoHoldTimer;
+        function startAdminHold() {
+            logoHoldTimer = setTimeout(() => {
+                window.location.href = 'vault.html#hq';
+            }, 1500); // 1.5s Hold
+        }
+        function endAdminHold() {
+            clearTimeout(logoHoldTimer);
+        }
+        function handleLogoClick() {
+            // Only reload if NOT holding
+            if (logoHoldTimer) {
+                // Short click
+                window.location.reload();
+            }
+        }

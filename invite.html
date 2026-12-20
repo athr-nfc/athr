@@ -58,7 +58,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <h1 id="c-title">You are invited</h1>
 
     <p class="sub" id="c-line">Your name, and a password you choose. That is all we need from you.</p>
-    <div class="lang-row">
+    <div class="lang-row" id="lang-row">
+      <button type="button" class="zk-lang-btn" data-l="ar" onclick="zkPickLang('ar')">العربية</button>
+      <button type="button" class="zk-lang-btn" data-l="en" onclick="zkPickLang('en')">English</button>
     </div>
     <form id="invite-form" autocomplete="off" novalidate>
       <label><span id="c-l-him">Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
@@ -73,7 +75,10 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   <div id="view-wait" class="hide">
     <h1 id="c-wait-title">We have your name</h1>
     <p class="sub" id="c-wait-line"></p>
-    <p class="foot" id="c-wait-foot">Leave this page as it is, or come back with the same link.</p>
+    <p class="sub" id="c-wait-name"></p>
+    <button id="f-resend" type="button">Send them their link again</button>
+    <p class="msg ok" id="f-resend-msg"></p>
+    <p class="foot" id="c-wait-foot">If you close this page, the same link brings you back.</p>
   </div>
 
   <div id="view-done" class="hide">
@@ -103,8 +108,13 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       line: 'Your name, and a password you choose. That is all we need from you.',
       lHim: 'Your name', lPartner: "Your partner's name", lVault: 'The name of your vault', lPass: 'Your password',
       join: 'Join', waitTitle: 'We have your name',
-      waitLine: 'When the other person finishes, the vault opens by itself, named after the two of you. Do not open this link again.',
-      waitFoot: 'Leave this page as it is, or come back with the same link.',
+      waitLine: 'When the other person finishes, the vault opens by itself, named after the two of you. Leave this page open and it will walk you in.',
+      waitFoot: 'If you close this page, the same link brings you back.',
+      waitName: 'You will sign in as',
+      waitNameTail: 'with the password you chose. That name is the only key to your vault, so keep it.',
+      resend: 'Send them their link again',
+      resendDone: 'Their link is copied. Send it to them however you talk.',
+      resendManual: 'Copy this and send it to them:',
       joinLine: 'You are joining ', doneFirst: 'We have your name. The vault opens when the other person finishes.',
       passHint: 'At least 8 characters. This is what protects everything inside.',
       send: 'Open our vault', sending: 'Opening...',
@@ -126,22 +136,66 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name is already taken. Try another.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
+    },
+    /* The Arabic this page already carried, restored, with the three lines that
+       changed with the waiting screen. Same voice as the sign-in page. */
+    ar: {
+      brand: 'أثر',
+      loadingTitle: 'لحظة واحدة', loadingLine: 'بنتأكد من الدعوة.',
+      title: 'أنت مدعو',
+      line: 'اسمك، وكلمة سر تختارها أنت. ده كل اللي محتاجينه منك.',
+      lHim: 'اسمك', lPartner: 'اسم شريكك', lVault: 'اسم خزنتكم', lPass: 'كلمة السر',
+      join: 'افتح', waitTitle: 'وصلنا اسمك',
+      waitLine: 'لما التاني يخلص، الخزنة بتتفتح لوحدها باسمكم انتو الاتنين. سيب الصفحة مفتوحة وهي هتدخّلك.',
+      waitFoot: 'لو قفلت الصفحة، نفس اللينك بيرجّعك.',
+      waitName: 'هتدخل باسم',
+      waitNameTail: 'وكلمة السر اللي اخترتها. الاسم ده هو المفتاح الوحيد لخزنتك، احفظه.',
+      resend: 'ابعتلهم لينكهم تاني',
+      resendDone: 'لينكهم اتنسخ. ابعتهولهم بالطريقة اللي بتتكلموا بيها.',
+      resendManual: 'انسخ ده وابعتهولهم:',
+      joinLine: 'انت بتكمّل خزنة ', doneFirst: 'وصلنا اسمك. الخزنة بتتفتح لما التاني يخلص.',
+      passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
+      send: 'افتح خزنتنا', sending: 'بيفتح...',
+      doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
+      done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
+      badTitle: 'اللينك مش صحيح', badLine: 'الدعوة مش موجودة. اطلب لينك جديد.',
+      usedTitle: 'اللينك ده اتستخدم', usedLine: 'الخزنة مفتوحة خلاص. ادخلوا بالطريقة العادية.',
+      claimedLine: 'وصلنا أسماءكم. بنفتح الخزنة، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
+      revokedTitle: 'اللينك اتلغى',
+      revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
+      expiredTitle: 'اللينك انتهى',
+      expiredLine: 'اللينك ده عدّى وقته. اطلب من صاحب الكارت يبعتلك واحد جديد.',
+      sideB: 'اللينك ده للشخص التاني: اسمك انت وكلمة سر تختارها انت.',
+      needAll: 'اسمك وكلمة السر مطلوبين.',
+      needName: 'اكتب اسمك الأول (حرفين على الأقل).',
+      firstLine: 'انت الأول. الخزنة بتتفتح لما التاني يخلص هو كمان.',
+      joinTail: '، والخزنة هتتسمى باسمكم انتو الاتنين. تقدر تغيّر الاسم بعدين.',
+      rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
+      weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
+      taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
+      failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
     }
   };
   /* the language is asked first, before the name and the password, and the
      answer travels with the claim so the vault can open in it */
-  var LANG = 'en';
-  /* one language, English: the picker is gone */
-  var T = COPY[LANG];
+  /* The language is the reader's, not ours: the one this phone already chose
+     on the site (zk_lang), and if it has never chosen, the same question the
+     rest of the site asks, right here before the form. */
+  var LANG = '';
+  try { LANG = localStorage.getItem('zk_lang') === 'ar' ? 'ar' : (localStorage.getItem('zk_lang') ? 'en' : ''); } catch (e) { }
+  var T = COPY[LANG] || COPY.en;
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
   function paint() {
-    T = COPY[LANG];
+    T = COPY[LANG] || COPY.en;
+    var row = document.getElementById('lang-row');
+    if (row) row.classList.toggle('hide', !!LANG);
     document.documentElement.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', LANG);
     set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
     set('c-title', T.title); set('c-line', T.line);
     set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
     set('c-wait-title', T.waitTitle); set('c-wait-foot', T.waitFoot);
+    var rb = document.getElementById('f-resend'); if (rb) rb.textContent = T.resend;
     set('c-pass-hint', T.passHint); set('c-done-foot', T.doneFoot);
     var send = document.getElementById('f-send');
     if (send) send.textContent = T.send;
@@ -334,7 +388,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       /* the claim is written once, per side; the other side cannot overwrite it */
       return db.ref('invites/' + token + '/claims/' + mySide).transaction(function (cur) {
         if (cur) return;                       // already taken
-        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide, lang: LANG };
+        return { him: name, at: Date.now(), pv: pv, uid: myUid, side: mySide, lang: (LANG || 'en') };
       });
     }).then(function (res) {
       if (!res.committed) throw new Error('used');
@@ -424,11 +478,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       var myName = mySide === 'A' ? nameA : nameB;
       var theirName = mySide === 'A' ? nameB : nameA;
       if (outcome === 'wait') {
+        var nm = String(name || '').trim();
+        var nl = document.getElementById('c-wait-name');
+        if (nl) nl.textContent = nm ? (T.waitName + ' ' + nm + ' ' + T.waitNameTail) : '';
         show('view-wait');
         watchForVault(theirName);
         return;
       }
       show('view-done');
+      var dl = document.getElementById('d-line');
+      if (dl) { var dn = String((mySide === 'A' ? nameA : nameB) || '').trim(); if (dn) dl.textContent = T.waitName + ' ' + dn + ' ' + T.waitNameTail; }
       enterRoom(theirName);
     }).catch(function (err) {
       btn.disabled = false;
@@ -449,6 +508,22 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     });
   });
 
+  (function () {
+    var btn = document.getElementById('f-resend');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var link = location.origin + location.pathname + '?t=' + encodeURIComponent(token) + '&s=' + otherSide;
+      var out = document.getElementById('f-resend-msg');
+      var showManual = function () {
+        if (out) { out.textContent = T.resendManual + ' ' + link; out.classList.remove('ok'); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () {
+          if (out) { out.textContent = T.resendDone; out.classList.add('ok'); }
+        }, showManual);
+      } else { showManual(); }
+    });
+  })();
 })();
 </script>
 <script src="error-collector.js" defer></script>

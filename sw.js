@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v3';
+var VERSION = 'zk-offline-v4';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -23,6 +23,13 @@ var MEDIA_CACHE = 'zk-media-v1';
 var SHELL = [
     './',
     'index.html',
+    'index-1.js',
+    'index-2.js',
+    'index-3.js',
+    'index-4.js',
+    'index-5.js',
+    'index-6.js',
+    'tw.css',
     'login.html',
     'vault.html',
     'demo.html',

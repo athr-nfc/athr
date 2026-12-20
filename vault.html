@@ -77,22 +77,6 @@
         if (el && el.style) el.style[prop] = val;
     };
 </script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    if (window.tailwind) {
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Nunito', 'sans-serif'],
-                        playfair: ['Playfair Display', 'serif'],
-                        quicksand: ['Quicksand', 'sans-serif']
-                    }
-                }
-            }
-        };
-    }
-</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- Firebase SDKs (Required for SanctuaryEngine v2.0) -->
@@ -104,6 +88,12 @@
 <script src="firebase-config.js"></script>
 <script src="sanctuary-engine.js"></script>
 <script src="offline.js?v=1"></script>
+<!-- The master console's View button opens the room in here: their content
+     unreadable, the page read-only, the mode impossible to miss. Loaded before
+     the room's own scripts so the read-only guard is in place before the page
+     captures any of its database references. -->
+<link rel="stylesheet" href="inspect-mode.css?v=1">
+<script src="inspect-mode.js?v=2"></script>
 <script src="guest-mode.js?v=1"></script>
 <script>
     // --- ROUTE GUARDIAN ---
@@ -5647,6 +5637,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
+<link rel="stylesheet" href="tw.css?v=1">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -5809,7 +5800,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
                     <span class="zk-room-word" aria-hidden="true">
-                        <img class="zk-room-word-ar" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="">
+                        <img class="zk-room-word-ar" src="assets/athar-ar-gold-4x.webp" width="336" height="228" alt="">
                         <img class="zk-room-word-en" src="assets/athr-wordmark.webp" width="457" height="236" alt="">
                     </span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
@@ -6193,7 +6184,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
         <!-- the mark is the plant, his own drawing: no written wordmark here -->
         <img id="zk-brand-mark" src="plant/7-full.webp" alt="بيننا"
             style="height:44px;width:auto;object-fit:contain;display:none">
-        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-mark-maroon-trim.png" width="828" height="536" alt="أثر">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-mark-maroon-trim.webp" width="828" height="536" alt="أثر">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -6218,7 +6209,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">Our page</h1>
             <span id="zk-couple-rule" aria-hidden="true"></span>
             <p id="ui-story-text" onclick="editTopContent('w')"
-                class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">story!</p>
+                class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">Our Story</p>
             <img id="zk-couple-plant" src="plant/7-full.webp" alt="" aria-hidden="true">
         </header>
 
@@ -6367,7 +6358,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <p class="f-qs" style="font-size:12px;color:#9E8C85;margin:0;text-align:center;max-width:230px;">
                             This is where your song goes - the one that is yours.
                         </p>
-                        <button type="button" onclick="if(window.openSoulChat) openSoulChat();"
+                        <button type="button" onclick="if(window.openAdminSheet){var p=openAdminSheet();if(p&&p.then){p.then(function(){var el=document.getElementById('m-spotify-url');if(el){try{el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}catch(e){}}});}}"
                             style="font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#121820;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;">
                             Add our song
                         </button>
@@ -6663,7 +6654,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     <div class="relative z-10 mb-2 mt-11">
                         <h4 class="font-bold text-[#2b2427] text-[20px] mb-1 f-ser">Our First Date</h4>
-                        <p class="f-cur text-gray-500 text-[18px]">October 10, 2024 ♡</p>
+                        <p class="f-cur text-gray-500 text-[18px]">Add the day it started ♡</p>
                     </div>
 
                     <!-- Optional Free Text OR Photo inside First Date Card -->
@@ -8794,6 +8785,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             let _buildUITimer = null;
             const _bgAttach = () => window.ZEKRA_IS_MOBILE ? 'scroll' : 'fixed';
 
+            /* The room's title is the two names with his plant between them. That
+               only happens when the title is written as "A & B": the ampersand is
+               what the plant is placed in front of, and what the plant replaces.
+               A vault made by an invite carries its own name string - "Omar Hassan
+               and Sara Adel" - so the invite's room printed that sentence instead
+               of the title the couple sees when they sign in. One normaliser, both
+               paths. */
+            window.zkCoupleTitle = function (raw) {
+                var t = String(raw == null ? '' : raw).trim();
+                if (!t) return '';
+                if (t.indexOf('&') !== -1) return t.replace(/\s*&\s*/g, ' & ');
+                var m = t.match(/^(.*?)\s+and\s+(.*)$/i);
+                if (!m) m = t.match(/^(.*?)\s+و\s+(.*)$/);
+                if (!m) return t;
+                var a = m[1].trim(), b = m[2].trim();
+                if (!a || !b) return t;
+                return a + ' & ' + b;
+            };
             function _buildUICore() {
                 try {
                     const uiN = document.getElementById('ui-n');
@@ -8839,7 +8848,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                         /* and never let an id through, whatever path produced it */
                 if (/^v?[A-Za-z0-9]{20,}$/.test(String(displayName).trim())) displayName = 'Our Sanctuary 🌸';
-                uiN.innerText = displayName;
+                /* The generic name is the last resort, not the first. Every path
+                   through this render ends here, so if the page already knows the
+                   couple's two names the title is their names - never the generic
+                   one - and that holds whichever arrives first, the paint or the
+                   vault record. */
+                if (displayName === 'Our Sanctuary 🌸') {
+                    try {
+                        const pn = window.__zkPartnerNames || (typeof resolveSmartPartnerNames === 'function' ? resolveSmartPartnerNames(window.__latestVaultMeta) : null);
+                        if (pn && pn.a && pn.b && pn.a !== 'My Love' && pn.b !== 'Beloved') {
+                            displayName = pn.a + ' & ' + pn.b;
+                        }
+                    } catch (e) { }
+                }
+                uiN.innerText = window.zkCoupleTitle(displayName) || displayName;
                 /* keep the name for the next cold open, whatever produced it */
                 try {
                     const shownName = String(displayName || '').trim();
@@ -8855,7 +8877,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
-                        uiMsg.innerHTML = vaultState.w || "story!";
+                        uiMsg.innerHTML = vaultState.w || "Our Story";
                         uiMsg.style.fontFamily = "'Dancing Script', cursive";
                     }
 
@@ -9116,7 +9138,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
-                                    const dateText = esc(obj.date || (vaultState && vaultState.sd) || 'Timeless');
+                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Timeless'));
 
                                     const card = document.createElement('div');
                                     card.className = 'scard';
@@ -9609,7 +9631,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             }
                         }
 
-                        const itemObj = { url: finalUrl, cap: cap || "Saved Memory" };
+                        const itemObj = { url: finalUrl, cap: cap || "Saved Memory", at: Date.now() };
                         if (place) itemObj.place = place;
                         if (date) itemObj.date = date;
                         vaultState.g.push(itemObj);
@@ -11461,7 +11483,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
                         // Dynamically pull partner names directly
-                        headerN.innerHTML = vaultState.n ? vaultState.n.replace(" & ", "&<br>") : "Our<br>Sanctuary";
+                        headerN.textContent = window.zkCoupleTitle(vaultState.n) || 'Our Sanctuary';
+                        /* the plant stands in front of the ampersand, and this line
+                           has just replaced the span it was standing in front of */
+                        try { if (window.ZekraCompanion && window.ZekraCompanion.refresh) window.ZekraCompanion.refresh(); } catch (e) { }
                     }
                 }
 
@@ -12210,12 +12235,28 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     /* The master gate belongs to the console, not to the room. A
                        couple tapping their own story was being shown a locked-door
                        message about master access, which is our copy leaking into
-                       their product. Their own editor opens instead, and if it
-                       cannot open, the tap does nothing at all. */
+                       their product. Their own editor opens instead.
+                       The page has no standalone story modal: this used to look for
+                       #modal-story-editor, which is not in the page, so the one tap
+                       every couple tries first did nothing at all. The editor that
+                       does exist is the settings sheet, and the field in it is the
+                       signed-in side's own story. Open that, and put the caret in
+                       the field so the tap lands where they meant it to. */
                     try {
-                        const storyModal = document.getElementById('modal-story-editor');
-                        if (storyModal && typeof window.showFeatureModal === 'function') {
-                            window.showFeatureModal(storyModal);
+                        const openSheet = window.openAdminSheet
+                            || (typeof openAdminSheet === 'function' ? openAdminSheet : null);
+                        if (openSheet) {
+                            openSheet();
+                            /* the sheet animates in, and the animation takes the
+                               focus back once; ask again after it has settled */
+                            const landInStory = function () {
+                                const storyInput = document.getElementById('welcome-msg-input');
+                                if (!storyInput) return;
+                                try { storyInput.scrollIntoView({ block: 'center' }); } catch (e) { }
+                                try { storyInput.focus(); } catch (e) { }
+                            };
+                            setTimeout(landInStory, 350);
+                            setTimeout(landInStory, 750);
                         }
                     } catch (e) { }
                     return;
@@ -13422,7 +13463,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideA" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${username}" data-side="sideA" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
                                                     <button data-action="editUser" data-user="${username}" data-side="sideA" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
@@ -13440,7 +13481,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideB" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${username}" data-side="sideB" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
                                                     <button data-action="editUser" data-user="${username}" data-side="sideB" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
@@ -13853,6 +13894,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     await firebase.database().ref('invites/' + token + '/state').set('revoked');
                     try { await firebase.database().ref('audit').push({ at: Date.now(), action: 'invite:revoked', target: token, actor: (firebase.auth().currentUser || {}).email || 'master', result: 'ok' }); } catch (_e) {}
+                    /* The panel that showed the two links when this invite was
+                       made is still on the screen, and copying from it now would
+                       send a dead link to a real person. Revoked means the copy
+                       buttons go, wherever they are. */
+                    try {
+                        var fresh = document.getElementById('invite-new');
+                        if (fresh) fresh.innerHTML = '<p class="text-[10px] font-black uppercase tracking-widest text-red-300">Invite cancelled. Its links do not work any more.</p>';
+                    } catch (_p) { }
                     if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 } catch (e) {}
             };
@@ -14292,6 +14341,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const grid = document.getElementById('ov-grid');
                 const note = document.getElementById('ov-note');
                 if (!grid) return;
+                window.hqReading(grid, 'the counts');
                 const db = firebase.database();
                 const cell = function (label, value, tone) {
                     /* one cell style for the whole console: same tile as This week */
@@ -14333,13 +14383,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
                 const feedback = await count('feedback');
 
-                grid.innerHTML =
+                window.hqFillBox(grid,
                     cell('Vaults', show(vaults)) +
                     cell('Devices', show(devices)) +
                     cell('Online now', show(devices === null ? null : online), '#3E9B6B') +
                     cell('Invites open', show(invitesOpen)) +
                     cell('Invites claimed', show(invitesClaimed)) +
-                    cell('Feedback', show(feedback));
+                    cell('Feedback', show(feedback)));
                 if (note) {
                     note.textContent = unreadable.length
                         ? ('not readable yet: ' + unreadable.join(', ') + ' - that node may not exist until its first write')
@@ -14773,9 +14823,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (typeof loadSupport === 'function') loadSupport();
             };
 
+            /* The eye on a vault's row opens that vault's own page so the master can
+               see what is wrong with it. Their words, pictures, drawings and tasks
+               are unreadable there and the page is read-only - inspect-mode.js does
+               that part - so the button shows him the page without handing him the
+               couple's room. */
             window.viewUserSide = function(user, side) {
-                const s = side === 'sideA' ? 'bf' : 'gf';
-                window.open(`studio.html?v=${user}&side=${s}&mode=view`, '_blank');
+                if (!user) return;
+                try {
+                    sessionStorage.setItem('zekra_master_view_uid', user);
+                    sessionStorage.setItem('zekra_master_inspect', '1');
+                } catch (e) { }
+                window.location.href = 'vault.html?inspect=1';
             };
 
             window.editUserSide = function(user, side) {
@@ -15101,18 +15160,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // Hook into existing overlay functions to update Nav state
             window.addEventListener('load', async () => {
-                // NFC TOKEN CHECK
-                const urlParams = new URLSearchParams(window.location.search);
-                const token = urlParams.get('t');
-                if (token && typeof SanctuaryEngine !== 'undefined') {
-                    try {
-                        const authResult = await SanctuaryEngine.loginWithToken(token);
-                        if (authResult.role === 'master') throw new Error("Admin tokens not allowed.");
-                        // Strip token from URL
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                        alert("Direct Access Granted 🔓");
-                    } catch (e) { console.warn("Token login failed", e); }
-                }
+                /* A card link is handled on the sign-in page and only there.
+                   The card names the vault and the person on it, the sign-in page
+                   fills the name in, and the password opens the vault. Nothing
+                   on this page grants a session from a token: that is what the
+                   old "Direct Access Granted" path did, and it cannot work now
+                   that the customer list is master-only, nor should it. */
 
                 // AUTO-OPEN MASTER HQ IF REDIRECTED FROM PORTAL
                 if (window.location.hash === '#hq') {
@@ -15608,9 +15661,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.superAdminViewAs = function () {
                 if (!superAdminTarget) return;
-                if (!confirm(`Switch view to ${superAdminTarget}'s Vault?`)) return;
-                sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
-                window.location.href = 'vault.html';
+                /* inspect, never their room: see inspect-mode.js */
+                try {
+                    sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
+                    sessionStorage.setItem('zekra_master_inspect', '1');
+                } catch (e) { }
+                window.location.href = 'vault.html?inspect=1';
             };
 
             window.closeSuperPanel = function () {
@@ -15918,6 +15974,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const newEmail = SanctuaryEngine.toSafeAuthEmail(newName + '_' + cardId);
                     const safeNewPass = newPass.padEnd(6, '0');
+                    /* The vault keeps a verifier, and a verifier is not the sign-in
+                       password. Firebase Auth is the only place that lives, and only
+                       the signed-in account can change it. Try it for real, and say
+                       afterwards which of the two actually changed. */
+                    let authPasswordChanged = false;
                     const newKey = SanctuaryEngine.toLookupKey(newName);
                     if (newKey) {
                         /* Routing only, same reason as everywhere else: this node
@@ -15967,7 +16028,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (typeof window.applySmartPartnerNames === 'function') {
                         window.applySmartPartnerNames(window.__latestVaultMeta);
                     }
-                    alert("✅ Profile Updated! Your credentials have been synced with the Vault & Master HQ.");
+                    try {
+                        const me = firebase.auth().currentUser;
+                        if (me && me.email === newEmail && safeNewPass) {
+                            await me.updatePassword(safeNewPass);
+                            authPasswordChanged = true;
+                        }
+                    } catch (eAuth) { }
+                    alert(authPasswordChanged
+                        ? "✅ Profile updated. Your new password is the one you sign in with now."
+                        : "✅ Profile saved. The password on the vault was updated, but the one you sign in with did not change. Change that in Account & security.");
                 } catch (e) {
                     alert("Update Failed: " + e.message);
                 }
@@ -16003,23 +16073,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // Store preview context
                 window.__masterPreviewUID = uid;
                 window.__masterPreviewName = username;
-                
+
                 // Set the session override so vault reads this user's data
                 SanctuaryEngine.setActiveUID(uid);
                 sessionStorage.setItem('zekra_master_view_uid', uid);
-                
-                // Show the back bar
-                const bar = document.getElementById('master-preview-bar');
-                const nameEl = document.getElementById('master-preview-name');
-                if (bar) bar.style.display = 'flex';
-                if (nameEl) nameEl.innerText = username || uid;
-                
-                // Hide Master HQ overlay if open
-                const hq = document.getElementById('master-hq-admin');
-                if (hq) hq.style.display = 'none';
-                
-                // Reload the vault with the target user's data
-                window.location.reload();
+                /* and open it the only way the master opens somebody's page now:
+                   in inspect mode, with their content unreadable */
+                sessionStorage.setItem('zekra_master_inspect', '1');
+                window.location.href = 'vault.html?inspect=1';
             };
 
 
@@ -16332,6 +16393,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     (sub ? '<p class="hq-row-s">' + sub + '</p>' : '') +
                     '</div>' + b + '</div>';
             };
+            /* A card that says "Checking..." and then turns into data reads as
+               broken for however long it takes. This one says what it is doing,
+               says when it is slower than it should be, and says plainly when
+               the database never answered. hqFillBox is the only way a card gets
+               its real content, and it stands the notice down. */
+            window.hqFillBox = function (box, html) {
+                if (!box) return;
+                box.setAttribute('data-hq-filled', '1');
+                box.innerHTML = html;
+            };
+            window.hqReading = function (box, what) {
+                if (!box) return;
+                var label = what || 'the database';
+                box.setAttribute('data-hq-filled', '0');
+                box.innerHTML = '<p class="hq-empty">Reading ' + label + '…</p>';
+                setTimeout(function () {
+                    if (box.getAttribute('data-hq-filled') === '1') return;
+                    box.innerHTML = '<p class="hq-empty">Still reading ' + label + '. It is slower than it should be.</p>';
+                }, 7000);
+                setTimeout(function () {
+                    if (box.getAttribute('data-hq-filled') === '1') return;
+                    box.innerHTML = '<p class="hq-empty" style="color:#C0392B">' + label + ' did not answer. Refresh to try again.</p>';
+                }, 18000);
+            };
             window.hqSetBadge = function (id, n) {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -16341,7 +16426,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.loadHqNeedsYou = async function () {
                 const box = document.getElementById('hq-needs-list');
                 if (!box) return;
-                box.innerHTML = '<p class="hq-empty">Checking…</p>';
+                window.hqReading(box, 'the database');
                 const esc = function (v) {
                     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
                         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -16397,8 +16482,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     rows.push(window.hqRow('warn', openErrors + ' open ' + (openErrors === 1 ? 'error' : 'errors'),
                         'Nothing critical. Worth a look when you have a minute.', 'Errors', "hqTab('errors')"));
                 }
-                box.innerHTML = rows.length ? rows.join('')
-                    : '<p class="hq-empty">Nothing needs you. Every link that should be moving is moving.</p>';
+                window.hqFillBox(box, rows.length ? rows.join('')
+                    : '<p class="hq-empty">Nothing needs you. Every link that should be moving is moving.</p>');
             };
             window.loadHqWeek = async function () {
                 const box = document.getElementById('hq-week-stats');
@@ -16420,11 +16505,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const isDone = i.state === 'claimed' || i.state === 'done';
                     return isDone && (!done || now - done < week);
                 });
+                window.hqReading(box, 'this week');
                 const cell = function (n, label) {
                     return '<div class="hq-stat"><b>' + n + '</b><span>' + label + '</span></div>';
                 };
-                box.innerHTML = cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
-                    + cell(claimed.length, 'invites finished');
+                window.hqFillBox(box, cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
+                    + cell(claimed.length, 'invites finished'));
                 if (note) {
                     note.textContent = made.length
                         ? (neverOpened.length + ' of the ' + made.length + ' started this week have not been opened yet.')
@@ -16442,8 +16528,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 const box = document.getElementById(boxId);
                 if (box) {
-                    box.innerHTML = '<p class="hq-empty" style="color:#C0392B">This screen did not load: ' +
-                        fnName + ' is missing on this page. Reload the console.</p>';
+                    window.hqFillBox(box, '<p class="hq-empty" style="color:#C0392B">This screen did not load: ' +
+                        fnName + ' is missing on this page. Reload the console.</p>');
                 }
             };
             /* The console's screens all live in this page's script. If that script
@@ -16945,6 +17031,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.applySmartPartnerNames = function(vaultData) {
             const { a, b } = resolveSmartPartnerNames(vaultData);
             window.__zkPartnerNames = { a, b };
+            /* The header is painted before the vault record arrives, so a cold open
+               shows the generic name and then never corrects itself. Once both real
+               names are known, the title is the couple's own names. */
+            try {
+                const uiN = document.getElementById('ui-n');
+                const unknown = !a || !b || a === 'My Love' || b === 'Beloved';
+                if (uiN && !unknown) {
+                    const title = a + ' & ' + b;
+                    if (String(uiN.innerText || '').trim() !== title) uiN.innerText = title;
+                }
+            } catch (e) { }
             const elA = document.getElementById('nf-a-name');
             const elB = document.getElementById('nf-b-name');
             if (elA) elA.innerText = String(a).substring(0, 12);
@@ -17416,7 +17513,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (authorInp && !authorInp.value) {
                     const session = (typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.getCurrentUser() : null);
                     const { a: nameA, b: nameB } = getStoryPartnerNames();
-                    authorInp.value = cleanStoryName(window.currentPartnerName) || cleanStoryName(session && (session.displayName || session.username)) || (currentGender === 'male' ? nameA : nameB);
+                    /* the author of a note is the person holding the phone, so the
+                       name comes from the side this session is on - not from the
+                       partner's name, which used to be prefilled here and made a
+                       note written by one partner read as the other's. */
+                    let mySide = 'A';
+                    try { mySide = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A'; } catch (e) { }
+                    const ownName = cleanStoryName(mySide === 'B' ? nameB : nameA);
+                    authorInp.value = ownName || cleanStoryName(session && (session.displayName || session.username)) || (currentGender === 'male' ? nameA : nameB);
                 }
                 if (dateInp && !dateInp.value) {
                     dateInp.value = new Date().toISOString().split('T')[0];
@@ -17973,7 +18077,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const lbl = document.getElementById('first-date-file-label');
             const walC1 = document.getElementById('wal-c1');
             const curTitle = (window.vaultState && window.vaultState.c1t) || (walC1 && walC1.querySelector('h4')?.innerText) || 'Our First Date';
-            const curSub = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || 'October 10, 2024 ♡';
+            const curSubRaw = (window.vaultState && window.vaultState.c1s) || (walC1 && walC1.querySelector('p')?.innerText) || '';
+            /* the card shows an invitation, not a date, until a date is set; it
+               must never come back into the editor as if it were one */
+            const curSub = (curSubRaw.trim() === 'Add the day it started ♡') ? '' : curSubRaw;
             const { mode, freeText, imageUrl } = getFirstDateData();
 
             if (titleInp) titleInp.value = curTitle;
@@ -18014,7 +18121,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     finalSub = dObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ♡';
                 }
             }
-            if (!finalSub) finalSub = 'October 10, 2024 ♡';
+            if (!finalSub) finalSub = 'Add the day it started ♡';
 
             if (mode === 'image' && !imageUrl) {
                 alert('⚠️ Choose a picture or paste a link first, or switch to free text.');
@@ -18058,10 +18165,35 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             if (typeof window.svDB === 'function') window.svDB(true);
-            await Promise.all([
-                typeof window.pushToCloud === 'function' ? window.pushToCloud() : Promise.resolve(),
-                safeFbWrite(cardId, 'first_date', { title, subtitle: finalSub, date: calDate || '', ...firstDateExtraState }, 'set')
-            ]);
+            /* The memory is written first, on its own. Writing it wakes the vault
+               listener, which reloads users/<vault>/data into the room. While that
+               reload and the vault push ran side by side, the reloaded copy (the
+               old title, the old start date) was the one the push carried, so the
+               card and the days counter went back to what they were before the
+               save. Write the memory, put these values back on the room, then push
+               once. */
+            await safeFbWrite(cardId, 'first_date', { title, subtitle: finalSub, date: calDate || '', ...firstDateExtraState }, 'set');
+            if (window.vaultState) {
+                window.vaultState.c1t = title;
+                window.vaultState.c1s = finalSub;
+                window.vaultState.c1mode = mode;
+                window.vaultState.c1note = freeText;
+                window.vaultState.c1img = imageUrl;
+                if (calDate) {
+                    window.vaultState.sd = calDate;
+                    window.vaultState.sdUpdatedAt = Date.now();
+                }
+            }
+            if (typeof window.pushToCloud === 'function') await window.pushToCloud();
+            if (walC1) {
+                const titleEl = walC1.querySelector('h4');
+                if (titleEl) titleEl.innerText = title;
+                const subEl = walC1.querySelector('p');
+                if (subEl) subEl.innerText = finalSub;
+            }
+            if (calDate && typeof window.updateDaysTogetherCounter === 'function') {
+                window.updateDaysTogetherCounter(calDate);
+            }
             closeFirstDateEditor();
             alert("✅ First date details saved. 💕");
         };
@@ -19469,12 +19601,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        was being clipped and the letter column sat on top of the colour row.
        Everything below moves inside the sheet, or into the gap under it. */
     @media (max-width: 480px) {
-        /* DRAW / TYPE: a row inside the top of the sheet, not tabs off the edge */
+        /* DRAW / TYPE: a row in the space reserved above the sheet, so the
+           buttons never sit on the ruled lines and never hang off the page */
+        #journal-main { margin-top: 46px; }
         .journal-tabs {
-            left: 8px;
-            top: 8px;
+            left: 50%;
+            right: auto;
+            top: -42px;
+            transform: translateX(-50%);
             flex-direction: row;
-            gap: 6px;
+            justify-content: center;
+            gap: 8px;
         }
         .mode-tab,
         .mode-tab:hover,
@@ -19506,6 +19643,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             gap: 8px;
             padding: 6px 8px;
             border-radius: 14px;
+        }
+
+        /* when it shows, the letter picker rides above the sheet too, so nothing
+           sits on the paper in type mode; the sheet makes room for it */
+        #journal-main:has(.font-sidebar.visible) { margin-top: 100px; }
+        .font-sidebar.visible {
+            left: 0;
+            right: 0;
+            top: -92px;
+            transform: none;
+            justify-content: center;
         }
         .font-btn { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; font-size: 12px !important; flex: 0 0 auto; }
         @media (max-width: 380px) {
@@ -19762,17 +19910,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
         window.loadMasterHQ();
     }
+    /* This route used to give up two ways at once. It counted tries, so two
+       listeners burned the budget between them, and it waited on the master
+       config read with no deadline: a read that never settled left the route
+       parked forever - no console, and none of the words that were supposed to
+       say so. The budget is time now, the config read is raced against a
+       deadline, and a watchdog at the end says out loud what happened. */
+    var hqStartedAt = Date.now();
+    function hqSayWhy() {
+        var who = '';
+        try { who = (firebase.auth().currentUser || {}).email || 'nobody'; } catch (e) { who = 'unknown'; }
+        var want = (window.SanctuaryEngine && SanctuaryEngine.MASTER_EMAIL) || 'the master account';
+        try {
+            if (window.masterRouteFailed) window.masterRouteFailed('The console did not open. Signed in as ' + who + ', and the master account is ' + want + '. Sign in with the master account, then open this page again.');
+        } catch (e) { }
+        try { if (window.offerMasterEntry) window.offerMasterEntry('hash'); } catch (e) { }
+    }
     function tick() {
         tried++;
-        if (tried > 20) {
-            if (window.location.hash === '#hq') {
-                var who = '';
-                try { who = (firebase.auth().currentUser || {}).email || 'nobody'; } catch (e) { who = 'unknown'; }
-                var want = (window.SanctuaryEngine && SanctuaryEngine.MASTER_EMAIL) || 'the master account';
-                window.masterRouteFailed('The console did not open. Signed in as ' + who + ', and the master account is ' + want + '. Sign in with the master account, then open this page again.');
-                /* give him the way in instead of leaving him on the room page */
-                try { if (window.offerMasterEntry) window.offerMasterEntry('hash'); } catch (e) { }
-            }
+        if (Date.now() - hqStartedAt > 12000) {
+            if (window.location.hash === '#hq' && !document.getElementById('master-hq-admin')) hqSayWhy();
             return;
         }
         if (!masterCfgAsked) {
@@ -19780,10 +19937,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var ask = (window.SanctuaryEngine && SanctuaryEngine.loadMasterConfig)
                 ? SanctuaryEngine.loadMasterConfig().catch(function () { })
                 : Promise.resolve();
-            ask.then(function () {
+            var settled = false;
+            var go = function () {
+                if (settled) return;
+                settled = true;
                 if (isMasterSession()) { openHQOrVault(); }
                 else { setTimeout(tick, 300); }
-            });
+            };
+            /* the config read is a courtesy, not a gate */
+            Promise.race([ask, new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go);
             return;
         }
         if (isMasterSession()) { openHQOrVault(); return; }
@@ -19791,6 +19953,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
     window.addEventListener('load', function () { setTimeout(tick, 400); });
+    /* Last resort, and the point of the whole change: if a master is on #hq and
+       the console is not on the page after ten seconds, ask for it once more and
+       then say so on the page. A silent failure is the one outcome that is not
+       allowed. */
+    setTimeout(function () {
+        if (window.location.hash !== '#hq') return;
+        if (document.getElementById('master-hq-admin')) return;
+        try { if (isMasterSession() && window.loadMasterHQ) window.loadMasterHQ(); } catch (e) { }
+        setTimeout(function () {
+            if (window.location.hash !== '#hq') return;
+            if (document.getElementById('master-hq-admin')) return;
+            hqSayWhy();
+        }, 6000);
+    }, 10000);
 })();
 </script>
 <!-- 🛟 REPORT A PROBLEM (room) -->
@@ -20317,8 +20493,8 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 <style id="zk-corner-css">
 :root{
   /* one mark, two scripts: the Arabic أثر, or his English wordmark */
-  --zk-corner-mark:url("assets/athar-mark-maroon-trim.png");   /* his Arabic logo, the maroon cut: the letters read on the room's own light ground */
-  --zk-corner-mark-en:url("assets/athr-wordmark-pale.png");
+  --zk-corner-mark:url("assets/athar-mark-maroon-trim.webp");   /* his Arabic logo, the maroon cut: the letters read on the room's own light ground */
+  --zk-corner-mark-en:url("assets/athr-wordmark-pale.webp");
   /* the English wordmark keeps his navy ink; only the light behind it is pale rose */
   --zk-corner-glow-en:drop-shadow(0 0 6px rgba(240,183,200,.95)) drop-shadow(0 0 18px rgba(240,183,200,.75)) drop-shadow(0 0 34px rgba(240,183,200,.5));
   --zk-corner-size:56px;
@@ -20435,5 +20611,19 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
   #profile-overlay .msg-body{padding-left:calc((100% - 680px)/2 + 16px);padding-right:calc((100% - 680px)/2 + 16px)}
 }
 </style>
+<script>
+/* THE TITLE IS THE COUPLE'S NAMES.
+   The header is painted before the vault record arrives, and the render that
+   would correct it runs before the names are known, so a cold open kept the
+   generic name. The record lands later; this asks the room's own function to
+   write the title again a few times after load. Each call is a single write,
+   there is no observer and no compare-then-rewrite, so it cannot loop. */
+(function () {
+    function once() {
+        try { if (typeof window.applySmartPartnerNames === 'function') window.applySmartPartnerNames(window.__latestVaultMeta); } catch (e) { }
+    }
+    [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
+})();
+</script>
 </body>
 </html>

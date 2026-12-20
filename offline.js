@@ -150,6 +150,9 @@
 
     function saveCopy(root, at) {
         if (!mem.vaultId || !root) return;
+        /* The master inspecting a vault must not leave that couple's room on his
+           phone. inspect-mode.js sets this flag and drops any copy already here. */
+        if (window.ZK_INSPECT) return;
         var payload = { vaultId: mem.vaultId, root: root, savedAt: at || Date.now(), schema: 1 };
         var size = 0;
         try { size = JSON.stringify(payload).length; } catch (e) { size = 0; }
@@ -586,6 +589,8 @@
     /* the plant and the gallery warm their own files as they draw; this picks
        up the vault's own pictures once the room has a copy of its data */
     document.addEventListener('zk:vault-ready', function () {
+        /* and their pictures are not pulled onto this phone to warm a cache */
+        if (window.ZK_INSPECT) return;
         setTimeout(function () {
             try { warmMedia(mediaFromVault(window.vaultState || {})); } catch (e) { }
         }, 2000);
