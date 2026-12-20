@@ -343,6 +343,20 @@
         return '';
     }
 
+    /* The guest card's chip and the master's inspect bar both live at the top
+       of the page. The line goes under whichever is there instead of through
+       it. */
+    function topOffset() {
+        var bottom = 10;
+        ['athar-guest-chip', 'zk-inspect-bar'].forEach(function (id) {
+            var e = document.getElementById(id);
+            if (!e) return;
+            var r = e.getBoundingClientRect();
+            if (r && r.height) bottom = Math.max(bottom, Math.round(r.bottom) + 6);
+        });
+        return bottom;
+    }
+
     function paint() {
         var text = noteText();
         var el = mem.noteEl;
@@ -352,14 +366,18 @@
             el.id = 'zk-offline-note';
             el.setAttribute('role', 'status');
             el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
-                'top:calc(env(safe-area-inset-top, 0px) + 10px);z-index:100040;' +
+                'z-index:100040;' +
                 'padding:7px 13px;border-radius:999px;font:700 11px/1.35 "Quicksand",system-ui,sans-serif;' +
                 'letter-spacing:.01em;background:rgba(43,32,28,.88);color:#FFF6EC;' +
                 'box-shadow:0 8px 22px rgba(0,0,0,.18);pointer-events:none;max-width:90vw;text-align:center;' +
                 'opacity:0;transition:opacity .25s ease';
             (document.body || document.documentElement).appendChild(el);
             mem.noteEl = el;
+            /* the chip and the bar are built by their own files; place again
+               once they are on the page */
+            setTimeout(function () { if (mem.noteEl && mem.noteEl.style.display !== 'none') paint(); }, 900);
         }
+        el.style.top = 'calc(env(safe-area-inset-top, 0px) + ' + topOffset() + 'px)';
         el.textContent = text;
         el.style.display = 'block';
         requestAnimationFrame(function () { el.style.opacity = '1'; });
