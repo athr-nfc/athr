@@ -555,6 +555,49 @@
          * memories are gone, so a mistyped or moved name read as data loss.
          * Nothing in this file opens a vault it has not confirmed: this is it.
          */
+        /**
+         * The address that just signed in is proof that an account exists at it,
+         * and the only kind of proof the browser can get: Firebase Auth will not
+         * tell a client which addresses have accounts. So it is recorded here,
+         * which is what lets the reindex keep a working address that the name
+         * alone would never derive (yossifjojoo@zekra.app is one).
+         *
+         * Only a slot that repeats another slot's address is reused, so a
+         * distinct address is never evicted to make room.
+         */
+        /**
+         * Where a proven address may be written: the first slot that is empty, or
+         * the first slot that merely repeats another slot's address. A slot that
+         * holds an address nobody else holds is never reused, so recording one
+         * address can never evict another.
+         */
+        static _ownerSlotFor(list, email) {
+            const values = Object.keys(list).map((k) => String(list[k] || ''));
+            if (values.indexOf(String(email)) !== -1) return null;
+            const counts = {};
+            values.forEach((v) => { if (v) counts[v] = (counts[v] || 0) + 1; });
+            return Object.keys(list).filter((k) => {
+                const v = String(list[k] || '');
+                return !v || counts[v] > 1;
+            })[0] || null;
+        }
+
+        static async _rememberSignInAddress(folder, email) {
+            const name = String(folder || '').trim();
+            const addr = String(email || '').trim();
+            if (!name || !addr) return;
+            try {
+                const snap = await firebase.database().ref(`users/${name}/settings/authEmails`).once('value');
+                const list = snap.val() || {};
+                const free = Engine._ownerSlotFor(list, addr);
+                if (!free) return;
+                /* written at the folder, because the rules read the owner list from there */
+                const patch = {};
+                patch[`settings/authEmails/${free}`] = addr;
+                await firebase.database().ref(`users/${name}`).update(patch);
+            } catch (e) { /* never blocks a sign-in that already worked */ }
+        }
+
         static async _requireVault(folder) {
             const name = String(folder == null ? '' : folder).trim();
             const missing = new Error('No vault with that name yet.');
@@ -906,6 +949,7 @@
                     localStorage.setItem('zekra_partner_side', side);
                     localStorage.setItem('zekra_partner_name', partnerDisplayName);
                     localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
+                    await Engine._rememberSignInAddress(targetFolder, usedAuthEmail);
 
                     // A row written by an older build still carries the sign-in
                     // address and a verifier of the password, on a node anyone can
@@ -992,6 +1036,7 @@
 
                 localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
                 localStorage.setItem('userRole', 'user');
+                await Engine._rememberSignInAddress(sessionId, user.email);
                 return { success: true, user: sessionId, role: role, side: side };
             } catch (authError) {
                 /* With email-enumeration protection on, a missing account and a wrong
@@ -1847,35 +1892,48 @@
                     // database rules can hand each couple their own vault only. Every
                     // address the login screen may sign in with is listed, so nobody
                     // gets locked out when the rules go live.
-                    const owners = new Set();
-                    const addOwner = (value) => {
-                        if (!value) return;
-                        const clean = String(value).trim();
-                        if (clean) owners.add(Engine.toSafeAuthEmail(clean));
-                    };
-                    addOwner(userA || folderName);
-                    addOwner(userB);
-                    addOwner((userA || folderName) + '_' + folderName);
-                    if (userB) addOwner(userB + '_' + folderName);
-                    addOwner(folderName);
-                    for (const rec of Object.values(existingLookup)) {
-                        if (!rec || rec.folder !== folderName) continue;
-                        addOwner(rec.name);
-                        if (rec.name) addOwner(rec.name + '_' + folderName);
-                        addOwner(rec.authEmail);
-                    }
+                    /* AN ADDRESS IS EVIDENCE, NEVER AN INVENTION.
+                       This list is what the database rules use to decide who may
+                       open a vault, so an address on it is a door. The build that
+                       filled it with every address the sign-in page could derive
+                       put doors on vaults before any account existed behind them:
+                       whoever signed up with that name walked into somebody
+                       else's photos, journal and messages. That is how
+                       yossif@zekra.app, jody@zekra.app and jojoo@zekra.app came to
+                       be able to read a vault that was not theirs.
+                       What may go on the list now: an address the vault already
+                       lists, and an address that has actually signed in (each
+                       device records the address it used under settings/sessions).
+                       Nothing is derived here, and nothing is ever removed here. */
                     const slots = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'i'];
-                    // Slots this backfill owns are rewritten; any other key already on the
-                    // node (a Google sign-in slot, a future one) is carried over untouched.
                     const existingAuthEmails = (data.settings && data.settings.authEmails) || {};
                     const authEmails = {};
                     Object.keys(existingAuthEmails).forEach((key) => {
-                        if (slots.indexOf(key) === -1) authEmails[key] = existingAuthEmails[key];
+                        if (existingAuthEmails[key]) authEmails[key] = existingAuthEmails[key];
                     });
-                    Array.from(owners).slice(0, slots.length).forEach((value, i) => {
-                        authEmails[slots[i]] = value;
+                    const listed = new Set(Object.keys(authEmails).map((k) => String(authEmails[k])));
+                    const proven = new Set();
+                    const knownSessions = (data.settings && data.settings.sessions) || {};
+                    Object.keys(knownSessions).forEach((k) => {
+                        const s = knownSessions[k];
+                        if (s && s.email) proven.add(String(s.email));
                     });
-                    emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
+                    /* the master is on every vault through the rules already; his
+                       address is not a couple's address and does not belong here */
+                    const meEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
+                    if (meEmail && meEmail !== Engine.MASTER_EMAIL) proven.add(String(meEmail));
+                    proven.forEach((email) => {
+                        if (!email || listed.has(email)) return;
+                        const free = Engine._ownerSlotFor(authEmails, email);
+                        if (!free) return;
+                        authEmails[free] = email;
+                        listed.add(email);
+                    });
+                    const sameList = (a, b) => JSON.stringify(Object.keys(a).sort().map((k) => [k, a[k]])) ===
+                        JSON.stringify(Object.keys(b).sort().map((k) => [k, b[k]]));
+                    if (!sameList(existingAuthEmails, authEmails)) {
+                        emailUpdates[`users/${folderName}/settings/authEmails`] = authEmails;
+                    }
                 }
 
                 // Purge plaintext passwords from every lookup record, including ones the
