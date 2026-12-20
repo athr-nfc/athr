@@ -20028,7 +20028,9 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 :root{
   /* one mark, two scripts, one gold: the Arabic أثر, or his English wordmark */
   --zk-corner-mark:url("assets/athar-mark-maroon.svg");
-  --zk-corner-mark-en:url("assets/athr-wordmark-maroon.png");
+  --zk-corner-mark-en:url("assets/athr-wordmark.png");
+  /* the English wordmark keeps his navy ink; only the light behind it is rose */
+  --zk-corner-glow-en:drop-shadow(0 0 6px rgba(200,109,134,.85)) drop-shadow(0 0 18px rgba(200,109,134,.6)) drop-shadow(0 0 34px rgba(200,109,134,.4));
   --zk-corner-size:56px;
   /* the whole glow lives in this one value - paste one of the three strengths below into it */
   --zk-corner-glow:drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 28px rgba(214,96,140,.55));
@@ -20042,7 +20044,7 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 #zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
 /* the English page carries his English wordmark, in the same gold; the box widens to the artwork */
 html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
-html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
+html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
 </style>
 <script>
 /* the corner follows the language already stored for this person and side;
