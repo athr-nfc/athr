@@ -14,155 +14,157 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Inter:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
         rel="stylesheet">
     <style>
+        /* ATHAR LOGIN: the same Nile blue page as the landing */
+        :root {
+            --zk-field: #A9C6D8;
+            --zk-surf: #FBF4E6;
+            --zk-tile: #FDFAF4;
+            --zk-ink: #121820;
+            --zk-ink70: rgba(18,24,32,0.78);
+            --zk-ink50: rgba(18,24,32,0.56);
+            --zk-shadow: rgba(18,24,32,0.18);
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: var(--color-paper);
-            font-family: 'Poppins', 'Cairo', sans-serif;
-            height: 100dvh;
+            background: var(--zk-field);
+            font-family: 'Almarai', 'IBM Plex Sans Arabic', sans-serif;
+            color: var(--zk-ink);
+            min-height: 100dvh;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            padding: 64px 16px 32px;
         }
         .c {
             width: 100%;
             max-width: 380px;
-            padding: 25px 20px;
+            padding: 24px 18px 20px;
             text-align: center;
+            background: var(--zk-surf);
+            border: 2px solid var(--zk-ink);
+            border-radius: 6px;
+            box-shadow: 7px 7px 0 var(--zk-shadow);
+            margin: auto;
+            animation: fi 0.5s ease-out;
         }
-        .logo {
-            width: 100px;
-            height: 100px;
-            background: #fff;
-            border: 2px solid rgba(233,30,99,0.25);
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
+        /* the old pink disc is retired: the wordmark is the mark now */
+        .logo { display: none; }
+        h1 { color: var(--zk-ink); font-size: 34px; font-weight: 700; letter-spacing: -0.5px; }
+        .brandline { margin: 2px 0 2px; }
+        .sub {
+            font-family: 'Almarai', 'IBM Plex Sans Arabic', sans-serif;
+            color: var(--zk-ink50);
+            font-size: 12.5px;
+            letter-spacing: 0.02em;
+            margin: 2px 0 20px;
         }
-        .logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-        .logo.logo-fallback { background: linear-gradient(135deg, #F06292, #E91E63); border-color: transparent; }
-        .logo.logo-fallback span { color: #fff; font-weight: 900; font-size: 52px; letter-spacing: -2px; line-height: 1; }
-        h1 { color: var(--color-accent); font-size: 36px; font-weight: 900; letter-spacing: -1px; }
-        .sub { font-family: 'Dancing Script', cursive; color: #999; font-size: 18px; margin-bottom: 25px; }
-        .lbl { display: block; text-align: left; font-size: 10px; font-weight: 900; color: var(--color-accent); margin-left: 12px; margin-bottom: 4px; letter-spacing: 1px; }
-        .w { margin-bottom: 15px; }
+        .lbl { display: block; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--zk-ink50); margin: 0 0 6px 2px; }
+        .w { margin-bottom: 14px; }
         .i {
             width: 100%;
-            background: #fff;
-            border-radius: 25px;
-            padding: 16px 20px;
+            background: var(--zk-tile);
+            border: 2px solid var(--zk-ink);
+            border-radius: 4px;
+            padding: 13px 14px;
+            font-family: inherit;
             font-size: 14px;
             font-weight: 700;
-            color: var(--color-accent);
-            border: none;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+            color: var(--zk-ink);
             outline: none;
         }
-        .i::placeholder { color: var(--color-accent-soft); }
+        .i::placeholder { color: rgba(18,24,32,0.34); }
+        .i:focus { box-shadow: 3px 3px 0 var(--zk-shadow); }
         .btn {
             width: 100%;
-            background: var(--color-accent);
-            color: #fff;
-            border-radius: 25px;
-            padding: 16px;
-            font-size: 17px;
-            font-weight: 800;
+            background: var(--zk-ink);
+            color: var(--zk-surf);
+            border: 2px solid var(--zk-ink);
+            border-radius: 3px;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
             margin-top: 8px;
-            border: none;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(180, 67, 47, 0.28);
+            box-shadow: 5px 5px 0 var(--zk-shadow);
         }
-        .btn:active { transform: scale(0.96); }
+        .btn:active { transform: translate(2px,2px); box-shadow: 3px 3px 0 var(--zk-shadow); }
         .btn:disabled { opacity: 0.6; }
-        .st { min-height: 20px; margin-top: 15px; font-size: 12px; font-weight: 700; color: var(--color-accent); }
+        .st { min-height: 20px; margin-top: 14px; font-size: 12px; font-weight: 700; color: var(--zk-ink70); }
         .seg {
-            display: flex; gap: 4px; background: rgba(233,30,99,0.07); border-radius: 999px;
-            padding: 4px; margin: 2px 0 20px;
+            display: flex; gap: 3px; background: var(--zk-tile);
+            border: 2px solid var(--zk-ink); border-radius: 3px;
+            padding: 3px; margin: 4px 0 18px;
         }
         .seg button {
-            flex: 1; border: 0; background: transparent; border-radius: 999px; padding: 10px 0;
-            font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: 1px;
-            text-transform: uppercase; color: #b9a29c; cursor: pointer;
+            flex: 1; border: 0; background: transparent; border-radius: 2px; padding: 10px 0;
+            font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--zk-ink50); cursor: pointer;
         }
-        .seg button.on { background: var(--color-accent); color: #fff; }
+        .seg button.on { background: var(--zk-ink); color: var(--zk-surf); }
         .fieldmsg {
-            min-height: 16px; margin: 6px 0 0 12px; font-size: 11.5px; font-weight: 700;
+            min-height: 16px; margin: 6px 0 0 2px; font-size: 11.5px; font-weight: 700;
             line-height: 1.4; color: var(--color-accent); text-align: left;
         }
         .shake { animation: s 0.4s; }
         @keyframes s { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-        @keyframes fi { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fi { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
         .gbtn {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            background: #fff;
-            color: #2A211C;
-            border: 1.5px solid rgba(42,33,28,0.14);
-            border-radius: 25px;
-            padding: 15px 16px;
-            font-size: 15px;
-            font-weight: 800;
+            background: var(--zk-tile);
+            color: var(--zk-ink);
+            border: 2px solid var(--zk-ink);
+            border-radius: 3px;
+            padding: 13px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            box-shadow: 4px 4px 0 var(--zk-shadow);
         }
-        .gbtn:active { transform: scale(0.97); }
+        .gbtn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--zk-shadow); }
         .gbtn:disabled { opacity: 0.55; }
-        .gbtn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+        .gbtn svg { width: 18px; height: 18px; flex: 0 0 auto; }
         .ordivider {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 18px 0 16px;
-            font-size: 10px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            color: #c9b8c0;
-            text-transform: uppercase;
+            display: flex; align-items: center; gap: 10px; margin: 16px 0 14px;
+            font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+            color: var(--zk-ink50); text-transform: uppercase;
         }
-        .ordivider:before, .ordivider:after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: rgba(180, 67, 47, 0.18);
-        }
-        .acct { text-align: left; }
-        .acct-line { font-size: 13px; font-weight: 700; color: #6b5a52; margin-bottom: 4px; }
-        .acct-line strong { color: #2A211C; word-break: break-all; }
-        .acct-note { font-size: 11px; font-weight: 600; color: #9c8a83; margin-bottom: 14px; line-height: 1.5; }
+        .ordivider:before, .ordivider:after { content: ''; flex: 1; height: 2px; background: rgba(18,24,32,0.16); }
+        .acct { text-align: left; margin-bottom: 16px; }
+        .acct-line { font-size: 13px; font-weight: 700; color: var(--zk-ink70); margin-bottom: 4px; }
+        .acct-line strong { color: var(--zk-ink); word-break: break-all; }
+        .acct-note { font-size: 11.5px; font-weight: 600; color: var(--zk-ink50); margin-bottom: 14px; line-height: 1.55; }
         .linkbtn {
-            background: none;
-            border: none;
-            padding: 10px 0 0;
-            font-size: 12px;
-            font-weight: 800;
-            color: #b4432f;
-            cursor: pointer;
-            text-decoration: underline;
+            background: none; border: none; padding: 10px 0 0;
+            font-family: inherit; font-size: 12px; font-weight: 800;
+            color: var(--zk-ink); cursor: pointer; text-decoration: underline;
         }
-        .join, .invite { margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(233,30,99,0.18); }
+        .join, .invite { margin-top: 16px; padding-top: 14px; border-top: 2px dashed rgba(18,24,32,0.18); }
         .invite { margin-top: 14px; }
         .invite .lbl, .join .lbl { margin-left: 0; }
         .invite .i { margin-bottom: 8px; }
-        .join .lbl { margin-left: 0; }
         .join .i { margin-bottom: 8px; }
         .joinbtn {
-            width: 100%;
-            background: #2A211C;
-            color: #FBF7F2;
-            border: none;
-            border-radius: 25px;
-            padding: 13px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
+            width: 100%; background: var(--zk-ink); color: var(--zk-surf);
+            border: 2px solid var(--zk-ink); border-radius: 3px; padding: 12px;
+            font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+            box-shadow: 4px 4px 0 var(--zk-shadow);
+        }
+        .joinbtn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--zk-shadow); }
+        /* the note shown when the login is opened from a vault link */
+        #from-vault-note {
+            background: var(--zk-tile) !important;
+            border: 2px solid var(--zk-ink) !important;
+            border-radius: 4px !important;
+            color: var(--zk-ink70) !important;
+            font-size: 12px !important;
         }
 
         /* BACK TO THE LANDING: the login is a dead end without it */
@@ -174,21 +176,20 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #fff;
-            border: 1.5px solid rgba(233,30,99,0.25);
-            border-radius: 999px;
-            padding: 9px 14px;
-            font-family: 'Poppins', 'Cairo', sans-serif;
+            background: var(--zk-surf);
+            border: 2px solid var(--zk-ink);
+            border-radius: 3px;
+            padding: 9px 12px;
+            font-family: 'Almarai', 'IBM Plex Sans Arabic', sans-serif;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: 0.02em;
-            color: var(--color-accent);
+            color: var(--zk-ink);
             text-decoration: none;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 3px 3px 0 var(--zk-shadow);
         }
-        .zk-back:hover { background: #FFF6EC; border-color: rgba(233,30,99,0.45); }
-        .zk-back:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-        .c { animation: fi 0.6s ease-out; }
+        .zk-back:hover { background: #fff; }
+        .zk-back:focus-visible { outline: 3px solid var(--zk-ink); outline-offset: 3px; }
     </style>
     <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
@@ -201,7 +202,6 @@
     <a class="zk-back" href="index.html" aria-label="Back to the landing"><span aria-hidden="true">&#8592;</span> Back</a>
 <div class="c">
     <div class="brandline">
-        <img class="logo" src="athar-logo-navy-512.png" alt="Athr">
         <h1 class="brand-wordmark brand-wordmark--lg"></h1>
     </div>
     <p class="sub">Our little secret world</p>
