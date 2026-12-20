@@ -5805,7 +5805,7 @@ setTimeout(function () {
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
                     <span class="zk-room-word" aria-hidden="true">
                         <img class="zk-room-word-ar" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="">
-                        <img class="zk-room-word-en" src="assets/athr-wordmark.png" width="457" height="236" alt="">
+                        <img class="zk-room-word-en" src="assets/athr-wordmark.webp" width="457" height="236" alt="">
                     </span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
@@ -6358,7 +6358,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div id="spotify-container" class="hidden w-full"></div>
                     <!-- no song yet: say where it goes instead of showing an empty frame -->
                     <div id="zk-song-empty" style="display:none;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;">
-                        <img src="plant/7-full.png" alt="" style="height:56px;width:auto;opacity:.55">
+                        <img src="plant/7-full.webp" alt="" style="height:56px;width:auto;opacity:.55">
                         <p class="f-qs" style="font-size:12px;color:#9E8C85;margin:0;text-align:center;max-width:230px;">
                             This is where your song goes - the one that is yours.
                         </p>
@@ -6370,7 +6370,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div id="vinyl-player" class="flex flex-col items-center gap-4">
                         <div class="vinyl-disc" id="vinyl-box">
                             <div class="vinyl-center"></div>
-                            <img id="v-art" src="plant/7-full.png"
+                            <img id="v-art" src="plant/7-full.webp"
                                 loading="lazy" class="vinyl-art">
                         </div>
                         <div class="flex items-center gap-8 mt-2">
@@ -8614,7 +8614,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const vArt = document.getElementById('v-art');
                     if (vArt) {
-                        const fallbackArt = "plant/7-full.png";
+                        const fallbackArt = "plant/7-full.webp";
                         vArt.src = vaultState.art || fallbackArt;
                         vArt.onerror = () => { vArt.src = fallbackArt; vArt.onerror = null; };
                     }
@@ -8807,7 +8807,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
 
                     const uiCat = document.getElementById('ui-cat');
-                    const defaultFloat = "plant/7-full.png";
+                    const defaultFloat = "plant/7-full.webp";
                     if (uiCat) {
                         const floatUrl = (vaultState.float && vaultState.float.trim() !== "") ? vaultState.float.trim() : defaultFloat;
                         uiCat.src = floatUrl;
@@ -8826,7 +8826,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const mpIdent = document.getElementById('my-pre');
                         const spIdent = document.getElementById('so-pre');
                         const maIdent = document.getElementById('msg-avatar');
-                        const defaultAvatar = "plant/7-full.png";
+                        const defaultAvatar = "plant/7-full.webp";
                         
                         if (mpIdent) {
                             mpIdent.src = vaultState[meIdent + '_img'] || defaultAvatar;
@@ -8892,7 +8892,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (moodModal) {
                         const ig = moodModal.querySelector('img'); 
                         if (ig) {
-                            const defaultMood = "plant/7-full.png";
+                            const defaultMood = "plant/7-full.webp";
                             ig.src = vaultState.moodImg || defaultMood;
                             ig.onerror = () => { ig.src = defaultMood; ig.onerror = null; };
                         }
