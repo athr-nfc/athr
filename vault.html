@@ -19223,7 +19223,7 @@ html[data-zk-couple="plate"] body.zk-photo-bg.zk-text-surface main#app-v > heade
     border-radius: 46px;
     max-width: 330px;
     margin: 4px auto 22px;
-    padding: 26px 18px 24px;
+    padding: 26px 18px 34px;
     position: relative;
     box-shadow: 0 10px 30px rgba(75, 19, 38, .10);
 }
@@ -19263,14 +19263,17 @@ html[data-zk-couple="plate"] #ui-story-text {
     margin-top: 8px !important;
     text-shadow: none;
 }
+/* the plant hangs on the plate's bottom edge, half outside it, so a long pair
+   of names can never run underneath it */
 html[data-zk-couple="plate"] #zk-couple-plant {
     display: block;
     position: absolute;
-    right: 15px;
-    bottom: 7px;
-    width: 66px;
+    right: 16px;
+    bottom: -20px;
+    width: 58px;
     height: auto;
     pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(75, 19, 38, .18));
 }
 
 /* ==========================================================================
