@@ -3119,6 +3119,44 @@
         padding: 20px;
         text-align: center;
     }
+
+    /* The top slot carries the name, not the plant. The plant is the product's
+       character and it stays everywhere it is a drawing; where it was standing
+       in as a logo, the wordmark goes instead - Arabic on the Arabic room,
+       English on the English one, the same rule as the header, one variable so
+       a language switch flips it in a single place. */
+    :root { --room-brand: "Athr"; }
+    html[data-lang="en"] { --room-brand: "Athr"; }
+    #zk-floating-pet-orb .zk-plant-drawing,
+    #zk-floating-pet-orb .zk-plant-layers,
+    #zk-floating-pet-orb .zk-pet-emoji { display: none !important; }
+    /* the name slot is a wordmark, not a badge: no bubble around it */
+    #zk-floating-pet-orb {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        width: auto;
+        min-width: 54px;
+        padding: 0 6px;
+    }
+    .zk-room-word {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+    .zk-room-word::before {
+        content: var(--room-brand);
+        font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Almarai', system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 20px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: #121820;
+        white-space: nowrap;
+    }
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
 <style>
@@ -5746,6 +5784,7 @@ setTimeout(function () {
             </div>
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
+                    <span class="zk-room-word" aria-hidden="true"></span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
