@@ -8631,9 +8631,47 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 updateVinylUI();
             };
 
+            /* A link is enough to name the song. The couple pastes a YouTube or
+               Spotify address and presses "Save & fetch music"; before this,
+               nothing was fetched at all unless they also typed the title and
+               the artist by hand, and the button looked broken. oEmbed answers
+               with both, and the service is public and needs no key. */
+            async function resolveSongFromLink(link) {
+                const url = String(link || '').trim();
+                if (!url) return null;
+                const endpoints = [];
+                if (/youtu\.?be|youtube\.com/i.test(url)) endpoints.push('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url));
+                if (/spotify\.com/i.test(url)) endpoints.push('https://open.spotify.com/oembed?url=' + encodeURIComponent(url));
+                for (const endpoint of endpoints) {
+                    try {
+                        const res = await fetch(endpoint);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const title = String(data.title || '').trim();
+                        const artist = String(data.author_name || '').trim();
+                        if (title) return { title: title, artist: artist };
+                    } catch (e) { /* try the next service, then give up quietly */ }
+                }
+                return null;
+            }
+
             async function fetchSmartDetails() {
-                const t = document.getElementById('vaultState-at')?.value?.trim() || "";
-                const a = document.getElementById('vaultState-aa')?.value?.trim() || "";
+                const titleEl = document.getElementById('vaultState-at');
+                const artistEl = document.getElementById('vaultState-aa');
+                const linkEl = document.getElementById('vaultState-a');
+                let t = titleEl?.value?.trim() || "";
+                let a = artistEl?.value?.trim() || "";
+                const placeholderTitle = !t || t === "Memory Song";
+                const placeholderArtist = !a || a === "Artist";
+                /* the link names the song: fill what the couple left blank, and
+                   show it in the fields so they can see what was read */
+                if (placeholderTitle || placeholderArtist) {
+                    const found = await resolveSongFromLink(linkEl ? linkEl.value : '');
+                    if (found) {
+                        if (placeholderTitle && found.title) { t = found.title; if (titleEl) titleEl.value = t; }
+                        if (placeholderArtist && found.artist) { a = found.artist; if (artistEl) artistEl.value = a; }
+                    }
+                }
                 if (!t || !a || t === "Memory Song" || a === "Artist") return;
                 try {
                     const res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(a)}/${encodeURIComponent(t)}`);
