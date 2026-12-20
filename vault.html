@@ -20629,10 +20629,11 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 #zekra-logo{position:fixed!important;top:16px!important;left:16px!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;padding:0!important;margin:0!important;gap:0!important;line-height:0!important;z-index:100}
 #zekra-logo>*:not(.zk-corner-word){display:none!important}
 #zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
-/* the English page carries his English wordmark; the box widens to the artwork */
-html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
-html:not([data-zk-lang="en"]) #zekra-logo .zk-corner-word{width:calc(var(--zk-corner-size)*828/536)!important}
-html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
+/* the corner carries the Arabic mark in both languages: he asked for the Arabic
+   أثر there, not the Latin wordmark, so nothing swaps it by language any more.
+   The box keeps its height and its place; only the width follows the artwork. */
+#zekra-logo{width:calc(var(--zk-corner-size)*828/536)!important;height:var(--zk-corner-size)!important}
+#zekra-logo .zk-corner-word{content:var(--zk-corner-mark)!important;width:calc(var(--zk-corner-size)*828/536)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow)!important}
 </style>
 <script>
 /* the corner follows the language already stored for this person and side;
