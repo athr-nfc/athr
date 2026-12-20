@@ -19837,7 +19837,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 </script>
 <!-- the opening cover: his plant grows from the seed to the full rose tree -->
 <style id="zk-plant-loader-css">
-#global-loading.loading-overlay{background:#A9C6D8!important;opacity:1!important}
+#global-loading.loading-overlay{background:#A9C6D8!important;opacity:1!important;z-index:100001!important}
+/* Above the vault load gate (99990). The gate is the room's own cream screen with a ring on it,
+   and it was painting over the cover, which is why the reader saw cream instead of the plant. */
 /* THE COVER IS VISIBLE BY DEFAULT. The overlay ships at opacity 0 and only comes up when
    something adds .show - and on the live vault nothing does, so the plant never painted and
    the reader got a bare cream screen. The room still takes the cover down the way it always
