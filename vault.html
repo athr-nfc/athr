@@ -6111,9 +6111,10 @@ setTimeout(function () {
     <!-- 1. Header Section: Small Top-Left Logo -->
     <div id="zekra-logo" class="absolute top-5 left-5 flex items-center gap-2 z-[100] cursor-pointer"
         title="Admin Settings (3-Clicks)">
-        <!-- the mark is the plant, his own drawing: no written wordmark here -->
-        <img id="zk-brand-mark" src="plant/7-full.png" alt="بيننا"
-            style="height:44px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(75,19,38,.16))">
+        <!-- the mark is his own wordmark artwork, not a written name: the plant is the loader -->
+        <img id="zk-brand-mark" src="athar-wordmark-mark.png" alt="Athr"
+            style="height:46px;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 2px 6px rgba(75,19,38,.16))">
+        <span id="zk-brand-ar" aria-hidden="true">أثر</span>
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -6139,7 +6140,7 @@ setTimeout(function () {
             <span id="zk-couple-rule" aria-hidden="true"></span>
             <p id="ui-story-text" onclick="editTopContent('w')"
                 class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">story!</p>
-            <img id="zk-couple-plant" src="plant/7-full.png" alt="" aria-hidden="true">
+            <img id="zk-couple-plant" src="plant/unified/7-full.png" alt="" aria-hidden="true">
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
@@ -6567,7 +6568,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div id="fd-pair-emblem" class="absolute top-5 right-5 flex items-center gap-1.5 pointer-events-none">
                         <div id="fd-avatar-a" class="w-9 h-9 rounded-full bg-white/95 border-2 border-rose-200/80 flex items-center justify-center text-sm font-extrabold text-rose-500 f-nun leading-none overflow-hidden">A</div>
                         <div id="fd-avatar-b" class="w-9 h-9 rounded-full bg-rose-100/95 border-2 border-white flex items-center justify-center text-sm font-extrabold text-rose-600 f-nun leading-none overflow-hidden">B</div>
-                        <span id="zk-pair-tag" aria-hidden="true"><b></b><i class="zk-pair-amp">&amp;</i><img class="zk-pair-leaf" src="plant/7-full.png" alt=""><b></b></span>
+                        <span id="zk-pair-tag" aria-hidden="true"><b></b><i class="zk-pair-amp">&amp;</i><img class="zk-pair-leaf" src="plant/unified/7-full.png" alt=""><b></b></span>
                     </div>
 
                     <div class="relative z-10 mb-2 mt-11">
@@ -7750,13 +7751,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <!-- Global UI Components -->
     <div id="global-loading" class="loading-overlay">
         <div class="zk-plant-load" aria-hidden="true">
-            <img src="plant/1-seed.png" alt="">
-            <img src="plant/2-sprout.png" alt="">
-            <img src="plant/3-bud.png" alt="">
-            <img src="plant/4-buds.png" alt="">
-            <img src="plant/5-blooms.png" alt="">
-            <img src="plant/6-fuller.png" alt="">
-            <img src="plant/7-full.png" alt="">
+            <img src="plant/unified/1-seed.png" alt="">
+            <img src="plant/unified/2-sprout.png" alt="">
+            <img src="plant/unified/3-bud.png" alt="">
+            <img src="plant/unified/4-buds.png" alt="">
+            <img src="plant/unified/5-blooms.png" alt="">
+            <img src="plant/unified/6-fuller.png" alt="">
+            <img src="plant/unified/7-full.png" alt="">
         </div>
         <p class="zk-load-line">Opening your page...</p>
     </div>
@@ -19418,6 +19419,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     setInterval(tidy, 4000);
 })();
 </script>
+<style id="zk-brand-mark-css">
+/* The corner carries his own wordmark artwork, not a name set in a font.
+   The plant lives on as the loader. Two variants: the wordmark alone, and the
+   wordmark with "أثر" small beneath it, which is #zekra-logo[data-mark="stack"]. */
+#zk-brand-mark { max-width: 132px; }
+#zk-brand-ar { display: none; }
+#zekra-logo[data-mark="stack"] { flex-direction: column; align-items: center; gap: 3px; }
+#zekra-logo[data-mark="stack"] #zk-brand-mark { height: 40px; }
+#zekra-logo[data-mark="stack"] #zk-brand-ar {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-family: 'Cairo', 'Nunito', sans-serif !important;
+    font-weight: 900 !important;
+    font-size: 13px;
+    line-height: 1;
+    color: #4B1326;
+}
+</style>
 <style id="zk-plant-loader-css">
 /* ==========================================================================
    The opening cover: Nile blue, and the plant is the loader.
@@ -19434,15 +19454,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 #global-loading .zk-plant-load {
     position: relative;
     width: 190px;
-    height: 210px;
+    height: 246px;
     margin: 0 auto 14px;
 }
 #global-loading .zk-plant-load img {
     position: absolute;
     left: 50%;
     bottom: 0;
-    width: 152px;          /* one width for every stage, so the pot holds still
-                              and only the plant above it grows */
+    width: 170px;          /* one width for every stage, so the pot holds still
+                              and only the plant above it grows. Every stage is
+                              the same canvas, the same pot and the same stand. */
     height: auto;
     max-height: none;
     transform: translateX(-50%) scale(.97);
