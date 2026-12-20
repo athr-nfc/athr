@@ -14991,18 +14991,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // Hook into existing overlay functions to update Nav state
             window.addEventListener('load', async () => {
-                // NFC TOKEN CHECK
-                const urlParams = new URLSearchParams(window.location.search);
-                const token = urlParams.get('t');
-                if (token && typeof SanctuaryEngine !== 'undefined') {
-                    try {
-                        const authResult = await SanctuaryEngine.loginWithToken(token);
-                        if (authResult.role === 'master') throw new Error("Admin tokens not allowed.");
-                        // Strip token from URL
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                        alert("Direct Access Granted 🔓");
-                    } catch (e) { console.warn("Token login failed", e); }
-                }
+                /* A card link is handled on the sign-in page and only there.
+                   The card names the vault and the person on it, the sign-in page
+                   fills the name in, and the password opens the vault. Nothing
+                   on this page grants a session from a token: that is what the
+                   old "Direct Access Granted" path did, and it cannot work now
+                   that the customer list is master-only, nor should it. */
 
                 // AUTO-OPEN MASTER HQ IF REDIRECTED FROM PORTAL
                 if (window.location.hash === '#hq') {

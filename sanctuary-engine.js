@@ -546,6 +546,40 @@
             };
         }
 
+        /**
+         * A sign-in may only open a vault that exists and that this account
+         * belongs to.
+         *
+         * There was a fall-through in login() that opened a room named after
+         * whatever was typed. An empty room looks exactly like a vault whose
+         * memories are gone, so a mistyped or moved name read as data loss.
+         * Nothing in this file opens a vault it has not confirmed: this is it.
+         */
+        static async _requireVault(folder) {
+            const name = String(folder == null ? '' : folder).trim();
+            const missing = new Error('No vault with that name yet.');
+            missing.noVault = true;
+            missing.noAccount = true;
+            if (!name) throw missing;
+            const notMine = new Error('That account is not on this vault.');
+            notMine.wrongVault = true;
+            let exists = false;
+            try {
+                const snap = await firebase.database().ref(`users/${name}/settings`).once('value');
+                exists = snap.exists();
+                if (!exists) {
+                    /* every real vault has settings; a bare folder is not one */
+                    const markSnap = await firebase.database().ref(`users/${name}/u`).once('value');
+                    exists = markSnap.exists();
+                }
+            } catch (readErr) {
+                /* denied rather than empty: this account is not on that vault */
+                throw notMine;
+            }
+            if (!exists) throw missing;
+            return name;
+        }
+
         static async login(username, password) {
             const lowerUser = username.toLowerCase();
             const safePass = password.padEnd(6, '0');
@@ -850,6 +884,10 @@
                         } catch (e) {}
                     }
 
+                    /* Nothing opens until the vault is confirmed to exist and
+                       to be this account's. See _requireVault. */
+                    targetFolder = await Engine._requireVault(targetFolder);
+
                     const sessionData = {
                         id: targetFolder,
                         uid: authUid,
@@ -910,6 +948,9 @@
                     return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
                 }
             } catch (lookupErr) {
+                /* A vault that is missing, or not this account's, is the answer.
+                   Falling through would open a room named after the typed name. */
+                if (lookupErr && (lookupErr.noVault || lookupErr.wrongVault)) throw lookupErr;
                 if (lookupErr.message && lookupErr.message.includes("Invalid Password")) {
                     throw lookupErr;
                 }
@@ -939,8 +980,10 @@
                 const user = cred.user;
                 const role = 'user';
 
-                // Use folder name as session id for proper data isolation
-                const sessionId = targetFolder || username;
+                /* The vault the lookup named, or the name itself when this is a
+                   vault whose folder is its name. Never the typed name as a
+                   stand-in: that is the empty room. _requireVault confirms it. */
+                const sessionId = await Engine._requireVault(targetFolder || username);
 
                 const sessionData = {
                     id: sessionId, uid: user.uid, role: role, lastLogin: Date.now()
@@ -1394,32 +1437,70 @@
 
         static async generateNfcToken(uid) {
             if (!Engine.isMaster()) throw new Error("Denied");
-            const token = Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            /* The vault goes into the token, so a card names its own vault with no
+               lookup table and no readable customer list: <folder>.<random>. The
+               random half is the secret; the folder is already on the card. */
+            const bytes = new Uint8Array(16);
+            try { crypto.getRandomValues(bytes); }
+            catch (e) { for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); }
+            let rand = '';
+            for (let i = 0; i < bytes.length; i++) rand += ('0' + bytes[i].toString(16)).slice(-2);
+            const token = String(uid).replace(/[.#$/\[\]]/g, '_') + '.' + rand;
             await firebase.database().ref(`users/${uid}/settings/nfcToken`).set(token);
             return token;
         }
 
-        static async loginWithToken(token) {
-            await Engine.ensureAuth();
-            const snap = await firebase.database().ref('users').once('value');
-            const users = snap.val() || {};
-            const urlSide = (new URLSearchParams(window.location.search).get('side') || '').toUpperCase();
-            for (let uid in users) {
-                if (users[uid].settings && users[uid].settings.nfcToken === token) {
-                    const user = users[uid];
-                    const side = (urlSide === 'A' || urlSide === 'B') ? urlSide : 'A';
-                    const auth = user.settings?.dualAuth || {};
-                    const partnerName = side === 'B' ? (auth.b_u || user.settings?.partnerB || '') : (auth.a_u || user.settings?.partnerA || user.u || '');
-                    localStorage.setItem(Engine.SESSION_KEY, JSON.stringify({
-                        id: uid, uid: uid, role: user.role || 'user', side: side, partnerName: partnerName, lastLogin: Date.now()
-                    }));
-                    localStorage.setItem('zekra_partner_side', side);
-                    if (partnerName) localStorage.setItem('zekra_partner_name', partnerName);
-                    localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
-                    return { success: true, user: uid, role: user.role || 'user', side: side };
-                }
+        /**
+         * What a card link carries, and nothing more.
+         *
+         * A card used to be a key: loginWithToken() walked the whole /users tree,
+         * found the vault whose nfcToken matched, and handed out a session with no
+         * password. The rules stopped that read (the customer list is master-only
+         * now), and a session from a token was the wrong shape anyway, because a
+         * card can be photographed. A card is an identifier: it names the vault
+         * and the person on it, the sign-in page fills the name in for them, and
+         * the password still opens the vault.
+         */
+        static cardLink() {
+            const out = { folder: '', name: '', side: '', token: '' };
+            try {
+                const p = new URLSearchParams(window.location.search);
+                out.folder = String(p.get('v') || '').trim();
+                out.name = String(p.get('n') || '').trim();
+                out.side = String(p.get('side') || '').trim().toUpperCase();
+                out.token = String(p.get('t') || '').trim();
+            } catch (e) { }
+            return out;
+        }
+
+        static resolveCardLink(link) {
+            const card = link || Engine.cardLink();
+            const out = {
+                folder: card.folder || '',
+                name: card.name || '',
+                side: (card.side === 'A' || card.side === 'B') ? card.side : '',
+                token: card.token || '',
+                resolved: false
+            };
+            /* a token minted by this build carries its own vault: <folder>.<random> */
+            if (!out.folder && out.token && out.token.indexOf('.') > 0) {
+                out.folder = out.token.split('.')[0];
             }
-            throw new Error("Invalid or expired NFC Token");
+            out.resolved = !!(out.folder || out.name);
+            return out;
+        }
+
+        /* Kept so an older caller still gets an answer instead of a crash. It
+           never writes a session: a card names a vault, the password opens it. */
+        static async loginWithToken(token) {
+            const card = Engine.resolveCardLink({ folder: '', name: '', side: '', token: String(token || '') });
+            return {
+                success: false,
+                needsSignIn: true,
+                folder: card.folder || '',
+                name: card.name || '',
+                side: card.side || ''
+            };
         }
 
         static async provisionPair(u1, p1, u2, p2, linkAuth, startDate) {
