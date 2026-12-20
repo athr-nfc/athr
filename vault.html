@@ -15222,7 +15222,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     db.ref(`users/${label}/gallery`).remove()
                 ]);
                 const failed = results.filter(r => r.status === 'rejected').length;
-                alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
+                alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery wiped.');
             };
 
             /* The plant's reset: light and size only. The label on the button and
