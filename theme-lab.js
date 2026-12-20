@@ -48,11 +48,43 @@
         });
     }
 
+    /* The couple's choice is not this phone's private taste: both of them see
+       the page. It lives on the vault folder (the id both partners share, not
+       the per-person auth id) under settings, never under data, because the
+       room's save rewrites the whole data node and would wipe it. */
+    function vaultId() {
+        try {
+            if (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) {
+                var id = SanctuaryEngine.getActiveUID();
+                if (id && id !== 'undefined' && id !== 'null' && id !== 'guest') return String(id);
+            }
+        } catch (e) { }
+        try { if (window.currentUser && window.currentUser !== 'guest') return String(window.currentUser); } catch (e) { }
+        try { return String((JSON.parse(localStorage.getItem('zekra_session_id') || '{}') || {}).id || ''); } catch (e) { return ''; }
+    }
+
+    function cloudRef() {
+        try {
+            if (!window.firebase || !firebase.database) return null;
+            var id = vaultId();
+            if (!id) return null;
+            return firebase.database().ref('users/' + id + '/settings/theme');
+        } catch (e) { return null; }
+    }
+
+    function pushCloud(id) {
+        var ref = cloudRef();
+        if (!ref) return;
+        try { ref.set(id || '').catch(function () { }); } catch (e) { }
+    }
+
     function choose(id) {
         if (OFFERED.indexOf(id) === -1) return;
         try { localStorage.setItem(KEY, id); } catch (e) { }
         apply(id);
         mark();
+        /* and to the vault, so the other phone gets it too */
+        pushCloud(id);
     }
 
     window.zkChooseTheme = choose;
@@ -70,5 +102,26 @@
             });
         }
         mark();
+        followCloud();
     });
+
+    /* Whatever the other phone chose, this one follows. A vault that has never
+       carried a choice keeps what this phone has and writes it up once, so the
+       pairs who chose before this existed are not left on two different pages. */
+    function followCloud() {
+        var ref = cloudRef();
+        if (!ref) return;
+        try {
+            ref.on('value', function (snap) {
+                var raw = snap.val();
+                if (raw === null || raw === undefined) { pushCloud(read()); return; }
+                var id = String(raw || '');
+                if (OFFERED.indexOf(id) === -1) id = '';
+                if (id === read()) { apply(id); mark(); return; }
+                try { localStorage.setItem(KEY, id); } catch (e) { }
+                apply(id);
+                mark();
+            }, function () { /* offline: the stored choice stands */ });
+        } catch (e) { }
+    }
 })();
