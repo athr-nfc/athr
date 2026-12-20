@@ -5790,7 +5790,7 @@ setTimeout(function () {
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
                     <span class="zk-room-word" aria-hidden="true">
-                        <img class="zk-room-word-ar" src="assets/athar-ar-gold.png" width="84" height="57" alt="">
+                        <img class="zk-room-word-ar" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="">
                         <img class="zk-room-word-en" src="assets/athr-wordmark.png" width="457" height="236" alt="">
                     </span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
@@ -6346,10 +6346,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div id="smart-player-container"
                     class="w-full relative z-10 p-6 bg-white/30 backdrop-blur-sm md:backdrop-blur-md rounded-[30px] border border-white/60 shadow-xl overflow-hidden min-h-[160px]">
                     <div id="spotify-container" class="hidden w-full"></div>
+                    <!-- no song yet: say where it goes instead of showing an empty frame -->
+                    <div id="zk-song-empty" style="display:none;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px;">
+                        <img src="plant/7-full.png" alt="" style="height:56px;width:auto;opacity:.55">
+                        <p class="f-qs" style="font-size:12px;color:#9E8C85;margin:0;text-align:center;max-width:230px;">
+                            This is where your song goes - the one that is yours.
+                        </p>
+                        <button type="button" onclick="if(window.openSoulChat) openSoulChat();"
+                            style="font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#121820;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;">
+                            Add our song
+                        </button>
+                    </div>
                     <div id="vinyl-player" class="flex flex-col items-center gap-4">
                         <div class="vinyl-disc" id="vinyl-box">
                             <div class="vinyl-center"></div>
-                            <img id="v-art" src="https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=200"
+                            <img id="v-art" src="plant/7-full.png"
                                 loading="lazy" class="vinyl-art">
                         </div>
                         <div class="flex items-center gap-8 mt-2">
@@ -8070,16 +8081,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const DEF = {
                 n: "", w: "Our Story", m: "Welcome to our sanctuary...",
                 s: "", a: "",
-                c: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/d2/ba/94d2bacf-07d7-df79-24a3-7fbf5207c848/081227981303.jpg/100x100bb.jpg",
-                ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Logo", bg: "#FCE4EC", dim: false, pixel: true,
+                c: "",
+                ig: "#", tk: "#", sp: "#", color: "#FF7096", float: "", bg: "#FCE4EC", dim: false, pixel: true,
                 c1t: "Our First Date", c1s: "", c1b: "", c1f: "'Montserrat'",
                 c2t: "Admin Card 2", c2s: "Coming soon... 🌸", c2b: "",
                 userNameFont: "'Nunito'", longMessage: "", bigFont: "'Poppins'",
-                moodImg: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Mood", moodReasons: "", moodFont: "'Indie Flower'",
-                lyrics: "", title: "", artist: "", art: "https://via.placeholder.com/100x100/FF7096/FFFFFF?text=Art",
+                moodImg: "", moodReasons: "", moodFont: "'Indie Flower'",
+                lyrics: "", title: "", artist: "", art: "",
                 spotifyStyle: "spot-style-1",
                 d: "", dm: "You make my heart smile perfectly ❤️", sd: "",
-                g: [{ url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+1", cap: "Best day ever💕" }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+2", cap: "Memories..." }, { url: "https://via.placeholder.com/150x100/FF7096/FFFFFF?text=Memory+3", cap: "Infinity ♾️" }],
+                /* no photographs until a couple puts some there: a fake gallery
+                   is a fake couple's life on a real couple's screen */
+                g: [],
                 o: { "msc": 1, "gal": 2, "stt": 3, "qts": 4, "map": 5, "emg": 6, "wal": 7 },
                 sectionOrder: ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'],
                 y_nick: "",
@@ -8101,7 +8114,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     { id: 'msg_editor', name: 'Premium Message Edit', icon: '📝', cost: 100, type: 'action', cat: 'Upgrades' }
                 ]
             };
-            const PLCHLDR = ["https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400", "https://images.unsplash.com/photo-1516589174184-c685266d430c?w=400"];
+            const PLCHLDR = [];   /* no stock photographs, ever: the brand mark or nothing */
 
             // REAL-TIME FIREBASE ENGINE (Activated)
 
@@ -8568,7 +8581,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const vArt = document.getElementById('v-art');
                     if (vArt) {
-                        const fallbackArt = "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=200";
+                        const fallbackArt = "plant/7-full.png";
                         vArt.src = vaultState.art || fallbackArt;
                         vArt.onerror = () => { vArt.src = fallbackArt; vArt.onerror = null; };
                     }
@@ -8723,7 +8736,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
 
                     const uiCat = document.getElementById('ui-cat');
-                    const defaultFloat = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200";
+                    const defaultFloat = "plant/7-full.png";
                     if (uiCat) {
                         const floatUrl = (vaultState.float && vaultState.float.trim() !== "") ? vaultState.float.trim() : defaultFloat;
                         uiCat.src = floatUrl;
@@ -8742,7 +8755,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const mpIdent = document.getElementById('my-pre');
                         const spIdent = document.getElementById('so-pre');
                         const maIdent = document.getElementById('msg-avatar');
-                        const defaultAvatar = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=200";
+                        const defaultAvatar = "plant/7-full.png";
                         
                         if (mpIdent) {
                             mpIdent.src = vaultState[meIdent + '_img'] || defaultAvatar;
@@ -8808,7 +8821,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (moodModal) {
                         const ig = moodModal.querySelector('img'); 
                         if (ig) {
-                            const defaultMood = "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=200";
+                            const defaultMood = "plant/7-full.png";
                             ig.src = vaultState.moodImg || defaultMood;
                             ig.onerror = () => { ig.src = defaultMood; ig.onerror = null; };
                         }
@@ -8970,11 +8983,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 items.forEach((s, idx) => {
                                     const obj = (typeof s === 'string') ? { url: s } : (s || {});
                                     const rawUrl = obj.url;
-                                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=400';
+                                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                                     const media = isVideo
                                         ? `<video src="${esc(url)}" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
-                                        : `<img src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=400'">`;
+                                        : `<img src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null;">`;
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
@@ -9156,7 +9169,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>`;
                 vaultState.g.forEach((p, i) => {
                     const rawUrl = p.url;
-                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=400';
+                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                     const mediaTag = isVideo
                         ? `<video src="${url}" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
@@ -19357,6 +19370,27 @@ html.zk-clean #plans-list-container button:has(.ri-delete-bin-line){display:none
     if (++tries < 900) requestAnimationFrame(go);
   })();
 }catch(e){}})();
+</script>
+<script>
+    /* An empty song card is not a broken one: when there is no song, the card says
+       where it goes and gives the way in. Real songs render exactly as before. */
+    (function zkSongEmptyState() {
+        function paint() {
+            try {
+                var empty = document.getElementById('zk-song-empty');
+                var vinyl = document.getElementById('vinyl-player');
+                var spot = document.getElementById('spotify-container');
+                if (!empty) return;
+                var v = window.vaultState || {};
+                var has = !!(v.title || v.artist || v.lyrics || v.art) || (spot && !spot.classList.contains('hidden'));
+                empty.style.display = has ? 'none' : 'flex';
+                if (vinyl) vinyl.style.display = has ? '' : 'none';
+            } catch (e) { }
+        }
+        window.addEventListener('load', function () { setTimeout(paint, 700); });
+        document.addEventListener('zk:vault-ready', function () { setTimeout(paint, 300); });
+        window.zkPaintSongEmpty = paint;
+    })();
 </script>
 </body>
 </html>
