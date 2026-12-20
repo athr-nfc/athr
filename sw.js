@@ -22,7 +22,10 @@ var MEDIA_CACHE = 'zk-media-v1';
 
 var SHELL = [
     './',
+    'index.html',
+    'login.html',
     'vault.html',
+    'demo.html',
     'offline.js',
     'sanctuary-engine.js',
     'firebase-config.js',
