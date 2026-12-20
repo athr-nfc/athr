@@ -278,6 +278,14 @@
                 if (panel.classList.contains('open')) schedule();
             }).observe(panel, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
         } catch (e) { }
+        /* a tab switch re-renders a whole pane in one go, and some panes are
+           drawn a beat later; a click therefore re-checks now, then twice more */
+        panel.addEventListener('click', function () {
+            schedule();
+            setTimeout(schedule, 150);
+            setTimeout(schedule, 450);
+        }, true);
+        panel.addEventListener('change', function () { setTimeout(schedule, 150); }, true);
         if (panel.classList.contains('open')) schedule();
     }
 
