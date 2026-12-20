@@ -13872,6 +13872,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     await firebase.database().ref('invites/' + token + '/state').set('revoked');
                     try { await firebase.database().ref('audit').push({ at: Date.now(), action: 'invite:revoked', target: token, actor: (firebase.auth().currentUser || {}).email || 'master', result: 'ok' }); } catch (_e) {}
+                    /* The panel that showed the two links when this invite was
+                       made is still on the screen, and copying from it now would
+                       send a dead link to a real person. Revoked means the copy
+                       buttons go, wherever they are. */
+                    try {
+                        var fresh = document.getElementById('invite-new');
+                        if (fresh) fresh.innerHTML = '<p class="text-[10px] font-black uppercase tracking-widest text-red-300">Invite cancelled. Its links do not work any more.</p>';
+                    } catch (_p) { }
                     if (typeof loadMasterInvites === 'function') loadMasterInvites();
                 } catch (e) {}
             };
@@ -14311,6 +14319,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const grid = document.getElementById('ov-grid');
                 const note = document.getElementById('ov-note');
                 if (!grid) return;
+                window.hqReading(grid, 'the counts');
                 const db = firebase.database();
                 const cell = function (label, value, tone) {
                     /* one cell style for the whole console: same tile as This week */
@@ -14352,13 +14361,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
                 const feedback = await count('feedback');
 
-                grid.innerHTML =
+                window.hqFillBox(grid,
                     cell('Vaults', show(vaults)) +
                     cell('Devices', show(devices)) +
                     cell('Online now', show(devices === null ? null : online), '#3E9B6B') +
                     cell('Invites open', show(invitesOpen)) +
                     cell('Invites claimed', show(invitesClaimed)) +
-                    cell('Feedback', show(feedback));
+                    cell('Feedback', show(feedback)));
                 if (note) {
                     note.textContent = unreadable.length
                         ? ('not readable yet: ' + unreadable.join(', ') + ' - that node may not exist until its first write')
@@ -16222,6 +16231,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     (sub ? '<p class="hq-row-s">' + sub + '</p>' : '') +
                     '</div>' + b + '</div>';
             };
+            /* A card that says "Checking..." and then turns into data reads as
+               broken for however long it takes. This one says what it is doing,
+               says when it is slower than it should be, and says plainly when
+               the database never answered. hqFillBox is the only way a card gets
+               its real content, and it stands the notice down. */
+            window.hqFillBox = function (box, html) {
+                if (!box) return;
+                box.setAttribute('data-hq-filled', '1');
+                box.innerHTML = html;
+            };
+            window.hqReading = function (box, what) {
+                if (!box) return;
+                var label = what || 'the database';
+                box.setAttribute('data-hq-filled', '0');
+                box.innerHTML = '<p class="hq-empty">Reading ' + label + '…</p>';
+                setTimeout(function () {
+                    if (box.getAttribute('data-hq-filled') === '1') return;
+                    box.innerHTML = '<p class="hq-empty">Still reading ' + label + '. It is slower than it should be.</p>';
+                }, 7000);
+                setTimeout(function () {
+                    if (box.getAttribute('data-hq-filled') === '1') return;
+                    box.innerHTML = '<p class="hq-empty" style="color:#C0392B">' + label + ' did not answer. Refresh to try again.</p>';
+                }, 18000);
+            };
             window.hqSetBadge = function (id, n) {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -16231,7 +16264,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.loadHqNeedsYou = async function () {
                 const box = document.getElementById('hq-needs-list');
                 if (!box) return;
-                box.innerHTML = '<p class="hq-empty">Checking…</p>';
+                window.hqReading(box, 'the database');
                 const esc = function (v) {
                     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
                         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -16287,8 +16320,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     rows.push(window.hqRow('warn', openErrors + ' open ' + (openErrors === 1 ? 'error' : 'errors'),
                         'Nothing critical. Worth a look when you have a minute.', 'Errors', "hqTab('errors')"));
                 }
-                box.innerHTML = rows.length ? rows.join('')
-                    : '<p class="hq-empty">Nothing needs you. Every link that should be moving is moving.</p>';
+                window.hqFillBox(box, rows.length ? rows.join('')
+                    : '<p class="hq-empty">Nothing needs you. Every link that should be moving is moving.</p>');
             };
             window.loadHqWeek = async function () {
                 const box = document.getElementById('hq-week-stats');
@@ -16310,11 +16343,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const isDone = i.state === 'claimed' || i.state === 'done';
                     return isDone && (!done || now - done < week);
                 });
+                window.hqReading(box, 'this week');
                 const cell = function (n, label) {
                     return '<div class="hq-stat"><b>' + n + '</b><span>' + label + '</span></div>';
                 };
-                box.innerHTML = cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
-                    + cell(claimed.length, 'invites finished');
+                window.hqFillBox(box, cell(opened.length, 'vaults opened') + cell(made.length, 'vaults started')
+                    + cell(claimed.length, 'invites finished'));
                 if (note) {
                     note.textContent = made.length
                         ? (neverOpened.length + ' of the ' + made.length + ' started this week have not been opened yet.')
@@ -16332,8 +16366,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 const box = document.getElementById(boxId);
                 if (box) {
-                    box.innerHTML = '<p class="hq-empty" style="color:#C0392B">This screen did not load: ' +
-                        fnName + ' is missing on this page. Reload the console.</p>';
+                    window.hqFillBox(box, '<p class="hq-empty" style="color:#C0392B">This screen did not load: ' +
+                        fnName + ' is missing on this page. Reload the console.</p>');
                 }
             };
             /* The console's screens all live in this page's script. If that script
