@@ -38,7 +38,6 @@
     var DB_NAME = 'zekra-offline';
     var DB_VERSION = 1;
     var STORE = 'vaults';
-    var LIVE_GRACE = 8000;          /* online, but nothing from the server yet */
     var MAX_COPY_BYTES = 8 * 1024 * 1024;
 
     var mem = {
@@ -385,7 +384,6 @@
             var ref = this;
             var path = pathOf(ref);
             var live = false;
-            var timer = null;
 
             function deliver(value) {
                 var snap = new CachedSnapshot(ref, value);
@@ -415,7 +413,6 @@
 
             var handle = origOn.call(ref, event, function (snap) {
                 live = true;
-                if (timer) { clearTimeout(timer); timer = null; }
                 if (event === 'value' && snap) {
                     var value = null;
                     try { value = snap.val(); } catch (e) { }
@@ -434,17 +431,15 @@
 
             ready().then(function () {
                 if (live) return;
-                if (offlineNow()) {
-                    if (!replay() && event === 'value' && !mem.row) setMode('empty');
-                    return;
-                }
-                /* online, but the server has not answered: do not leave the room
-                   empty when there is a copy from an earlier visit */
-                timer = setTimeout(function () {
-                    timer = null;
-                    if (live) return;
-                    replay();
-                }, LIVE_GRACE);
+                /* The copy is a fallback for a phone with NO connection, never a
+                   stand-in for a slow one. It used to replay after eight seconds
+                   online, and on mobile data eight seconds is easily too short -
+                   so the room painted an older copy, and a couple whose photos
+                   were saved after that copy saw an empty gallery while their
+                   photos sat safe on the server. With a connection, the server
+                   answers or the room waits. */
+                if (!offlineNow()) return;
+                if (!replay() && event === 'value' && !mem.row) setMode('empty');
             });
 
             return handle;
