@@ -337,9 +337,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     }).then(function (res) {
       if (!res.committed) throw new Error('used');
       /* so both of them can sign in by their own name later */
+      /* Routing only: this node is readable without an account, so neither the
+         sign-in address nor the verifier goes on it. The claim above keeps the
+         verifier, and that is what builds the vault's own dualAuth record. */
       var rec = {
-        folder: vaultId(), side: mySide, name: name, authEmail: email,
-        owner: email, pv: myPv, at: Date.now()
+        folder: vaultId(), side: mySide, name: name,
+        owner: email, at: Date.now()
       };
       var primaryKey = signInKey(name), mirrorKey = lk(name);
       var writes = [db.ref('admin_recovery/partner_lookup/' + primaryKey).set(rec)];

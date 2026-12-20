@@ -399,7 +399,10 @@ window.addEventListener('load',function(){
             });
             /* both names resolve to this vault, so either partner can sign in by name */
             var lk=function(x){ return SanctuaryEngine.toLookupKey(x); };
-            var rec=function(name,side){ return { folder: folder, side: side, name: name, authEmail: email, owner: email, pv: pv }; };
+            /* Routing only. This node is readable without an account, so it carries
+               no sign-in address and no password verifier; the vault's own dualAuth
+               record keeps the verifier where only the couple can read it. */
+            var rec=function(name,side){ return { folder: folder, side: side, name: name, owner: email }; };
             await Promise.all([
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(him)).set(rec(him,'A')),
                 firebase.database().ref('admin_recovery/partner_lookup/'+lk(partner)).set(rec(partner,'B'))

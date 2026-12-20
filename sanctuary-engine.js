@@ -266,6 +266,25 @@
             return Engine.authEmailFor(name);
         }
 
+        /**
+         * What a partner lookup row is allowed to carry.
+         *
+         * Sign-in needs three things from this node and nothing else: which vault,
+         * which side of it, and the name to greet. It used to carry the sign-in
+         * address and a PBKDF2 verifier of the password as well, on a node any
+         * visitor can read without an account, and the verifier was a copy of the
+         * password Firebase Auth takes. A row now carries routing only.
+         */
+        static lookupRecord(fields) {
+            const rec = {
+                folder: fields.folder,
+                side: fields.side || 'A',
+                name: fields.name
+            };
+            if (fields.owner) rec.owner = fields.owner;
+            return rec;
+        }
+
         static _waitForInitialAuth(timeoutMs = 1500) {
             return new Promise((resolve) => {
                 try {
@@ -652,28 +671,22 @@
                                 const sidePv = isSideB ? pvB : pvA;
                                 const otherPv = isSideB ? pvA : pvB;
 
-                                rec = {
+                                rec = Engine.lookupRecord({
                                     folder: fName,
                                     side: isSideB ? 'B' : 'A',
-                                    name: isSideB ? pB : (isSideA && pA ? pA : username),
-                                    authEmail: fAuthEmail
-                                };
-                                if (sidePv) rec.pv = sidePv; else if (sidePass) rec.pass = sidePass;
-                                if (otherPv) rec.altPv = otherPv; else if (otherPass) rec.altPass = otherPass;
+                                    name: isSideB ? pB : (isSideA && pA ? pA : username)
+                                });
 
-                                // Auto-index to partner_lookup so future logins are instant
+                                // Auto-index to partner_lookup so future logins are instant.
+                                // Routing only, never a credential: see lookupRecord.
                                 try {
                                     const lKey = Engine.toLookupKey(username);
                                     await firebase.database().ref(`admin_recovery/partner_lookup/${lKey}`).set(rec);
                                     if (pA) {
-                                        const recA = { folder: fName, side: 'A', name: pA, authEmail: fAuthEmail };
-                                        if (pvA) recA.pv = pvA; else if (passA) recA.pass = passA;
-                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pA)}`).set(recA);
+                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pA)}`).set(Engine.lookupRecord({ folder: fName, side: 'A', name: pA }));
                                     }
                                     if (pB) {
-                                        const recB = { folder: fName, side: 'B', name: pB, authEmail: fAuthEmail };
-                                        if (pvB) recB.pv = pvB; else if (passB) recB.pass = passB;
-                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pB)}`).set(recB);
+                                        await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(pB)}`).set(Engine.lookupRecord({ folder: fName, side: 'B', name: pB }));
                                     }
                                 } catch (idxErr) {}
                                 break;
@@ -687,49 +700,44 @@
                 if (rec) {
                     targetFolder = rec.folder;
                     side = rec.side || 'A';
-                    matchedPassword = rec.pass;
-                    folderAuthEmail = rec.authEmail || Engine.toSafeAuthEmail(rec.folder);
-                    folderAuthPass = (rec.authPass || rec.pass || safePass).padEnd(6, '0');
                     partnerDisplayName = rec.name || username;
+                    folderAuthEmail = rec.authEmail || Engine.toSafeAuthEmail(rec.folder);
 
-                    // Verify password: stored verifier first, legacy plaintext only for
-                    // records that have not been migrated yet.
+                    /* The password is judged by Firebase Auth and nothing else.
+                       An older row still carries a PBKDF2 verifier; it is read as a
+                       hint about whether the typed password is worth trying, never
+                       as the gate, so a stale or missing verifier cannot lock a
+                       correct password out of its own vault. */
                     const inputPass = password.trim();
-                    const inputPadded = inputPass.padEnd(6, '0');
-                    let passMatches = false;
-                    let usedLegacy = false;
-
-                    if (rec.pv) passMatches = await Engine.verifySecret(inputPass, rec.pv);
-                    if (!passMatches && rec.altPv) passMatches = await Engine.verifySecret(inputPass, rec.altPv);
-
-                    if (!passMatches && (rec.pass != null || rec.altPass != null)) {
-                        const legacyPass = rec.pass == null ? null : String(rec.pass);
-                        const legacyAlt = rec.altPass == null ? null : String(rec.altPass);
-                        passMatches =
-                            (legacyPass !== null && (inputPass === legacyPass || inputPadded === legacyPass.padEnd(6, '0'))) ||
-                            (legacyAlt !== null && (inputPass === legacyAlt || inputPadded === legacyAlt.padEnd(6, '0')));
-                        usedLegacy = passMatches;
-                    }
-
-                    if (!passMatches) {
-                        throw new Error("❌ Invalid Password for " + username + " 🔒 / كلمة المرور غير صحيحة");
-                    }
-
-                    // Authenticate with Firebase Auth using partner's own account or shared folder account
                     const safeInputPass = inputPass.padEnd(6, '0');
-                    const personalEmail = Engine.toSafeAuthEmail(partnerDisplayName || username);
+                    let verifierSays = null;
+                    if (rec.pv) verifierSays = await Engine.verifySecret(inputPass, rec.pv);
+                    if (verifierSays !== true && rec.altPv) verifierSays = await Engine.verifySecret(inputPass, rec.altPv);
+
+                    /* Every address this build can derive: the name, the name scoped
+                       to the folder, the folder itself, plus whatever an older row
+                       recorded. The address is a rule, not a stored secret. */
+                    const candidates = [];
+                    const addEmail = function (v) { if (v && candidates.indexOf(v) === -1) candidates.push(v); };
+                    Engine.authEmailCandidates(partnerDisplayName || username).forEach(addEmail);
+                    Engine.authEmailCandidates((partnerDisplayName || username) + '_' + targetFolder).forEach(addEmail);
+                    Engine.authEmailCandidates(targetFolder).forEach(addEmail);
+                    if (rec.authEmail) addEmail(rec.authEmail);
+
+                    const personalEmail = candidates[0] || Engine.toSafeAuthEmail(partnerDisplayName || username);
                     const scopedEmail = Engine.toSafeAuthEmail((partnerDisplayName || username) + '_' + targetFolder);
                     let authUid = 'partner_' + targetFolder;
                     let usedAuthEmail = folderAuthEmail;
-                    let usedAuthPass = folderAuthPass;
+                    let usedAuthPass = null;
                     let signedInUser = null;
+                    let authErrorCode = '';
 
                     const trySignIn = async (em, pw) => {
                         if (!em || !pw) return null;
                         try {
                             const c = await firebase.auth().signInWithEmailAndPassword(em, pw);
                             if (c && c.user) return { user: c.user, email: em, pass: pw };
-                        } catch (e) {}
+                        } catch (e) { authErrorCode = String((e && e.code) || authErrorCode || ''); }
                         return null;
                     };
                     const tryCreate = async (em, pw) => {
@@ -741,13 +749,25 @@
                         return null;
                     };
 
-                    const attempt = await trySignIn(personalEmail, safeInputPass)
-                        || await trySignIn(scopedEmail, safeInputPass)
-                        || await trySignIn(folderAuthEmail, folderAuthPass)
-                        || await trySignIn(folderAuthEmail, safeInputPass)
-                        || await tryCreate(personalEmail, safeInputPass)
-                        || await tryCreate(scopedEmail, safeInputPass)
-                        || await tryCreate(folderAuthEmail, folderAuthPass);
+                    let attempt = null;
+                    for (let ci = 0; ci < candidates.length && !attempt; ci++) {
+                        attempt = await trySignIn(candidates[ci], safeInputPass);
+                    }
+                    if (!attempt) {
+                        /* Make an account only when Firebase says there is none, or
+                           when the row's own verifier confirms the password is right
+                           and the account is filed under an address this build cannot
+                           derive. A wrong password never mints one. */
+                        const noAccount = /user-not-found/i.test(authErrorCode);
+                        if (noAccount || verifierSays === true) {
+                            attempt = await tryCreate(personalEmail, safeInputPass)
+                                || await tryCreate(scopedEmail, safeInputPass)
+                                || await tryCreate(folderAuthEmail, safeInputPass);
+                        }
+                    }
+                    if (!attempt) {
+                        throw new Error("\u274c Invalid Password for " + username + " \ud83d\udd12 / \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629");
+                    }
 
                     if (attempt && attempt.user) {
                         signedInUser = attempt.user;
@@ -798,26 +818,20 @@
                     localStorage.setItem('zekra_partner_name', partnerDisplayName);
                     localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
 
-                    // One-time migration: replace any plaintext password in this lookup
-                    // record with a verifier that cannot be used to sign in.
+                    // A row written by an older build still carries the sign-in
+                    // address and a verifier of the password, on a node anyone can
+                    // read without an account. This build needs neither, so the row
+                    // drops them the first time its owner signs in.
                     try {
-                        if (usedLegacy && (rec.pass != null || rec.altPass != null)) {
-                            const patch = { pass: null, altPass: null, authPass: null };
-                            let migrated = false;
-                            if (rec.pass != null) {
-                                const pv = await Engine.hashSecret(String(rec.pass));
-                                if (pv) { patch.pv = pv; migrated = true; }
-                            }
-                            if (rec.altPass != null) {
-                                const altPv = await Engine.hashSecret(String(rec.altPass));
-                                if (altPv) { patch.altPv = altPv; migrated = true; }
-                            }
-                            if (migrated) {
-                                await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(username)}`).update(patch);
-                                console.log("🔐 Lookup record migrated to a password verifier");
-                            }
+                        const stale = ['pv', 'altPv', 'pass', 'altPass', 'authPass', 'authEmail'];
+                        const patch = {};
+                        let cleaning = false;
+                        stale.forEach(function (k) { if (rec[k] != null) { patch[k] = null; cleaning = true; } });
+                        if (cleaning) {
+                            await firebase.database().ref(`admin_recovery/partner_lookup/${Engine.toLookupKey(username)}`).update(patch);
+                            console.log("🔐 Lookup row cleaned: no address or verifier left on a public node");
                         }
-                    } catch (migrateErr) { /* non-critical */ }
+                    } catch (cleanErr) { /* non-critical */ }
 
                     // One-time migration of the couple's own dual-auth record: the first
                     // time this vault signs in, any plaintext password in dualAuth becomes
@@ -1518,16 +1532,8 @@
                 try {
                     const keyUser = Engine.toLookupKey(username);
                     if (keyUser) {
-                        const rec = {
-                            folder: lowerUser,
-                            side: 'A',
-                            name: username,
-                            authEmail: email
-                        };
                         const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
-                        if (ownerEmail) rec.owner = ownerEmail;
-                        const pv = await Engine.hashSecret(password);
-                        if (pv) rec.pv = pv; else rec.pass = password;   // no crypto available: stay usable
+                        const rec = Engine.lookupRecord({ folder: lowerUser, side: 'A', name: username, owner: ownerEmail });
                         await firebase.database().ref(`admin_recovery/partner_lookup/${keyUser}`).set(rec);
                     }
                 } catch(e) {
@@ -1620,25 +1626,15 @@
                     const keyFolder = Engine.toLookupKey(folderName);
 
                     const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
-                    const pvA = passA ? await Engine.hashSecret(passA) : null;
-                    const pvB = passB ? await Engine.hashSecret(passB) : null;
-                    const base = { folder: lowerFolder, authEmail: folderAuthMail };
-                    if (ownerEmail) base.owner = ownerEmail;
 
                     if (keyA) {
-                        lookupUpdates[keyA] = Object.assign({}, base, {
-                            side: 'A', name: userA, authEmail: Engine.toSafeAuthEmail(userA)
-                        }, pvA ? { pv: pvA } : (passA ? { pass: passA } : {}));
+                        lookupUpdates[keyA] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: userA, owner: ownerEmail });
                     }
                     if (keyB) {
-                        lookupUpdates[keyB] = Object.assign({}, base, {
-                            side: 'B', name: userB, authEmail: Engine.toSafeAuthEmail(userB)
-                        }, pvB ? { pv: pvB } : (passB ? { pass: passB } : {}));
+                        lookupUpdates[keyB] = Engine.lookupRecord({ folder: lowerFolder, side: 'B', name: userB, owner: ownerEmail });
                     }
                     if (keyFolder) {
-                        lookupUpdates[keyFolder] = Object.assign({}, base, {
-                            side: 'A', name: folderName
-                        }, pvA ? { pv: pvA } : (passA ? { pass: passA } : {}), pvB ? { altPv: pvB } : (passB ? { altPass: passB } : {}));
+                        lookupUpdates[keyFolder] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: folderName, owner: ownerEmail });
                     }
                     await firebase.database().ref('admin_recovery/partner_lookup').update(lookupUpdates);
                     console.log("✅ Partner lookup indexed for:", userA, "&", userB);
@@ -1675,24 +1671,10 @@
                 const emailUpdates = {};
                 const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
 
-                const buildRecord = async (key, fields, plaintext, altPlaintext) => {
+                const buildRecord = async (key, fields) => {
                     const prev = existingLookup[key] || {};
-                    const rec = Object.assign({}, fields);
                     const owner = ownerEmail || prev.owner || null;
-                    if (owner) rec.owner = owner;
-
-                    let pv = prev.pv || null;
-                    if (!pv && plaintext) pv = await Engine.hashSecret(String(plaintext));
-                    if (pv) rec.pv = pv;
-                    else if (prev.pass != null) rec.pass = prev.pass;   // keep whatever already works
-
-                    if (altPlaintext || prev.altPv || prev.altPass != null) {
-                        let altPv = prev.altPv || null;
-                        if (!altPv && altPlaintext) altPv = await Engine.hashSecret(String(altPlaintext));
-                        if (altPv) rec.altPv = altPv;
-                        else if (prev.altPass != null) rec.altPass = prev.altPass;
-                    }
-                    return rec;
+                    return Engine.lookupRecord({ folder: fields.folder, side: fields.side, name: fields.name, owner: owner });
                 };
 
                 for (const [folderName, data] of Object.entries(users)) {
@@ -1710,19 +1692,13 @@
                     const keyFolder = Engine.toLookupKey(folderName);
 
                     if (keyA) {
-                        updates[keyA] = await buildRecord(keyA, {
-                            folder: folderName, side: 'A', name: userA, authEmail: Engine.toSafeAuthEmail(userA)
-                        }, passA, null);
+                        updates[keyA] = await buildRecord(keyA, { folder: folderName, side: 'A', name: userA });
                     }
                     if (keyB) {
-                        updates[keyB] = await buildRecord(keyB, {
-                            folder: folderName, side: 'B', name: userB, authEmail: Engine.toSafeAuthEmail(userB)
-                        }, passB, null);
+                        updates[keyB] = await buildRecord(keyB, { folder: folderName, side: 'B', name: userB });
                     }
                     if (keyFolder) {
-                        updates[keyFolder] = await buildRecord(keyFolder, {
-                            folder: folderName, side: 'A', name: folderName, authEmail: email
-                        }, passA, passB);
+                        updates[keyFolder] = await buildRecord(keyFolder, { folder: folderName, side: 'A', name: folderName });
                     }
 
                     // Backfill which Firebase Auth accounts may read this folder, so the
@@ -1767,19 +1743,18 @@
                 let purged = 0;
                 for (const [key, rec] of Object.entries(existingLookup)) {
                     if (!rec || typeof rec !== 'object') continue;
-                    if (rec.pass == null && rec.altPass == null && rec.authPass == null) continue;
+                    const hasStale = rec.pv != null || rec.altPv != null || rec.pass != null ||
+                        rec.altPass != null || rec.authPass != null || rec.authEmail != null;
+                    if (!hasStale) continue;
+                    // Delete, do not convert: sign-in no longer reads a verifier, and
+                    // this node is readable by anyone.
                     const merged = Object.assign({}, rec, updates[key] || {});
-                    if (!merged.pv && rec.pass != null) {
-                        const hashed = await Engine.hashSecret(String(rec.pass));
-                        if (hashed) merged.pv = hashed;
-                    }
-                    if (!merged.altPv && rec.altPass != null) {
-                        const hashedAlt = await Engine.hashSecret(String(rec.altPass));
-                        if (hashedAlt) merged.altPv = hashedAlt;
-                    }
+                    merged.pv = null;
+                    merged.altPv = null;
                     merged.pass = null;
                     merged.altPass = null;
                     merged.authPass = null;
+                    merged.authEmail = null;
                     updates[key] = merged;
                     purged += 1;
                 }
