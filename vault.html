@@ -6188,7 +6188,7 @@ setTimeout(function () {
         <!-- the mark is the plant, his own drawing: no written wordmark here -->
         <img id="zk-brand-mark" src="plant/7-full.webp" alt="بيننا"
             style="height:44px;width:auto;object-fit:contain;display:none">
-        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="أثر">
+        <img id="zk-corner-word" class="zk-corner-word" src="assets/athar-mark-maroon.svg" width="916" height="916" alt="أثر">
     </div>
 
     <!-- Floating Our Journey widget removed intentionally in favor of the Memory Plant -->
@@ -7835,14 +7835,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <!-- Global UI Components -->
     <!-- Global UI Components -->
     <div id="global-loading" class="loading-overlay">
-        <div class="zk-plant-load" aria-hidden="true">
-            <img src="plant/1-seed.webp" alt="">
-            <img src="plant/2-sprout.webp" alt="">
-            <img src="plant/3-bud.webp" alt="">
-            <img src="plant/4-buds.webp" alt="">
-            <img src="plant/5-blooms.webp" alt="">
-            <img src="plant/6-fuller.webp" alt="">
-            <img src="plant/7-full.webp" alt="">
+        <div class="zk-mark-load" aria-hidden="true">
+            <img src="assets/athar-mark-maroon.svg" alt="">
         </div>
         <p class="zk-load-line">Opening your page...</p>
     </div>
@@ -20021,6 +20015,62 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
         document.addEventListener('zk:vault-ready', function () { setTimeout(paint, 300); });
         window.zkPaintSongEmpty = paint;
     })();
+</script>
+<!-- the corner carries his mark: one box, one colour variable, one size variable, one glow -->
+<style id="zk-corner-css">
+:root{
+  /* one mark, two scripts: the Arabic أثر, or his English wordmark */
+  --zk-corner-mark:url("assets/athar-mark-maroon.svg");
+  --zk-corner-mark-en:url("assets/athr-wordmark-pale.png");
+  /* the English wordmark keeps his navy ink; only the light behind it is pale rose */
+  --zk-corner-glow-en:drop-shadow(0 0 6px rgba(240,183,200,.95)) drop-shadow(0 0 18px rgba(240,183,200,.75)) drop-shadow(0 0 34px rgba(240,183,200,.5));
+  --zk-corner-size:56px;
+  /* the whole glow lives in this one value: the strength he chose, leave it alone */
+  --zk-corner-glow:drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 28px rgba(214,96,140,.55));
+  --zk-corner-glow-anim:none;
+}
+@keyframes zk-corner-breathe{0%,100%{opacity:.74}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#zekra-logo .zk-corner-word{animation:none!important}}
+#zekra-logo{position:fixed!important;top:16px!important;left:16px!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;padding:0!important;margin:0!important;gap:0!important;line-height:0!important;z-index:100}
+#zekra-logo>*:not(.zk-corner-word){display:none!important}
+#zekra-logo .zk-corner-word{position:absolute!important;top:0!important;left:0!important;width:var(--zk-corner-size)!important;height:var(--zk-corner-size)!important;margin:0!important;display:block!important;content:var(--zk-corner-mark);object-fit:contain;filter:var(--zk-corner-glow);animation:var(--zk-corner-glow-anim)}
+/* the English page carries his English wordmark; the box widens to the artwork */
+html[data-zk-lang="en"] #zekra-logo{width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important}
+html[data-zk-lang="en"] #zekra-logo .zk-corner-word{content:var(--zk-corner-mark-en);width:calc(var(--zk-corner-size)*457/236)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow-en)}
+</style>
+<!-- the opening cover: his mark is the thing that moves, not a ring -->
+<style id="zk-mark-loader-css">
+#global-loading .heart-spinner,
+#global-loading .zk-plant-load{display:none!important}
+#global-loading .zk-mark-load{
+  width:84px;height:84px;display:flex;align-items:center;justify-content:center;
+  animation:zkMarkBreathe 2.1s ease-in-out infinite;
+}
+#global-loading .zk-mark-load img{
+  width:100%;height:100%;object-fit:contain;display:block;
+  filter:drop-shadow(0 0 10px rgba(214,96,140,.30)) drop-shadow(0 0 26px rgba(214,96,140,.18));
+}
+#global-loading .zk-load-line{
+  margin:14px 0 0;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;color:#7A4A58;opacity:.72;
+}
+@keyframes zkMarkBreathe{
+  0%,100%{transform:scale(.94);opacity:.78}
+  50%{transform:scale(1.03);opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  #global-loading .zk-mark-load{animation:none;transform:none;opacity:1}
+}
+</style>
+<script>
+/* the corner follows the language already stored for this person and side;
+   nothing on the page set one before, so absent a choice it stays Arabic */
+(function(){try{
+  var id='';try{var s=JSON.parse(localStorage.getItem('zekra_session_id')||'{}');id=s.id||'';}catch(e){}
+  var side=((window.currentSide||localStorage.getItem('zk_side')||'A')==='B')?'B':'A';
+  var l=null;try{l=localStorage.getItem('zk_lang_'+(id||'vault')+'_'+side);}catch(e){}
+  document.documentElement.setAttribute('data-zk-lang',(l==='en')?'en':'ar');
+}catch(e){}})();
 </script>
 </body>
 </html>
