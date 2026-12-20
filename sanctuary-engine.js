@@ -209,6 +209,22 @@
         }
 
         /**
+         * The name as it should have arrived: decoded if it came percent-encoded,
+         * repaired if it came through a Latin-1 round trip, and NFC-normalised so
+         * the same Arabic name typed on two phones is one name. Returns the input
+         * unchanged when none of that applies.
+         */
+        static repairedName(str) {
+            let s = String(str == null ? '' : str).trim();
+            if (/%[0-9A-Fa-f]{2}/.test(s)) {
+                try { const dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+            }
+            const fixed = Engine.repairMojibake(s);
+            if (fixed) s = fixed;
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            return s;
+        }
+        /**
          * Undo the classic mojibake: text that was UTF-8 and got read as
          * Latin-1 ("ط¬" for "طج"). Returns '' when the bytes do not decode,
          * which is the honest answer for a name whose bytes were lost.
@@ -749,6 +765,16 @@
                 await Engine.useDeviceSession();
                 const prePass = String(password || '').trim().padEnd(6, '0');
                 const preCandidates = Engine.authEmailCandidates(username);
+                /* A name that arrived mangled - Arabic put through a bad encoding -
+                   has to reach the account it was made under. The repaired spelling
+                   is tried AFTER the name as typed, so every name that signs in
+                   today still maps to exactly the account it maps to today. */
+                const repairedTyped = Engine.repairedName(username);
+                if (repairedTyped && repairedTyped !== String(username == null ? '' : username).trim()) {
+                    Engine.authEmailCandidates(repairedTyped).forEach(function (v) {
+                        if (preCandidates.indexOf(v) === -1) preCandidates.push(v);
+                    });
+                }
                 for (let pi = 0; pi < preCandidates.length && !preAuth; pi++) {
                     preTried[preCandidates[pi]] = true;
                     try {
