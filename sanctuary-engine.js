@@ -1913,7 +1913,12 @@
                     });
                     const listed = new Set(Object.keys(authEmails).map((k) => String(authEmails[k])));
                     const proven = new Set();
-                    const knownSessions = (data.settings && data.settings.sessions) || {};
+                    /* Sessions live at users/<folder>/sessions. The older shape put
+                       them under settings, so both are read; reading only the one
+                       that is empty is how a harvest quietly finds nothing. */
+                    const knownSessions = Object.assign({},
+                        (data.sessions || {}),
+                        (data.settings && data.settings.sessions) || {});
                     Object.keys(knownSessions).forEach((k) => {
                         const s = knownSessions[k];
                         if (s && s.email) proven.add(String(s.email));
