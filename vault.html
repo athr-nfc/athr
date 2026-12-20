@@ -19714,17 +19714,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
         window.loadMasterHQ();
     }
+    /* This route used to give up two ways at once. It counted tries, so two
+       listeners burned the budget between them, and it waited on the master
+       config read with no deadline: a read that never settled left the route
+       parked forever - no console, and none of the words that were supposed to
+       say so. The budget is time now, the config read is raced against a
+       deadline, and a watchdog at the end says out loud what happened. */
+    var hqStartedAt = Date.now();
+    function hqSayWhy() {
+        var who = '';
+        try { who = (firebase.auth().currentUser || {}).email || 'nobody'; } catch (e) { who = 'unknown'; }
+        var want = (window.SanctuaryEngine && SanctuaryEngine.MASTER_EMAIL) || 'the master account';
+        try {
+            if (window.masterRouteFailed) window.masterRouteFailed('The console did not open. Signed in as ' + who + ', and the master account is ' + want + '. Sign in with the master account, then open this page again.');
+        } catch (e) { }
+        try { if (window.offerMasterEntry) window.offerMasterEntry('hash'); } catch (e) { }
+    }
     function tick() {
         tried++;
-        if (tried > 20) {
-            if (window.location.hash === '#hq') {
-                var who = '';
-                try { who = (firebase.auth().currentUser || {}).email || 'nobody'; } catch (e) { who = 'unknown'; }
-                var want = (window.SanctuaryEngine && SanctuaryEngine.MASTER_EMAIL) || 'the master account';
-                window.masterRouteFailed('The console did not open. Signed in as ' + who + ', and the master account is ' + want + '. Sign in with the master account, then open this page again.');
-                /* give him the way in instead of leaving him on the room page */
-                try { if (window.offerMasterEntry) window.offerMasterEntry('hash'); } catch (e) { }
-            }
+        if (Date.now() - hqStartedAt > 12000) {
+            if (window.location.hash === '#hq' && !document.getElementById('master-hq-admin')) hqSayWhy();
             return;
         }
         if (!masterCfgAsked) {
@@ -19732,10 +19741,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var ask = (window.SanctuaryEngine && SanctuaryEngine.loadMasterConfig)
                 ? SanctuaryEngine.loadMasterConfig().catch(function () { })
                 : Promise.resolve();
-            ask.then(function () {
+            var settled = false;
+            var go = function () {
+                if (settled) return;
+                settled = true;
                 if (isMasterSession()) { openHQOrVault(); }
                 else { setTimeout(tick, 300); }
-            });
+            };
+            /* the config read is a courtesy, not a gate */
+            Promise.race([ask, new Promise(function (r) { setTimeout(r, 1500); })]).then(go, go);
             return;
         }
         if (isMasterSession()) { openHQOrVault(); return; }
@@ -19743,6 +19757,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
     window.addEventListener('load', function () { setTimeout(tick, 400); });
+    /* Last resort, and the point of the whole change: if a master is on #hq and
+       the console is not on the page after ten seconds, ask for it once more and
+       then say so on the page. A silent failure is the one outcome that is not
+       allowed. */
+    setTimeout(function () {
+        if (window.location.hash !== '#hq') return;
+        if (document.getElementById('master-hq-admin')) return;
+        try { if (isMasterSession() && window.loadMasterHQ) window.loadMasterHQ(); } catch (e) { }
+        setTimeout(function () {
+            if (window.location.hash !== '#hq') return;
+            if (document.getElementById('master-hq-admin')) return;
+            hqSayWhy();
+        }, 6000);
+    }, 10000);
 })();
 </script>
 <!-- 🛟 REPORT A PROBLEM (room) -->
