@@ -932,7 +932,7 @@
                         const allRecs = allLookupSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         for (const [k, v] of Object.entries(allRecs)) {
-                            if (k.toLowerCase() === cleanU || (v.name && v.name.toLowerCase() === cleanU) || (v.folder && v.folder.toLowerCase() === cleanU)) {
+                            if (k.toLowerCase() === cleanU || (v.name && v.name.toLowerCase() === cleanU) || (v.aname && v.aname.toLowerCase() === cleanU) || (v.folder && v.folder.toLowerCase() === cleanU)) {
                                 rec = v;
                                 break;
                             }
