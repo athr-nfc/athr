@@ -18383,14 +18383,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             const cardId = getFeatureCardId();
             const session = (typeof SanctuaryEngine !== 'undefined' ? SanctuaryEngine.getCurrentUser() : null);
-            /* Who added the plan is the person at the keyboard. The stored name
-               could be the other partner's, so the side they are signed in on
-               decides between the vault's two names. */
+            /* Who added the plan is the person at the keyboard. The vault's own
+               two names and the side they are signed in on decide it, so a stored
+               name that belongs to the other partner cannot label their plan. */
             const planNames = (typeof getStoryPartnerNames === 'function') ? getStoryPartnerNames() : { a: '', b: '' };
             const planMySide = (typeof getMyStorySide === 'function') ? getMyStorySide() : String(window.currentSide || 'A').toUpperCase();
-            const planAuthor = cleanStoryName(window.currentPartnerName)
+            const planVaultName = cleanStoryName(planMySide === 'B' ? planNames.b : planNames.a);
+            const planNameIsPlaceholder = !planVaultName || planVaultName === 'My Love' || planVaultName === 'Beloved';
+            const planAuthor = (!planNameIsPlaceholder ? planVaultName : '')
+                || cleanStoryName(window.currentPartnerName)
                 || cleanStoryName(session && (session.displayName || session.username))
-                || cleanStoryName(planMySide === 'B' ? planNames.b : planNames.a)
                 || '';
             const planData = {
                 text,
