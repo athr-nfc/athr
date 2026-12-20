@@ -17917,10 +17917,35 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             if (typeof window.svDB === 'function') window.svDB(true);
-            await Promise.all([
-                typeof window.pushToCloud === 'function' ? window.pushToCloud() : Promise.resolve(),
-                safeFbWrite(cardId, 'first_date', { title, subtitle: finalSub, date: calDate || '', ...firstDateExtraState }, 'set')
-            ]);
+            /* The memory is written first, on its own. Writing it wakes the vault
+               listener, which reloads users/<vault>/data into the room. While that
+               reload and the vault push ran side by side, the reloaded copy (the
+               old title, the old start date) was the one the push carried, so the
+               card and the days counter went back to what they were before the
+               save. Write the memory, put these values back on the room, then push
+               once. */
+            await safeFbWrite(cardId, 'first_date', { title, subtitle: finalSub, date: calDate || '', ...firstDateExtraState }, 'set');
+            if (window.vaultState) {
+                window.vaultState.c1t = title;
+                window.vaultState.c1s = finalSub;
+                window.vaultState.c1mode = mode;
+                window.vaultState.c1note = freeText;
+                window.vaultState.c1img = imageUrl;
+                if (calDate) {
+                    window.vaultState.sd = calDate;
+                    window.vaultState.sdUpdatedAt = Date.now();
+                }
+            }
+            if (typeof window.pushToCloud === 'function') await window.pushToCloud();
+            if (walC1) {
+                const titleEl = walC1.querySelector('h4');
+                if (titleEl) titleEl.innerText = title;
+                const subEl = walC1.querySelector('p');
+                if (subEl) subEl.innerText = finalSub;
+            }
+            if (calDate && typeof window.updateDaysTogetherCounter === 'function') {
+                window.updateDaysTogetherCounter(calDate);
+            }
             closeFirstDateEditor();
             alert("✅ First date details saved. 💕");
         };
