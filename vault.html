@@ -77,22 +77,6 @@
         if (el && el.style) el.style[prop] = val;
     };
 </script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    if (window.tailwind) {
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Nunito', 'sans-serif'],
-                        playfair: ['Playfair Display', 'serif'],
-                        quicksand: ['Quicksand', 'sans-serif']
-                    }
-                }
-            }
-        };
-    }
-</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- Firebase SDKs (Required for SanctuaryEngine v2.0) -->
@@ -5652,6 +5636,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
+<link rel="stylesheet" href="tw.css?v=1">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
