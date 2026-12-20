@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Private doors: never indexed, never followed into.
+Disallow: /vault.html
+Disallow: /login.html
+Disallow: /account.html
+Disallow: /invite.html
+Disallow: /studio.html
+Disallow: /master-hq.html
+Disallow: /p.html
+Disallow: /demo.html
+Disallow: /h_demo.html
+Disallow: /wmtest.html
+Disallow: /wmtest3.html
+Disallow: /miftah.html
+
+Sitemap: https://yossif94542.github.io/zekra/sitemap.xml
