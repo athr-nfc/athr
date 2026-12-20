@@ -46,6 +46,8 @@
         'Master key': 'المفتاح الرئيسي',
         'Report a problem': 'قولنا على مشكلة',
         'Log out': 'خروج',
+        'Show all': 'كل الحكاية',
+        'Show less': 'أقل',
         'Close settings': 'إقفال الإعدادات',
         'Settings sections': 'أقسام الإعدادات',
 

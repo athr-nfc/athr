@@ -276,6 +276,35 @@
 }
 #admin-panel .adm-tool:active { background: var(--adm-accent-soft) !important; }
 
+/* The story field opens as two lines, not a wall of text. It grows while he
+   writes and folds back when he leaves it; the control beside the text tools
+   opens it on demand. Only this field changes height. */
+#admin-panel .adm-write #welcome-msg-input {
+    min-height: calc(2 * 1.65em + 32px) !important;
+    max-height: calc(2 * 1.65em + 32px) !important;
+    overflow: hidden !important;
+    transition: max-height .24s cubic-bezier(.22, 1, .36, 1);
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, rgba(0,0,0,.25) 100%);
+    mask-image: linear-gradient(to bottom, #000 58%, rgba(0,0,0,.25) 100%);
+}
+#admin-panel .adm-write.adm-story-open #welcome-msg-input {
+    min-height: 150px !important;
+    max-height: 58vh !important;
+    overflow-y: auto !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+#admin-panel .adm-tools .adm-story-more {
+    width: auto !important;
+    margin-left: auto;
+    padding: 0 12px !important;
+    gap: 4px;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--adm-muted) !important;
+}
+#admin-panel .adm-tools .adm-story-more i { font-size: 16px; }
+
 #admin-panel #welcome-msg-input {
     min-height: 150px !important;
     font-size: 16px !important;

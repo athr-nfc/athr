@@ -7129,6 +7129,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <button type="button" class="adm-tool" aria-label="Bold" title="Bold" onclick="execRich('bold', null, 'welcome-msg-input')"><i class="ri-bold"></i></button>
                         <button type="button" class="adm-tool" aria-label="Italic" title="Italic" onclick="execRich('italic', null, 'welcome-msg-input')"><i class="ri-italic"></i></button>
                         <button type="button" class="adm-tool" aria-label="Underline" title="Underline" onclick="execRich('underline', null, 'welcome-msg-input')"><i class="ri-underline"></i></button>
+                        <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
                     </div>
                     <div id="welcome-msg-input" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
@@ -11198,6 +11199,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
 
                 if (typeof renderSectionOrderAdminUI === 'function') renderSectionOrderAdminUI(true);
+                if (typeof window.zkStoryFold === 'function') window.zkStoryFold();
                 const ap = document.getElementById('admin-panel');
                 if (ap) {
                     if (!document.body.classList.contains('scroll-locked')) {
@@ -17217,6 +17219,49 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         // The admin holds one story field: the signed-in person's own. The other
         // side is named, never editable, and never written from here.
+        /* The story field opens as two lines instead of eating the panel. It
+           opens the moment he writes in it, folds back when he leaves it, and
+           the control beside the text tools opens it on demand. Only this field
+           changes height: nothing else in the panel is moved. */
+        (function () {
+            var manual = false;
+            function wrap() { return document.querySelector('#admin-panel .adm-write'); }
+            function field() { return document.getElementById('welcome-msg-input'); }
+            function paint(open) {
+                var w = wrap(), b = document.getElementById('adm-story-more');
+                if (w) w.classList.toggle('adm-story-open', !!open);
+                if (b) {
+                    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    var lbl = b.querySelector('.adm-story-more-lbl');
+                    var ic = b.querySelector('i');
+                    var word = open ? 'Show less' : 'Show all';
+                    if (lbl) lbl.textContent = word;
+                    if (ic) ic.className = open ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line';
+                    b.setAttribute('aria-label', word);
+                    b.setAttribute('title', word);
+                }
+            }
+            window.zkStoryFold = function () { manual = false; paint(false); };
+            window.zkStoryOpen = function () { paint(true); };
+            window.toggleStoryField = function () { manual = !manual; paint(manual); };
+            document.addEventListener('focusin', function (e) {
+                if (e.target && e.target.id === 'welcome-msg-input') paint(true);
+            }, true);
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.id === 'welcome-msg-input') paint(true);
+            }, true);
+            document.addEventListener('focusout', function (e) {
+                if (e.target && e.target.id === 'welcome-msg-input') {
+                    setTimeout(function () { if (!manual) paint(false); }, 200);
+                }
+            }, true);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { paint(false); });
+            } else {
+                paint(false);
+            }
+        })();
+
         window.getMyStorySide = getMyStorySide;
         window.syncAdminStoryFields = function() {
             const { a, b } = getStoryPartnerNames();
