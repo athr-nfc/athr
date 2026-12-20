@@ -281,6 +281,13 @@
                 side: fields.side || 'A',
                 name: fields.name
             };
+            /* The name the Firebase Auth account was made under, when it is not
+               the name this row is found by. A couple who both sign in with the
+               vault account, or a partner whose account predates the name she
+               uses now, still lands in the same vault: the address is derived
+               from this name by authEmailFor, exactly as it is derived anywhere
+               else. A name is not a secret; the address was. */
+            if (fields.aname && fields.aname !== fields.name) rec.aname = fields.aname;
             if (fields.owner) rec.owner = fields.owner;
             return rec;
         }
@@ -722,6 +729,7 @@
                     Engine.authEmailCandidates(partnerDisplayName || username).forEach(addEmail);
                     Engine.authEmailCandidates((partnerDisplayName || username) + '_' + targetFolder).forEach(addEmail);
                     Engine.authEmailCandidates(targetFolder).forEach(addEmail);
+                    if (rec.aname) Engine.authEmailCandidates(rec.aname).forEach(addEmail);
                     if (rec.authEmail) addEmail(rec.authEmail);
 
                     const personalEmail = candidates[0] || Engine.toSafeAuthEmail(partnerDisplayName || username);
@@ -1533,7 +1541,7 @@
                     const keyUser = Engine.toLookupKey(username);
                     if (keyUser) {
                         const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
-                        const rec = Engine.lookupRecord({ folder: lowerUser, side: 'A', name: username, owner: ownerEmail });
+                        const rec = Engine.lookupRecord({ folder: lowerUser, side: 'A', name: username, aname: username, owner: ownerEmail });
                         await firebase.database().ref(`admin_recovery/partner_lookup/${keyUser}`).set(rec);
                     }
                 } catch(e) {
@@ -1628,13 +1636,13 @@
                     const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
 
                     if (keyA) {
-                        lookupUpdates[keyA] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: userA, owner: ownerEmail });
+                        lookupUpdates[keyA] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: userA, aname: userA || folderName, owner: ownerEmail });
                     }
                     if (keyB) {
-                        lookupUpdates[keyB] = Engine.lookupRecord({ folder: lowerFolder, side: 'B', name: userB, owner: ownerEmail });
+                        lookupUpdates[keyB] = Engine.lookupRecord({ folder: lowerFolder, side: 'B', name: userB, aname: userB, owner: ownerEmail });
                     }
                     if (keyFolder) {
-                        lookupUpdates[keyFolder] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: folderName, owner: ownerEmail });
+                        lookupUpdates[keyFolder] = Engine.lookupRecord({ folder: lowerFolder, side: 'A', name: folderName, aname: userA || folderName, owner: ownerEmail });
                     }
                     await firebase.database().ref('admin_recovery/partner_lookup').update(lookupUpdates);
                     console.log("✅ Partner lookup indexed for:", userA, "&", userB);
@@ -1674,7 +1682,7 @@
                 const buildRecord = async (key, fields) => {
                     const prev = existingLookup[key] || {};
                     const owner = ownerEmail || prev.owner || null;
-                    return Engine.lookupRecord({ folder: fields.folder, side: fields.side, name: fields.name, owner: owner });
+                    return Engine.lookupRecord({ folder: fields.folder, side: fields.side, name: fields.name, aname: fields.aname, owner: owner });
                 };
 
                 for (const [folderName, data] of Object.entries(users)) {
@@ -1691,14 +1699,16 @@
                     const keyB = userB ? Engine.toLookupKey(userB) : '';
                     const keyFolder = Engine.toLookupKey(folderName);
 
+                    /* the name each side's Firebase Auth account was made under:
+                       dualAuth carries it even when the room shows another one */
                     if (keyA) {
-                        updates[keyA] = await buildRecord(keyA, { folder: folderName, side: 'A', name: userA });
+                        updates[keyA] = await buildRecord(keyA, { folder: folderName, side: 'A', name: userA, aname: auth.a_u || userA });
                     }
                     if (keyB) {
-                        updates[keyB] = await buildRecord(keyB, { folder: folderName, side: 'B', name: userB });
+                        updates[keyB] = await buildRecord(keyB, { folder: folderName, side: 'B', name: userB, aname: auth.b_u || userB });
                     }
                     if (keyFolder) {
-                        updates[keyFolder] = await buildRecord(keyFolder, { folder: folderName, side: 'A', name: folderName });
+                        updates[keyFolder] = await buildRecord(keyFolder, { folder: folderName, side: 'A', name: folderName, aname: auth.a_u || userA });
                     }
 
                     // Backfill which Firebase Auth accounts may read this folder, so the
