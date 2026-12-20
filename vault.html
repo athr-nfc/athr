@@ -7350,6 +7350,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </div>
                     </div>
 
+                    <!-- A second name you can sign in with. It exists because a
+                         vault made with a name in Arabic cannot be reached by the
+                         Latin spelling of it: the sign-in derives an address from
+                         the name that was typed, so the second spelling needs an
+                         account of its own. The password is used once, here, to
+                         make that account, and is not kept anywhere. -->
+                    <div class="bg-white border border-gray-100 rounded-[24px] p-5 shadow-sm">
+                        <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Another name you can sign in with</span>
+                        <p class="text-[11px] text-gray-500 mb-3" style="line-height:1.6">A second spelling of your name - the Latin one, if your name is written in Arabic. Both spellings open this vault. Your password is used once to make it, and is not kept.</p>
+                        <div class="space-y-3">
+                            <input type="text" id="adm-alias-name" dir="ltr" maxlength="40" autocomplete="off" autocapitalize="none"
+                                placeholder="Another name, e.g. your name in Latin letters"
+                                class="w-full bg-white border border-indigo-100 rounded-2xl p-4 text-xs font-bold outline-none focus:border-indigo-300 transition-all">
+                            <input type="password" id="adm-alias-pass" maxlength="72" autocomplete="off"
+                                placeholder="Your password"
+                                class="w-full bg-white border border-indigo-100 rounded-2xl p-4 text-xs font-bold outline-none focus:border-indigo-300 transition-all">
+                            <button type="button" onclick="zkAddSignInName()"
+                                class="w-full bg-indigo-600 text-white rounded-2xl py-3 text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all">
+                                Add this name
+                            </button>
+                            <p id="adm-alias-msg" role="status" aria-live="polite" class="text-[11px] font-bold" style="line-height:1.6"></p>
+                        </div>
+                    </div>
+
                     <!-- Signing out lives here, not beside the close button. In the
                          header it sat exactly where a close button sits, and a
                          customer pressed it to shut the panel and lost the room. -->
@@ -20746,6 +20770,91 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     }
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
+</script>
+
+<script>
+/* Add a second spelling of your name to a vault that already exists.
+   The sign-in derives a Firebase address from the name that was typed, and the
+   name table is closed to anyone without an account, so the second spelling has
+   to be an account of its own - the same way the partner's name already is.
+   The password typed here is checked against the account that is signed in and
+   then used once to make the new one. It is never stored, here or anywhere. */
+window.zkAddSignInName = async function () {
+    var msg = document.getElementById('adm-alias-msg');
+    var say = function (t, bad) {
+        if (!msg) return;
+        msg.textContent = t;
+        msg.style.color = bad ? '#c0392b' : '#2e7d32';
+    };
+    var nameEl = document.getElementById('adm-alias-name');
+    var passEl = document.getElementById('adm-alias-pass');
+    var alias = (nameEl && nameEl.value || '').trim();
+    var pass = (passEl && passEl.value) || '';
+    if (!alias) return say('Type the other name first.', true);
+    if (!pass) return say('Type your password, so the second name can be made.', true);
+    var E = window.SanctuaryEngine;
+    var sess = (E && E.getCurrentUser) ? E.getCurrentUser() : null;
+    if (!sess || !sess.id) return say('Sign in again, then try this.', true);
+    var folder = sess.id, side = sess.side || 'A';
+    if (!E || !E.authEmailFor || !E.toLookupKey) return say('This page did not finish loading. Reload it and try again.', true);
+    say('Working...', false);
+    try {
+        var st = (await firebase.database().ref('users/' + folder + '/settings').once('value')).val() || {};
+        var ownName = String((side === 'B' ? st.partnerB : st.partnerA) || sess.displayName || folder);
+        var otherName = String((side === 'B' ? st.partnerA : st.partnerB) || '');
+        var folded = function (x) { return String(x || '').trim().toLowerCase(); };
+        if (folded(alias) === folded(ownName) || folded(alias) === folded(otherName) || folded(alias) === folded(folder)) {
+            return say('That is already a name on this vault. Type the other spelling of it.', true);
+        }
+        var email = E.authEmailFor(alias);
+        var key = E.toLookupKey(alias);
+        /* a row that exists can be read; a key with no row under it is refused,
+           so a refusal here means the spelling is free */
+        try {
+            var row = (await firebase.database().ref('admin_recovery/partner_lookup/' + key).once('value')).val();
+            if (row && String(row.folder || '') !== String(folder)) {
+                return say('That name belongs to another vault. Pick another one.', true);
+            }
+        } catch (e) { /* free */ }
+        var app = null;
+        try {
+            app = firebase.initializeApp(firebaseConfig, 'AliasAdd_' + Date.now());
+            var ownEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email)
+                || (side === 'B' ? (st.authEmails && st.authEmails.b) : (st.authEmails && st.authEmails.a)) || '';
+            if (!ownEmail) { try { await app.delete(); } catch (e) {} return say('This account has no address to check your password against. Ask for help.', true); }
+            try {
+                await app.auth().signInWithEmailAndPassword(ownEmail, pass);
+            } catch (pwErr) {
+                try { await app.delete(); } catch (e) {}
+                return say('That password did not work. Nothing was added.', true);
+            }
+            try { await app.auth().signOut(); } catch (e) {}
+            try {
+                await app.auth().createUserWithEmailAndPassword(email, pass);
+            } catch (mkErr) {
+                try { await app.delete(); } catch (e) {}
+                if (mkErr && mkErr.code === 'auth/email-already-in-use') return say('That name is taken. Pick another one.', true);
+                if (mkErr && mkErr.code === 'auth/invalid-email') return say('That name cannot be used. Try letters and numbers.', true);
+                if (mkErr && mkErr.code === 'auth/weak-password') return say('That password is too short for a new sign-in.', true);
+                return say('That did not go through. Try again in a moment.', true);
+            }
+        } finally {
+            try { if (app) await app.delete(); } catch (e) {}
+        }
+        var updates = {};
+        updates['admin_recovery/partner_lookup/' + key] = { folder: folder, side: side, name: ownName, aname: ownName };
+        var slots = (await firebase.database().ref('users/' + folder + '/settings/authEmails').once('value')).val() || {};
+        var free = null;
+        ['c', 'd', 'e', 'f', 'g', 'h', 'i'].some(function (k) { if (!slots[k]) { free = k; return true; } return false; });
+        if (free) updates['users/' + folder + '/settings/authEmails/' + free] = email;
+        await firebase.database().ref().update(updates);
+        if (nameEl) nameEl.value = '';
+        if (passEl) passEl.value = '';
+        say('Done. You can now sign in with "' + alias + '". Your other name still works.', false);
+    } catch (err) {
+        say('That did not go through. Try again in a moment.', true);
+    }
+};
 </script>
 </body>
 </html>
