@@ -169,6 +169,13 @@
             document.documentElement.setAttribute('data-lang', lang);
             document.documentElement.setAttribute('lang', lang);
             apply(lang);
+            /* the signed-in door is written by the auth code, not by the page's
+               own text, so switching language has to say it again */
+            var door = document.getElementById('btn-login-redirect');
+            if (door && door.getAttribute('href') === 'vault.html') {
+                door.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> ' +
+                    (lang === 'en' ? 'MY VAULT' : 'بيننا');
+            }
             if (remember) { try { localStorage.setItem('zk_lang', lang); } catch (e) { } }
         }
         function openGate() {
