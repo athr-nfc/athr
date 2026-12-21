@@ -11431,8 +11431,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const word = ((wordEl && wordEl.value) || '').trim();
                 if (word !== ZK_RESET_WORD) return;
 
-                const id = (typeof getFeatureCardId === 'function') ? getFeatureCardId() : '';
-                if (!id || id === 'guest') return alert('This room is not connected to a vault, so there is nothing to reset.');
+                // The vault folder, from the same places the rest of the page reads
+                // it. getFeatureCardId lives inside a block and is not reachable from
+                // here, so ask the engine first and fall back to the session.
+                let id = '';
+                try { if (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) id = SanctuaryEngine.getActiveUID() || ''; } catch (e) { }
+                if (!id || id === 'guest' || id === 'undefined' || id === 'null') { try { id = window.currentUser || ''; } catch (e) { } }
+                if (!id || id === 'guest' || id === 'undefined' || id === 'null') {
+                    try { id = (JSON.parse(localStorage.getItem('zekra_session_id') || '{}').id) || ''; } catch (e) { }
+                }
+                if (!id || id === 'guest' || id === 'undefined' || id === 'null') return alert('This room is not connected to a vault, so there is nothing to reset.');
                 let db = window.firebaseData || null;
                 if (!db) { try { db = firebase.database(); } catch (e) { db = null; } }
                 if (!db) return alert('No connection to the vault right now. Nothing was erased.');
@@ -11464,7 +11472,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (title) updates.data.title = title;
                     await db.ref('users/' + id).update(updates);
 
-                    try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
+                    try { localStorage.removeItem('ZK_VX_' + id); } catch (e) { /* private mode */ }
                     alert('The room is back to new. What it held is in the vault backup: ' + stamp);
                     window.location.reload();
                 } catch (err) {
