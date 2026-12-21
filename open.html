@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>أثر</title>
+<link rel="icon" type="image/png" sizes="32x32" href="athr-favicon-32.png">
+<style>
+    html,body{height:100%;margin:0;background:#F6EDE8;color:#4D1727;
+        font-family:'Almarai',system-ui,-apple-system,'Segoe UI',sans-serif}
+    .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+    .mark{width:96px;height:auto}
+    .line{font-size:14px;font-weight:700;letter-spacing:.01em}
+    .sub{font-size:12px;color:#7a6a5c;max-width:280px;line-height:1.7}
+    .btn{margin-top:6px;border:2px solid #4D1727;background:#FFF9F3;border-radius:4px;padding:10px 18px;
+        font:700 13px 'Almarai',sans-serif;color:#4D1727;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <img class="mark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
+    <p class="line" id="zk-line">بنفتح صفحتكم...</p>
+    <p class="sub" id="zk-sub" hidden>لو اللينك مش شغّال، صاحبه يعمل واحد جديد من صفحته.</p>
+    <button class="btn" id="zk-retry" hidden onclick="location.reload()">حاول تاني</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ==========================================================================
+   A link that opens one page, with no sign-in. The same idea as card.html:
+   the token in the address is the key, and the Firebase identity behind it
+   exists for this link alone and can read this one vault and nothing else.
+
+   What is different from card.html: card.html asks the database which vault a
+   token belongs to (cards/<token>), and only the console can write that node.
+   This page carries the one answer itself, so the link works without the
+   console. That also means it is one link, for one vault, for one side:
+   to revoke it, delete this file (and, if you want the identity gone too,
+   delete the auth user whose address is the token below).
+
+   It opens read-only. The identity can read the vault and cannot write to it,
+   so a link handed to someone filming cannot change the room.
+   ========================================================================== */
+(function () {
+    'use strict';
+    var LINKS = {
+        /* token: { v: vault folder, s: side, n: name shown on the room } */
+        '3024ae4e8ebf2d18faf2aae013c23368': { v: 'test', s: 'A', n: 'Layla' }
+    };
+    var line = document.getElementById('zk-line');
+    function dead(msg) {
+        if (line) line.textContent = 'اللينك ده مش شغّال';
+        document.getElementById('zk-sub').hidden = false;
+        document.getElementById('zk-retry').hidden = false;
+        if (msg) console.warn('open link:', msg);
+    }
+    var token = String((new URLSearchParams(location.search).get('c')) || '').replace(/[^A-Za-z0-9]/g, '');
+    var hit = LINKS[token];
+    if (!token || !hit) { dead('no such token'); return; }
+
+    (async function () {
+        try {
+            if (!window.firebase || !firebase.auth) { dead('firebase did not load'); return; }
+            var auth = firebase.auth();
+            try { await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { }
+            var email = token + '@cards.athar.app';
+            var current = auth.currentUser;
+            if (!current || String(current.email || '').toLowerCase() !== email) {
+                if (current) { try { await auth.signOut(); } catch (e) { } }
+                try { await auth.signInWithEmailAndPassword(email, 'k' + token); }
+                catch (e) { dead(e && (e.code || e.message)); return; }
+            }
+            try {
+                localStorage.setItem('zekra_session_id', JSON.stringify({
+                    id: hit.v, uid: hit.v, role: 'guest', side: hit.s,
+                    displayName: hit.n || '', lastLogin: Date.now()
+                }));
+                localStorage.setItem('zekra_partner_side', hit.s);
+                localStorage.setItem('zekra_partner_name', hit.n || '');
+                localStorage.setItem('zk_lang', localStorage.getItem('zk_lang') || 'ar');
+            } catch (e) { }
+            location.replace('vault.html');
+        } catch (e) { dead(e && e.message); }
+    })();
+})();
+</script>
+</body>
+</html>
