@@ -691,6 +691,15 @@
         }
 
         static async login(username, password) {
+            /* Both names of a preview vault, typed together, are the owner
+               arriving: sign in as one of them and remember that editing is
+               allowed. The two-name string is not an address, so it is swapped
+               for the partner name before anything else looks at it. */
+            let unlockedPreview = false;
+            try {
+                const unlock = Engine.previewUnlock(username);
+                if (unlock) { unlockedPreview = unlock.folder; username = unlock.asName; }
+            } catch (e) { /* not a two-name sign-in */ }
             const lowerUser = username.toLowerCase();
             const safePass = password.padEnd(6, '0');
 
@@ -1049,10 +1058,18 @@
                         console.debug('Partner name for the session skipped:', nameErr && nameErr.message);
                     }
 
+                    /* A preview vault opens for anyone who signs in with one of
+                       the couple's names: everything is there to look at and
+                       click through, nothing can be changed. Both names typed
+                       together is the couple themselves, and that opens it with
+                       editing. */
+                    const previewMode = Engine.isPreviewVault(targetFolder) && !unlockedPreview;
+
                     const sessionData = {
                         id: targetFolder,
                         uid: authUid,
-                        role: 'user',
+                        role: previewMode ? 'guest' : 'user',
+                        preview: previewMode,
                         side: side,
                         displayName: partnerDisplayName,
                         partnerName: partnerNameForSession,
@@ -1064,7 +1081,7 @@
                     };
 
                     localStorage.setItem(Engine.SESSION_KEY, JSON.stringify(sessionData));
-                    localStorage.setItem('userRole', 'user');
+                    localStorage.setItem('userRole', previewMode ? 'guest' : 'user');
                     localStorage.setItem('zekra_partner_side', side);
                     localStorage.setItem('zekra_partner_name', partnerDisplayName);
                     localStorage.setItem('zekra_user_gender', side === 'B' ? 'female' : 'male');
@@ -1108,7 +1125,7 @@
                         }
                     } catch (dualMigrateErr) { /* non-critical */ }
 
-                    return { success: true, user: targetFolder, role: 'user', side: side, partnerName: partnerDisplayName };
+                    return { success: true, user: targetFolder, role: previewMode ? 'guest' : 'user', preview: previewMode, side: side, partnerName: partnerDisplayName };
                 }
             } catch (lookupErr) {
                 /* A vault that is missing, or not this account's, is the answer.
@@ -1697,6 +1714,49 @@
             const q = Engine.cardQuery(folder, side, name);
             if (!q) return base;
             return base + (base.indexOf('?') > -1 ? '&' : '?') + q;
+        }
+
+        /**
+         * The vaults that are a shop window rather than a couple's own room.
+         *
+         * A preview vault is a real vault with real content in it, opened for a
+         * customer to look at before buying. One of the couple's names opens it
+         * read only - look and click through, change nothing. Typing both names
+         * together is the couple themselves arriving, and that opens it with
+         * editing. One shared name therefore shows the shop window; the two
+         * names together are the key, and only the owner knows to type them.
+         */
+        static PREVIEW_VAULTS = { 'test': ['Layla', 'Amir'] };
+
+        static previewNames(folder) {
+            const key = String(folder == null ? '' : folder).trim().toLowerCase();
+            return key && Object.prototype.hasOwnProperty.call(Engine.PREVIEW_VAULTS, key)
+                ? Engine.PREVIEW_VAULTS[key] : null;
+        }
+
+        static isPreviewVault(folder) {
+            return !!Engine.previewNames(folder);
+        }
+
+        /* Both names, in either order, whatever is between them. */
+        static typedBothPreviewNames(typed, folder) {
+            const names = Engine.previewNames(folder);
+            if (!names || names.length < 2) return false;
+            const hay = ' ' + String(typed == null ? '' : typed).trim().toLowerCase().replace(/\s+/g, ' ') + ' ';
+            return names.every(function (n) { return hay.indexOf(String(n).trim().toLowerCase()) > -1; });
+        }
+
+        /* Which preview vault a "both names" sign-in belongs to, and the one name
+           to sign in with: the two-name string is not an address, the partner's
+           name is. */
+        static previewUnlock(typed) {
+            const keys = Object.keys(Engine.PREVIEW_VAULTS);
+            for (let i = 0; i < keys.length; i++) {
+                if (Engine.typedBothPreviewNames(typed, keys[i])) {
+                    return { folder: keys[i], asName: Engine.PREVIEW_VAULTS[keys[i]][0] };
+                }
+            }
+            return null;
         }
 
         static resolveCardLink(link) {

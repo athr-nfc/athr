@@ -24,7 +24,10 @@
         var stored = localStorage.getItem('zk_lang_' + session.id + '_' + (session.side || 'A'));
         if (stored && String(stored).toLowerCase().indexOf('en') === 0) LANG = 'en';
     } catch (e) { }
-    var COPY = {
+    var COPY = session.preview ? {
+        ar: { chip: 'معاينة · أثر', toast: 'دي معاينة. اتفرج على كل حاجة، والتعديل مش متاح.' },
+        en: { chip: 'Preview · Athar', toast: 'This is a preview. Look around - editing is off.' }
+    } : {
         ar: { chip: 'عرض فقط · كارت أثر', toast: 'الكارت بيفتح الصفحة للعرض. عشان تعدّل، سجّل دخول بحسابك.' },
         en: { chip: 'View only · Athar card', toast: 'A card opens the page to look at. To change anything, sign in to your own account.' }
     };
