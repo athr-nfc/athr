@@ -6,7 +6,9 @@
             printed_sticker: { ar: 'ستيكر مطبوع', en: 'Printed sticker' },
             medallion: { ar: 'ميدالية', en: 'Medallion' }
         };
-        var chosen = 'card';
+        /* the medallion is the hero: it is what the shop offers first, and it
+           is the one already chosen when the page opens */
+        var chosen = 'medallion';
         function lang() { return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'; }
         function label(id) { var l = LABELS[id] || LABELS.card; return l[lang()]; }
         window.ZKFormChoice = function () { return { id: chosen, label: label(chosen) }; };
