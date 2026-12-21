@@ -2687,6 +2687,10 @@ body{background:var(--zr-field);}
 /* the medallion is the hero object; card and sticker are what comes with it */
 /* the plant sits in the medallion where the mark used to be, at the size the
    medallion can hold without touching the ring */
+/* the names are Latin letters, so they take the serif the room already uses
+   for its own line, not the Arabic display face */
+.zr-medal-names{font-family:'Playfair Display',Georgia,'Times New Roman',serif !important;
+  font-weight:700 !important;font-size:20px !important;letter-spacing:.01em;}
 .zr-medal-plant{display:block;width:96px;height:96px;object-fit:contain;margin:2px auto 0;
   filter:drop-shadow(0 4px 8px rgba(77,23,39,.16));}
 @media (max-width:420px){.zr-medal-plant{width:84px;height:84px;}}
