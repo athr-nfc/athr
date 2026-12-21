@@ -105,6 +105,15 @@
             "ابعتلنا الأسماء على واتساب، وإحنا نجهز الطلب ونوصله لحد عندكم.": "Send us the names on WhatsApp, and we’ll prepare the order and bring it to your door.",
             "افتح واتساب": "Open WhatsApp",
             "بيترد عليه في نفس اليوم.": "We reply the same day.",
+            "الأبواب / ٠١": "DOORS / 01",
+            "جوه / ٠٢": "INSIDE / 02",
+            "النبتة / ٠٣": "PLANT / 03",
+            "المجموعة / ٠٤": "SHOP / 04",
+            "إزاي / ٠٥": "HOW / 05",
+            "إمتى / ٠٦": "WHEN / 06",
+            "ليه / ٠٧": "WHY / 07",
+            "الحكاية / ٠٨": "STORY / 08",
+            "دخول": "LOGIN",
             "الأبواب": "Doors",
             "© 2026 أثر ستوديوز.": "© 2026 Athr Studios.",
             "الشروط": "Terms",
@@ -161,6 +170,13 @@
             document.documentElement.setAttribute('data-lang', lang);
             document.documentElement.setAttribute('lang', lang);
             apply(lang);
+            /* the signed-in door is written by the auth code, not by the page's
+               own text, so switching language has to say it again */
+            var door = document.getElementById('btn-login-redirect');
+            if (door && door.getAttribute('href') === 'vault.html') {
+                door.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> ' +
+                    (lang === 'en' ? 'MY VAULT' : 'بيننا');
+            }
             if (remember) { try { localStorage.setItem('zk_lang', lang); } catch (e) { } }
         }
         function openGate() {

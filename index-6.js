@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
                            header never says "MASTER HQ": a stranger should not
                            see a signpost to the console, and the master reaches
                            it from inside his own vault. */
-                        btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT';
+                        btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> ' +
+                            (document.documentElement.getAttribute('data-lang') === 'en' ? 'MY VAULT' : 'بيننا');
                         btn.href = 'vault.html';
                     }
                 }
