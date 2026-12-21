@@ -110,7 +110,7 @@
             // 4. Reset Photos & QR
             const photo = document.getElementById('canvas-img');
             if (photo) {
-                photo.src = '';
+                photo.removeAttribute('src');
                 photo.style.opacity = '0';
             }
             const photoOverlay = document.getElementById('canvas-avatar-container');
@@ -279,7 +279,7 @@
             if (pSrc && pSrc !== 'undefined' && pSrc !== 'null') {
                 img.src = pSrc;
             } else {
-                img.src = '';
+                img.removeAttribute('src');
             }
             img.style.opacity = state.photo.opacity;
             photoX = state.photo.x || 50;

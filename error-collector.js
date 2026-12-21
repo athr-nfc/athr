@@ -173,6 +173,14 @@
     if (t && t !== window && t.tagName) {
       var tag = String(t.tagName).toLowerCase();
       var url = String(t.currentSrc || t.src || t.href || '');
+      /* An empty src on an image resolves to the page itself, so the browser
+         asks for index.html and gets HTML where it wanted a picture. That is
+         not a missing file and there is nothing to fix in the file: the markup
+         that leaves src empty is the defect. Never log the page as its own
+         missing resource. */
+      try {
+        if (!url || url === location.href || url.split('#')[0] === location.href.split('#')[0]) return;
+      } catch (err) { }
       var file = url.split('?')[0].split('/').pop() || tag;
       capture('resource', new Error('did not load: ' + tag + ' ' + url), {
         component: file.slice(0, 80),
