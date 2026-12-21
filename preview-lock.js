@@ -101,7 +101,33 @@
     window.addEventListener('focus', hideCover);
     window.addEventListener('pageshow', hideCover);
 
-    /* ---- 4. nothing that edits opens -------------------------------- */
+    /* ---- 4. a faint mark over everything ---------------------------- */
+    /* A clean screenshot is the one thing the page cannot refuse, so the page
+       is marked instead: the vault's own name, repeated, very faint and tilted.
+       It is there to spoil a screenshot, not to decorate - it has to stay
+       quiet enough that the room still reads as clean on screen. */
+    function watermark() {
+        try {
+            if (document.getElementById('zk-preview-mark')) return;
+            if (!document.body) return;
+            var v = window.vaultState || {};
+            var names = [v.partnerA || v.partnerName || '', v.partnerB || ''].filter(Boolean).join(' \u00B7 ');
+            if (!names) names = String(session.id || 'Athar');
+            var el = document.createElement('div');
+            el.id = 'zk-preview-mark';
+            el.setAttribute('aria-hidden', 'true');
+            el.style.cssText = 'position:fixed;inset:-25%;z-index:2147482500;pointer-events:none;opacity:.035;' +
+                'transform:rotate(-22deg);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;' +
+                'gap:38px 52px;overflow:hidden;color:#4D1727;font:700 15px/1 "IBM Plex Sans Arabic",system-ui,sans-serif;' +
+                'letter-spacing:.09em;direction:' + (LANG === 'ar' ? 'rtl' : 'ltr');
+            var html = '';
+            for (var i = 0; i < 36; i++) html += '<span style="white-space:nowrap">' + names + '</span>';
+            el.innerHTML = html;
+            document.body.appendChild(el);
+        } catch (e) { }
+    }
+
+    /* ---- 5. nothing that edits opens -------------------------------- */
     function refuse() {
         if (document.getElementById('zk-preview-refuse')) return;
         var el = document.createElement('div');
@@ -140,6 +166,9 @@
     }
     function ready() {
         seal();
+        watermark();
+        setTimeout(watermark, 1500);
+        setTimeout(watermark, 4500);
         try {
             new MutationObserver(seal).observe(document.body, { childList: true, subtree: true });
         } catch (e) { }
