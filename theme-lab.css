@@ -755,3 +755,23 @@ html[data-zk-theme="clay"] body::after {
     pointer-events: none;
     z-index: 99;
 }
+
+/* ==========================================================================
+   4. A WALLPAPER OUTRANKS A THEME'S GROUND
+   The couple's own wallpaper is the ground they picked; a theme is the rest of
+   the page - colours, type, cards, spacing. Each theme used to paint its own
+   ground on <body> with !important, and the wallpaper is an inline background
+   on that same element, so choosing a theme quietly replaced the photo with
+   the theme's flat ground. The paint code now marks the body when a wallpaper
+   is set, and the theme leaves the ground to it. The blur case is left out on
+   purpose: with blur on, the sharp photo steps aside and the blurred layer in
+   vault.html paints the ground, which already ignores the themes. Without a
+   wallpaper nothing here matches and every theme looks exactly as it did.
+   ========================================================================== */
+html[data-zk-theme]:not(.zk-wall-blur) body.zk-has-wall {
+    background-color: var(--zk-wall-color, transparent) !important;
+    background-image: var(--zk-wall, none) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
