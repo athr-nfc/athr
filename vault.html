@@ -11472,7 +11472,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (title) updates.data.title = title;
                     await db.ref('users/' + id).update(updates);
 
-                    try { localStorage.removeItem('ZK_VX_' + id); } catch (e) { /* private mode */ }
+                    /* The room keeps its own copy of the state in this browser and
+                       writes it back on the next tick, which would put everything
+                       straight back into the vault. So the copy is emptied too,
+                       before the page comes back. */
+                    try {
+                        const vs = window.vaultState || {};
+                        Object.keys(vs).forEach(k => { delete vs[k]; });
+                        vs.a = names.a; vs.b = names.b;
+                        if (title) vs.title = title;
+                        if (typeof window.svDB === 'function') window.svDB(true);
+                        else localStorage.removeItem('ZK_VX_' + id);
+                    } catch (e) { try { localStorage.removeItem('ZK_VX_' + id); } catch (e2) { } }
                     alert('The room is back to new. What it held is in the vault backup: ' + stamp);
                     window.location.reload();
                 } catch (err) {
