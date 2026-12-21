@@ -1432,8 +1432,14 @@
                     </button>
                 </div>
                 <p class="zr-formnote">الشكل المختار: <b id="zk-form-pick">كارت</b></p>
-                <div class="zr-shopgrid">
-                    <div data-open-studio="soulmate_fixed" role="button" tabindex="0" onclick="toggleStudio(true, 'soulmate_fixed')" class="zr-shopcard">
+                <!-- The design studio stays shut until he says it is ready. The two
+                     live cards below are not links any more: no handler, no tab stop,
+                     the site's own locked look and the lock it already uses on the
+                     third card. To open it again, remove data-zk-locked and put the
+                     handlers back. -->
+                <p class="zr-locknote" data-zk-locked="1"><i class="ri-lock-2-line" aria-hidden="true"></i> التصميم مقفول دلوقتي، هيفتح قريب.</p>
+                <div class="zr-shopgrid" data-zk-locked="1">
+                    <div class="zr-shopcard zr-shopcard--soon">
                         <div class="zr-shopart">
                             <div class="zr-minicard zr-minicard--a"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536"><span class="zr-minicard-label">له</span></div>
                             <div class="zr-minicard zr-minicard--b"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536"><span class="zr-minicard-label">لها</span></div>
@@ -1441,15 +1447,15 @@
                         <div class="zr-shopbody">
                             <h3 class="zr-tile-t">أثر · إصدار الأزواج</h3>
                             <p class="zr-shopkicker">قالب جاهز</p>
-                            <button type="button" class="zr-shopbtn"><i class="ri-magic-line"></i> اختار القالب</button>
+                            <button type="button" disabled class="zr-shopbtn zr-shopbtn--off"><i class="ri-lock-2-line"></i> مقفول</button>
                         </div>
                     </div>
-                    <div data-open-studio="clear-pro" role="button" tabindex="0" onclick="toggleStudio(true, 'clear-pro')" class="zr-shopcard">
+                    <div class="zr-shopcard zr-shopcard--soon">
                         <div class="zr-shopart zr-shopart--brush"><i class="ri-paint-fill"></i></div>
                         <div class="zr-shopbody">
                             <h3 class="zr-tile-t">تصميم من الأول</h3>
                             <p class="zr-shopkicker">على مزاجك</p>
-                            <button type="button" class="zr-shopbtn"><i class="ri-brush-line"></i> ابدأ من صفحة فاضية</button>
+                            <button type="button" disabled class="zr-shopbtn zr-shopbtn--off"><i class="ri-lock-2-line"></i> مقفول</button>
                         </div>
                     </div>
                     <div class="zr-shopcard zr-shopcard--soon">
@@ -2683,6 +2689,13 @@ body{background:var(--zr-field);}
 .zr-tape{position:absolute;top:-12px;right:34px;width:66px;height:20px;background:rgba(246,237,232,.72);border:1.5px solid rgba(77,23,39,.22);transform:rotate(4deg);z-index:2;}
 
 /* the medallion is the hero object; card and sticker are what comes with it */
+.zr-locknote{display:flex;align-items:center;gap:8px;width:fit-content;margin:14px auto 12px;
+  background:var(--zr-surf);border:2px solid var(--zr-ink);border-radius:3px;padding:9px 14px;
+  font-family:'Almarai',sans-serif;font-size:12.5px;font-weight:700;color:var(--zr-ink);
+  box-shadow:4px 4px 0 var(--zr-shadow);}
+.zr-locknote i{font-size:15px;}
+/* a locked grid takes no taps at all, not even on the artwork */
+.zr-shopgrid[data-zk-locked="1"] .zr-shopcard{pointer-events:none;cursor:default;}
 .zr-medalwrap{margin:26px auto 4px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;}
 .zr-medal{position:relative;width:236px;height:236px;border-radius:50%;
   background:radial-gradient(circle at 34% 28%,#ffffff 0%,#F6EDE8 42%,#EFE3CE 72%,#E2D2B8 100%);
