@@ -8322,7 +8322,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 buildUI();
 
-                if (!skipCloud && !window._syncingFromCloud) {
+                if (!skipCloud && !window._syncingFromCloud && !window.ZK_RESET_LOCK) {
                     if (_svDbCloudTimer) clearTimeout(_svDbCloudTimer);
                     _svDbCloudTimer = setTimeout(() => {
                         if (typeof pushToCloud === 'function') pushToCloud();
@@ -8333,6 +8333,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // ✅ CLOUD PUSH: used after intentional edits (Save/Sync)
             const pushToCloud = async () => {
+                /* A reset in progress owns the vault for its few seconds: the room's
+                   own copy still holds everything the reset just deleted, and any
+                   push from here would put it straight back. */
+                if (window.ZK_RESET_LOCK) return;
                 if (window._syncingFromCloud) return;
                 
                 const vaultId = SanctuaryEngine.getActiveUID();
@@ -11449,6 +11453,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 const origLabel = go ? go.textContent : '';
                 if (go) { go.disabled = true; go.textContent = 'Working...'; }
+                /* Nothing leaves this page for the vault until the wipe is done and
+                   the browser's copy is empty - otherwise the room's own autosave
+                   writes the old story back within seconds of the erase. */
+                window.ZK_RESET_LOCK = true;
                 try {
                     const snap = await db.ref('users/' + id).once('value');
                     const all = snap.val() || {};
@@ -11484,9 +11492,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (typeof window.svDB === 'function') window.svDB(true);
                         else localStorage.removeItem('ZK_VX_' + id);
                     } catch (e) { try { localStorage.removeItem('ZK_VX_' + id); } catch (e2) { } }
+                    /* what this device last sent is stale now; forgetting it stops a
+                       later diff from re-sending a key the reset deleted */
+                    window.__zkLastSent = {};
+                    window.ZK_RESET_LOCK = false;
                     alert('The room is back to new. What it held is in the vault backup: ' + stamp);
                     window.location.reload();
                 } catch (err) {
+                    window.ZK_RESET_LOCK = false;
                     if (go) { go.disabled = false; go.textContent = origLabel; }
                     alert('Nothing was erased: ' + ((err && err.message) ? err.message : err));
                 }
