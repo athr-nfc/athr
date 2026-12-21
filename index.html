@@ -1320,13 +1320,7 @@
                         <span class="zr-door-ic"><svg viewBox="0 0 24 24"><path d="M4.5 20.5V6.8A2.3 2.3 0 0 1 6.8 4.5h6.4a2.3 2.3 0 0 1 2.3 2.3v13.7"/><path d="M15.5 20.5V11h2.2a1.8 1.8 0 0 1 1.8 1.8v7.7"/><path d="M3 20.5h18"/></svg></span>
                         <span class="zr-door-tx"><span class="zr-door-nm">بيننا</span><span class="zr-door-desc">الموقع بتاعكم انتوا الاتنين. صور، لحظات، رسايل، خطط، وعداد أيام.</span></span>
                         <span class="zr-door-go"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
-                    </a>
-                    <div class="zr-door zr-door--soon" aria-disabled="true">
-                        <span class="zr-door-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8M3.6 12h16.8"/></svg></span>
-                        <span class="zr-door-tx"><span class="zr-door-nm">الدايرة</span><span class="zr-door-desc">لأصحابك. لسه بتتبني.</span></span>
-                        <span class="zr-door-tag">قريبًا</span>
-                    </div>
-                </div>
+                    </a></div>
             </div>
         </section>
 
@@ -1424,7 +1418,7 @@
                         <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
                         <span class="zr-form-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9.5h8M8 13h8M8 16.5h4.6"/></svg></span>
                         <span class="zr-form-t">ستيكر مطبوع</span>
-                        <span class="zr-form-d">مطبوع بلون التصميم، وبيتحط على أي حاجة.</span>
+                        <span class="zr-form-d">بلون التصميم، وبيتحط على أي حاجة.</span>
                     </button>
                     <button type="button" class="zr-form" data-form="medallion" role="radio" aria-checked="false">
                         <span class="zr-form-tick" aria-hidden="true">&#10003;</span>
@@ -1459,16 +1453,7 @@
                             <p class="zr-shopkicker">على مزاجك</p>
                             <button type="button" disabled class="zr-shopbtn zr-shopbtn--off"><i class="ri-lock-2-line"></i> مقفول</button>
                         </div>
-                    </div>
-                    <div class="zr-shopcard zr-shopcard--soon">
-                        <div class="zr-shopart zr-shopart--soon"><i class="ri-lock-2-line"></i></div>
-                        <div class="zr-shopbody">
-                            <h3 class="zr-tile-t">تجربة جديدة</h3>
-                            <p class="zr-shopkicker">قريب</p>
-                            <button type="button" disabled class="zr-shopbtn zr-shopbtn--off"><i class="ri-time-line"></i> مقفول</button>
-                        </div>
-                    </div>
-                </div>
+                    </div></div>
             </div>
         </section>
 
@@ -2369,8 +2354,8 @@
 <!-- the mark: the drawn wordmark in the header and footer, in place of the typed one -->
 <style>
 .zk-brand .zk-brandmark{height:42px;width:auto;display:block;margin-inline-start:-2px}
-html[data-lang="ar"] .zk-brand .zk-brandmark:not(.zk-brandmark-ar){display:none}
-html[data-lang="en"] .zk-brand .zk-brandmark-ar{display:none}
+.zk-brand .zk-brandmark:not(.zk-brandmark-ar){display:none}
+.zk-brand .zk-brandmark-ar{display:block}
 @media(max-width:768px){.zk-brand .zk-brandmark{height:34px}}
 .zk-footbrand{display:inline-flex;flex-direction:column;align-items:center;gap:9px;text-decoration:none}
 .zk-footbrand-img{height:46px;width:auto;display:block}
@@ -2723,7 +2708,7 @@ body{background:var(--zr-field);}
 .zr-medal-cap{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:17px;}
 .zr-medal-with{font-size:13px;color:#28323b;}
 .zr-chip{display:inline-block;border:2px solid var(--zr-ink);background:#FFF9F3;padding:3px 12px;font-weight:700;font-size:13px;margin:0 4px;}
-.zr-q{margin-inline-start:-6px;}
+.zr-q{margin-inline-start:0;}
 
 .zr-band{height:22px;background-color:var(--zr-surf);
   background-image:radial-gradient(circle at 11px 22px, var(--zr-surf) 9.5px, var(--zr-ink) 9.5px, var(--zr-ink) 12px, transparent 12px);
@@ -2734,7 +2719,7 @@ body{background:var(--zr-field);}
 .zr-sec--surf{background:var(--zr-surf);}
 .zr-eyebrow{font-family:'Inter',sans-serif;font-size:8.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--zr-ink50);margin:0 0 8px;direction:ltr;text-align:left;}
 .zr-h2{font-size:26px;line-height:1.35;margin:0 0 6px;}
-.zr-em{display:inline-block;background:var(--zr-surf);padding:2px 8px 5px;border-radius:2px;line-height:1.4;}
+.zr-em{display:inline;background:var(--zr-surf);padding:3px 10px 5px;border-radius:3px;line-height:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:0 0 0 1.5px var(--zr-surf);}
 .zr-sec--surf .zr-em{background:var(--zr-field);}
 .zr-lead{font-size:12px;line-height:1.9;color:var(--zr-ink70);margin:6px 0 0;}
 
@@ -2850,7 +2835,7 @@ html[data-lang="en"] #home-view .zr-ticket-arrow{transform:scaleX(-1);}
 html[data-lang="en"] #home-view .zr-door-go svg{transform:scaleX(-1);}
 html[data-lang="en"] #home-view .zr-form,html[data-lang="en"] #home-view .zr-ticket{text-align:left;}
 html[data-lang="en"] #home-view .zr-form-tick{left:auto;right:7px;}
-html[data-lang="en"] #home-view .zr-em{padding-inline-end:2px;}
+html[data-lang="en"] #home-view .zr-em{padding-inline:10px;}
 html[data-lang="en"] #global-header{direction:ltr;}
 html[data-lang="en"] body > footer{direction:ltr;}
 
@@ -2887,8 +2872,8 @@ html[data-lang="en"]{--brand-name:"Athr";}
 .zg-brand{margin:0 0 18px}
 .zg-brand .zg-mark{height:66px;width:auto;display:block;margin:0 auto}
 .zk-brand .zk-brandmark-ar{height:40px!important;width:auto!important;display:block!important}
-html[data-lang="en"] .zk-brand .zk-brandmark-ar{display:none!important}
-html[data-lang="ar"] .zk-brand .zk-brandmark:not(.zk-brandmark-ar){display:none!important}
+.zk-brand .zk-brandmark:not(.zk-brandmark-ar){display:none!important}
+.zk-brand .zk-brandmark-ar{display:block!important}
 @media(max-width:768px){.zk-brand .zk-brandmark-ar{height:32px!important}}
 img.zk-brand{height:22px;width:auto;display:block}
 .zk-receipt-head img.zk-brand{height:20px}

@@ -4,13 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (user && user.id) {
                     const btn = document.getElementById('btn-login-redirect');
                     if (btn) {
-                        if (user.role === 'master') {
-                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-pink-500"></i> MASTER HQ';
-                            btn.href = 'vault.html';
-                        } else {
-                            btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT';
-                            btn.href = 'vault.html';
-                        }
+                        /* One door for everyone who is signed in. The public
+                           header never says "MASTER HQ": a stranger should not
+                           see a signpost to the console, and the master reaches
+                           it from inside his own vault. */
+                        btn.innerHTML = '<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT';
+                        btn.href = 'vault.html';
                     }
                 }
             }
