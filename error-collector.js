@@ -173,6 +173,15 @@
     if (t && t !== window && t.tagName) {
       var tag = String(t.tagName).toLowerCase();
       var url = String(t.currentSrc || t.src || t.href || '');
+      /* A broken image is swapped for an inline heart by the page's own
+         fallback script, and that happens before this listener runs - so t.src
+         is the heart, and every missing picture used to be logged as the heart
+         with no way to tell which file was missing. Read the address that
+         actually failed instead. */
+      try {
+        var failedSrc = t.getAttribute && t.getAttribute('data-zk-failed-src');
+        if (failedSrc) url = String(failedSrc);
+      } catch (err) { }
       /* An empty src on an image resolves to the page itself, so the browser
          asks for index.html and gets HTML where it wanted a picture. That is
          not a missing file and there is nothing to fix in the file: the markup
@@ -181,10 +190,14 @@
       try {
         if (!url || url === location.href || url.split('#')[0] === location.href.split('#')[0]) return;
       } catch (err) { }
-      var file = url.split('?')[0].split('/').pop() || tag;
-      capture('resource', new Error('did not load: ' + tag + ' ' + url), {
+      /* Inline data: URIs are never a missing file, and their base64 is
+         unreadable in a row: say what kind of inline image failed instead. */
+      var inline = url.indexOf('data:') === 0;
+      var shown = inline ? 'inline data URI' : url;
+      var file = inline ? 'inline data URI' : (url.split('?')[0].split('/').pop() || tag);
+      capture('resource', new Error('did not load: ' + tag + ' ' + shown), {
         component: file.slice(0, 80),
-        title: 'did not load: ' + tag + ' ' + url,
+        title: 'did not load: ' + tag + ' ' + shown,
         severity: 'warning'
       });
       return;

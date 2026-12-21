@@ -20,6 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.target.tagName === 'IMG') {
                 const src = e.target.src || '';
                 if (src.includes('.html') || src === window.location.href || src === '') return;
+                // A data: URI is already inline content, not a file that can be missing.
+                if (src.indexOf('data:') === 0) return;
+                // Remember the address that actually failed, so the error log names
+                // the real file instead of the heart we are about to put in its place.
+                try { e.target.setAttribute('data-zk-failed-src', src); } catch (err) { }
                 // Bulletproof Fallback: Base64 Pink Heart
                 e.target.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmNGQ2ZCI+PHBhdGggZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUwIDguNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+";
             }
