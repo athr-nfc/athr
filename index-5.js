@@ -1787,7 +1787,10 @@
                 if (user) {
                     if (authBtn) {
                         authBtn.href = "vault.html";
-                        authBtn.innerHTML = `<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> MY VAULT`;
+                        /* the room is called بيننا in Arabic everywhere else on
+                           the page; the header door says the same word */
+                        authBtn.innerHTML = `<i class="ri-safe-2-line mr-2 text-[var(--color-accent)]"></i> ` +
+                            (document.documentElement.getAttribute('data-lang') === 'en' ? 'MY VAULT' : 'بيننا');
                     }
 
                     // Load Identity Data
