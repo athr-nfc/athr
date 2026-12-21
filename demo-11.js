@@ -999,7 +999,15 @@
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
                                 placeholder.style.height = '300px'; placeholder.style.maxHeight = '320px';
                                 placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
-                                placeholder.onclick = () => openAdmin('gal');
+                                placeholder.onclick = () => {
+                                    // openAdmin('gal') was the old call; the function is
+                                    // openAdminSheet and the gallery is pane 4, so the tap
+                                    // threw a ReferenceError and opened nothing.
+                                    if (typeof openAdminSheet !== 'function') return;
+                                    openAdminSheet();
+                                    const galBtn = document.querySelector('.t-btn[data-t="4"]');
+                                    if (galBtn) galBtn.click();
+                                };
                                 sc.appendChild(placeholder);
                             } else {
                                 const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
