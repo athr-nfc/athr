@@ -3131,43 +3131,10 @@
         text-align: center;
     }
 
-    /* The top slot carries the name, not the plant. The plant is the product's
-       character and it stays everywhere it is a drawing; where it was standing
-       in as a logo, the wordmark goes instead - Arabic on the Arabic room,
-       English on the English one, the same rule as the header, one variable so
-       a language switch flips it in a single place. */
-    :root { --room-brand: "أثر"; }
-    html[data-lang="en"] { --room-brand: "Athr"; }
-    #zk-floating-pet-orb .zk-plant-drawing,
-    #zk-floating-pet-orb .zk-plant-layers,
-    #zk-floating-pet-orb .zk-pet-emoji { display: none !important; }
-    /* the name slot is a wordmark, not a badge: no bubble around it */
-    #zk-floating-pet-orb {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        width: auto !important;
-        min-width: 54px;
-        height: 54px;
-        padding: 0 6px;
-    }
-    #zk-floating-pet-orb::after,
-    #zk-floating-pet-orb::before { display: none !important; }
-    .zk-room-word {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-    }
-    /* the name is artwork, never a font: his Arabic lettering on an Arabic
-       room, his English script on an English one */
-    .zk-room-word img { display: block; height: auto; }
-    .zk-room-word-ar { width: 46px; display: block !important; }
-    .zk-room-word-en { width: 44px; display: none !important; }
-    html[data-lang="en"] .zk-room-word-ar { display: none !important; }
-    html[data-lang="en"] .zk-room-word-en { display: block !important; }
+    /* The floating plant is back, as he asked: the orb is the plant again, with
+       its own bubble, its 68/76px size, its place, its drag and dock, its dot
+       and its tap into the sheet. Nothing of the plant's own look is overridden
+       here any more. */
     /* The corner carries the name, not the plant. The plant is the product's
        character and it lives in the room itself; it does not stand at the top as
        a mark, and the name is his artwork, not a font. Sized so the mark sits on
@@ -3175,9 +3142,6 @@
     #zekra-logo #zk-brand-mark { display: none !important; }
     .zk-corner-word { height: 40px; width: auto; display: block; }
     @media (min-width: 768px) { .zk-corner-word { height: 46px; } }
-    /* the top-right mascot orb leaves the top with it: nothing of the plant sits
-       above the room now */
-    #zk-floating-pet { display: none !important; }
 
 </style>
 <!-- MOBILE UI OPTIMIZATION FIXES -->
@@ -5826,10 +5790,6 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
             </div>
             <div class="zk-pet-drift-wrap">
                 <div class="zk-pet-orb" id="zk-floating-pet-orb">
-                    <span class="zk-room-word" aria-hidden="true">
-                        <img class="zk-room-word-ar" src="assets/athar-ar-gold-4x.png" width="336" height="228" alt="">
-                        <img class="zk-room-word-en" src="assets/athr-wordmark.webp" width="457" height="236" alt="">
-                    </span>
                     <span class="zk-pet-emoji" id="zk-floating-pet-emoji">🌱</span>
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
