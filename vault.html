@@ -7362,6 +7362,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             Log out
                         </button>
                     </div>
+
+                    <!-- Reset the room. Destructive, so it says what it erases,
+                         asks for a word typed by hand, asks again, and copies the
+                         whole vault to a backup before it removes anything. -->
+                    <div class="bg-white border border-red-100 rounded-[24px] p-5 shadow-sm" id="adm-reset-block">
+                        <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Start over</span>
+                        <p class="text-[11px] text-gray-500 mb-3" style="line-height:1.6">This puts the room back the way a brand new one looks. It erases the photos, the story, the song, the notes, the cards, the moods, the dates and everything else the two of you put in it. The two names at the top stay, the vault stays, and so does the way you sign in.</p>
+                        <button type="button" id="adm-reset-open" onclick="zkResetArm()"
+                            class="w-full bg-white border border-red-200 text-red-500 rounded-2xl py-3 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">
+                            Reset the room
+                        </button>
+                        <div id="adm-reset-panel" class="hidden mt-4">
+                            <p class="text-[11px] text-red-500 font-bold mb-3" style="line-height:1.7">A copy of everything it erases is saved in the vault's own backup first, so nothing is lost forever. The room itself cannot undo it.</p>
+                            <label for="adm-reset-word" class="text-[9px] font-black text-gray-400 uppercase ml-3 mb-1 block">Type امسح to confirm</label>
+                            <input id="adm-reset-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                class="w-full bg-white border border-red-100 rounded-2xl p-4 text-xs font-bold outline-none focus:border-red-300 transition-all"
+                                placeholder="امسح">
+                            <button type="button" id="adm-reset-go" disabled onclick="zkResetRoom()"
+                                class="w-full mt-3 bg-red-500 text-white rounded-2xl py-3 text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all disabled:opacity-40">
+                                Erase and start over
+                            </button>
+                            <button type="button" onclick="zkResetDisarm()"
+                                class="w-full mt-2 py-2 text-[10px] font-black uppercase tracking-widest text-gray-400">Cancel</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -11361,6 +11386,91 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!confirm('Clear the copy of this page kept in this browser and reload it from your vault?\n\nThe vault itself is not touched: nothing is deleted and nothing changes for your partner.')) return;
                 try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
                 window.location.reload();
+            };
+
+            /* ---- Reset the room -------------------------------------------------
+               Back to a brand new room, on purpose. The two names stay; everything
+               the two of them put in the room goes. Two locks, because one tap is
+               not a decision: a word typed by hand, then a plain question that
+               names what is about to be erased. Before anything is removed the
+               whole vault is copied to users/<id>/backups/<time>, and the reset
+               refuses to erase if that copy does not read back. */
+            const ZK_RESET_WORD = 'امسح';
+            const ZK_RESET_KEEP = ['settings', 'identity', 'u', 'pairs', 'lastSeen', 'chat_status', 'shop_orders'];
+            const ZK_RESET_WIPE = ['companions', 'time_capsules', 'notes', 'messages', 'journal',
+                'daily_rituals', 'triggers', 'reconciliation_board', 'moments_log', 'future_plans',
+                'cards', 'stories', 'moods', 'gallery', 'first_date', 'custom_moods', 'data'];
+
+            window.zkResetArm = function () {
+                const p = document.getElementById('adm-reset-panel');
+                const w = document.getElementById('adm-reset-word');
+                const go = document.getElementById('adm-reset-go');
+                if (p) p.classList.remove('hidden');
+                if (go) go.disabled = true;
+                if (w) { w.value = ''; setTimeout(() => { try { w.focus(); } catch (e) { } }, 60); }
+            };
+
+            window.zkResetDisarm = function () {
+                const p = document.getElementById('adm-reset-panel');
+                const w = document.getElementById('adm-reset-word');
+                const go = document.getElementById('adm-reset-go');
+                if (p) p.classList.add('hidden');
+                if (w) w.value = '';
+                if (go) go.disabled = true;
+            };
+
+            document.addEventListener('input', function (e) {
+                if (!e.target || e.target.id !== 'adm-reset-word') return;
+                const go = document.getElementById('adm-reset-go');
+                if (go) go.disabled = (e.target.value || '').trim() !== ZK_RESET_WORD;
+            }, true);
+
+            window.zkResetRoom = async function () {
+                const go = document.getElementById('adm-reset-go');
+                const wordEl = document.getElementById('adm-reset-word');
+                const word = ((wordEl && wordEl.value) || '').trim();
+                if (word !== ZK_RESET_WORD) return;
+
+                const id = (typeof getFeatureCardId === 'function') ? getFeatureCardId() : '';
+                if (!id || id === 'guest') return alert('This room is not connected to a vault, so there is nothing to reset.');
+                let db = window.firebaseData || null;
+                if (!db) { try { db = firebase.database(); } catch (e) { db = null; } }
+                if (!db) return alert('No connection to the vault right now. Nothing was erased.');
+
+                if (!confirm('Erase everything in this room except the two names?\n\nThe photos, the story, the song, the notes, the cards, the moods and the dates all go. A copy is kept in the vault backup first.')) return;
+
+                const origLabel = go ? go.textContent : '';
+                if (go) { go.disabled = true; go.textContent = 'Working...'; }
+                try {
+                    const snap = await db.ref('users/' + id).once('value');
+                    const all = snap.val() || {};
+                    const names = { a: (all.data && all.data.a) || '', b: (all.data && all.data.b) || '' };
+                    const title = (all.data && all.data.title) || '';
+                    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+                    const backupPath = 'users/' + id + '/backups/' + stamp;
+
+                    await db.ref(backupPath).set({
+                        createdAt: Date.now(),
+                        kept: ZK_RESET_KEEP.join(','),
+                        wiped: ZK_RESET_WIPE.join(','),
+                        snapshot: all
+                    });
+                    const check = await db.ref(backupPath + '/createdAt').once('value');
+                    if (!check.val()) throw new Error('the backup did not save, so nothing was erased');
+
+                    const updates = {};
+                    ZK_RESET_WIPE.forEach(k => { updates[k] = null; });
+                    updates.data = { a: names.a, b: names.b };
+                    if (title) updates.data.title = title;
+                    await db.ref('users/' + id).update(updates);
+
+                    try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
+                    alert('The room is back to new. What it held is in the vault backup: ' + stamp);
+                    window.location.reload();
+                } catch (err) {
+                    if (go) { go.disabled = false; go.textContent = origLabel; }
+                    alert('Nothing was erased: ' + ((err && err.message) ? err.message : err));
+                }
             };
 
             window.runManualCloudSync = async function () {

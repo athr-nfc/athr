@@ -164,6 +164,12 @@
         'Enter Password...': 'اكتب الباسورد...',
         'Update my profile': 'حدّث البروفايل',
         'Leaving?': 'خروج من الجهاز؟',
+        'Start over': 'تبدأ من جديد',
+        'Reset the room': 'رجّع الأوضة جديدة',
+        'This puts the room back the way a brand new one looks. It erases the photos, the story, the song, the notes, the cards, the moods, the dates and everything else the two of you put in it. The two names at the top stay, the vault stays, and so does the way you sign in.': 'ده بيرجّع الأوضة زي ما تكون جديدة خالص. بيمسح الصور والحكاية والأغنية والملاحظات والكروت والمزاج والتواريخ وكل حاجة انتوا الاتنين حطيتوها فيها. الاسمين اللي فوق بيفضلوا، والأوضة نفسها بتفضل، وطريقة الدخول بتفضل زي ما هي.',
+        "A copy of everything it erases is saved in the vault's own backup first, so nothing is lost forever. The room itself cannot undo it.": 'نسخة من كل حاجة بيسمحها بتتحفظ في الباك أب بتاع الأوضة الأول، فمفيش حاجة بتضيع للأبد. لكن الأوضة نفسها مش هتقدر ترجّعها.',
+        'Type امسح to confirm': 'اكتب امسح للتأكيد',
+        'Erase and start over': 'امسح وابدأ من جديد',
         'Signing out closes this vault on this device. Your name and password bring it back, and nothing in it is lost.': 'لو خرجت، الخزنة دي هتقفل على الجهاز ده. الاسم والباسورد هيرجعوها، ومفيش حاجة فيها بتضيع.',
         'Card Background': 'خلفية الكارت',
         /* what was left in English after the first pass */
