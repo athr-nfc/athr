@@ -1289,18 +1289,20 @@
                     <a class="zr-underlink" href="#zk-doors">شوف الأبواب</a>
                 </div>
 
-                <div class="zr-medalwrap">
+                <div class="zr-medalwrap" dir="ltr">
                     <div class="zr-medal">
                         <div class="zr-medal-face">
-                            <span class="zr-medal-names">سارة و عمر</span>
-                            <img class="zr-medal-mark" src="assets/athar-mark.webp" loading="lazy" decoding="async" alt="أثر" width="64" height="42">
-                            <span class="zr-medal-latin">ATHR</span>
+                            <!-- The medallion is the plant now, and its name is ود. The
+                                 second name is a sample: he asked for two nice names and
+                                 left the choice to us. -->
+                            <span class="zr-medal-names" id="zk-medal-names">Layla &amp; Amir</span>
+                            <img class="zr-medal-plant" src="plant/7-full.webp" loading="lazy" decoding="async" alt="ود" width="120" height="120">
                             <span class="zr-medal-rule" aria-hidden="true"></span>
-                            <span class="zr-medal-sub">ذكريات للأبد</span>
+                            <span class="zr-medal-sub">Memories forever</span>
                         </div>
                     </div>
-                    <div class="zr-medal-cap">ميدالية أثر</div>
-                    <div class="zr-medal-with">معاها: <span class="zr-chip">كارت</span><span class="zr-chip">ستيكر</span></div>
+                    <div class="zr-medal-cap">The Athar medallion</div>
+                    <div class="zr-medal-with">With it: <span class="zr-chip">Card</span><span class="zr-chip">Sticker</span></div>
                 </div>
             </div>
         </section>
@@ -2683,6 +2685,15 @@ body{background:var(--zr-field);}
 .zr-tape{position:absolute;top:-12px;right:34px;width:66px;height:20px;background:rgba(246,237,232,.72);border:1.5px solid rgba(77,23,39,.22);transform:rotate(4deg);z-index:2;}
 
 /* the medallion is the hero object; card and sticker are what comes with it */
+/* the plant sits in the medallion where the mark used to be, at the size the
+   medallion can hold without touching the ring */
+/* the names are Latin letters, so they take the serif the room already uses
+   for its own line, not the Arabic display face */
+.zr-medal-names{font-family:'Playfair Display',Georgia,'Times New Roman',serif !important;
+  font-weight:700 !important;font-size:20px !important;letter-spacing:.01em;}
+.zr-medal-plant{display:block;width:96px;height:96px;object-fit:contain;margin:2px auto 0;
+  filter:drop-shadow(0 4px 8px rgba(77,23,39,.16));}
+@media (max-width:420px){.zr-medal-plant{width:84px;height:84px;}}
 .zr-medalwrap{margin:26px auto 4px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;}
 .zr-medal{position:relative;width:236px;height:236px;border-radius:50%;
   background:radial-gradient(circle at 34% 28%,#ffffff 0%,#F6EDE8 42%,#EFE3CE 72%,#E2D2B8 100%);
