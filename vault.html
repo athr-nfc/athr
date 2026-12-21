@@ -19388,7 +19388,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     html.zk-wall-blur::before {
         content: '';
         position: fixed;
-        inset: -10%;
+        /* the same overscan as before, but in units that do not move when the
+           phone's address bar slides away: percentages of the viewport made this
+           layer resize, and with cover inside it the photo was re-scaled too */
+        top: -10vh;
+        left: -10vw;
+        width: 120vw;
+        height: 120lvh;
         z-index: -2;
         background-image: var(--zk-wall, none);
         background-size: cover;

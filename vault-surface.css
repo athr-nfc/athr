@@ -45,6 +45,18 @@ body#b-wrap {
     font-family: var(--font-sans) !important;
 }
 
+/* On a phone the address bar slides away as the page scrolls, and a background
+   painted with `fixed` + `cover` is measured against the viewport every time it
+   changes height: the room's wash is re-scaled on each of those steps, which is
+   the zoom-and-jump he sees while scrolling. The large viewport height (lvh) is
+   the height the bar is away, so it does not move with it, and the wash stays
+   exactly where it was. Nothing about the wash itself changes. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    body#b-wrap:not(.zk-photo-bg) {
+        background-size: 100% 100lvh !important;
+    }
+}
+
 /* the tiled pixel hearts that used to sit behind everything */
 body#b-wrap::before { background-image: none !important; background: none !important; display: none !important; }
 
