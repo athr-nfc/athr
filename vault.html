@@ -7063,6 +7063,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="adm-support" role="button" tabindex="0" aria-label="Report a problem" title="Report a problem"
                      onclick="if(window.openSupport) window.openSupport()"
                      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); if(window.openSupport) window.openSupport();}"><i class="ri-lifebuoy-line"></i></div>
+                <!-- He asked for the log out button back beside the close button. It
+                     asks first, exactly as the one in the Profile tab does, so the tap
+                     that used to lose the room now lands on a question. -->
+                <button type="button" class="adm-logout"
+                    onclick="if(confirm('Sign out of this device? Your name and password bring the vault back.')){SanctuaryEngine.logout()}">Log out</button>
                 <div id="c-adm" role="button" aria-label="Close settings">
                     <i class="ri-close-line"></i>
                 </div>
