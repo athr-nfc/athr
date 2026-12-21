@@ -42,6 +42,7 @@ var SHELL = [
     'plant-streak.css',
     'zekra-companion.js',
     'zk-notes.js',
+    'apple-emoji.js',
     'badges.js',
     'arabic-runs.js',
     'arabic.css',

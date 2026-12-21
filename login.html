@@ -816,7 +816,14 @@ if(window.ZekraAccount){
 <script>
 (function(){try{var q=new URLSearchParams(location.search);if(q.get('from')!=='vault')return;
 var el=document.getElementById('from-vault-note');if(el)el.style.display='';
-try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(e){}})();
+/* "from" is only the reason we are here, so it goes. The card's own
+   parameters stay: this used to wipe the whole query string, which threw away
+   the vault the card named, the side and the name, so the person typed a
+   password on a page that had forgotten their card and landed on no particular
+   vault. They travel on to the sign-in and back to the room. */
+var keep='';
+['v','side','n','t'].forEach(function(k){var val=q.get(k);if(val)keep+=(keep?'&':'?')+k+'='+encodeURIComponent(val);});
+try{history.replaceState({},document.title,location.pathname+keep);}catch(e){}}catch(e){}})();
 </script>
 
 <div id="sup-ov" class="sup-ov" role="dialog" aria-modal="true" aria-labelledby="sup-h" aria-hidden="true">
@@ -890,5 +897,6 @@ try{history.replaceState({},document.title,location.pathname);}catch(e){}}catch(
     });
 })();
 </script>
+<script src="apple-emoji.js" defer></script>
 </body>
 </html>
