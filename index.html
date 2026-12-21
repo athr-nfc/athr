@@ -1278,12 +1278,16 @@
                 </h1>
                 <p class="zr-lede">اعملوا صفحة حب تفاعلية، وحطوا فيها أحلى لحظاتكم، وخلّوا الكارت أو الستيكر يفتحها بلمسة واحدة.</p>
 
-                <button type="button" class="zr-ticket" onclick="toggleStudio(true, 'soulmate_fixed')">
+                <!-- The studio is not his yet: it is English and draws a navy bank
+                     card. Until it is rebuilt in his palette and his language, the
+                     main button takes the order to WhatsApp, the same path the shop
+                     already uses. -->
+                <a class="zr-ticket" data-wa-order href="https://wa.me/201090672847" target="_blank" rel="noopener">
                     <span class="zr-notch zr-notch--r" aria-hidden="true"></span>
                     <span class="zr-notch zr-notch--l" aria-hidden="true"></span>
-                    <span class="zr-ticket-tx">اعمل صفحتك</span>
+                    <span class="zr-ticket-tx">اطلب على واتساب</span>
                     <span class="zr-ticket-arrow" aria-hidden="true">&#8592;</span>
-                </button>
+                </a>
                 <div class="zr-under">
                     <a class="zr-underlink" data-wa-order href="https://wa.me/201090672847" target="_blank" rel="noopener">أو اطلبه على واتساب</a>
                     <a class="zr-underlink" href="#zk-doors">شوف الأبواب</a>
@@ -1428,6 +1432,11 @@
                     </button>
                 </div>
                 <p class="zr-formnote">الشكل المختار: <b id="zk-form-pick">كارت</b></p>
+                <p class="zr-price"><b>٢٠٠ جنيه</b> <span>+ التوصيل</span></p>
+                <label class="zr-namefield">
+                    <span>اسمك</span>
+                    <input id="zk-order-name" type="text" name="name" autocomplete="name" maxlength="40" placeholder="الاسم اللي هنكلمك بيه">
+                </label>
                 <!-- The design studio stays shut until he says it is ready. The two
                      live cards below are not links any more: no handler, no tab stop,
                      the site's own locked look and the lock it already uses on the
@@ -2535,7 +2544,7 @@
             <p class="text-sm opacity-60">Includes Production, Printing & Activation</p>
         </div>
         <div class="text-right">
-            <p id="sum-price" class="text-6xl font-black tracking-tight">—</p>
+            <p id="sum-price" class="text-6xl font-black tracking-tight">200 جنيه + التوصيل</p>
         </div>
     </div>
 
@@ -2808,6 +2817,14 @@ body > footer i:hover{color:var(--zr-ink) !important;}
 .zr-form-d{display:block;font-size:10.5px;line-height:1.7;color:var(--zr-ink50);margin:3px 0 0;}
 .zr-formnote{font-size:11px;color:var(--zr-ink70);margin:12px 0 0;}
 .zr-formnote b{font-family:'Reem Kufi',sans-serif;font-size:12px;color:var(--zr-ink);}
+.zr-price{display:flex;align-items:baseline;gap:6px;margin:14px 0 0;font-family:'Reem Kufi',sans-serif;font-size:15px;color:var(--zr-ink);}
+.zr-price b{font-size:22px;font-weight:700;}
+.zr-price span{font-size:12px;color:var(--zr-ink70);}
+.zr-namefield{display:block;margin:12px 0 0;font-size:11px;color:var(--zr-ink70);}
+.zr-namefield span{display:block;margin-bottom:5px;}
+.zr-namefield input{display:block;width:100%;box-sizing:border-box;background:#FFF9F3;border:2px solid var(--zr-ink);border-radius:3px;
+  padding:10px 12px;font-family:'Almarai',sans-serif;font-size:13px;color:var(--zr-ink);outline:none;}
+.zr-namefield input:focus{box-shadow:3px 3px 0 var(--zr-shadow);}
 .zr-form-ic{display:grid;place-items:center;width:34px;height:34px;background:var(--zr-ink);color:var(--zr-surf);border-radius:4px;margin-bottom:9px;}
 .zr-form-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .zr-form-t{font-size:14px;line-height:1.4;margin:0;}

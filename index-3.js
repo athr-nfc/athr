@@ -19,9 +19,14 @@
             }
             var pick = document.getElementById('zk-form-pick');
             if (pick) pick.textContent = label(chosen);
+            /* The price rides in the message the customer sends, never in the
+               order record: the rules do not protect a stored price yet. */
+            var nameEl = document.getElementById('zk-order-name');
+            var who = nameEl && nameEl.value ? nameEl.value.trim().slice(0, 40) : '';
             var msg = lang() === 'en'
-                ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '.'
-                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '.';
+                ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '. Price: 200 EGP plus delivery.'
+                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '. السعر: ٢٠٠ جنيه + التوصيل.';
+            if (who) msg += lang() === 'en' ? ' My name: ' + who + '.' : ' اسمي: ' + who + '.';
             var url = 'https://wa.me/201090672847?text=' + encodeURIComponent(msg);
             var links = document.querySelectorAll('[data-wa-order]');
             for (var j = 0; j < links.length; j++) links[j].setAttribute('href', url);
@@ -32,6 +37,9 @@
             if (!t) return;
             chosen = t.getAttribute('data-form') || 'card';
             paint();
+        });
+        document.addEventListener('input', function (e) {
+            if (e.target && e.target.id === 'zk-order-name') paint();
         });
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
         else paint();
