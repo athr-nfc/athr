@@ -7926,6 +7926,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </button>
                     </div>
 
+                    <!-- The card for this room. The link here is the one that goes on
+                         the NFC card: it opens the room on any phone with no sign-in.
+                         Made by the people who own the room, from the room. -->
+                    <div class="w-full flex flex-col gap-2 mb-8" id="zk-card-block">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-4" id="zk-card-title">Vault card</p>
+                        <div id="zk-card-body" class="bg-slate-50 border border-slate-100 rounded-3xl p-4">
+                            <p class="text-[11px] text-slate-400 font-bold">…</p>
+                        </div>
+                    </div>
+
                     <div class="w-full flex flex-col gap-3 mb-8">
                         <div class="flex gap-2">
                             <button type="button" onclick="changeChatBackground()"
@@ -11307,6 +11317,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             async function openAdminSheet() {
+                try { if (window.zkRenderCardBlock) window.zkRenderCardBlock(); } catch (e) { }
                 // both theme rows have to show the theme in force right now: the
                 // cards are marked once at load, and a choice made since then - or
                 // a stored choice the page had not read yet - would read as "none
@@ -14665,6 +14676,167 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         '</div>';
                 };
                 return slot('A') + slot('B');
+            };
+
+            /* --- The card, made from the room ---------------------------------
+               The console can make a card, but the owner should not have to go
+               to the console to get the key to their own room. Same token, same
+               shape, same rules: one card, one vault, killed on its own. The
+               rules let a signed-in member make a card for their own vault and
+               nothing else. */
+            window.zkCardLang = function () {
+                try {
+                    var id = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : '';
+                    var side = (window.currentSide || localStorage.getItem('zekra_partner_side') || 'A');
+                    var v = localStorage.getItem('zk_lang_' + (id || 'vault') + '_' + side);
+                    if (v && String(v).toLowerCase().indexOf('en') === 0) return 'en';
+                } catch (e) { }
+                return 'ar';
+            };
+            window.zkCardSay = function (ar, en) { return window.zkCardLang() === 'en' ? en : ar; };
+
+            window.zkCardRoomVault = function () {
+                try {
+                    var id = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : '';
+                    if (!id && window.currentUser && window.currentUser !== 'guest') id = window.currentUser;
+                    if (!id || id === 'master_root' || id === 'guest') return '';
+                    return String(id);
+                } catch (e) { return ''; }
+            };
+
+            window.zkCardRoomLink = function (token) {
+                var base = window.location.origin + window.location.pathname.replace(/[^\/]*$/, '');
+                return base + 'card.html?c=' + token;
+            };
+
+            window.zkCardRoomCopy = function (token, btn) {
+                var link = window.zkCardRoomLink(token);
+                var done = function () {
+                    if (!btn) return;
+                    var was = btn.textContent;
+                    btn.textContent = window.zkCardSay('اتنسخ ✓', 'Copied ✓');
+                    setTimeout(function () { btn.textContent = was; }, 2200);
+                };
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(link).then(done, function () { });
+                        return;
+                    }
+                } catch (e) { }
+                try {
+                    var ta = document.createElement('textarea');
+                    ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                    document.body.removeChild(ta); done();
+                } catch (e) { }
+            };
+
+            window.zkRenderCardBlock = async function () {
+                var box = document.getElementById('zk-card-body');
+                var title = document.getElementById('zk-card-title');
+                if (!box) return;
+                if (title) title.textContent = window.zkCardSay('كارت الخزنة', 'Vault card');
+                var vault = window.zkCardRoomVault();
+                if (!vault) {
+                    box.innerHTML = '<p class="text-[11px] text-slate-400 font-bold leading-relaxed">' +
+                        window.zkCardSay('سجّل دخول للخزنة الأول عشان تعمل كارت.', 'Sign in to the vault first to make its card.') + '</p>';
+                    return;
+                }
+                var cards = {};
+                try {
+                    var snap = await firebase.database().ref('users/' + vault + '/settings/cards').once('value');
+                    cards = snap.val() || {};
+                } catch (e) { cards = {}; }
+                var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+                var cardRow = function (slot) {
+                    var side = slot === 'b' ? 'B' : 'A';
+                    var row = cards[slot];
+                    if (!row || !row.token) return '';
+                    var link = window.zkCardRoomLink(row.token);
+                    return '<div class="mt-3 rounded-2xl bg-white border border-slate-100 p-3">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[9px] font-black uppercase tracking-widest text-slate-400">' + window.zkCardSay('كارت', 'Card') + ' ' + side + '</span>' +
+                        '<div class="flex gap-2">' +
+                        '<button type="button" onclick="window.zkCardRoomCopy(\'' + esc(row.token) + '\', this)" class="bg-slate-100 text-slate-700 rounded-lg px-2.5 py-1.5 text-[10px] font-black uppercase tracking-widest">' + window.zkCardSay('انسخ اللينك', 'Copy link') + '</button>' +
+                        '<button type="button" onclick="window.zkCardRoomKill(\'' + slot + '\')" class="bg-red-50 text-red-600 border border-red-100 rounded-lg px-2.5 py-1.5 text-[10px] font-black uppercase tracking-widest">' + window.zkCardSay('ألغيه', 'Kill') + '</button>' +
+                        '</div></div>' +
+                        '<p class="mt-2 text-[10px] text-slate-500 font-bold break-all" dir="ltr" style="overflow-wrap:anywhere">' + esc(link) + '</p>' +
+                        '</div>';
+                };
+                var have = (cards.a && cards.a.token ? 1 : 0) + (cards.b && cards.b.token ? 1 : 0);
+                var intro = have
+                    ? window.zkCardSay('ده لينك الكارت: بيفتح الأوضة على أي موبايل من غير اسم ولا باسورد. لو الكارت ضاع، الغيه واعمل واحد جديد.', 'This is the card link: it opens the room on any phone, with no name and no password. If a card is lost, kill it and make another.')
+                    : window.zkCardSay('لسه مفيش كارت. الكارت بيفتح الأوضة على أي موبايل من غير تسجيل، ولو ضاع تقدر تلغيه.', 'No card yet. A card opens the room on any phone with no sign-in, and you can kill it if it is lost.');
+                var addBtn = have < 2
+                    ? '<div class="mt-3"><button type="button" onclick="window.zkCardRoomMake()" class="w-full bg-slate-900 text-white rounded-xl px-3 py-2.5 text-[10px] font-black uppercase tracking-widest">' +
+                      (have ? window.zkCardSay('اعمل كارت تاني', 'Create a second card') : window.zkCardSay('اعمل كارت', 'Create my card')) + '</button></div>'
+                    : '<p class="mt-3 text-[9px] font-black uppercase tracking-widest text-slate-400">' + window.zkCardSay('عندك كارتين', 'You have two cards') + '</p>';
+                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold leading-relaxed">' + intro + '</p>' +
+                    cardRow('a') + cardRow('b') + addBtn;
+            };
+
+            window.zkCardRoomMake = async function () {
+                var box = document.getElementById('zk-card-body');
+                var vault = window.zkCardRoomVault();
+                if (!box || !vault) return;
+                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold">' + window.zkCardSay('بنجهز الكارت...', 'Making the card...') + '</p>';
+                var fail = function (msg) {
+                    box.innerHTML = '<p class="text-[11px] text-red-600 font-bold leading-relaxed">' + msg + '</p>' +
+                        '<button type="button" onclick="window.zkRenderCardBlock()" class="mt-3 bg-slate-900 text-white rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-widest">' + window.zkCardSay('حاول تاني', 'Try again') + '</button>';
+                };
+                try {
+                    var snap = await firebase.database().ref('users/' + vault + '/settings/cards').once('value');
+                    var have = snap.val() || {};
+                    var slot = !have.a ? 'a' : (!have.b ? 'b' : '');
+                    if (!slot) { window.zkRenderCardBlock(); return; }
+                    var side = slot === 'b' ? 'B' : 'A';
+                    var bytes = new Uint8Array(16);
+                    (window.crypto || window.msCrypto).getRandomValues(bytes);
+                    var token = '';
+                    for (var i = 0; i < bytes.length; i++) token += ('0' + bytes[i].toString(16)).slice(-2);
+                    var email = token + '@cards.athar.app';
+                    var secondary = null;
+                    try {
+                        secondary = firebase.initializeApp(firebaseConfig, 'RoomCard' + Date.now().toString(36));
+                        await secondary.auth().createUserWithEmailAndPassword(email, 'k' + token);
+                    } catch (e) {
+                        if (secondary) { try { await secondary.delete(); } catch (x) { } }
+                        return fail(window.zkCardSay('مش عارف أعمل الكارت: ', 'Could not make the card: ') + esc2((e && e.message) || 'refused'));
+                    }
+                    try { if (secondary) await secondary.delete(); } catch (x) { }
+                    var patch = {};
+                    patch['cards/' + token] = { v: vault, s: side, e: email, on: true, at: Date.now() };
+                    patch['users/' + vault + '/settings/cardEmails/' + slot] = email;
+                    patch['users/' + vault + '/settings/cards/' + slot] = { token: token, e: email, at: Date.now() };
+                    try { await firebase.database().ref().update(patch); }
+                    catch (e) {
+                        return fail(window.zkCardSay('الكارت اتعمل بس مش اتحفظ: ', 'The card was made but could not be saved: ') + esc2((e && e.message) || 'refused'));
+                    }
+                    await window.zkRenderCardBlock();
+                } catch (e) {
+                    fail(window.zkCardSay('حصل خطأ: ', 'Something failed: ') + esc2((e && e.message) || 'unknown'));
+                }
+                function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+            };
+
+            window.zkCardRoomKill = async function (slot) {
+                var vault = window.zkCardRoomVault();
+                if (!vault) return;
+                var ask = window.zkCardSay('تلغي الكارت ده؟ مش هيفتح الأوضة تاني. الكارت التاني والخزنة نفسها مش هيتغيروا.', 'Kill this card? It stops opening the room. The other card and the room itself are not touched.');
+                if (!window.confirm(ask)) return;
+                try {
+                    var snap = await firebase.database().ref('users/' + vault + '/settings/cards/' + slot).once('value');
+                    var row = snap.val() || {};
+                    if (!row.token) { window.zkRenderCardBlock(); return; }
+                    var patch = {};
+                    patch['cards/' + row.token] = null;
+                    patch['users/' + vault + '/settings/cardEmails/' + slot] = null;
+                    patch['users/' + vault + '/settings/cards/' + slot] = null;
+                    await firebase.database().ref().update(patch);
+                } catch (e) {
+                    window.alert(window.zkCardSay('مش عارف ألغي الكارت: ', 'Could not kill the card: ') + ((e && e.message) || 'refused'));
+                }
+                window.zkRenderCardBlock();
             };
 
             window.zkCardLink = function (token) {
