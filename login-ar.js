@@ -88,7 +88,7 @@
         a.href = '#';
         a.textContent = lang() === 'ar' ? 'English' : 'عربي';
         a.setAttribute('dir', 'ltr');
-        a.style.cssText = 'position:fixed;top:14px;left:14px;z-index:50;font-size:12px;font-weight:700;color:#6B5B52;' +
+        a.style.cssText = 'position:fixed;top:14px;right:14px;z-index:50;font-size:12px;font-weight:700;color:#6B5B52;' +
             'background:#FFF6EC;border:1.5px solid #E8CDB4;border-radius:999px;padding:6px 12px;text-decoration:none';
         a.onclick = function (e) {
             e.preventDefault();
