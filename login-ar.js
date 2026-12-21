@@ -44,7 +44,86 @@
         'Join their vault': 'ادخل صفحتهم',
         'Tell us what happened and we will look at it. If you cannot get into your account, leave the email you signed up with so we can reply.':
             'احكيلنا حصل إيه وإحنا هنشوفه. لو مش قادر تدخل حسابك، سيب الإيميل اللي سجلت بيه عشان نقدر نرد.',
-        'Send': 'ابعت'
+        'Send': 'ابعت',
+
+        /* What the page says back to the person while they sign in, create a
+           vault or ask for help. These are written by the script as it runs,
+           not in the markup, so they were the English left on an Arabic page:
+           the first thing a customer reads when something goes wrong. */
+        "Card read. Type your password.":
+            "قرينا الكارت. اكتب كلمة السر بتاعتك.",
+        "Card read. Type the name you chose, and your password.":
+            "قرينا الكارت. اكتب الاسم اللي اخترته، وكلمة السر.",
+        "All four are needed.":
+            "الأربعة لازم يتملّوا.",
+        "Those are the same name. Two different people, please.":
+            "الاسمين واحد. لازم شخصين مختلفين.",
+        "Use at least 8 characters.":
+            "استخدم ٨ حروف على الأقل.",
+        "That name is taken. Pick another one, or sign in with it if it is yours.":
+            "الاسم ده محجوز. اختار اسم تاني، أو سجّل بيه لو هو بتاعك.",
+        "Creating...":
+            "بنعمل الحساب...",
+        "That name is taken. Pick another name, or sign in if it is yours.":
+            "الاسم ده محجوز. اختار اسم تاني، أو سجّل دخول لو هو بتاعك.",
+        "Vault created. Opening it...":
+            "صفحتكم اتعملت. بنفتحها...",
+        "Enter your name and password to continue.":
+            "اكتب اسمك وكلمة السر عشان تكمّل.",
+        "Enter your name to continue.":
+            "اكتب اسمك عشان تكمّل.",
+        "Enter your password to continue.":
+            "اكتب كلمة السر عشان تكمّل.",
+        "Still signing in…":
+            "بنسجّل دخول لسه…",
+        "This is slower than usual. Hold on a moment - do not tap again.":
+            "النت بطيء شوية. استنى لحظة ومتدوسش تاني.",
+        "Welcome back":
+            "أهلاً بيك تاني",
+        "This vault is suspended. Ask the owner to activate it again.":
+            "الصفحة دي موقوفة. كلّم صاحبها يفعّلها تاني.",
+        "This vault is closed.":
+            "الصفحة دي مقفولة.",
+        "Enter their Gmail first.":
+            "اكتب الجيميل بتاعه الأول.",
+        "Added. Now send them your vault code and they can join with that Gmail.":
+            "اتضاف. ابعتله كود صفحتكم وهو هيدخل بالجيميل ده.",
+        "Could not save that invite.":
+            "الإضافة ما اتحفظتش. جرّب تاني.",
+        "Enter the vault code you were sent.":
+            "اكتب كود الصفحة اللي اتبعتلك.",
+        "Could not join that vault.":
+            "ما قدرناش ندخل الصفحة دي. جرّب تاني.",
+        "Tell us what happened first.":
+            "احكيلنا حصل إيه الأول.",
+        "We are not connected right now. Try again in a moment.":
+            "النت واقف دلوقتي. جرّب بعد لحظة.",
+        "Sending...":
+            "بنبعت...",
+        "That name or password did not work. One of two things: the name may be spelled differently from the way the vault holds it - try the spelling you made it with - or this name has no account of its own, and the vault is under the other name. If neither is yours, tap Create above.":
+            "الاسم أو كلمة السر مش صح. حاجتين ممكن: الاسم مكتوب بطريقة مختلفة عن اللي الصفحة محفوظة بيها - جرّب الكتابة اللي عملتها بيه - أو الاسم ده مالوش حساب لوحده، والصفحة متسجلة بالاسم التاني. لو الاتنين مش بتوعك، دوس حساب جديد فوق.",
+        "That name or password didn't work. Check it and try again.":
+            "الاسم أو كلمة السر مش صح. راجعهم وجرّب تاني.",
+        "No vault with that name yet. Tap Create above.":
+            "مفيش صفحة بالاسم ده لسه. دوس حساب جديد فوق.",
+        "No vault with that name yet. Check the spelling, or tap Create above.":
+            "مفيش صفحة بالاسم ده. راجع الكتابة، أو دوس حساب جديد فوق.",
+        "That account is not on this vault. Sign in with the name you joined with, or ask for help.":
+            "الحساب ده مش على الصفحة دي. سجّل بالاسم اللي دخلت بيه، أو اطلب مساعدة.",
+        "That name and password did not work.":
+            "الاسم وكلمة السر مش صح.",
+        "Too many tries. Wait a few minutes and try again.":
+            "محاولات كتير. استنى كام دقيقة وجرّب تاني.",
+        "The connection dropped. Check it and try again.":
+            "النت قطع. راجعه وجرّب تاني.",
+        "That password is short. Use at least 8 characters.":
+            "كلمة السر قصيرة. استخدم ٨ حروف على الأقل.",
+        "That name cannot be used. Try letters and numbers.":
+            "الاسم ده مش متاح. جرّب حروف وأرقام.",
+        "That account is switched off.":
+            "الحساب ده متقفل.",
+        "Sign-in did not go through. Try again in a moment.":
+            "الدخول ما تمّش. جرّب تاني بعد لحظة."
     };
     var PLACE = {
         'their gmail': 'الجيميل بتاعه',

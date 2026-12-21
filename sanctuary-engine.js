@@ -1302,7 +1302,12 @@
                 const already = Engine.getCurrentUser();
                 const sameVault = !!(already && String(already.id) === String(directUID));
                 if (!sameVault) {
-                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+                    /* The query string stays on the URL until the vault is either
+                       claimed or refused. It used to be stripped right here, and
+                       a card tap that had to go through sign-in arrived at
+                       login.html with nothing on it: no vault, no name, no side.
+                       _claimLinkedVault now hands all of that to the sign-in
+                       page, so it has to still be there to hand over. */
                     Engine._claimLinkedVault(directUID, { adminEdit: adminEdit, targetSide: targetSide, targetName: targetName }, redirectIfFail);
                     return true;
                 }
@@ -1345,7 +1350,12 @@
             }
             const session = localStorage.getItem(Engine.SESSION_KEY);
             if (!session) {
-                if (redirectIfFail) window.location.href = "login.html";
+                if (redirectIfFail) {
+                    /* a card tap that lands here still knows which card it is,
+                       and the sign-in page is told */
+                    const card = Engine.cardLink();
+                    window.location.href = Engine.loginUrlWithCard('login.html', card.folder, card.side, card.name);
+                }
                 return false;
             }
             // Older sessions still carry the password they were signed in with.
@@ -1382,8 +1392,10 @@
                 if (!allowed) {
                     console.warn("🛡️ Vault link refused: this account is not in that vault");
                     /* a vault link is not a credential: say that on the way out
-                       instead of showing a password box with no explanation */
-                    if (redirectIfFail) window.location.replace('login.html?from=vault');
+                       instead of showing a password box with no explanation, and
+                       keep the card's vault, side and name on the URL so the
+                       sign-in page can put the person back on their own vault */
+                    if (redirectIfFail) window.location.replace(Engine.loginUrlWithCard('login.html?from=vault', vaultId, o.targetSide, o.targetName));
                     return false;
                 }
                 const role = (o.adminEdit === 'true' || (!o.targetSide && Engine.isMaster())) ? 'master' : 'user';
@@ -1405,7 +1417,7 @@
                 if (window.location && typeof window.location.reload === 'function') window.location.reload();
                 return true;
             } catch (e) {
-                if (redirectIfFail) window.location.replace('login.html');
+                if (redirectIfFail) window.location.replace(Engine.loginUrlWithCard('login.html', vaultId, o.targetSide, o.targetName));
                 return false;
             }
         }
@@ -1445,7 +1457,8 @@
                 // A master tab may still be mid-flight with a password it holds in memory.
                 if (Engine._sessionMasterPass && Engine.MASTER_EMAIL) return false;
                 console.warn("🛡️ No Firebase Auth session: returning to sign-in");
-                window.location.replace('login.html');
+                const card = Engine.cardLink();
+                window.location.replace(Engine.loginUrlWithCard('login.html', card.folder, card.side, card.name));
                 return false;
             } catch (e) { return false; }
         }
@@ -1659,6 +1672,31 @@
                 out.token = String(p.get('t') || '').trim();
             } catch (e) { }
             return out;
+        }
+
+        /**
+         * The card's own parameters, ready to hang on a URL.
+         *
+         * A card is an identifier, not a key, so a tap on a phone that is not
+         * signed in has to pass through sign-in. Whatever the page knows about
+         * the card goes with it, so the sign-in page can name the vault, fill in
+         * the name, and put the person back on the vault the card named.
+         */
+        static cardQuery(folder, side, name) {
+            const bits = [];
+            const f = String(folder || '').trim();
+            const s = String(side || '').trim().toUpperCase();
+            const n = String(name || '').trim();
+            if (f) bits.push('v=' + encodeURIComponent(f));
+            if (s === 'A' || s === 'B') bits.push('side=' + s);
+            if (n) bits.push('n=' + encodeURIComponent(n));
+            return bits.join('&');
+        }
+
+        static loginUrlWithCard(base, folder, side, name) {
+            const q = Engine.cardQuery(folder, side, name);
+            if (!q) return base;
+            return base + (base.indexOf('?') > -1 ? '&' : '?') + q;
         }
 
         static resolveCardLink(link) {
