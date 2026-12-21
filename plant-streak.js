@@ -29,6 +29,18 @@
     var FLOWER_AT = STAGE_AT[6];
     var DEAD_MAX = 3;
 
+    /* The branch is his drawing at the size the pot asks for, but the same
+       branch over a sprout is a whole dead rose next to a seedling: at the
+       early stages it read as the plant wilting rather than as one shoot of
+       it. It keeps its shape and grows in with the living plant, so at every
+       stage it is the smaller shoot of the two. */
+    var DEAD_W = [0.34, 0.44, 0.60, 0.76, 0.88, 0.96, 1.00];
+
+    /* How far the plant above the soil leans, by stage. A sprout bending as
+       far as a full bush reads as broken rather than as leaning, so the bend
+       is measured against the size of the plant it is bending. */
+    var LEAN = [0, -2.0, -3.0, -3.6, -4.1, -4.4, -4.6];
+
     /* --- the drawings ---------------------------------------------------- */
 
     // Each image is measured once, in its own pixels: the width of the pot at
@@ -156,10 +168,11 @@
             ';--fy:' + px(fy) + '" onerror="this.parentNode.removeChild(this)">';
     }
 
-    function deadLayer(a, box, level, cls) {
+    function deadLayer(a, box, level, cls, stage) {
         var d = DEAD[level >= DEAD_MAX ? 1 : 0];
         var l = layout(a, box), base = box === BOXES.room ? stageBase(a, box) : baseline(box);
-        var s = box.deadW * box.pot / d.w;
+        var shrink = DEAD_W[Math.max(0, Math.min(DEAD_W.length - 1, stage | 0))];
+        var s = box.deadW * shrink * box.pot / d.w;
         var rimY = base - (a.base - a.top) * l.sy;
         var sag = level >= DEAD_MAX ? 4 : level === 2 ? 2.2 : 0;
         return '<div class="zk-layer zk-layer-dead' + (cls ? ' ' + cls : '') +
@@ -309,7 +322,7 @@
             '" data-dead="' + st.dead + '" data-mode="' + st.mode + '"' + boxStyle + '>' +
             '<div class="zk-plant-layers"' + (st.mode === 'room' ? ' data-dead="' + deadLevel + '"' : '') + '>';
         s += layer(ART[st.stage], box, 'zk-layer-plant' + (opts.stageChanged ? ' is-new-stage' : ''));
-        if (st.mode === 'room' && deadLevel) s += deadLayer(ART[st.stage], box, deadLevel, opts.deadCls || '');
+        if (st.mode === 'room' && deadLevel) s += deadLayer(ART[st.stage], box, deadLevel, opts.deadCls || '', st.stage);
         if (st.mode === 'room') s += faceLayer(ART[st.stage], box);
         s += '</div></div>';
         return s;
@@ -414,6 +427,17 @@
     var lastKey = null;       // the counts the drawing was built for
     var retract = { level: 0, until: 0 };
 
+    // The stage is the plant's size, and how far it bends is read off that
+    // size, so the CSS can hold one bend per mood and still let a sprout lean
+    // less than a bush. Written on the host, which the mood never replaces.
+    function applyStage(stage) {
+        var host = document.getElementById('zk-plant-svg-host');
+        if (!host) return;
+        var i = Math.max(0, Math.min(LEAN.length - 1, stage | 0));
+        if (host.getAttribute('data-stage') !== String(i)) host.setAttribute('data-stage', String(i));
+        host.style.setProperty('--zk-lean', LEAN[i] + 'deg');
+    }
+
     function paint(force) {
         if (painting) return;
         painting = true;
@@ -460,6 +484,7 @@
             }
 
             var leaves = stageOf(g);
+            applyStage(leaves);
             var newLeaf = last && leaves > last.leaves ? leaves - 1 : -1;
             var bloomNew = !!(last && leaves >= LEAF_MAX && !last.flower);
 
@@ -687,12 +712,25 @@
 
     /* --- the mood itself ------------------------------------------------- */
 
+    /* An open topic is something to talk about, not a broken plant. The sad
+       face and the full lean are kept for a vault that is actually being left
+       alone: two days of nothing between them while the topic is still open.
+       A couple who is here with one open topic gets a plant that is here too,
+       leaning a little, with the branch where it has always been. */
+    var NEGLECT_DAYS = 2;
+
+    function quietDays(o) {
+        var lastAt = (o && o.lastAt) || 0;
+        if (!lastAt) return Infinity;
+        return (Date.now() - lastAt) / 86400000;
+    }
+
     function mood() {
         var o = read();
         var hanging = hangingNow();
         var stage = stageNow();
         if (typeof o.lastStage === 'number' && stage > o.lastStage) return { name: 'celebrating', stage: stage };
-        if (hanging > 0) return { name: 'anxious', stage: stage };
+        if (hanging > 0) return { name: quietDays(o) >= NEGLECT_DAYS ? 'anxious' : 'concerned', stage: stage };
         var lastAt = o.lastAt || 0;
         var startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
         if (!lastAt || lastAt < startOfToday.getTime()) return { name: 'sleepy', stage: stage };
