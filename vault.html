@@ -8191,6 +8191,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 el.style.pointerEvents = state ? 'auto' : 'none';
             }
 
+            /* The two names on the cover are painted by the couple style with a
+               face of its own, and that rule is !important, so the inline
+               font-family this picker used to set on #ui-n never took effect:
+               the face was saved and the names stayed in Cairo. The chosen
+               face is handed to that rule as a custom property instead, and
+               only when the couple actually chose one - a vault that never
+               touched the picker keeps the default it has today. */
+            window.zkNameFontChosen = function (value) {
+                var v = String(value || '');
+                var st = window.vaultState || null;
+                if (!st) return false;
+                return !!(st.userNameFontCustom || (v !== '' && v !== "'Nunito'"));
+            };
+            window.zkPaintNameFont = function () {
+                try {
+                    var st = window.vaultState || null;
+                    var v = (st && st.userNameFont) || '';
+                    var root = document.documentElement;
+                    if (window.zkNameFontChosen(v)) root.style.setProperty('--zk-name-font', v);
+                    else root.style.removeProperty('--zk-name-font');
+                } catch (e) { }
+            };
+
             // ★ FONT DROPDOWN FIX: Dynamically inject Google Font + apply to preview elements immediately
             window.handleFontSelect = function(selectEl, vaultKey, targetElId) {
                 const fontVal = selectEl.value;
@@ -8200,8 +8223,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 // 2. Apply font directly to matching target
                 if (vaultKey === 'userNameFont') {
+                    // this face was picked on purpose, so the couple style lets
+                    // it through instead of holding the names in Cairo
+                    vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
                     if (elN) elN.style.fontFamily = fontVal;
+                    if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
                     const elMsg = document.getElementById('ui-msg');
@@ -8849,6 +8876,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
                 } catch (e) { }
                         uiN.style.fontFamily = vaultState.userNameFont || "'Nunito'";
+                        if (window.zkPaintNameFont) window.zkPaintNameFont();
                         if (typeof window.applySmartPartnerNames === 'function') {
                             window.applySmartPartnerNames(window.__latestVaultMeta || { data: vaultState });
                         }
@@ -11375,6 +11403,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (btn.id === 'btn-sv-basics') {
                             const elN = document.getElementById('ui-n');
                             if (elN && vaultState.userNameFont) elN.style.fontFamily = vaultState.userNameFont;
+                            if (window.zkPaintNameFont) window.zkPaintNameFont();
                             const elMsg = document.getElementById('ui-msg');
                             if (elMsg && vaultState.bigFont) elMsg.style.fontFamily = vaultState.bigFont;
                             if (typeof window.renderDualStory === 'function') window.renderDualStory();
@@ -11509,6 +11538,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (nameEl) {
                     nameEl.style.fontFamily = vaultState.userNameFont || "'Nunito', sans-serif";
                 }
+                if (window.zkPaintNameFont) window.zkPaintNameFont();
                 if (storyEl) {
                     // Always preserve the original cursive Dancing Script style for the header subtitle ("story!")
                     storyEl.style.fontFamily = "'Dancing Script', cursive";
@@ -20525,7 +20555,12 @@ body.zk-photo-bg #zk-couple-eyebrow { color: #4A3A32; text-shadow: 0 0 12px rgba
    He asked for the old letterforms back: softer, heavier, a touch wider.
    ========================================================================== */
 html[data-zk-couple] #ui-n {
-    font-family: 'Cairo', 'Nunito', sans-serif !important;
+    /* This face is only the default. The Name Font picker in the settings
+       sheet hands its choice over as --zk-name-font (see zkPaintNameFont):
+       an inline font-family on #ui-n can never win against an !important
+       rule here, which is why picking a face changed nothing. A vault that
+       never chose one has no such property and keeps this Cairo. */
+    font-family: var(--zk-name-font, 'Cairo', 'Nunito', sans-serif) !important;
     font-weight: 900 !important;
     font-size: clamp(30px, 10.2vw, 52px) !important;
     line-height: 1.08 !important;
