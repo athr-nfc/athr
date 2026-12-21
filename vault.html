@@ -490,6 +490,11 @@
         }
         body, html, #b-wrap, #d-zone {
             overflow-x: hidden !important;
+            /* clip, not hidden: hidden on one axis silently turns the other
+               into a scroll container, so the page, the body and #d-zone were
+               each a scrollbox of their own inside the page. clip still cuts
+               the sideways overflow and leaves the vertical axis alone. */
+            overflow-x: clip !important;
             max-width: 100vw !important;
             /* the wallpaper the room sets on #b-wrap must survive here; the
                decorative pixel-heart pattern is body::before and is killed
@@ -506,6 +511,9 @@
         }
         .s-box, #sec-stt, #sec-qts {
             overflow-x: hidden !important;
+            /* the same rule turned every card on the page into its own
+               scrollbox; clip cuts the sideways overflow without that */
+            overflow-x: clip !important;
             max-width: 100% !important;
         }
         .g-card {
@@ -3393,6 +3401,10 @@
     #b-wrap,
     #d-zone {
         overflow-x: hidden !important;
+        /* clip keeps the sideways overflow cut and does not make the page,
+           the body or #d-zone scroll containers of their own (see the phone
+           block above for the same fix) */
+        overflow-x: clip !important;
         max-width: 100vw !important;
     }
 
@@ -7400,6 +7412,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         Background</span>
                 </div>
 
+                <!-- One clear way back: no X on the picker and nothing to cancel,
+                     just this. It puts the wallpaper, its blur and its dim back to
+                     the page as it was before any photo was chosen. -->
+                <button type="button" id="zk-wall-reset"
+                    onclick="if(window.zkResetWallpaper) window.zkResetWallpaper()"
+                    class="w-full bg-white border-2 border-gray-200 text-gray-600 rounded-[20px] py-4 font-black uppercase text-[11px] tracking-widest active:scale-95 transition-all mb-6">
+                    Restore original wallpaper
+                </button>
+                <p id="zk-wall-reset-state" class="text-[10px] text-gray-400 text-center mb-2"
+                    style="display:none;line-height:1.5"></p>
+
                 <!-- Blur lives with the wallpaper, not in the master console: this is
                      where a person picks the photo, so this is where they soften it. -->
                 <label
@@ -8952,11 +8975,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             bWrap.style.backgroundColor = 'transparent';
                             /* the blur layer paints this same photo, blurred */
                             try { document.documentElement.style.setProperty('--zk-wall', 'url("' + vaultState.bg + '")'); } catch (e) { }
+                            /* and the body says out loud that it is wearing a
+                               wallpaper, so a theme can leave the ground to it */
+                            try {
+                                bWrap.classList.add('zk-has-wall');
+                                document.documentElement.style.removeProperty('--zk-wall-color');
+                            } catch (e) { }
                         } else {
                             bWrap.style.backgroundImage = 'none';
                             bWrap.style.backgroundColor = vaultState.bg;
                             bWrap.style.background = vaultState.bg;
                             try { document.documentElement.style.removeProperty('--zk-wall'); } catch (e) { }
+                            try {
+                                /* the page's own default pink is not a wallpaper
+                                   they picked, so a theme keeps its ground on it */
+                                const isDefaultPink = String(vaultState.bg).toUpperCase() === '#FCE4EC';
+                                bWrap.classList.toggle('zk-has-wall', !isDefaultPink);
+                                if (isDefaultPink) document.documentElement.style.removeProperty('--zk-wall-color');
+                                else document.documentElement.style.setProperty('--zk-wall-color', vaultState.bg);
+                            } catch (e) { }
                         }
                         bWrap.style.backgroundSize = 'cover';
                         bWrap.style.backgroundAttachment = _bgAttach();
@@ -8966,6 +9003,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             spot.className = 'w-full mb-6 relative z-10 transition-all ' + vaultState.spotifyStyle;
                             if (vaultState.spotifyStyle === 'spot-minimal') spot.style.padding = '15px';
                         }
+                    } else {
+                        /* nothing set: the page keeps whatever ground it has,
+                           and no theme has to make room for a wallpaper */
+                        try {
+                            bWrap.classList.remove('zk-has-wall');
+                            document.documentElement.style.removeProperty('--zk-wall-color');
+                        } catch (e) { }
                     }
                     /* a photo behind the story needs a surface of its own: the text
                        was drawn straight onto the picture and its lines collided */
@@ -9208,6 +9252,65 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 vaultState.wallBlur = pct;
                 if (out) out.textContent = pct + '%';
                 applyRoomFx();
+            };
+
+            /* Back to the page as it was. The wallpaper, its blur and its dim
+               belong to the photo, so they go together: leaving the blur on
+               would soften a page that has no photo left to soften. */
+            window.zkResetWallpaper = function () {
+                const had = !!(vaultState && vaultState.bg);
+                try {
+                    /* the pink a vault opens with, not "no background at all":
+                       that is what "the original" looks like on the page */
+                    vaultState.bg = '#FCE4EC';
+                    vaultState.wallBlurOn = false;
+                    vaultState.wallBlur = 0;
+                    vaultState.dim = false;
+                } catch (e) { }
+                /* the photo is painted as an inline style on the page, so it has
+                   to be taken off here as well or it stays until the next reload */
+                try {
+                    const bWrap = document.getElementById('b-wrap') || document.body;
+                    bWrap.style.backgroundImage = '';
+                    bWrap.style.backgroundColor = '';
+                    bWrap.style.background = '';
+                    bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm', 'zk-has-wall');
+                    const root = document.documentElement;
+                    root.style.removeProperty('--zk-wall');
+                    root.style.removeProperty('--zk-wall-color');
+                    root.style.removeProperty('--zk-wall-blur');
+                    root.classList.remove('zk-wall-blur');
+                } catch (e) { }
+                /* and the tab's own controls follow, or the next Save would put
+                   the wallpaper he just removed straight back */
+                try {
+                    const blurOn = document.getElementById('vaultState-wallblur');
+                    if (blurOn) blurOn.checked = false;
+                    const blurPct = document.getElementById('vaultState-wallblur-pct');
+                    if (blurPct) blurPct.value = '0';
+                    const blurOut = document.getElementById('vaultState-wallblur-val');
+                    if (blurOut) blurOut.textContent = '0%';
+                    const dimEl = document.getElementById('vaultState-dim');
+                    if (dimEl) dimEl.checked = false;
+                    const mirror = document.getElementById('vaultState-bg');
+                    if (mirror) mirror.value = '#FCE4EC';
+                    const nameEl = document.getElementById('bg-file-name');
+                    if (nameEl) nameEl.textContent = 'Upload New Background';
+                    const fileEl = document.getElementById('bg-file');
+                    if (fileEl) fileEl.value = '';
+                } catch (e) { }
+                if (typeof svDB === 'function') svDB(true);
+                if (typeof pushToCloud === 'function') pushToCloud();
+                try {
+                    if (window.ZekraCompanion && window.ZekraCompanion.applyRoomWallpaper) window.ZekraCompanion.applyRoomWallpaper();
+                } catch (e) { }
+                const state = document.getElementById('zk-wall-reset-state');
+                if (state) {
+                    state.textContent = had ? 'Back to the original page.' : 'This is already the original page.';
+                    state.style.display = 'block';
+                    clearTimeout(window.__zkWallResetTimer);
+                    window.__zkWallResetTimer = setTimeout(() => { state.style.display = 'none'; }, 2800);
+                }
             };
 
             window.buildUINow = () => buildUI(true);
