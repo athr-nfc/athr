@@ -147,10 +147,22 @@
     function translateStoryHeading() {
         var el = document.getElementById('ui-story-text');
         if (!el) return;
-        var own = '';
-        try { own = (window.vaultState && window.vaultState.w) || ''; } catch (e) { own = ''; }
-        if (own) return;
+        /* the field is the couple's; "Our Story" is what it says before they
+           have written one, and that default is the page's voice, not theirs */
         if ((el.textContent || '').trim() === 'Our Story') el.textContent = STORY_DEFAULT;
+    }
+
+    /* the counts beside the Arabic labels are still Latin digits, and a room
+       that writes ١ نور cannot answer 0 in the tab above it */
+    var COUNT_SEL = '.zk-tab-count, #zk-ritual-progress-badge, #zk-branch-count-sunny, #zk-branch-count-talk';
+    function translateCounts() {
+        var els = document.querySelectorAll(COUNT_SEL);
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i], t = (el.textContent || '').trim();
+            if (!t || !/[0-9]/.test(t)) continue;
+            var ar = digits(t);
+            if (ar !== t) el.textContent = ar;
+        }
     }
 
     var OBSERVE = ['#sec-little-space', '#zk-tab-btn-space', '#zk-tab-btn-rituals',
@@ -166,6 +178,7 @@
             for (var i = 0; i < els.length; i++) translateEl(els[i]);
         });
         translateStoryHeading();
+        translateCounts();
         mirror();
     }
 
