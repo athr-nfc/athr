@@ -69,6 +69,7 @@
         'Heartbeats in Sync': 'نبضنا سوا',
         'Bucket List': 'قائمة الأمنيات',
         'All': 'الكل',
+        'Our Story': 'قصتنا',
         'Shared plans and little moments ahead.': 'خطط سوا ولحظات صغيرة جاية.',
         'No plans added yet.': 'لسه مفيش خطط.',
         'Swipe': 'اسحب',
@@ -103,7 +104,7 @@
     function skip(el) {
         if (!el) return true;
         if (el.closest && el.closest('#zk-corner-modal, #admin-panel, #zk-branch-popover, #zk-preview-label, #master-hq-admin')) return true;
-        if (el.closest && el.closest('#ui-n, #ui-story-text, #ui-msg, .zk-story, .zk-moment-title, .chat-container, #chat-messages')) return true;
+        if (el.closest && el.closest('#ui-n, #ui-story-text, .zk-story, .zk-moment-title, .chat-container, #chat-messages')) return true;
         return false;
     }
 
@@ -171,10 +172,28 @@
 
     function rootEl() { return document.getElementById('app-v') || document.body; }
 
+    /* The cover's lockup is the Arabic mark and the Latin words side by side.
+       In an Arabic room that reads as one word said twice in two scripts, so
+       Arabic mode keeps بيننا and drops the Latin half and its dot. English mode
+       is untouched: the mark is the brand and it stays as it is there. */
+    function setLockup(ar) {
+        var id = 'zk-lockup-lang';
+        var el = document.getElementById(id);
+        if (ar && !el) {
+            el = document.createElement('style');
+            el.id = id;
+            el.textContent = '#zk-couple-eyebrow .zk-cs-en, #zk-couple-eyebrow .zk-cs-dot { display: none !important; }';
+            (document.head || document.documentElement).appendChild(el);
+        } else if (!ar && el) {
+            el.parentNode.removeChild(el);
+        }
+    }
+
     function translateNow() {
         var root = rootEl();
         if (!root) return 0;
-        if (lang() !== 'ar') return restoreText(root);
+        if (lang() !== 'ar') { setLockup(false); return restoreText(root); }
+        setLockup(true);
         return walkText(root) + walkAttrs(root);
     }
 
