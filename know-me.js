@@ -289,6 +289,14 @@
             Object.keys(remote).forEach(function (k) { state.answers[k] = remote[k]; });
             state.localOnly = false;
             saveDraft();
+            /* answers written while the rules were not deployed yet live only on
+               this device; now that the database takes them, they go up rather
+               than staying behind */
+            Object.keys(state.answers).forEach(function (k) {
+                if (!remote[k] && state.answers[k]) {
+                    try { ref.child('answers/' + k).set(state.answers[k]).catch(function () { }); } catch (e) { }
+                }
+            });
             paint();
         }).catch(function () {
             /* refused: the rules for this node are not deployed yet, or this
@@ -529,7 +537,10 @@
         var v = row ? row.v : null;
         var editing = !!state.editId;
 
-        var head = '<div class="zk-km-qhead">' +
+        var localLine = state.localOnly
+            ? '<p class="zk-km-note zk-km-note-top" id="zk-km-local">' + esc(t('localOnly')) + '</p>'
+            : '';
+        var head = localLine + '<div class="zk-km-qhead">' +
             '<span class="zk-eyebrow">' + esc(gName(g)) + '</span>' +
             '<span class="zk-km-qcount">' + esc(t('qOf', { i: state.i + 1, n: items.length })) + '</span>' +
             '</div>';

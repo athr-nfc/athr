@@ -438,3 +438,12 @@
     }
     .zk-knowme .zk-km-body { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* the device-only line sits above the question, not in a corner: someone
+   answering fifty private questions should see where they are going */
+.zk-knowme .zk-km-note-top {
+    margin: 0 0 2px;
+    font-size: 10.5px;
+    line-height: 1.6;
+    padding: 7px 10px;
+}
