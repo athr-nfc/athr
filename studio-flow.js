@@ -144,6 +144,12 @@
        again in the new one */
     document.addEventListener('zk:lang', function () {
         try { render(); } catch (e) { }
+        /* the checkout writes its own copy when it opens, so a switch while
+           it is open has to write it again */
+        try {
+            var view = $('checkout-view');
+            if (view && view.classList.contains('is-open')) buildCheckout();
+        } catch (e) { }
     });
 
     function goTo(i) {
@@ -310,24 +316,32 @@
 
     function buildCheckout() {
         var citySel = $('co-city');
-        if (citySel && citySel.options.length <= 1) {
-            (SHOP.cities || []).forEach(function (c) {
-                var o = document.createElement('option');
-                o.value = c;
-                o.textContent = cityLabel(c);
-                citySel.appendChild(o);
-            });
+        if (citySel) {
+            if (citySel.options.length <= 1) {
+                (SHOP.cities || []).forEach(function (c) {
+                    var o = document.createElement('option');
+                    o.value = c;
+                    o.textContent = cityLabel(c);
+                    citySel.appendChild(o);
+                });
+            } else {
+                /* the list is built once, so a language switch relabels it */
+                Array.prototype.forEach.call(citySel.options, function (o) {
+                    if (o.value) o.textContent = cityLabel(o.value);
+                });
+            }
         }
 
         var payHost = $('co-payments');
-        if (payHost && !payHost.dataset.built) {
-            payHost.dataset.built = '1';
+        if (payHost) {
+            var keep = chosenMethod();
+            payHost.innerHTML = '';
             var methods = paymentMethods();
             methods.forEach(function (m, i) {
                 var b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'zk-choice';
-                b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+                b.setAttribute('aria-pressed', (keep ? m.id === keep : i === 0) ? 'true' : 'false');
                 b.dataset.pm = m.id;
                 b.innerHTML = '<span class="zk-dot"><i class="ri-check-line"></i></span><span>' +
                     '<span>' + m.label + '</span><span class="zk-choice-sub">' + m.sub + '</span></span>';
