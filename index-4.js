@@ -483,6 +483,11 @@
                 el.setAttribute('aria-label', (lang === 'en' && en !== undefined) ? en : ar);
             });
             if (typeof window.ZKFormRepaint === 'function') window.ZKFormRepaint();
+            /* anything that writes its own copy at runtime listens for this and
+               writes it again in the new language */
+            try {
+                document.dispatchEvent(new CustomEvent('zk:lang', { detail: { lang: lang } }));
+            } catch (e) { }
         }
         function setLang(lang, remember) {
             document.documentElement.setAttribute('data-lang', lang);
