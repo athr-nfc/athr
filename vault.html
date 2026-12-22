@@ -8315,6 +8315,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
                     if (elN) elN.style.fontFamily = fontVal;
+                    /* The two names on the couple plate are the ones he actually
+                       sees: #ui-n is hidden behind them in this style, and it was
+                       the only element this handler touched, so picking a face
+                       looked like nothing happened. Paint the plate too. */
+                    ['nf-a-name', 'nf-b-name'].forEach(function (id) {
+                        var e = document.getElementById(id);
+                        if (e) e.style.fontFamily = fontVal;
+                    });
                     if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
