@@ -19421,7 +19421,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var state = document.getElementById("zk-dq-state");
         if (state) {
             state.textContent = mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
-                : (theirs ? "The other side has answered. Answer too to see it." : "Nobody has answered today yet.");
+                // The database rules refuse the other side's answer until this side
+                // has written its own, so a missing answer here means "sealed", not
+                // "nobody answered". Saying nobody answered was a lie whenever the
+                // other side had already written theirs, and it talked people out of
+                // answering. This line only claims what the client can actually know.
+                : (theirs ? "The other side has answered. Answer too to see it." : "Answer first, then you both see each other's.");
         }
         var out = document.getElementById("zk-dq-other");
         if (out) {
