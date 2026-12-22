@@ -77,6 +77,74 @@
         'Together': 'سوا',
         'Our rose': 'وردتنا',
 
+        /* the plant tab, the day's five check-ins, and the little-moments
+           board: the three other faces of the same sheet */
+        'Evening': 'مسا',
+        'Sweet notes': 'كلام حلو',
+        'To talk about': 'نتكلم فيه',
+        'Letters for a moment': 'جوابات للحظة',
+        'Say hello': 'قول أهلاً',
+        'Style Room': 'شكل الأوضة',
+        'Tuck': 'رتّب',
+        'Calm Touches': 'لمسات هادية',
+        'rose': 'وردة',
+        'Done': 'تم',
+        'Calm · soaking in warm light': 'هادي · بياخد شمس دافية',
+        'Pot Shade': 'لون الأصيص',
+        'Blush': 'بمبي',
+        'Linen': 'كتان',
+        'Sage': 'مريمي',
+        'Terracotta': 'طيني',
+        'Lavender': 'لافندر',
+        'Little Accent': 'لمسة صغيرة',
+        'Simple': 'بسيط',
+        'Dewdrop': 'قطرة ندى',
+        'Butterfly': 'فراشة',
+        'Ribbon': 'شريطة',
+        'Stardust': 'غبار نجوم',
+        'Petal': 'ورقة ورد',
+        'Warm Mug': 'كوباية دافية',
+        'Atmosphere': 'الجو',
+        'Calm': 'هادي',
+        'Breezy': 'هوا',
+        'Sleepy': 'نعسان',
+        'Warm': 'دافي',
+        'Five small check-ins that reset softly each morning.': 'خمس حاجات صغيرة بتبدأ من جديد كل صباح.',
+        'Question of the day': 'سؤال النهاردة',
+        'One question a day. Each of you answers alone.': 'سؤال كل يوم. كل واحد يجاوب لوحده.',
+        'Open to both': 'مفتوح للاتنين',
+        'Renews daily': 'بيتجدد كل يوم',
+        'Save answer': 'احفظ الإجابة',
+        "Answer first, then you both see each other's.": 'جاوب الأول، وبعدين تشوفوا إجابات بعض.',
+        "Today's Frame": 'صورة النهاردة',
+        'One quiet snapshot from your day.': 'لقطة هادية من يومك.',
+        'Open for a photo': 'افتح لصورة',
+        'Add a Photo': 'ضيف صورة',
+        'Sticky Note': 'ورقة لاصقة',
+        'Pin a sweet line on the board.': 'علّق سطر حلو على اللوحة.',
+        'Blank corkboard': 'لوحة فاضية',
+        'Pin': 'علّق',
+        'Desk Doodle': 'رسمة المكتب',
+        'A tiny heart, mug, or scribble.': 'قلب صغير، أو كوباية، أو شخبطة.',
+        'Fresh paper': 'ورقة جديدة',
+        'Clear': 'امسح',
+        'Save': 'احفظ',
+        'Voice Hello': 'سلام بالصوت',
+        'A short greeting that refreshes daily.': 'سلام قصير بيتجدد كل يوم.',
+        'Quiet so far': 'ساكت لحد دلوقتي',
+        'Record': 'سجّل',
+        'Try Hello': 'اسمع السلام',
+        'Save Clip': 'احفظ المقطع',
+        'Earlier days': 'أيام فاتت',
+        'Share a sweet moment, or let them know gently if something felt heavy.':
+            'شارك لحظة حلوة، أو قول براحة لو حاجة تقلت.',
+        'Only the two of you can see this.': 'انتوا الاتنين بس اللي بتشوفوا ده.',
+        'Send': 'ابعت',
+        'All': 'الكل',
+        'For': 'لـ',
+        'Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it':
+            'النور بينمّي النبتة: +3 لكل حاجة تخلصها · +5 لليوم اللي تبان فيه · +1 لفتح الأوضة · ومفيش حاجة للمس',
+
         /* the plant, when it is drawn as plain text */
         'Nobody has started today. The first one to begin, I will bloom for them.':
             'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.'
@@ -119,6 +187,13 @@
         if ((m = t.match(/^(.+?) sealed a guess\. Write your true answer without seeing it\.$/)))
             return m[1] + ' قفل تخمين. اكتب إجابتك الصح من غير ما تشوفه.';
         if ((m = t.match(/^Could not reach the vault: (.+)$/))) return 'مش قادر أوصل للأوضة: ' + m[1];
+        if ((m = t.match(/^(\d+) leaves$/))) return m[1] + ' ورقة';
+        if ((m = t.match(/^(\d+) blooms$/))) return m[1] + ' زهرة';
+        if ((m = t.match(/^(\d+) light$/))) return m[1] + ' نور';
+        if ((m = t.match(/^(\d+) more light to (.+)\.$/))) return 'ناقص ' + m[1] + ' نور وتوصل لـ ' + m[2] + '.';
+        if ((m = t.match(/^Stage (\d+) of (\d+) · (.+)$/))) return 'مرحلة ' + m[1] + ' من ' + m[2] + ' · ' + m[3];
+        if ((m = t.match(/^Recording (\d+:\d+)$/))) return 'بنسجل ' + m[1];
+        if ((m = t.match(/^from (.+)$/))) return 'من ' + m[1];
         return null;
     }
 
@@ -199,7 +274,7 @@
         if (!modal) return null;
         var head = modal.querySelector('header');
         var tabs = modal.querySelector('nav.zk-modal-tabs');
-        return { head: head, tabs: tabs };
+        return { head: head, tabs: tabs, body: modal.querySelector('.zk-modal-body') };
     }
 
     function translateNow() {
@@ -209,6 +284,7 @@
             if (c0) {
                 if (c0.head) back += restoreText(c0.head);
                 if (c0.tabs) back += restoreText(c0.tabs);
+                if (c0.body) back += restoreText(c0.body);
             }
             return back;
         }
@@ -219,6 +295,7 @@
         if (c) {
             if (c.head) n += walkText(c.head) + walkAttrs(c.head);
             if (c.tabs) n += walkText(c.tabs) + walkAttrs(c.tabs);
+            if (c.body) n += walkText(c.body) + walkAttrs(c.body);
         }
         return n;
     }
