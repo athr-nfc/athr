@@ -202,7 +202,10 @@
       });
       return;
     }
-    var src = e.filename ? String(e.filename).split('/').pop() : '';
+    /* The query string is not part of where the error lives: the same fault on
+       a page opened with ?cb=... was landing as a second row, because the
+       fingerprint is built from this name. Strip it so one fault is one row. */
+    var src = e.filename ? String(e.filename).split('?')[0].split('/').pop() : '';
     var msg = e.message || (e.error && e.error.message) || '';
     if (!msg) return;
     capture('runtime', e.error || msg, { component: src || 'window', title: msg });
