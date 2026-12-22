@@ -2888,6 +2888,9 @@
         applyCoupleStyle,
         coupleStyle: coupleStyleNow,
         resetPlant: resetPlantLight,
+        /* the plant's own speech bubble, so a guest can be told why a button
+           did nothing instead of hearing silence */
+        say: showPetSpeech,
         lightTable: () => ({ ...LIGHT })
     };
 
