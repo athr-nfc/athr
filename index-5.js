@@ -1634,15 +1634,20 @@
 
             try {
                 // 1. Prepare Metadata
-                const userName = document.getElementById('studio-name')?.value || "Anonymous Lover";
-                const activeTheme = isTemplateMode ? "Zekra Pairs Edition" : "Custom Design";
+                /* the summary is a picture the customer sends on WhatsApp: it
+                   speaks the language the site is in, like every other line */
+                const isAr = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
+                const userName = document.getElementById('studio-name')?.value || (isAr ? 'من غير اسم' : 'Anonymous Lover');
+                const activeTheme = isTemplateMode
+                    ? (isAr ? 'إصدار الأزواج من أثر' : 'Zekra Pairs Edition')
+                    : (isAr ? 'تصميم خاص' : 'Custom Design');
                 const activeVersionLabel = activeVersion === 'bf' ? 'Boyfriend' : 'Girlfriend';
-                const dateStr = new Date().toLocaleDateString('en-GB');
+                const dateStr = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-GB');
                 // the price lives in shop-config.js; a price that is not set shows a dash
                 const shopCfg = (window.ZEKRA_SHOP || {});
                 const shopItems = (shopCfg.items || {});
                 const priceVal = isTemplateMode ? (shopItems.pairs || {}).price : (shopItems.custom || {}).price;
-                const price = (priceVal === null || priceVal === undefined) ? "—" : (priceVal + " " + (shopCfg.currency || "EGP"));
+                const price = (priceVal === null || priceVal === undefined) ? "—" : (priceVal + " " + (isAr ? 'جنيه' : (shopCfg.currency || "EGP")));
 
                 // 2. Prepare Summary Render
                 document.getElementById('sum-name').innerText = userName;
