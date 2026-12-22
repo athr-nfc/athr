@@ -134,6 +134,9 @@
         'What happened?': 'حصل إيه؟',
         'Your email (optional)': 'إيميلك (اختياري)'
     };
+    /* the tab is part of what the page says, and it stayed English in the
+       Arabic mode because nothing walks the title */
+    var TITLE = { ar: 'أثر · تسجيل الدخول', en: 'Athr · Sign in' };
     function lang() {
         try { return (localStorage.getItem('zk_lang') || 'ar') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
     }
@@ -178,6 +181,7 @@
     }
     function run() {
         direction();
+        document.title = lang() === 'ar' ? TITLE.ar : TITLE.en;
         walk(document.body);
         switchLink();
         /* the page writes its own strings as it goes (Signing in..., errors), so
