@@ -43,7 +43,7 @@ window.ATHAR_KNOWME_BANK = [
     },
     {
         id: 'self-2', g: 'self', t: 'scale',
-        ar: 'بتسامح بسرعة؟',
+        ar: 'هل بتسامح بسرعة؟',
         en: 'Do you forgive quickly?',
         lo: { ar: 'بصعب عليا جداً', en: 'Very hard for me' },
         hi: { ar: 'بسامح على طول', en: 'I forgive right away' }
