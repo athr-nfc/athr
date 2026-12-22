@@ -19,11 +19,22 @@
 
     window.ATHAR_GUEST = true;
 
-    var LANG = 'ar';
-    try {
-        var stored = localStorage.getItem('zk_lang_' + session.id + '_' + (session.side || 'A'));
-        if (stored && String(stored).toLowerCase().indexOf('en') === 0) LANG = 'en';
-    } catch (e) { }
+    /* The preview chrome follows the room, not a stale preference: the room
+       already says which language it is in, and an Arabic chip over an English
+       page is the same mix as an Arabic line under an English button. Falls
+       back to the stored choice, then Arabic, the site's default. */
+    function currentLang() {
+        var l = '';
+        try { l = document.documentElement.getAttribute('data-zk-lang') || ''; } catch (e) { }
+        if (l === 'ar' || l === 'en') return l;
+        try {
+            var stored = localStorage.getItem('zk_lang_' + session.id + '_' + (session.side || 'A'));
+            var v = String(stored || '').toLowerCase();
+            if (v.indexOf('en') === 0) return 'en';
+            if (v.indexOf('ar') === 0) return 'ar';
+        } catch (e) { }
+        return 'ar';
+    }
     var COPY = session.preview ? {
         ar: { chip: 'معاينة · أثر', toast: 'دي معاينة. اتفرج على كل حاجة، والتعديل مش متاح.' },
         en: { chip: 'Preview · Athar', toast: 'This is a preview. Look around - editing is off.' }
@@ -31,14 +42,14 @@
         ar: { chip: 'عرض فقط · كارت أثر', toast: 'الكارت بيفتح الصفحة للعرض. عشان تعدّل، سجّل دخول بحسابك.' },
         en: { chip: 'View only · Athar card', toast: 'A card opens the page to look at. To change anything, sign in to your own account.' }
     };
-    var T = COPY[LANG];
+    function T() { return COPY[currentLang()]; }
 
     /* ---- 1. no writes from a card -------------------------------------- */
     var saidOnce = false;
     function blocked() {
         if (saidOnce) return;
         saidOnce = true;
-        try { toast(T.toast); } catch (e) { }
+        try { toast(T().toast); } catch (e) { }
     }
     var noop = function () { blocked(); return Promise.resolve(); };
     try {
@@ -90,7 +101,7 @@
         if (document.getElementById('athar-guest-chip')) return;
         var el = document.createElement('div');
         el.id = 'athar-guest-chip';
-        el.textContent = T.chip;
+        el.textContent = T().chip;
         el.style.cssText = [
             'position:fixed', 'left:50%', 'top:calc(8px + env(safe-area-inset-top))',
             'transform:translateX(-50%)', 'z-index:2147482000',
@@ -98,7 +109,7 @@
             'font:700 10px/1 "IBM Plex Sans Arabic",system-ui,sans-serif', 'letter-spacing:.06em',
             'padding:7px 12px', 'border-radius:999px', 'white-space:nowrap',
             'box-shadow:0 6px 18px -14px rgba(42,33,28,.5)', 'pointer-events:none',
-            'direction:' + (LANG === 'ar' ? 'rtl' : 'ltr')
+            'direction:' + (currentLang() === 'ar' ? 'rtl' : 'ltr')
         ].join(';');
         document.body.appendChild(el);
     }
