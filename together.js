@@ -134,10 +134,20 @@
         return '\u2068' + s + '\u2069';
     }
 
+    /* The room reads in one language, and the page says which: the bank has
+       been written in both all along, but this always reached for the Arabic
+       first, so an English room asked its questions in Arabic. */
+    function pageIsArabic() {
+        var l = '';
+        try { l = document.documentElement.getAttribute('data-zk-lang') || ''; } catch (e) { }
+        return l === 'ar';
+    }
+
     function text(item, who) {
         if (!item) return '';
-        var s = item.ar || item.en || '';
-        var person = state.names[who || 'B'] || 'شريكك';
+        var arabic = pageIsArabic();
+        var s = arabic ? (item.ar || item.en || '') : (item.en || item.ar || '');
+        var person = state.names[who || 'B'] || (arabic ? 'شريكك' : 'your partner');
         return s.replace(/\{p\}/g, function (m, offset, whole) {
             var before = whole.charAt(offset - 1);
             var after = whole.charAt(offset + 3);
@@ -149,7 +159,7 @@
 
     function initial(sideKey) {
         var n = (state.names[sideKey] || '').trim();
-        return n ? n.charAt(0) : (sideKey === 'A' ? 'أ' : 'ب');
+        return n ? n.charAt(0) : (pageIsArabic() ? (sideKey === 'A' ? 'أ' : 'ب') : (sideKey === 'A' ? 'A' : 'B'));
     }
 
     function nameOf(sideKey) {
@@ -427,11 +437,22 @@
             if (state.done[s.key] && state.done[s.key].B) b++;
         });
         var A = nm('A'), B = nm('B');
+        var left = SLOTS.length * 2 - a - b;
+        /* the plant's own voice, in the room's language. It is the one thing
+           in the room that talks back, so it says the same thing either way:
+           quiet, first person, and never a telling-off. */
+        if (!pageIsArabic()) {
+            if (!a && !b) return 'Nobody has started today. Whoever goes first, I will flower for them.';
+            if (a && !b) return A + ' has started today, and ' + B + ' has not. I feel the quiet.';
+            if (b && !a) return B + ' got there first, ' + A + '. One touch and you have caught up.';
+            if (a + b === SLOTS.length * 2) return 'You finished all five. A whole day, and I grew a little with you.';
+            return 'You are both here today. ' + left + (left === 1 ? ' touch' : ' touches') + ' to go and I finish my day happy.';
+        }
         if (!a && !b) return 'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.';
         if (a && !b) return A + ' بدأ النهاردة، و' + B + ' لسه. السكوت ده أنا بحسّه.';
         if (b && !a) return B + ' سبقتك يا ' + A + '. حاجة واحدة بس وتلحقها.';
         if (a + b === SLOTS.length * 2) return 'خلصتوا الخمسة. النهاردة يوم كامل، والنبتة كبرت شوية معاكم.';
-        return 'بقتوا الاتنين هنا النهاردة. ناقص ' + (SLOTS.length * 2 - a - b) + ' لمسات وأنا بكمل يومي مبسوطة.';
+        return 'بقتوا الاتنين هنا النهاردة. ناقص ' + left + ' لمسات وأنا بكمل يومي مبسوطة.';
     }
 
     /* ---------- render ---------- */
@@ -477,9 +498,8 @@
         card.appendChild(head);
 
         var line = el('p', 'tg-plantline');
-        line.setAttribute('dir', 'rtl');
         line.textContent = plantLine();
-        line.setAttribute('dir', 'rtl');
+        line.setAttribute('dir', pageIsArabic() ? 'rtl' : 'ltr');
         card.appendChild(line);
 
         var list = el('div', 'tg-rows');
@@ -491,8 +511,7 @@
             textWrap.appendChild(el('b', '', slot.label));
             var answerSide = (state.round && state.round.guessSide === 'A') ? 'B' : 'A';
             var q = el('em', '', item ? text(item, slot.key === 'game' ? answerSide : 'B') : slot.hint);
-            q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
-            q.setAttribute('dir', 'rtl');
+            q.setAttribute('dir', (item && text(item) && !pageIsArabic()) ? 'ltr' : 'rtl');
             textWrap.appendChild(q);
             head2.appendChild(textWrap);
 
@@ -560,7 +579,7 @@
 
         var q = el('p', 'tg-question');
         q.textContent = item ? text(item, answerSide) : 'The round opens with today\'s question.';
-        q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
+        q.setAttribute('dir', pageIsArabic() ? 'rtl' : 'ltr');
         card.appendChild(q);
 
         var sealedA = round.flags && round.flags[guessSide] === true;
@@ -663,7 +682,9 @@
         form.appendChild(select);
         var ar = el('input', 'tg-input');
         ar.type = 'text';
-        ar.placeholder = 'السؤال بالعربي';
+        /* the field is for the Arabic wording of a custom question; in an
+           English room it says so in English rather than in Arabic */
+        ar.placeholder = pageIsArabic() ? 'السؤال بالعربي' : 'The question, in Arabic';
         ar.setAttribute('dir', 'rtl');
         form.appendChild(ar);
         var en = el('input', 'tg-input');
