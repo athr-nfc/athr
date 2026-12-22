@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Athar - the Together block in the reader's language
+
+   The block is written in English and its questions carry an Arabic and an
+   English line each. The chrome around them - card headings, slot labels,
+   buttons, notes, the bank form - had no Arabic at all, so the language switch
+   moved the questions and left the frame English.
+
+   This file is the block's dictionary, in the same shape as the settings
+   panel's: exact strings are replaced in place, text nodes, placeholders and
+   the labels the round builds while it runs. A string that is not here is left
+   as it is, so a missed label shows up as English rather than as a blank.
+
+   The language is the room's own choice (the same key the settings panel
+   reads). Arabic translates; English is the source and needs nothing, and the
+   block re-renders from scratch when the switch moves back.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var AR = {
+        /* today card */
+        'Today': 'النهاردة',
+        'Five for today': 'خمسة للنهاردة',
+        'Main challenge': 'التحدي الأساسي',
+        'Quick game': 'لعبة سريعة',
+        'Daily question': 'سؤال النهاردة',
+        'Surprise': 'مفاجأة',
+        'Bonus': 'بونس',
+        'One thing to make today': 'حاجة تعملها النهاردة',
+        'Who knows who, one round': 'مين يعرف مين، دور واحد',
+        'Each of you answers alone': 'كل واحد يجاوب لوحده',
+        'One extra, not from the five': 'حاجة زيادة، مش من الخمسة',
+        'If you still have a minute': 'لو لسه عندك دقيقة',
+        "Today's round": 'دور النهاردة',
+        'Open the round': 'افتح الدور',
+        'Surprise me': 'فاجئني',
+
+        /* the round */
+        'Quick game · one round': 'لعبة سريعة · دور واحد',
+        'Who knows who': 'مين يعرف مين',
+        "The round opens with today's question.": 'الدور بيفتح بسؤال النهاردة.',
+        'No point this round': 'مفيش نقطة الدور ده',
+        'The guess and the answer are not the same, so nobody takes a point today.':
+            'التخمين والإجابة مش زي بعض، فمحدش خد نقطة النهاردة.',
+        'Both answers are sealed. Opening them now.': 'الإجابتين اتقفلوا. بنفتحهم دلوقتي.',
+        'Guess sealed': 'التخمين اتقفل',
+        'Your true answer': 'إجابتك الصح',
+        'Your guess': 'تخمينك',
+        'Seal it': 'اقفله',
+        'Waiting': 'مستني',
+        'Sealed means nobody reads it until both of you have written yours.':
+            'مقفول يعني محدش بيقراه غير لما انتوا الاتنين تكتبوا.',
+
+        /* the bank */
+        'The bank': 'البنك',
+        'Written by hand, not by a model. Each vault gets its own order, and nothing repeats until the bank is empty.':
+            'مكتوب بالإيد، مش من موديل. كل أوضة ليها ترتيبها، ومفيش حاجة بتتكرر غير لما البنك يخلص.',
+        'Photo': 'صورة',
+        'Writing': 'كتابة',
+        'Guessing': 'تخمين',
+        'Memory': 'ذكرى',
+        'Song': 'أغنية',
+        'Creative': 'إبداع',
+        'Question': 'سؤال',
+        'Same question in English (optional)': 'نفس السؤال بالإنجليزي (اختياري)',
+        'Add to the bank': 'ضيفه للبنك',
+        'Rounds so far': 'الدوارات اللي فاتت',
+        'Sign in to the vault to open today.': 'ادخل الأوضة عشان تفتح النهاردة.',
+
+        /* the plant, when it is drawn as plain text */
+        'Nobody has started today. The first one to begin, I will bloom for them.':
+            'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.'
+    };
+
+    function lang() {
+        try { if (window.ZK_I18N && window.ZK_I18N.lang) return window.ZK_I18N.lang; } catch (e) { }
+        try { return localStorage.getItem('zk_room_lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+    }
+
+    function ar(text) {
+        if (!text) return null;
+        var key = String(text).replace(/\s+/g, ' ').trim();
+        return Object.prototype.hasOwnProperty.call(AR, key) ? AR[key] : null;
+    }
+
+    /* The lines that carry a name or a number never match a whole string, so
+       they are matched by shape and the Arabic keeps the name and the number. */
+    function arPattern(text) {
+        var t = String(text || '').replace(/\s+/g, ' ').trim();
+        var m;
+        if ((m = t.match(/^(\d+) of (\d+) done$/))) return m[1] + ' من ' + m[2] + ' خلصوا';
+        if ((m = t.match(/^(\d+) of (\d+) used · this vault has its own order · nothing repeats until the bank is empty$/)))
+            return m[1] + ' من ' + m[2] + ' اتستخدموا · الأوضة دي ليها ترتيبها · مفيش حاجة بتتكرر غير لما البنك يخلص';
+        if ((m = t.match(/^(\d+) questions · 7 types$/))) return m[1] + ' سؤال · 7 أنواع';
+        if ((m = t.match(/^About (.+)$/))) return 'عن ' + m[1];
+        if ((m = t.match(/^Points · (.+?) (\d+) · (.+?) (\d+)$/))) return 'النقط · ' + m[1] + ' ' + m[2] + ' · ' + m[3] + ' ' + m[4];
+        if ((m = t.match(/^Your guess about (.+)$/))) return 'تخمينك عن ' + m[1];
+        if ((m = t.match(/^Guess written by (.+)$/))) return 'تخمين من ' + m[1];
+        if ((m = t.match(/^True answer from (.+)$/))) return 'الإجابة الصح من ' + m[1];
+        if ((m = t.match(/^The point goes to (.+)$/))) return 'النقطة لـ ' + m[1];
+        if ((m = t.match(/^(.+?) guessed exactly what (.+?) answered, so the point is theirs\.$/)))
+            return m[1] + ' خمّن بالظبط اللي ' + m[2] + ' جاوبه، فالنقطة ليه.';
+        if ((m = t.match(/^(.+?) writes a guess about (.+?), and (.+?) writes the true answer\. Neither of you sees the other's words until both are sealed\.$/)))
+            return m[1] + ' بيكتب تخمين عن ' + m[2] + '، و' + m[3] + ' بيكتب الإجابة الصح. محدش فيكوا بيشوف كلام التاني غير لما الاتنين يقفلوا.';
+        if ((m = t.match(/^Waiting for (.+?) to write a guess\. Your box opens here the moment it is sealed\.$/)))
+            return 'مستنيين ' + m[1] + ' يكتب تخمين. مكانك بيتفتح هنا أول ما يتقفل.';
+        if ((m = t.match(/^Your guess stays hidden from (.+?) until (.+?) writes the true answer\. Hand the phone over\.$/)))
+            return 'تخمينك مخفي عن ' + m[1] + ' لحد ما ' + m[2] + ' يكتب الإجابة الصح. ادي التليفون للي جنبك.';
+        if ((m = t.match(/^(.+?) sealed a guess\. Write your true answer without seeing it\.$/)))
+            return m[1] + ' قفل تخمين. اكتب إجابتك الصح من غير ما تشوفه.';
+        if ((m = t.match(/^Could not reach the vault: (.+)$/))) return 'مش قادر أوصل للأوضة: ' + m[1];
+        return null;
+    }
+
+    function mark(el) {
+        try { el.setAttribute('dir', 'auto'); } catch (e) { }
+    }
+
+    function walkText(root) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node, changed = 0;
+        while ((node = walker.nextNode())) {
+            var parent = node.parentElement;
+            if (parent && /^(INPUT|TEXTAREA|SCRIPT|STYLE)$/.test(parent.tagName)) continue;
+            var value = ar(node.nodeValue);
+            if (value === null) {
+                var patterned = arPattern(node.nodeValue);
+                if (patterned === null) continue;
+                var lead = /^\s/.test(node.nodeValue) ? ' ' : '';
+                node.nodeValue = lead + patterned;
+                mark(parent || root);
+                changed++;
+                continue;
+            }
+            var keep = /^\s/.test(node.nodeValue) ? ' ' : '';
+            node.nodeValue = keep + value;
+            mark(parent || root);
+            changed++;
+        }
+        return changed;
+    }
+
+    function walkAttrs(root) {
+        var changed = 0;
+        var els = root.querySelectorAll('[placeholder],[title],[aria-label]');
+        Array.prototype.forEach.call(els, function (el) {
+            ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+                var value = ar(el.getAttribute(attr));
+                if (value === null) return;
+                el.setAttribute(attr, value);
+                changed++;
+            });
+        });
+        return changed;
+    }
+
+    function target() {
+        var panel = document.querySelector('[data-zk-panel="together"]');
+        return panel || document.getElementById('tg-root');
+    }
+
+    function translateNow() {
+        if (lang() !== 'ar') return 0;
+        var root = target();
+        if (!root) return 0;
+        return walkText(root) + walkAttrs(root);
+    }
+
+    var scheduled = false;
+    function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(function () { scheduled = false; translateNow(); }, 40);
+    }
+
+    window.zkTogetherArabic = translateNow;
+
+    function hook() {
+        var root = target();
+        if (!root) return;
+        try {
+            new MutationObserver(schedule).observe(root, { childList: true, subtree: true, characterData: true });
+        } catch (e) { }
+        schedule();
+    }
+
+    /* the block re-renders on every vault change and on every switch */
+    window.addEventListener('athar:lang', function () { setTimeout(schedule, 30); });
+    window.addEventListener('athar:names', function () { setTimeout(schedule, 30); });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+    else hook();
+})();
