@@ -115,6 +115,7 @@
         'Open to both': 'مفتوح للاتنين',
         'Renews daily': 'بيتجدد كل يوم',
         'Save answer': 'احفظ الإجابة',
+        'Your answer': 'إجابتك',
         "Answer first, then you both see each other's.": 'جاوب الأول، وبعدين تشوفوا إجابات بعض.',
         "Today's Frame": 'صورة النهاردة',
         'One quiet snapshot from your day.': 'لقطة هادية من يومك.',
