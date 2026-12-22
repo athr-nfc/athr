@@ -134,10 +134,28 @@
         return '\u2068' + s + '\u2069';
     }
 
+    /* The room's language, chosen in the settings sheet. The bank carries both
+       lines for every question, so the block follows the switch at once. A
+       question one of them wrote themselves is shown exactly as written: if it
+       has no line in the chosen language, their own words stand. */
+    function roomLang() {
+        try { if (window.ZK_I18N && window.ZK_I18N.lang) return window.ZK_I18N.lang === 'ar' ? 'ar' : 'en'; } catch (e) { }
+        try { return localStorage.getItem('zk_room_lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+    }
+
+    function lineOf(item) {
+        if (!item) return '';
+        return roomLang() === 'en' ? (item.en || item.ar || '') : (item.ar || item.en || '');
+    }
+
+    function dirOf(s) {
+        return /[\u0600-\u06FF]/.test(String(s == null ? '' : s)) ? 'rtl' : 'ltr';
+    }
+
     function text(item, who) {
         if (!item) return '';
-        var s = item.ar || item.en || '';
-        var person = state.names[who || 'B'] || 'شريكك';
+        var s = lineOf(item);
+        var person = state.names[who || 'B'] || (roomLang() === 'en' ? 'your partner' : 'شريكك');
         return s.replace(/\{p\}/g, function (m, offset, whole) {
             var before = whole.charAt(offset - 1);
             var after = whole.charAt(offset + 3);
@@ -491,8 +509,7 @@
             textWrap.appendChild(el('b', '', slot.label));
             var answerSide = (state.round && state.round.guessSide === 'A') ? 'B' : 'A';
             var q = el('em', '', item ? text(item, slot.key === 'game' ? answerSide : 'B') : slot.hint);
-            q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
-            q.setAttribute('dir', 'rtl');
+            q.setAttribute('dir', dirOf(q.textContent));
             textWrap.appendChild(q);
             head2.appendChild(textWrap);
 
@@ -560,7 +577,7 @@
 
         var q = el('p', 'tg-question');
         q.textContent = item ? text(item, answerSide) : 'The round opens with today\'s question.';
-        q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
+        q.setAttribute('dir', dirOf(q.textContent));
         card.appendChild(q);
 
         var sealedA = round.flags && round.flags[guessSide] === true;
@@ -739,6 +756,9 @@
         state.names = currentNames();
         render();
     });
+    /* the switch in the settings sheet: the questions change language, nothing
+       else about the block does */
+    window.addEventListener('athar:lang', function () { render(); });
     window.AtharTogether = {
         boot: boot,
         state: state,
