@@ -355,6 +355,12 @@
                 var el = document.getElementById(id);
                 if (el) all = all.concat(textNodes(el));
             });
+            /* the studio's own panels: the eight steps and the checkout sit in
+               .zk-panel blocks outside the landing view, so the map never saw
+               them and they stayed English in Arabic mode. The card's canvas is
+               not a .zk-panel, so its printed artwork is never collected. */
+            var panels = document.querySelectorAll('.zk-panel');
+            for (var pi = 0; pi < panels.length; pi++) all = all.concat(textNodes(panels[pi]));
             var f = document.querySelector('body > footer');
             if (f) all = all.concat(textNodes(f));
             SCOPE.forEach(function (id) {
