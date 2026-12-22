@@ -671,11 +671,14 @@
         var p = SHOP.payment || {};
         var detail = $('co-done-pay');
         if (detail) {
+            var putDone = function (line, num) {
+                return A(line).replace('{n}', '<strong>' + num + '</strong>');
+            };
             detail.innerHTML = (payload.paymentMethod === 'fawry')
-                ? 'Use Fawry code <strong>' + (p.fawryCode || '') + '</strong>.'
+                ? putDone('Use Fawry code {n}.', p.fawryCode || '')
                 : (priced(payload.total)
-                    ? 'Transfer to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.'
-                    : 'We agree the total with you on WhatsApp, then you pay it to Vodafone Cash <strong>' + (p.vodafoneCash || '') + '</strong>.');
+                    ? putDone('Transfer to Vodafone Cash {n}.', p.vodafoneCash || '')
+                    : putDone('We agree the total with you on WhatsApp, then you pay it to Vodafone Cash {n}.', p.vodafoneCash || ''));
         }
 
         var wa = $('co-done-wa');
@@ -786,11 +789,11 @@
         var card = $('card-container');
         if (!card || typeof html2canvas !== 'function') {
             var hint = $('co-failed-hint');
-            if (hint) hint.textContent = 'Saving the picture is not available in this browser. Take a screenshot of the card instead.';
+            if (hint) hint.textContent = A('Saving the picture is not available in this browser. Take a screenshot of the card instead.');
             return;
         }
         var btn = $('co-save-design');
-        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+        if (btn) { btn.disabled = true; btn.textContent = A('Saving…'); }
 
         var prev = card.style.transform;
         card.style.transform = 'none';
@@ -801,15 +804,15 @@
             a.download = 'zekra-design-' + (payload && payload.orderNumber ? payload.orderNumber : 'card') + '.png';
             a.href = canvas.toDataURL('image/png');
             a.click();
-            if (btn) { btn.disabled = false; btn.textContent = 'Save my design'; }
+            if (btn) { btn.disabled = false; btn.textContent = A('Save my design'); }
             var hint = $('co-failed-hint');
-            if (hint) hint.textContent = 'Saved. Now send it to us and attach the picture.';
+            if (hint) hint.textContent = A('Saved. Now send it to us and attach the picture.');
         }).catch(function (e) {
             card.style.transform = prev;
             console.warn('Design capture failed', e);
-            if (btn) { btn.disabled = false; btn.textContent = 'Save my design'; }
+            if (btn) { btn.disabled = false; btn.textContent = A('Save my design'); }
             var hint = $('co-failed-hint');
-            if (hint) hint.textContent = 'We could not save the picture. Take a screenshot of the card instead.';
+            if (hint) hint.textContent = A('We could not save the picture. Take a screenshot of the card instead.');
         });
     }
 
@@ -906,8 +909,8 @@
         if (copyBtn) copyBtn.onclick = function () {
             var p = SHOP.payment || {};
             copyText(chosenMethod() === 'fawry' ? p.fawryCode : p.vodafoneCash);
-            copyBtn.textContent = 'Copied';
-            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
+            copyBtn.textContent = A('Copied');
+            setTimeout(function () { copyBtn.textContent = A('Copy'); }, 1600);
         };
 
         var clearErr = function (e) {

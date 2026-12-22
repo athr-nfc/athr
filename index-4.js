@@ -484,7 +484,17 @@
             "Add a photo or a name so the card says who it is for.": "ضيف صورة أو اسم عشان الكارت يقول لمين.",
             "Use code {n} at any Fawry outlet, then send us the receipt.": "استخدم كود {n} من أي فرع فوري، وبعدين ابعتلنا الإيصال.",
             "We agree the total with you on WhatsApp, then you pay it to {n}. Your card goes into production as soon as it lands.": "بناتفق معاك على الإجمالي على واتساب، وبعدين تحوّله على {n}. الكارت بيدخل الإنتاج أول ما يوصل.",
-            "Transfer the total to {n}, then send us the transfer screenshot. Your card goes into production as soon as it lands.": "حوّل الإجمالي على {n}، وبعدين ابعتلنا صورة التحويل. الكارت بيدخل الإنتاج أول ما يوصل."
+            "Transfer the total to {n}, then send us the transfer screenshot. Your card goes into production as soon as it lands.": "حوّل الإجمالي على {n}، وبعدين ابعتلنا صورة التحويل. الكارت بيدخل الإنتاج أول ما يوصل.",
+            "We agree the total with you on WhatsApp, then you pay it to Vodafone Cash {n}.": "بناتفق معاك على الإجمالي على واتساب، وبعدين تحوّله على فودافون كاش {n}.",
+            "Transfer to Vodafone Cash {n}.": "حوّل على فودافون كاش {n}.",
+            "Use Fawry code {n}.": "استخدم كود فوري {n}.",
+            "Saving the picture is not available in this browser. Take a screenshot of the card instead.": "حفظ الصورة مش متاح في المتصفح ده. خد سكرين شوت للكارت بداله.",
+            "Saving…": "بنحفظ…",
+            "Save my design": "احفظ تصميمي",
+            "Saved. Now send it to us and attach the picture.": "اتحفظت. دلوقتي ابعتهالنا وحط الصورة.",
+            "We could not save the picture. Take a screenshot of the card instead.": "مقدرناش نحفظ الصورة. خد سكرين شوت للكارت بداله.",
+            "Copied": "اتنسخ",
+            "Copy": "انسخ"
 };
 
         window.ZKToArabic = function (text) {
