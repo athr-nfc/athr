@@ -135,12 +135,15 @@
                 if (amp) el.appendChild(amp);
                 sb.textContent = n.b;
             } else {
-                /* the plate: the ampersand travels with the second name */
+                /* the plate: the ampersand travels with the second name, and
+                   the space before it is the only place the pair may break -
+                   so a long pair reads "Layla" / "& Amir", never "Layla &" */
                 var ma = document.createElement('span');
                 ma.className = 'zk-amp';
                 ma.textContent = ampText;
                 sb.appendChild(ma);
                 sb.appendChild(document.createTextNode(' ' + n.b));
+                el.appendChild(document.createTextNode(' '));
             }
             el.appendChild(sb);
             /* an Arabic pair reads right to left, and in a left-to-right line
