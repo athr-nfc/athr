@@ -827,7 +827,11 @@
             : L({ ar: 'أنا هنا. لو حبيت أتعرف عليك، اضغط.', en: 'I am here. If you want me to know you, tap.' });
         var foot = card.querySelector('.zk-km-card-foot');
         if (!foot) return;
-        if (state.traits.length && !foot.querySelector('[data-plant]')) {
+        /* The way into the plant does not wait for fifty answers. Every screen
+           behind it has its own line for a person who has not answered yet
+           (the profile says so, the memories say so), so hiding the door until
+           the quiz is done hid the whole product from anyone new. */
+        if (!foot.querySelector('[data-plant]')) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'zk-btn-rose';
