@@ -69,7 +69,10 @@
         'Heartbeats in Sync': 'نبضنا سوا',
         'Bucket List': 'قائمة الأمنيات',
         'All': 'الكل',
-        'Shared plans and little moments ahead.': 'خطط سوا ولحظات صغيرة جاية.'
+        'Shared plans and little moments ahead.': 'خطط سوا ولحظات صغيرة جاية.',
+        'No plans added yet.': 'لسه مفيش خطط.',
+        'Swipe ⇄ Photos · Tap to flip': 'اسحب ⇄ صور · دوس تقلب',
+        'Swipe ⇄ Photos · Tap to flip.': 'اسحب ⇄ صور · دوس تقلب.'
     };
 
     function lang() {
