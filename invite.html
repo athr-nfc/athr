@@ -39,6 +39,11 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
     <script src="arabic-runs.js?v=1" defer></script>
+    <!-- Loaded here, without defer, so its error listener is installed before
+         the page's own inline script runs. With defer it landed after that
+         script, and anything thrown on this page was invisible to the console
+         he reads. -->
+    <script src="error-collector.js"></script>
 </head>
 <body>
 <main class="card">
@@ -494,9 +499,14 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
             throw err;
           });
         });
-      }).then(function (outcome) {
-        return ref.child('state').set('claimed').catch(function () {}).then(function () { return outcome; });
       });
+      /* The invite used to be marked here with a write of state:'claimed'.
+         The rules only let the master write that node, so the write was always
+         refused - and Firebase logs the refusal before the catch runs, which
+         put a red warning in front of the person joining at the exact moment
+         they join. The console already reads a claim from what is really there
+         (claims/A, claims/B and the vault), so nothing is lost by dropping it
+         and nothing has to be widened in the rules. */
     }).then(function (outcome) {
       /* They proved the password by making the account with it, so the room
          opens for them here instead of sending them back to sign in again.
@@ -553,7 +563,6 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   })();
 })();
 </script>
-<script src="error-collector.js" defer></script>
 <script src="apple-emoji.js" defer></script>
 </body>
 </html>

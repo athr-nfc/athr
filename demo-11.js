@@ -6204,8 +6204,18 @@
                     });
                 } catch (e) { if (unreadable.indexOf('users') === -1) unreadable.push('users'); }
 
-                const invitesOpen = await count('invites', function (v) { return (v.state || 'open') === 'open'; });
-                const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
+                /* a claim is read from what is actually there - claims/A,
+                   claims/B - because the invite page no longer writes a state
+                   the rules refuse anyway */
+                const invitesOpen = await count('invites', function (v) {
+                    const c = v.claims || {};
+                    const taken = (v.state === 'claimed' || v.state === 'done' || !!c.A || !!c.B);
+                    return (v.state || 'open') !== 'revoked' && !taken;
+                });
+                const invitesClaimed = await count('invites', function (v) {
+                    const c = v.claims || {};
+                    return v.state === 'claimed' || v.state === 'done' || !!c.A || !!c.B;
+                });
                 const errorsOpen = await count('errors', function (v) { return (v.status || 'open') !== 'resolved'; });
                 const feedback = await count('feedback');
 
