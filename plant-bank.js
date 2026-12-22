@@ -117,8 +117,8 @@ window.ATHAR_PLANT = {
             en: ['Something is a bit heavy in the room. We do not have to talk now.', 'The grey branch is standing there. I am not going to nag anyone.', 'If today is not a good day, that is fine.']
         },
         needsAttention: {
-            ar: ['أنا هنا. مش بطلب حاجة، بس قلت أعرفكم.', 'الوردة وحشتني. مفيش زعل لو مشغولين.', 'لو فاضي دقيقة، أنا موجودة.'],
-            en: ['I am here. Not asking for anything, just saying so.', 'I missed you two. No hard feelings if you are busy.', 'If you have a minute, I am around.']
+            ar: ['أنا هنا. مش بطلب حاجة، بس قلت أعرفكم.', 'الوردة وحشتني، وبس.', 'لو فاضي دقيقة، أنا موجودة.'],
+            en: ['I am here. Not asking for anything, just saying so.', 'I missed you two, that is all.', 'If you have a minute, I am around.']
         },
         noticedLine: {
             ar: ['لاحظت إن {thing}. صح؟', 'خدت بالي إن {thing}. مش متأكد.', 'في حاجة لاحظتها: {thing}.'],
