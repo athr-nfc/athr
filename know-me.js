@@ -30,6 +30,8 @@
     var T = {
         ar: {
             cardTitle: 'النبتة تتعرف عليك',
+            cardTitleGo: 'كمّل من حيث ما وقفت',
+            cardTitleDone: 'النبتة بقت تعرفك',
             cardEyebrow: 'التعارف',
             cardNew: 'خمسين سؤال، خمس مجموعات صغيرة، وأي سؤال ينفع يتخطى.',
             cardStarted: 'بدأت التعارف · {n} من {total}',
@@ -92,6 +94,8 @@
         },
         en: {
             cardTitle: 'Let the plant get to know you',
+            cardTitleGo: 'Carry on where you left off',
+            cardTitleDone: 'The plant knows you now',
             cardEyebrow: 'Know me',
             cardNew: 'Fifty questions, five small groups, and any of them can be skipped.',
             cardStarted: 'Started · {n} of {total}',
@@ -408,6 +412,11 @@
         var done = n >= TOTAL;
         var started = n > 0;
         var line = !started ? t('cardNew') : (done ? t('cardDone', { n: n, total: TOTAL }) : t('cardStarted', { n: n, total: TOTAL }));
+        /* The heading has to say the same thing as the line under it. It used
+           to say "Let the plant get to know you" over "The plant knows you now
+           · 50 of 50" - a card that argues with itself. Three states, the same
+           three the line has. */
+        var title = !started ? t('cardTitle') : (done ? t('cardTitleDone') : t('cardTitleGo'));
         var btn = !started ? t('cardBtnNew') : (done ? t('cardBtnDone') : t('cardBtnGo'));
         var partner = '';
         if (state.other && state.other.seen) partner = state.other.done ? t('partnerDone') : t('partnerStarted');
@@ -418,7 +427,7 @@
             '<span class="zk-km-card-orb" aria-hidden="true">🌱</span>' +
             '<div class="zk-km-card-copy">' +
             '<span class="zk-eyebrow">' + esc(t('cardEyebrow')) + '</span>' +
-            '<h3 class="zk-km-card-title">' + esc(t('cardTitle')) + '</h3>' +
+            '<h3 class="zk-km-card-title">' + esc(title) + '</h3>' +
             '<p class="zk-km-card-line"' + dirAttr(line) + '>' + esc(line) + '</p>' +
             '</div>' +
             '</div>' +
