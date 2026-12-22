@@ -307,6 +307,21 @@
         This link opens a vault that belongs to two people. It opens by itself only in a browser that is already signed in to that vault. Sign in here to open it.
     </p>
 
+    <!-- A live session on this device does not need the form. The page used to
+         show it anyway, so a person already signed in was asked for their name
+         and password again, and on a phone that is the difference between
+         opening their room and being stuck at a form. The form stays for the
+         case where there is no session. -->
+    <div id="live-session" style="display:none">
+        <p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#6B5B52">You are already signed in.</p>
+        <p id="live-name" style="margin:0 0 14px;font-size:17px;font-weight:800;color:#2E2320"></p>
+        <button type="button" id="live-open" class="btn">Open our world</button>
+        <p style="margin:12px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#6B5B52">
+            <a href="#" id="live-out" style="color:inherit;text-decoration:underline">Sign out</a>
+        </p>
+        <p id="live-auto" style="margin:10px 0 0;text-align:center;font-size:11px;color:#8a7b70"></p>
+    </div>
+
     <form id="f">
         <div class="w"><label class="lbl" for="u">NAME</label><input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your name" class="i">
             <p class="fieldmsg" id="u-msg" role="status" aria-live="polite"></p>
@@ -715,6 +730,62 @@ f.addEventListener('submit',function(e){
         showError(friendlyError(err));
     });
 });
+
+// --- A LIVE SESSION ON THIS DEVICE ---------------------------------------
+// Signed in already? The form is not the page for that person. Show who is in,
+// open the vault for them, and keep sign out one tap away. Anything they touch
+// stops the automatic open, so a person who came here on purpose - to switch
+// accounts, say - is not thrown into the room mid-thought.
+(function(){
+    var box=document.getElementById('live-session');
+    var nameEl=document.getElementById('live-name');
+    var openBtn=document.getElementById('live-open');
+    var outBtn=document.getElementById('live-out');
+    var autoNote=document.getElementById('live-auto');
+    var form=document.getElementById('f');
+    var seg=document.getElementById('authseg');
+    var note=document.getElementById('from-vault-note');
+    if(!box||!openBtn) return;
+
+    var sess=null;
+    try{ sess=(window.SanctuaryEngine&&SanctuaryEngine.getCurrentUser)?SanctuaryEngine.getCurrentUser():null; }catch(e){ sess=null; }
+    if(!sess||!sess.id){ return; }
+
+    var who=String(sess.displayName||sess.username||'').trim();
+    var partner=String(sess.partnerName||'').trim();
+    var title=who&&partner?(who+' & '+partner):(who||'Your vault');
+
+    box.style.display='block';
+    if(form) form.style.display='none';
+    if(seg) seg.style.display='none';
+    if(note) note.style.display='none';
+    nameEl.textContent=title;
+
+    var stopped=false;
+    function stopAuto(){ stopped=true; if(autoNote) autoNote.textContent=''; }
+    ['pointerdown','keydown','touchstart'].forEach(function(ev){
+        box.addEventListener(ev,stopAuto,{passive:true});
+        if(form) form.addEventListener(ev,stopAuto,{passive:true});
+    });
+
+    openBtn.addEventListener('click',function(){
+        window.location.replace('vault.html'+(window.location.search||''));
+    });
+    outBtn.addEventListener('click',function(ev){
+        ev.preventDefault();
+        try{ if(window.SanctuaryEngine&&SanctuaryEngine.logout) SanctuaryEngine.logout(); }catch(e){}
+        try{ localStorage.removeItem('zekra_session_id'); }catch(e){}
+        try{ sessionStorage.clear(); }catch(e){}
+        try{ firebase.auth().signOut(); }catch(e){}
+        window.location.reload();
+    });
+
+    if(autoNote) autoNote.textContent='Opening your vault…';
+    setTimeout(function(){
+        if(stopped) return;
+        window.location.replace('vault.html'+(window.location.search||''));
+    },2600);
+})();
 
 // --- GOOGLE SIGN-IN -------------------------------------------------------
 // Continue with Google, then hand the customer to the vault. The account
