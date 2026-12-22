@@ -5688,6 +5688,15 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
 </head>
 
 <body id="b-wrap" style="display: block !important;">
+<script>/* demo: a session, seeded before the room's own scripts run, so the room's
+   session guard finds a signed-in couple and nothing ever asks for a password */
+(function(){try{
+  if(!localStorage.getItem('zekra_session_id')){
+    localStorage.setItem('zekra_session_id', JSON.stringify(Object.assign({ id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' }, { lastLogin: Date.now() })));
+  }
+  localStorage.setItem('zekra_partner_side','A');
+  localStorage.setItem('zekra_partner_name','آدم');
+}catch(e){}})();</script>
     <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <script>
     /* The gate is the first thing painted, so the code that lifts it lives here,
@@ -8217,7 +8226,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.vaultState = vaultState;
 
             // Zokra Sanctuary Engine - Session Integration & Persistent Auth
-            const currentUserSession = SanctuaryEngine.getCurrentUser();
+            const currentUserSession = SanctuaryEngine.getCurrentUser() || { id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' };
 
             // GLOBAL SAFE HELPER (Prevent null.style errors)
             window.gs = function (id, prop, val) {
@@ -8231,11 +8240,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // SESSION GUARD: Force redirect if no session
-            if (!currentUserSession || !currentUserSession.id) {
-                // Keep the card link (?v=, side=, n=) so it survives sign-in.
-                window.location.href = 'login.html' + (window.location.search || '');
-                throw new Error("Unauthorized Access Terminated.");
-            }
+            /* demo build: there is no door here, so there is nothing to guard */
 
             let currentUser = currentUserSession.id;
             window.currentUser = currentUser;
@@ -14666,7 +14671,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', id);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             /* The eye on a vault's row opens that vault's own page so the master can
@@ -14680,7 +14685,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', user);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             window.editUserSide = function(user, side) {
@@ -15518,7 +15523,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             window.closeSuperPanel = function () {
@@ -15932,7 +15937,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* and open it the only way the master opens somebody's page now:
                    in inspect mode, with their content unreadable */
                 sessionStorage.setItem('zekra_master_inspect', '1');
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
 

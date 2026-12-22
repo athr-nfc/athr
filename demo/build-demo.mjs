@@ -125,12 +125,65 @@ for (const name of DROP_FUNCTIONS) {
     functionsCut += r.cut;
 }
 
+/* ---------- 5. the demo has no door ----------
+   vault.html's session guard is right for the room and wrong for the demo: the
+   demo has no account, so a browser with no session was being sent to
+   login.html, where there is no password that opens it. Three changes, all of
+   them here so a rebuild keeps them:
+
+   1. a session is seeded before any of the room's scripts run, so the guard
+      finds a signed-in couple;
+   2. the guard itself is removed rather than left to fire, and the session
+      read falls back to the same demo couple, so nothing downstream sees null;
+   3. every way out of the page is neutralised - the demo is self-contained. */
+
+const DEMO_COUPLE = "{ id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: '\u0646\u0648\u0631', partnerName: '\u0622\u062f\u0645' }";
+
+const SEED = `<script>/* demo: a session, seeded before the room's own scripts run, so the room's
+   session guard finds a signed-in couple and nothing ever asks for a password */
+(function(){try{
+  if(!localStorage.getItem('zekra_session_id')){
+    localStorage.setItem('zekra_session_id', JSON.stringify(Object.assign(${DEMO_COUPLE}, { lastLogin: Date.now() })));
+  }
+  localStorage.setItem('zekra_partner_side','A');
+  localStorage.setItem('zekra_partner_name','\u0622\u062f\u0645');
+}catch(e){}})();</script>`;
+
+html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + SEED);
+
+const SESSION_READ = 'const currentUserSession = SanctuaryEngine.getCurrentUser();';
+if (!html.includes(SESSION_READ)) throw new Error('build-demo: session read missing');
+html = html.replace(SESSION_READ,
+    'const currentUserSession = SanctuaryEngine.getCurrentUser() || ' + DEMO_COUPLE + ';');
+
+const GUARD = `if (!currentUserSession || !currentUserSession.id) {
+                // Keep the card link (?v=, side=, n=) so it survives sign-in.
+                window.location.href = 'login.html' + (window.location.search || '');
+                throw new Error("Unauthorized Access Terminated.");
+            }`;
+if (!html.includes(GUARD)) throw new Error('build-demo: session guard missing');
+html = html.replace(GUARD, '/* demo build: there is no door here, so there is nothing to guard */');
+
+const EXITS = [
+    "window.location.href = 'vault.html?inspect=1';",
+    "window.location.href = 'login.html' + (window.location.search || '');"
+];
+let exitsCut = 0;
+for (const e of EXITS) {
+    const n = html.split(e).length - 1;
+    exitsCut += n;
+    html = html.split(e).join('/* demo: the page never leaves */');
+}
+
 /* ---------- 5. say so ---------- */
 
 writeFileSync(OUT, html);
 
 /* a real reference, not a comment that explains why the file is gone */
 const gone = [
+    "window.location.href = 'login.html'",
+    "window.location.href = 'vault.html?inspect=1'",
+    'Unauthorized Access Terminated',
     'src="firebase-config.js"',
     'src="guest-mode.js',
     'src="inspect-mode.js',
@@ -151,6 +204,7 @@ console.log(JSON.stringify({
     tags_dropped: DROP_TAGS.length,
     functions_dropped: DROP_FUNCTIONS.length,
     lines_cut: functionsCut,
+    exits_neutralised: exitsCut,
     leftovers: left
 }, null, 2));
 if (left.length) process.exitCode = 2;
