@@ -401,6 +401,23 @@
            table: a few of its lines share an Arabic sentence with a page label
            and would be lost in the reverse map. */
         var FLOW_AR = {
+            "Total": "الإجمالي",
+            " + delivery": " + التوصيل",
+            " incl. delivery": " شامل التوصيل",
+            "Total —": "الإجمالي —",
+            "We confirm the delivery cost with you before dispatch. Nothing is charged for delivery yet.": "بنأكد معاك تكلفة التوصيل قبل الشحن. لسه مفيش حاجة اتخصمت للتوصيل.",
+            "Delivery is included above and arrives in": "التوصيل محسوب فوق وبيوصل في",
+            "Your two cards are in the queue. One step left: send the transfer.": "الكارتين بتوعك في الطابور. فاضل خطوة واحدة: ابعت التحويل.",
+            "Your two cards are in the queue. One step left: agree the total with us on WhatsApp.": "الكارتين بتوعك في الطابور. فاضل خطوة واحدة: اتفق معانا على الإجمالي على واتساب.",
+            "Send the total to the number above.": "ابعت الإجمالي على الرقم اللي فوق.",
+            "Message us to agree the total.": "كلمنا نتفق على الإجمالي.",
+            "Send us the screenshot with your order number.": "ابعتلنا صورة التحويل ومعاها رقم طلبك.",
+            "Send us your design picture with your order number.": "ابعتلنا صورة تصميمك ومعاها رقم طلبك.",
+            "Send the screenshot": "ابعت صورة التحويل",
+            "Message us": "كلمنا",
+            "Pick one, send the total, then send us the screenshot. We start the same day.": "اختار طريقة، ابعت الإجمالي، وبعدها ابعتلنا صورة التحويل. بنبدأ في نفس اليوم.",
+            "Pick one. We agree the total with you on WhatsApp, and we start the same day.": "اختار طريقة. بنتفق معاك على الإجمالي على واتساب، وبنبدأ في نفس اليوم.",
+
             "Review": "مراجعة",
             "Change": "غيّر",
             "Designing": "بتصمم",

@@ -397,15 +397,15 @@
         var sum = $('co-actions-sum');
         if (sum) {
             sum.textContent = priced(totalNow())
-                ? 'Total ' + money(totalNow()) + (fee === null ? ' + delivery' : ' incl. delivery')
-                : 'Total —';
+                ? A('Total') + ' ' + money(totalNow()) + (fee === null ? A(' + delivery') : A(' incl. delivery'))
+                : A('Total —');
         }
 
         var note = $('co-delivery-note');
         if (note) {
             note.textContent = (fee === null)
-                ? 'We confirm the delivery cost with you before dispatch. Nothing is charged for delivery yet.'
-                : 'Delivery is included above and arrives in ' + ((SHOP.delivery || {}).window || '2-3 days') + '.';
+                ? A('We confirm the delivery cost with you before dispatch. Nothing is charged for delivery yet.')
+                : A('Delivery is included above and arrives in') + ' ' + ((SHOP.delivery || {}).window || A('2-3 days')) + '.';
         }
     }
 
@@ -567,23 +567,23 @@
        a transfer step aside for words that ask for a conversation. */
     function setDoneCopy(hasTotal) {
         var help = $('co-done-help');
-        if (help) help.textContent = hasTotal
+        if (help) help.textContent = A(hasTotal
             ? 'Your two cards are in the queue. One step left: send the transfer.'
-            : 'Your two cards are in the queue. One step left: agree the total with us on WhatsApp.';
+            : 'Your two cards are in the queue. One step left: agree the total with us on WhatsApp.');
         var first = $('co-next-1');
-        if (first) first.textContent = hasTotal
+        if (first) first.textContent = A(hasTotal
             ? 'Send the total to the number above.'
-            : 'Message us to agree the total.';
+            : 'Message us to agree the total.');
         var second = $('co-next-2');
-        if (second) second.textContent = hasTotal
+        if (second) second.textContent = A(hasTotal
             ? 'Send us the screenshot with your order number.'
-            : 'Send us your design picture with your order number.';
+            : 'Send us your design picture with your order number.');
         var wa = $('co-done-wa');
-        if (wa) wa.textContent = hasTotal ? 'Send the screenshot' : 'Message us';
+        if (wa) wa.textContent = A(hasTotal ? 'Send the screenshot' : 'Message us');
         var payHelp = $('co-pay-help');
-        if (payHelp) payHelp.textContent = hasTotal
+        if (payHelp) payHelp.textContent = A(hasTotal
             ? 'Pick one, send the total, then send us the screenshot. We start the same day.'
-            : 'Pick one. We agree the total with you on WhatsApp, and we start the same day.';
+            : 'Pick one. We agree the total with you on WhatsApp, and we start the same day.');
     }
 
     function showConfirmed(payload) {
