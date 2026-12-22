@@ -1093,9 +1093,10 @@
         min-width: 0;
         padding: 0 12px;
         line-height: 1;
-        background: rgba(180, 83, 9, 0.85);
-        backdrop-filter: blur(8px);
-        /* Gold/Leather accent with glassmorphism */
+        /* The notebook's own colours: cream paper, a pink hairline, the pink
+           word when it is the one in front. The amber was an old brand colour
+           that never belonged to this sheet. */
+        background: #FFFBF7;
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -1105,28 +1106,27 @@
         transform: none;
         font-size: 9px;
         font-weight: 900;
-        color: rgba(255, 255, 255, 0.7);
+        color: #A5737F;
         text-transform: uppercase;
         letter-spacing: 1px;
         transition: transform, opacity, background-color, border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: -2px 4px 6px rgba(0, 0, 0, 0.2);
-        border: 1px solid #78350f;
-        border-right: none;
+        box-shadow: 0 1px 2px rgba(196, 81, 115, 0.10);
+        border: 1px solid #F3D9E1;
     }
 
     .mode-tab:hover {
         width: auto;
-        color: #fff;
+        color: #C45173;
+        background: #FFF3F6;
     }
 
     .mode-tab.active {
-        background: rgba(217, 119, 6, 0.95);
-        /* Brighter gold */
+        background: #C45173;
         width: auto;
         color: #fff;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        box-shadow: 0 2px 8px rgba(196, 81, 115, 0.22);
         transform: none;
-        border-right: 1px solid #78350f;
+        border-color: #C45173;
     }
 
     .mode-tab:active {
@@ -5555,6 +5555,28 @@
     .zk-ow-item{border-radius:14px;background:#FFF6F2;border:1px solid rgba(196,81,115,.16);padding:10px 12px;font-family:"Quicksand",sans-serif;font-size:12.5px;color:#3A2D28}
     .zk-ow-item b{font-weight:800;color:#C45173;display:block;margin-bottom:4px}
     .zk-ow-open{background:none;border:0;padding:0;color:#C45173;font-weight:800;font-family:"Quicksand",sans-serif;font-size:12.5px;cursor:pointer}
+    /* A letter that has reached its moment draws the eye until it is opened:
+       a slow breath of its own pink, on and off, nothing that moves. */
+    .zk-ow-note{color:#9C8A83;font-weight:600}
+    .zk-ow-note.is-open{color:#C45173;font-weight:800}
+    .zk-ow-item.is-due{animation:zkOwDue 2.8s ease-in-out infinite;border-color:rgba(196,81,115,.34)}
+    @keyframes zkOwDue{
+        0%,100%{background:#FFF6F2;box-shadow:0 0 0 1px rgba(196,81,115,.20)}
+        50%{background:#FDECF1;box-shadow:0 0 0 1px rgba(196,81,115,.55), 0 0 18px rgba(196,81,115,.26)}
+    }
+    @media (prefers-reduced-motion: reduce){
+        .zk-ow-item.is-due{animation:none;background:#FDECF1;box-shadow:0 0 0 1px rgba(196,81,115,.55)}
+    }
+    /* and the way into them, so a letter due while the notebook is shut still
+       shows: a ring that opens and closes around the same button */
+    #zk-ow-btn.has-due{animation:zkOwDueDot 2.8s ease-in-out infinite;border-color:rgba(196,81,115,.45)}
+    @keyframes zkOwDueDot{
+        0%,100%{box-shadow:0 0 0 0 rgba(196,81,115,0)}
+        50%{box-shadow:0 0 0 4px rgba(196,81,115,.16)}
+    }
+    @media (prefers-reduced-motion: reduce){
+        #zk-ow-btn.has-due{animation:none;border-color:rgba(196,81,115,.55);box-shadow:0 0 0 2px rgba(196,81,115,.18)}
+    }
     .zk-dq-eyebrow{font-family:"Quicksand",sans-serif;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#C9A9B4;margin:10px 0 2px}
     .zk-dq-when{display:none;font-family:"Quicksand",sans-serif;font-size:11px;font-weight:700;color:#B39C93;margin:6px 0 0}
     .zk-ritual-item.is-due{box-shadow:0 0 0 1px rgba(63,143,102,.40), 0 0 16px rgba(63,143,102,.16) !important;border-color:rgba(63,143,102,.35) !important}
@@ -6888,8 +6910,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                      control inside it sat on top of the writing. -->
                 <div class="zk-sk-top">
                     <div class="journal-tabs">
-                        <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw 🎨</div>
-                        <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type ✍️</div>
+                        <div class="mode-tab active" id="tab-draw" onclick="setJournalMode('draw')">Draw</div>
+                        <div class="mode-tab" id="tab-type" onclick="setJournalMode('type')">Type</div>
                     </div>
                     <div class="font-sidebar" id="js-font-sidebar">
                         <button class="font-btn active" onclick="setJournalFont('f-cur')" title="Dancing Script">D</button>
@@ -19483,6 +19505,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         if (l.shape === "time") return "Opens at " + (l.time || "");
         return "Every " + (l.bday || "") + ", every year";
     }
+    /* --- when a letter opens ------------------------------------------------
+       One answer, read off the letter itself, so the row, the pulse and the
+       gate on opening cannot disagree about it. A date opens at its midnight.
+       A clock time opens at the next time that clock reads after the letter
+       was sealed: 01:50 sealed at 01:45 opens five minutes later, and 01:50
+       sealed at 02:00 opens tomorrow instead of straight away. A birthday
+       opens on its own day, every year. A situation letter has no time of its
+       own; it waits for the moment, which is the branch. */
+    function opensAt(l) {
+        if (!l || !l.shape) return null;
+        if (l.shape === "date") {
+            if (!l.date) return null;
+            var d = new Date(l.date + "T00:00:00");
+            return isNaN(d.getTime()) ? null : d.getTime();
+        }
+        if (l.shape === "time") {
+            if (!l.time) return null;
+            var hm = String(l.time).split(":");
+            var hh = parseInt(hm[0], 10) || 0, mm = parseInt(hm[1], 10) || 0;
+            var sealed = Number(l.at) || 0;
+            var base = new Date(sealed || Date.now());
+            var t = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm, 0, 0).getTime();
+            if (sealed && t <= sealed) t += 86400000;
+            return t;
+        }
+        if (l.shape === "birthday") {
+            if (!l.bday) return null;
+            var p = String(l.bday).split("-");
+            var day = parseInt(p[0], 10), mon = parseInt(p[1], 10) - 1;
+            if (!day || !(mon >= 0)) return null;
+            var now = new Date(), y = now.getFullYear();
+            var cand = new Date(y, mon, day).getTime();
+            if (cand + 86400000 <= now.getTime()) cand = new Date(y + 1, mon, day).getTime();
+            return cand;
+        }
+        return null;
+    }
+    function isDue(l) { var t = opensAt(l); return t === null || Date.now() >= t; }
     // The seam for a future trigger. Nothing switches this on today: the page
     // cannot know when a couple is fighting, so it does not pretend to.
     // One value, one place. Days of nothing between them before the branch is
@@ -19498,6 +19558,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         } catch (e) { return false; }
     }
     window.ZKLettersStrainActive = strainActive;
+    // What the row says under its title. Sealed until its time, then the way
+    // in; once it is open, the words. The one who wrote it never sees it say
+    // "waiting for its moment" after the moment has come.
+    function bodyFor(l, mine) {
+        if (!isDue(l)) return "<span class=\"zk-ow-note\">Sealed.</span>";
+        if (mine) return l.opened ? "<span class=\"zk-ow-note\">Opened.</span>" : "<span class=\"zk-ow-note is-open\">Open now.</span>";
+        if (l.opened) return esc(l.text);
+        return "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>";
+    }
     function render() {
         shapes();
         var list = document.getElementById("zk-ow-shelf-list");
@@ -19533,16 +19602,51 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 return "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(l.situation || "") + "</b>" + (mine ? "Sealed. Waiting for its moment." : (l.opened ? esc(l.text) : "<button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button>")) + "</div>";
             }).join("");
         }
-        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from && l.from !== me; }).forEach(function (l) {
-            html += l.opened
-                ? "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>" + esc(l.text) + "</div>"
-                : "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b><button type=\"button\" class=\"zk-ow-open\" data-ow-open=\"" + esc(l.id) + "\">Open the letter</button></div>";
+        var dueCount = 0;
+        var timed = all.filter(function (l) { return l && !isSituation(l); });
+        // Theirs first: a letter waiting to be opened is the thing to notice.
+        // A letter whose time has come pulses, on and off, until it is opened.
+        timed.filter(function (l) { return l.from && l.from !== me; }).forEach(function (l) {
+            var due = isDue(l) && !l.opened;
+            if (due) dueCount++;
+            html += "<div class=\"zk-ow-item" + (due ? " is-due" : "") + "\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>" + bodyFor(l, false) + "</div>";
         });
-        all.filter(function (l) { return l && !isSituation(l); }).filter(function (l) { return l && l.from === me; }).forEach(function (l) {
-            html += "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>Sealed. Waiting for its moment.</div>";
+        timed.filter(function (l) { return l.from === me; }).forEach(function (l) {
+            html += "<div class=\"zk-ow-item\" data-ow-id=\"" + esc(l.id) + "\"><b>" + esc(forLabel(l)) + "</b>" + bodyFor(l, true) + "</div>";
         });
         list.innerHTML = html;
+        window.ZKLettersDueCount = dueCount;
+        var mailBtn = document.getElementById("zk-ow-btn");
+        if (mailBtn) mailBtn.classList.toggle("has-due", dueCount > 0);
+        lastSig = signature();
+        scheduleNext();
     }
+    /* A letter that opens while the sheet is already open has to open on the
+       page too. One timer for the next moment that matters, and a slow look
+       for a tab that was asleep when that moment passed. */
+    var dueTimer = null;
+    var lastSig = null;
+    function scheduleNext() {
+        if (dueTimer) { clearTimeout(dueTimer); dueTimer = null; }
+        var now = Date.now(), next = null;
+        (bag() || []).forEach(function (l) {
+            var t = opensAt(l);
+            if (t !== null && t > now && (next === null || t < next)) next = t;
+        });
+        if (next === null) return;
+        var wait = Math.max(1000, Math.min(next - now + 400, 6 * 3600 * 1000));
+        dueTimer = setTimeout(function () { dueTimer = null; render(); }, wait);
+    }
+    function signature() {
+        return (bag() || []).map(function (l) {
+            return l ? [l.id, isDue(l) ? 1 : 0, l.opened ? 1 : 0].join(":") : "";
+        }).join("|");
+    }
+    setInterval(function () {
+        var s = signature();
+        if (s !== lastSig) { lastSig = s; render(); }
+    }, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
     document.addEventListener("click", function (e) {
         var t = e.target; if (!t) return;
         if (t.id === "zk-ow-btn" || (t.parentElement && t.parentElement.id === "zk-ow-btn")) {
@@ -19585,8 +19689,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var bl = bag() || [];
             var gate = null;
             bl.forEach(function (l) { if (l && l.id === oid) gate = l; });
-            if (gate && gate.shape === "date" && gate.date && Date.now() < new Date(gate.date + "T00:00:00").getTime()) { var gs1 = document.getElementById("zk-ow-state"); if (gs1) gs1.textContent = "Sealed until " + gate.date + "."; return; }
-            if (gate && gate.shape === "time" && gate.time && new Date().toTimeString().slice(0, 5) < gate.time) { var gs2 = document.getElementById("zk-ow-state"); if (gs2) gs2.textContent = "Sealed until " + gate.time + "."; return; }
+            // The button is only drawn once the time has come; this is the
+            // guard behind it, saying which moment it is waiting for.
+            if (gate && !isDue(gate)) {
+                var when = gate.shape === "date" ? (gate.date || "") : (gate.time || "");
+                var gs = document.getElementById("zk-ow-state");
+                if (gs) gs.textContent = "Sealed until " + when + ".";
+                return;
+            }
             bl.forEach(function (l) { if (l && l.id === oid) l.opened = true; });
             try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
             render();
@@ -19609,7 +19719,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
       if (!el) continue;
       var due = false;
       if (el.id === "zk-ritual-card-question") { var st = document.getElementById("zk-dq-state"); due = !!(st && /Nobody has answered|Answer too/.test(st.textContent)); }
-      else if (el.id === "zk-ritual-card-letters") { var lst = document.getElementById("zk-letter-plant-list"); due = !!(lst && /Open the letter/.test(lst.innerHTML)); }
+      else if (el.id === "zk-ritual-card-letters") { var lst = document.getElementById("zk-letter-plant-list"); due = !!(lst && /Open the letter/.test(lst.innerHTML)) || !!(window.ZKLettersDueCount > 0); }
       else { due = el.querySelectorAll(".zk-check-pill.done").length < 2; }
       if (due) chosen = el;
     }
@@ -20132,9 +20242,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             padding: 0 10px;
             font-size: 9px;
             letter-spacing: 0.5px;
-            border-right: 1px solid #78350f;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+            border: 1px solid #F3D9E1;
+            box-shadow: 0 1px 3px rgba(196, 81, 115, 0.10);
         }
+        .mode-tab.active { border-color: #C45173; }
         .mode-tab:active { transform: scale(0.96); }
 
         /* the letter picker: a row above the sheet, beside the tabs */

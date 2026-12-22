@@ -223,10 +223,11 @@
     animation: zk-breathe 7.5s ease-in-out infinite;
 }
 
-/* the dead branch is a shoot of its own, from the soil, so the pot and the
-   living leaves keep their edges and the branch shows where it clears them */
+/* the dead branch is a shoot of its own, out of the same soil: it is drawn
+   between the pot and the living plant, so it comes out of the dirt and stays
+   behind the leaves. Order is the order in the drawing, not a z-index. */
 .zk-layer-dead {
-    z-index: 1;
+    z-index: auto;
 }
 
 @keyframes zk-breathe {
@@ -500,19 +501,28 @@
 
 /* sleepy: nobody has been here since yesterday. The plant above the soil
    slumps and dims a little, and the pot it is standing in does not move. It
-   is not smaller, and nothing has been lost. */
+   is not smaller, and nothing has been lost. The bend is read off the stage
+   (--zk-lean), so a sprout slumps by less than a full bush. */
 #zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-part-top {
-    transform: rotate(-6deg) skewX(-2.4deg) scale(0.99);
+    transform: rotate(calc(var(--zk-lean, -4.6deg) * 1.3)) skewX(-2.4deg) scale(0.99);
 }
 
 #zk-corner-modal #zk-plant-svg-host[data-mood="sleepy"] .zk-plant-layers {
     filter: brightness(0.915);
 }
 
-/* anxious: something is still open. The plant leans toward that branch, the
-   pot stays level, and nothing else on the page changes colour or shouts. */
+/* concerned: a thing to talk about is open, and the two of them are still
+   here. The plant leans toward that branch by a third of its bend, keeps its
+   own face, and nothing about it reads as wilting. */
+#zk-corner-modal #zk-plant-svg-host[data-mood="concerned"] .zk-part-top {
+    transform: rotate(calc(var(--zk-lean, -4.6deg) * 0.34));
+}
+
+/* anxious: something is still open and the room has been left alone. The
+   plant leans toward that branch, the pot stays level, and nothing else on
+   the page changes colour or shouts. */
 #zk-corner-modal #zk-plant-svg-host[data-mood="anxious"] .zk-part-top {
-    transform: rotate(-4.6deg);
+    transform: rotate(var(--zk-lean, -4.6deg));
 }
 
 /* in the anxious state the branch is more present, in his own colour */
