@@ -8925,8 +8925,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    nobody asked to read: the couple's own names arrive a moment later
                    and replace it, and until then the room shows the names it has.
                    A blank line keeps the header's height exactly as it was. */
+                /* A cold open used to print nothing here while the vault
+                   document was still on its way, so a customer's first paint
+                   was an empty line where their names go. The room already
+                   keeps the last name it resolved for this vault; show that
+                   until the real one arrives and swap it in. */
+                let _keptName = '';
+                try { _keptName = localStorage.getItem(zkNameKey) || ''; } catch (e) { }
                 uiN.innerText = (displayName === 'Our Sanctuary 🌸')
-                    ? '\u00A0'
+                    ? (window.zkCoupleTitle(_keptName) || _keptName || '\u00A0')
                     : (window.zkCoupleTitle(displayName) || displayName);
                 /* keep the name for the next cold open, whatever produced it */
                 try {
@@ -11687,7 +11694,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
                         // Dynamically pull partner names directly
-                        headerN.textContent = window.zkCoupleTitle(vaultState.n) || '\u00A0';
+                        /* same rule as the cover: never blank a name we
+                           already know while the vault is still loading */
+                        let _t = window.zkCoupleTitle(vaultState.n) || '';
+                        if (!_t) {
+                            try {
+                                const _sid = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getCurrentUser() && SanctuaryEngine.getCurrentUser().id) || 'Vault';
+                                _t = localStorage.getItem('zk_room_name:' + String(_sid)) || '';
+                            } catch (e) { }
+                        }
+                        headerN.textContent = _t || '\u00A0';
                         /* the plant stands in front of the ampersand, and this line
                            has just replaced the span it was standing in front of */
                         try { if (window.ZekraCompanion && window.ZekraCompanion.refresh) window.ZekraCompanion.refresh(); } catch (e) { }
@@ -17722,7 +17738,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 msgEl.classList.toggle('zk-msg-long', shownLen > 240 && shownLen <= 520);
                 msgEl.classList.toggle('zk-msg-xlong', shownLen > 520);
                 if (!shownText || !shownText.trim()) {
-                    const emptyHint = `${activeAuthorName} hasn't written a story yet ✨`;
+                    /* an Arabic name inside an English sentence is one run of
+                       right-to-left text in the middle of a left-to-right line,
+                       and without an isolate the two fight over the order. The
+                       name is wrapped in first-strong isolates so it sits whole
+                       where the sentence expects it, in either page direction. */
+                    const isoName = '\u2068' + activeAuthorName + '\u2069';
+                    const emptyHint = `${isoName} hasn't written a story yet ✨`;
                     msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
