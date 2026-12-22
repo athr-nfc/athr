@@ -8204,6 +8204,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             try {
                 const localData = JSON.parse(localStorage.getItem(DB_ID));
                 vaultState = Object.assign({}, DEF, localData || {});
+                /* the device's own name-font choice, captured before any room
+                   record can overwrite the state - see the name render below */
+                try { window.__zkNameFontFromDevice = (localData && localData.userNameFont) || ''; } catch (e) { }
                 // (Merge logic moved to buildUI for Firebase stability)
                 if (vaultState.ownedItems === undefined) vaultState.ownedItems = {};
                 // ECONOMY FONTS vaultState
@@ -8612,6 +8615,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     Object.assign(target, merged);
                                     vaultState = target;
                                     window.vaultState = target;
+                                    /* the couple's own face outlives a reload: this
+                                       device remembers the pick, so a room record
+                                       that never stored it cannot reset the names */
+                                    try {
+                                        var _devFont = window.__zkNameFontFromDevice || '';
+                                        var _stFont = String(target.userNameFont || '');
+                                        if (_devFont && _devFont !== "'Nunito'" && _devFont !== '"Nunito"'
+                                            && (!target.userNameFontCustom || _stFont === "'Nunito'" || _stFont === '"Nunito"')) {
+                                            target.userNameFont = _devFont;
+                                            target.userNameFontCustom = true;
+                                        }
+                                    } catch (e) { }
 
                                     // Sync identity / mainTitle / settings.sd if present
                                     const idData = vaultData.identity || {};
@@ -8958,6 +8973,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         localStorage.setItem(zkNameKey, shownName);
                     }
                 } catch (e) { }
+                        /* The name font the couple picked is a device choice as
+                           much as a room one: the record they load from can be
+                           older than the pick (a write still in flight, or a
+                           stand-in that does not keep it), and the names then
+                           came back in Cairo and the control looked dead. The
+                           device's own saved choice wins here, and the room is
+                           told about it on the next save. */
+                        try {
+                            var _lf = window.__zkNameFontFromDevice || '';
+                            if (_lf && _lf !== "'Nunito'" && _lf !== '"Nunito"') {
+                                vaultState.userNameFont = _lf;
+                                vaultState.userNameFontCustom = true;
+                            }
+                        } catch (e) { }
                         uiN.style.fontFamily = vaultState.userNameFont || "'Nunito'";
                         if (window.zkPaintNameFont) window.zkPaintNameFont();
                         if (typeof window.applySmartPartnerNames === 'function') {
@@ -11689,6 +11718,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (nameEl) {
                     nameEl.style.fontFamily = vaultState.userNameFont || "'Nunito', sans-serif";
                 }
+                /* the two names on the couple plate are the same choice as the
+                   header: a face picked for the names belongs on both of them */
+                ['nf-a-name', 'nf-b-name'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    var chosen = window.zkNameFontChosen && window.zkNameFontChosen(vaultState.userNameFont);
+                    el.style.fontFamily = chosen ? vaultState.userNameFont : '';
+                });
                 if (window.zkPaintNameFont) window.zkPaintNameFont();
                 if (storyEl) {
                     // Always preserve the original cursive Dancing Script style for the header subtitle ("story!")
@@ -16903,6 +16940,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const elB = document.getElementById('nf-b-name');
             if (elA) elA.innerText = String(a).substring(0, 12);
             if (elB) elB.innerText = String(b).substring(0, 12);
+            /* a re-render must not drop the couple's own face from these names */
+            try {
+                const stF = (window.vaultState || {}).userNameFont || '';
+                const on = window.zkNameFontChosen && window.zkNameFontChosen(stF);
+                if (elA) elA.style.fontFamily = on ? stF : '';
+                if (elB) elB.style.fontFamily = on ? stF : '';
+            } catch (e) { }
             updateGenderLabel();
             window.renderDualStory();
             if (typeof window.syncAdminStoryFields === 'function') window.syncAdminStoryFields();
