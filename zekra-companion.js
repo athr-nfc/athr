@@ -1065,7 +1065,7 @@
                 if (!item) return '';
                 return `
                     <div class="zk-snap-card">
-                        <img src="${item.dataUrl}" alt="${escapeHtml(names[s])}'s snapshot">
+                        <img src="${item.dataUrl}" alt="\u2066${escapeHtml(names[s])}\u2069's snapshot">
                         <div class="zk-snap-cap">
                             <span>${escapeHtml(names[s])}</span>
                             <span>${escapeHtml(item.time)}</span>
@@ -1207,8 +1207,8 @@
         if (filterMe) filterMe.textContent = names[side];
         // the letters filter speaks their names, never a placeholder
         const nfA = document.getElementById('nf-a'), nfB = document.getElementById('nf-b');
-        if (nfA) nfA.title = `${names.A}'s letters`;
-        if (nfB) nfB.title = `${names.B}'s letters`;
+        if (nfA) nfA.title = `\u2066${names.A}\u2069's letters`;
+        if (nfB) nfB.title = `\u2066${names.B}\u2069's letters`;
         if (countEl) countEl.textContent = String(localState.moments.length);
 
         const textarea = document.getElementById('zk-input-moment-text');
@@ -2090,11 +2090,31 @@
         audio.play().catch(() => {});
     }
 
+    let voiceRecNoteTimer = null;
+
+    /* said inside the voice card, under the Record button: a message at the
+       top of the room is a message nobody reads */
+    function showVoiceRecNote(msg) {
+        const note = document.getElementById('zk-voice-rec-note');
+        if (!note) { showPetSpeech(msg); return; }
+        note.textContent = msg;
+        note.classList.remove('hidden');
+        clearTimeout(voiceRecNoteTimer);
+        voiceRecNoteTimer = setTimeout(() => note.classList.add('hidden'), 6000);
+    }
+
+    function hideVoiceRecNote() {
+        const note = document.getElementById('zk-voice-rec-note');
+        if (note) note.classList.add('hidden');
+        clearTimeout(voiceRecNoteTimer);
+    }
+
     async function startMicRecording() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-            showPetSpeech('try "Try Hello" if mic is unavailable');
+            showVoiceRecNote('this browser has no microphone. Try "Try Hello" instead.');
             return;
         }
+        hideVoiceRecNote();
         try {
             /* A browser with no microphone can leave getUserMedia pending for
                ever: no prompt, no rejection, no error, and the Record button
@@ -2158,9 +2178,9 @@
                 if (recordingSeconds >= 15) stopMicRecording();
             }, 1000);
         } catch (err) {
-            showPetSpeech((err && err.message === 'mic-timeout')
-                ? 'the mic did not answer — try "Try Hello" instead'
-                : 'mic permission needed — try "Try Hello" instead');
+            showVoiceRecNote((err && err.message === 'mic-timeout')
+                ? 'the mic did not answer. Try "Try Hello" instead.'
+                : 'the mic needs permission. Try "Try Hello" instead.');
         }
     }
 

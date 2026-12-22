@@ -665,7 +665,7 @@
 
             if (emojiEl) emojiEl.innerText = data.emoji || '❤️';
             if (textEl) textEl.innerText = data.text || 'Waiting for update...';
-            if (titleEl && data.by) titleEl.innerText = `${data.by}'s Vibe:`;
+            if (titleEl && data.by) titleEl.innerText = `\u2066${data.by}\u2069's Vibe:`;
             if (timeEl && data.timestamp) {
                 const diffMin = Math.floor((Date.now() - data.timestamp) / 60000);
                 if (diffMin < 1) timeEl.innerText = 'Just now 🟢';
