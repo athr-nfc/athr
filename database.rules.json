@@ -206,6 +206,66 @@
         ".write": "!data.exists() && newData.exists() && auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
         ".validate": "newData.hasChildren(['at','action','target','actor','result']) && newData.child('at').isNumber() && newData.child('action').isString() && newData.child('action').val().length <= 60 && newData.child('target').isString() && newData.child('target').val().length <= 120 && newData.child('actor').isString() && newData.child('result').isString() && newData.child('result').val().length <= 40"
       }
+    },
+    "together": {
+      "$vault": {
+        "day": {
+          ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)"
+        },
+        "deck": {
+          ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)"
+        },
+        "custom": {
+          ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          "$item": {
+            ".validate": "newData.hasChildren(['t','ar','at']) && newData.child('t').isString() && newData.child('t').val().length <= 20 && newData.child('ar').isString() && newData.child('ar').val().length > 0 && newData.child('ar').val().length <= 300 && (!newData.child('en').exists() || (newData.child('en').isString() && newData.child('en').val().length <= 300)) && newData.child('at').isNumber()"
+          }
+        },
+        "points": {
+          ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          "$side": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+          }
+        },
+        "history": {
+          ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+          ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)"
+        },
+        "rounds": {
+          "$round": {
+            ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+            ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)",
+            "flags": {
+              "$side": {
+                ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email) && (($side === 'A' && root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email) || ($side === 'B' && root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)) && !data.exists()",
+                ".validate": "newData.isBoolean() && newData.val() === true"
+              }
+            },
+            "q": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "guessSide": {
+              ".validate": "newData.isString() && (newData.val() === 'A' || newData.val() === 'B')"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "answers": {
+          "$round": {
+            "$side": {
+              ".read": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email) && ((($side === 'A' && root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email) || ($side === 'B' && root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)) || (root.child('together').child($vault).child('rounds').child($round).child('flags').child('A').val() === true && root.child('together').child($vault).child('rounds').child($round).child('flags').child('B').val() === true))",
+              ".write": "auth != null && auth.token.email != null && (root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email) && (($side === 'A' && root.child('users').child($vault).child('settings').child('authEmails').child('a').val() === auth.token.email) || ($side === 'B' && root.child('users').child($vault).child('settings').child('authEmails').child('b').val() === auth.token.email)) && !data.exists()",
+              ".validate": "newData.hasChildren(['text','at']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300 && newData.child('at').isNumber()"
+            }
+          }
+        }
+      }
     }
   }
 }

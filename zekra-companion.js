@@ -761,7 +761,7 @@
     }
 
     function setActiveTab(tabName) {
-        const nextTab = ['space', 'rituals', 'moments'].includes(tabName) ? tabName : 'space';
+        const nextTab = ['space', 'rituals', 'moments', 'together'].includes(tabName) ? tabName : 'space';
         localState.activeTab = nextTab;
         document.querySelectorAll('#zk-corner-modal .zk-tab-btn').forEach(btn => {
             const isMatch = btn.dataset.zkTab === nextTab;
