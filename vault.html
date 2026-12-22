@@ -19508,13 +19508,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         if (btn) btn.style.display = mine ? "none" : "";
         var state = document.getElementById("zk-dq-state");
         if (state) {
-            state.textContent = mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
-                // The database rules refuse the other side's answer until this side
-                // has written its own, so a missing answer here means "sealed", not
-                // "nobody answered". Saying nobody answered was a lie whenever the
-                // other side had already written theirs, and it talked people out of
-                // answering. This line only claims what the client can actually know.
-                : (theirs ? "The other side has answered. Answer too to see it." : "Answer first, then you both see each other's.");
+            /* A guest session cannot write, and the room used to print "Saved."
+               anyway the moment the box was filled - a confirmation of something
+               that never happened. A viewer is told the truth instead. */
+            var _guest = false;
+            try {
+                var _sess = JSON.parse(localStorage.getItem("zekra_session_id") || "null");
+                _guest = !!(_sess && String(_sess.role || "").toLowerCase() === "guest");
+            } catch (e) { }
+            // The database rules refuse the other side's answer until this side
+            // has written its own, so a missing answer here means "sealed", not
+            // "nobody answered". Saying nobody answered was a lie whenever the
+            // other side had already written theirs, and it talked people out of
+            // answering. This line only claims what the client can actually know.
+            state.textContent = _guest
+                ? "الكارت ده للفرجة بس · الإجابة بتتكتب من عندكم"
+                : (mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
+                    : (theirs ? "The other side has answered. Answer too to see it." : "Answer first, then you both see each other's."));
         }
         var out = document.getElementById("zk-dq-other");
         if (out) {
