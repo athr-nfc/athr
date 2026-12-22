@@ -8,6 +8,12 @@
             "200 جنيه + التوصيل": "200 EGP + delivery",
             "2. Send to أثر": "2. Send to Athr",
             "أثر.": "Athr.",
+            "Your full name": "اسمك بالكامل",
+            "Area": "المنطقة",
+            "Street, building, floor, flat": "الشارع، العمارة، الدور، الشقة",
+            "Street and building": "الشارع والعمارة",
+            "Anything we should know? (optional)": "حاجة تحب تقولها؟ (اختياري)",
+            "A gift note, a landmark, a time that suits you": "كلمة هدية، علامة مميزة، وقت يناسبك",
             "مراجعة": "Review",
             "غيّر": "Change",
             "بتصمم": "Designing",
@@ -504,12 +510,26 @@
             for (var pi = 0; pi < panels.length; pi++) all = all.concat(textNodes(panels[pi]));
             var f = document.querySelector('body > footer');
             if (f) all = all.concat(textNodes(f));
+            /* attributes carry copy too: a placeholder is the only text a
+               field shows, and a title is what the browser prints on hover */
+            var ATTRS = ['aria-label', 'placeholder', 'title'];
             SCOPE.forEach(function (id) {
                 var el = document.getElementById(id);
-                if (el) allLabels = allLabels.concat([].slice.call(el.querySelectorAll('[aria-label]')));
+                if (!el) return;
+                ATTRS.forEach(function (attr) {
+                    allLabels = allLabels.concat([].slice.call(el.querySelectorAll('[' + attr + ']')));
+                });
             });
+            var attrPanels = document.querySelectorAll('.zk-panel');
+            for (var ai = 0; ai < attrPanels.length; ai++) {
+                ATTRS.forEach(function (attr) {
+                    allLabels = allLabels.concat([].slice.call(attrPanels[ai].querySelectorAll('[' + attr + ']')));
+                });
+            }
             allLabels.forEach(function (el) {
                 if (el.__arLabel === undefined) el.__arLabel = el.getAttribute('aria-label') || '';
+                if (el.__arPlaceholder === undefined) el.__arPlaceholder = el.getAttribute('placeholder');
+                if (el.__arTitle === undefined) el.__arTitle = el.getAttribute('title');
             });
             all.forEach(function (n) { if (n.__ar === undefined) n.__ar = n.nodeValue; });
         }
@@ -524,6 +544,18 @@
             allLabels.forEach(function (el) {
                 var ar = el.__arLabel, en = EN[ar];
                 el.setAttribute('aria-label', (lang === 'en' && en !== undefined) ? en : ar);
+                var ph = el.__arPlaceholder;
+                if (ph !== null && ph !== undefined) {
+                    var phKey = String(ph).replace(/\s+/g, ' ').trim();
+                    var phEn = EN[phKey];
+                    el.setAttribute('placeholder', (lang === 'en' && phEn !== undefined) ? phEn : ph);
+                }
+                var ti = el.__arTitle;
+                if (ti !== null && ti !== undefined) {
+                    var tiKey = String(ti).replace(/\s+/g, ' ').trim();
+                    var tiEn = EN[tiKey];
+                    el.setAttribute('title', (lang === 'en' && tiEn !== undefined) ? tiEn : ti);
+                }
             });
             if (typeof window.ZKFormRepaint === 'function') window.ZKFormRepaint();
             /* anything that writes its own copy at runtime listens for this and
