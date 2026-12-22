@@ -60,10 +60,21 @@
         return ar > 0 && la === 0;
     }
 
+    /* A name carries a space on each side so an Arabic prefix never touches
+       a Latin run. That space is invisible in HTML except before punctuation,
+       where it opened a gap: "ليلى , and". */
+    function tidy(s) {
+        return String(s == null ? '' : s)
+            .replace(/[ \t]{2,}/g, ' ')
+            .replace(/[ \t]+([,.;:!?\u061F\u060C])/g, '$1')
+            .replace(/^[ \t]+|[ \t]+$/g, '');
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
         if (text != null) {
+            text = tidy(text);
             n.textContent = text;
             n.setAttribute('dir', isArabicLine(text) ? 'rtl' : 'ltr');
         }
@@ -540,7 +551,7 @@
         var answerer = nm(answerSide);
 
         var intro = el('p', 'tg-who');
-        intro.textContent = guesser + ' writes a guess about ' + answerer + ', and ' + answerer + ' writes the true answer. Neither of you sees the other\'s words until both are sealed.';
+        intro.textContent = tidy(guesser + ' writes a guess about ' + answerer + ', and ' + answerer + ' writes the true answer. Neither of you sees the other\'s words until both are sealed.');
         intro.setAttribute('dir', 'ltr');
         card.appendChild(intro);
 

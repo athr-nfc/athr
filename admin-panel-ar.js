@@ -171,7 +171,8 @@
         /* what was left in English after the first pass */
         'Floating Trigger Image': 'صورة الزرار العايم',
         'Choose Trigger Image': 'اختار صورة الزرار',
-        "Only you can write this. My Love's story is theirs alone: it shows on the page, and you cannot edit it.": 'ده ليك إنت لوحدك. حكاية الطرف التاني ليه لوحده: بتظهر على الصفحة ومش تقدر تعدّلها.',
+        "Only you can write this. My Love has their own story: it shows on the page, and you cannot edit it.": 'ده ليك إنت لوحدك. حكاية الطرف التاني ليه لوحده: بتظهر على الصفحة ومش تقدر تعدّلها.',
+        "Only you can write this. Your partner has their own story: it shows on the page, and you cannot edit it.": 'ده ليك إنت لوحدك. حكاية الطرف التاني ليه لوحده: بتظهر على الصفحة ومش تقدر تعدّلها.',
         'Name Font': 'خط الاسم',
         'Header Font (Message)': 'خط العنوان (الرسالة)',
         'Save branding': 'احفظ الهوية',
@@ -255,8 +256,8 @@
        Both are matched by shape, and the Arabic keeps the name and the number. */
     function arPattern(text) {
         var t = String(text || '');
-        var m = t.match(/^Only you can write this\. (.+?)'s story is theirs alone: it shows on the page, and you cannot edit it\.$/);
-        if (m) return 'إنت بس اللي تقدر تكتب ده. حكاية ' + m[1] + ' حكايته لوحده: بتظهر على الصفحة، ومش هتقدر تعدّلها.';
+        var m = t.match(/^Only you can write this\. (.+?) has their own story: it shows on the page, and you cannot edit it\.$/);
+        if (m) return 'إنت بس اللي تقدر تكتب ده. حكاية ' + m[1] + ' لوحدها: بتظهر على الصفحة، ومش هتقدر تعدّلها.';
         m = t.match(/^❤️\s*(\d+)\s*Days$/);
         if (m) return '❤️ ' + m[1] + ' يوم';
         return null;

@@ -17626,7 +17626,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const lbl = document.getElementById('adm-story-own-label');
             if (lbl) lbl.innerText = 'Your story';
             const note = document.getElementById('adm-partner-note');
-            if (note) note.innerText = `Only you can write this. ${partnerName}'s story is theirs alone: it shows on the page, and you cannot edit it.`;
+            if (note) note.innerText = `Only you can write this. ${partnerName} has their own story: it shows on the page, and you cannot edit it.`;
 
             // Never refill the field while the panel is open: a cloud snapshot
             // arriving mid-sentence must not replace what the person is typing.
@@ -17701,7 +17701,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 msgEl.classList.toggle('zk-msg-long', shownLen > 240 && shownLen <= 520);
                 msgEl.classList.toggle('zk-msg-xlong', shownLen > 520);
                 if (!shownText || !shownText.trim()) {
-                    const emptyHint = `${activeAuthorName} hasn't written their story yet ✨`;
+                    const emptyHint = `${activeAuthorName} hasn't written a story yet ✨`;
                     msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
