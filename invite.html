@@ -221,7 +221,30 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   var bad = function (title, line) { set('b-title', title); set('b-line', line); show('view-bad'); };
   var token = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9]/g, '');
   if (!token) { bad(T.badTitle, T.badLine); return; }
-  if (!window.firebase || !firebase.auth) { bad(T.badTitle, T.offline); return; }
+  /* The SDK comes in the three tags above this page. On a slow connection it
+     can still be in flight when this line runs, and this page used to answer
+     "this link is not valid" for a link that was perfectly fine - a dead end
+     with no way back. Wait for it instead, and re-run this page once it lands;
+     only say the service is unreachable when it really never arrived. Nothing
+     has been wired up at this point, so the second run adds no double handlers. */
+  if (!window.firebase || !firebase.auth) {
+    var sdkScript = document.currentScript;
+    var sdkTries = 0;
+    var sdkAgain = function () {
+      if (window.firebase && firebase.auth) {
+        if (sdkScript && sdkScript.parentNode) {
+          var rerun = document.createElement('script');
+          rerun.textContent = sdkScript.textContent;
+          sdkScript.parentNode.appendChild(rerun);
+        }
+        return;
+      }
+      if (++sdkTries < 40) { setTimeout(sdkAgain, 250); return; }
+      bad(T.badTitle, T.offline);
+    };
+    setTimeout(sdkAgain, 250);
+    return;
+  }
 
   /* Same verifier the vault uses: PBKDF2-SHA256, 120000 rounds, 16-byte salt.
      Only the verifier leaves this page, never the password itself. */
@@ -339,8 +362,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var inv = snap.val();
     if (!inv) return bad(T.badTitle, T.badLine);
     if (inv.vaultId) typedVaultId = String(inv.vaultId);
-    if (inv.state === 'revoked') return bad(T.badTitle, T.revoked || 'This link was cancelled.');
-    if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(T.badTitle, T.expired || 'This link expired.');
+    /* the table names these four lines revokedTitle/revokedLine and
+       expiredTitle/expiredLine; this used to read T.revoked and T.expired, so
+       a cancelled link fell back to English inside the Arabic page, and both
+       showed the "not valid" heading instead of saying what happened */
+    if (inv.state === 'revoked') return bad(T.revokedTitle || T.badTitle, T.revokedLine || T.revoked || 'This link was cancelled.');
+    if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(T.expiredTitle || T.badTitle, T.expiredLine || T.expired || 'This link expired.');
     if (inv.state === 'done') return bad(T.usedTitle, T.usedLine);
     markOpened(inv);
 
