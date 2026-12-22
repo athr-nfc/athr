@@ -68,6 +68,15 @@
         'Rounds so far': 'الدوارات اللي فاتت',
         'Sign in to the vault to open today.': 'ادخل الأوضة عشان تفتح النهاردة.',
 
+        /* the sheet that holds the block: its title and its tabs, which are
+           on screen with the block and would otherwise stay English above
+           Arabic cards */
+        'Between us': 'اللي بينا',
+        'Plant': 'النبتة',
+        'Little Moments': 'لحظات صغيرة',
+        'Together': 'سوا',
+        'Our rose': 'وردتنا',
+
         /* the plant, when it is drawn as plain text */
         'Nobody has started today. The first one to begin, I will bloom for them.':
             'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.'
@@ -160,11 +169,26 @@
         return panel || document.getElementById('tg-root');
     }
 
+    /* the sheet's own header and tabs travel with the block */
+    function chrome() {
+        var modal = document.getElementById('zk-corner-modal');
+        if (!modal) return null;
+        var head = modal.querySelector('header');
+        var tabs = modal.querySelector('nav.zk-modal-tabs');
+        return { head: head, tabs: tabs };
+    }
+
     function translateNow() {
         if (lang() !== 'ar') return 0;
+        var n = 0;
         var root = target();
-        if (!root) return 0;
-        return walkText(root) + walkAttrs(root);
+        if (root) n += walkText(root) + walkAttrs(root);
+        var c = chrome();
+        if (c) {
+            if (c.head) n += walkText(c.head) + walkAttrs(c.head);
+            if (c.tabs) n += walkText(c.tabs) + walkAttrs(c.tabs);
+        }
+        return n;
     }
 
     var scheduled = false;
@@ -181,6 +205,10 @@
         if (!root) return;
         try {
             new MutationObserver(schedule).observe(root, { childList: true, subtree: true, characterData: true });
+        } catch (e) { }
+        try {
+            var modal = document.getElementById('zk-corner-modal');
+            if (modal) new MutationObserver(schedule).observe(modal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
         } catch (e) { }
         schedule();
     }
