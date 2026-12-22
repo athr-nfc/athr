@@ -2160,7 +2160,7 @@
         } catch (err) {
             showPetSpeech((err && err.message === 'mic-timeout')
                 ? 'the mic did not answer — try "Try Hello" instead'
-                : 'mic permission needed — or try Sample Hello');
+                : 'mic permission needed — try "Try Hello" instead');
         }
     }
 
