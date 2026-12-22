@@ -11930,7 +11930,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             } else if (st.lastSeen) {
                                 const d = new Date(st.lastSeen);
                                 const hhmm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                                statusEl.innerText = `Last seen: ${hhmm}`;
+                                /* the time is a Latin run: isolated, or the AM
+                                   moves to the front of it in the Arabic page */
+                                statusEl.innerText = `Last seen: \u2066${hhmm}\u2069`;
                             statusEl.style.display = '';
                             }
                         }
