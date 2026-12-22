@@ -68,7 +68,8 @@
         'What We Feel': 'اللي بنحسه',
         'Heartbeats in Sync': 'نبضنا سوا',
         'Bucket List': 'قائمة الأمنيات',
-        'All': 'الكل'
+        'All': 'الكل',
+        'Shared plans and little moments ahead.': 'خطط سوا ولحظات صغيرة جاية.'
     };
 
     function lang() {
