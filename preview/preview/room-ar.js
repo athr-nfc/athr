@@ -68,15 +68,7 @@
         'What We Feel': 'اللي بنحسه',
         'Heartbeats in Sync': 'نبضنا سوا',
         'Bucket List': 'قائمة الأمنيات',
-        'All': 'الكل',
-        'Shared plans and little moments ahead.': 'خطط سوا ولحظات صغيرة جاية.',
-        'No plans added yet.': 'لسه مفيش خطط.',
-        'Swipe': 'اسحب',
-        'Photos': 'صور',
-        'Tap to flip': 'دوس تقلب',
-        'Tap to flip.': 'دوس تقلب.',
-        'Swipe ⇄ Photos · Tap to flip': 'اسحب ⇄ صور · دوس تقلب',
-        'Swipe ⇄ Photos · Tap to flip.': 'اسحب ⇄ صور · دوس تقلب.'
+        'All': 'الكل'
     };
 
     function lang() {

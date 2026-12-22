@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>أثر · الكارت</title>
+<link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
+<style>
+    /* The same cover the vault opens with: Nile blue, and the plant is the
+       loader. A card link is not a sign-in, so it must not look like one:
+       nothing to type, nothing to choose, just the plant and one line. */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+        min-height: 100dvh;
+        background: #A9C6D8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+        font-family: 'IBM Plex Sans Arabic', 'Nunito', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: 100%; max-width: 360px; text-align: center; }
+
+    .zk-plant-load { position: relative; width: 190px; height: 210px; margin: 0 auto 14px; }
+    .zk-plant-load img {
+        position: absolute; left: 50%; bottom: 0; width: 152px; height: auto;
+        transform: translateX(-50%) scale(.97);
+        opacity: 0;
+        animation: zkPlantStage 4.9s ease-in-out infinite both;
+    }
+    .zk-plant-load img:nth-child(1) { animation-delay: 0s; }
+    .zk-plant-load img:nth-child(2) { animation-delay: .7s; }
+    .zk-plant-load img:nth-child(3) { animation-delay: 1.4s; }
+    .zk-plant-load img:nth-child(4) { animation-delay: 2.1s; }
+    .zk-plant-load img:nth-child(5) { animation-delay: 2.8s; }
+    .zk-plant-load img:nth-child(6) { animation-delay: 3.5s; }
+    .zk-plant-load img:nth-child(7) { animation-delay: 4.2s; }
+    @keyframes zkPlantStage {
+        0%   { opacity: 0; transform: translateX(-50%) scale(.94); }
+        4%   { opacity: 1; transform: translateX(-50%) scale(1.015); }
+        7%   { opacity: 1; transform: translateX(-50%) scale(1); }
+        13%  { opacity: 1; transform: translateX(-50%) scale(1); }
+        15%  { opacity: 0; transform: translateX(-50%) scale(1); }
+        100% { opacity: 0; transform: translateX(-50%) scale(.94); }
+    }
+    .zk-load-line {
+        margin: 0;
+        font-size: 11px; font-weight: 800; letter-spacing: .18em;
+        text-transform: uppercase; color: #23404E; opacity: .72;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .zk-plant-load img { animation: none; opacity: 0; transform: translateX(-50%); }
+        .zk-plant-load img:nth-child(7) { opacity: 1; }
+    }
+
+    /* the card is not usable: one sentence and a way to try again */
+    .dead { display: none; }
+    body.is-dead .cover { display: none; }
+    body.is-dead .dead { display: block; }
+    .dead-card {
+        background: #FFFDF8; border: 1px solid #E6DFD5; border-radius: 22px;
+        padding: 26px 22px 22px; text-align: center;
+    }
+    .dead-mark {
+        width: 46px; height: 46px; border-radius: 14px; margin: 0 auto 14px;
+        display: grid; place-items: center; background: #F3EEE6; color: #8F3F1C;
+    }
+    .dead-mark svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .dead-title { margin: 0; font-size: 17px; font-weight: 700; color: #2A211C; }
+    .dead-sub { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: #6B625B; }
+    .dead-retry {
+        margin-top: 16px; border: 1px solid #E6DFD5; background: #fff; color: #2A211C;
+        font: inherit; font-size: 13px; font-weight: 700; padding: 11px 18px;
+        border-radius: 12px; cursor: pointer;
+    }
+    .dead-retry:active { background: #F7F3ED; }
+</style>
+</head>
+<body>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · know-me · this is a branch, not the live room</div>
+<style>body{padding-top:34px !important}</style>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · FETCH_HEAD · this is a branch, not the live room</div>
+<style>body{padding-top:34px !important}</style>
+<div class="wrap">
+    <div class="cover">
+        <div class="zk-plant-load" aria-hidden="true">
+            <img src="plant/1-seed.webp" alt="">
+            <img src="plant/2-sprout.webp" alt="">
+            <img src="plant/3-bud.webp" alt="">
+            <img src="plant/4-buds.webp" alt="">
+            <img src="plant/5-blooms.webp" alt="">
+            <img src="plant/6-fuller.webp" alt="">
+            <img src="plant/7-full.webp" alt="">
+        </div>
+        <p class="zk-load-line" id="zk-line">بنفتح صفحتكم...</p>
+    </div>
+
+    <div class="dead">
+        <div class="dead-card">
+            <div class="dead-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10" rx="2.5"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>
+            </div>
+            <p class="dead-title" id="zk-dead-title">الكارت ده مش شغّال</p>
+            <p class="dead-sub" id="zk-dead-sub">لو الكارت ضاع أو اتلغى، صاحبه يعمل واحد جديد من الكونسول.</p>
+            <button class="dead-retry" id="zk-retry" type="button">حاول تاني</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ==========================================================================
+   The card is the key.
+
+   A printed card carries one long random token. That token is the only thing
+   the visitor has, so it is the credential: it is the local part of a Firebase
+   Auth identity that exists for that card alone, and the rules give that
+   identity read access to its own vault and nothing else. Nothing here asks
+   the visitor for a name or a password, and nothing here can create a card:
+   only the console issues one, so a made-up token maps to nothing.
+
+   What this page does, in order: sign in as the card, read cards/<token> to
+   learn which vault the card belongs to, write the read-only session, open the
+   vault. If the card node is gone the card is revoked and this stops here.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var CARD_DOMAIN = '@cards.athar.app';
+    var LANG = (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+    var COPY = {
+        ar: {
+            opening: 'بنفتح صفحتكم...',
+            deadTitle: 'الكارت ده مش شغّال',
+            deadSub: 'لو الكارت ضاع أو اتلغى، صاحبه يعمل واحد جديد من الكونسول.',
+            retry: 'حاول تاني',
+            wait: 'لسه بنفتح... استنى لحظة وحاول تاني.'
+        },
+        en: {
+            opening: 'Opening your page...',
+            deadTitle: 'This card is not active',
+            deadSub: 'If it was lost or revoked, its owner can make a new one from their page.',
+            retry: 'Try again',
+            wait: 'Still opening. Give it a moment and try again.'
+        }
+    };
+    var T = COPY[LANG];
+
+    var line = document.getElementById('zk-line');
+    if (line) line.textContent = T.opening;
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+
+    function showDead(soft) {
+        document.body.classList.add('is-dead');
+        var t = document.getElementById('zk-dead-title');
+        var s = document.getElementById('zk-dead-sub');
+        var b = document.getElementById('zk-retry');
+        if (t) t.textContent = T.deadTitle;
+        if (s) s.textContent = soft ? T.wait : T.deadSub;
+        if (b) b.textContent = T.retry;
+    }
+
+    var retry = document.getElementById('zk-retry');
+    if (retry) retry.addEventListener('click', function () { location.reload(); });
+
+    var token = String((new URLSearchParams(location.search).get('c')) || '').replace(/[^A-Za-z0-9]/g, '');
+    if (!token) { showDead(false); return; }
+
+    var email = token + CARD_DOMAIN;
+    var password = 'k' + token;          /* derived from the token: the token is the secret */
+    var vault = '';
+
+    function go() {
+        try {
+            localStorage.setItem('zekra_session_id', JSON.stringify({
+                id: vault, uid: vault, role: 'guest', side: side(), lastLogin: Date.now()
+            }));
+            localStorage.setItem('zekra_partner_side', side());
+            localStorage.setItem('zekra_user_gender', side() === 'B' ? 'female' : 'male');
+        } catch (e) { }
+        location.replace('vault.html');
+    }
+    function side() { return window.__zkCardSide === 'B' ? 'B' : 'A'; }
+
+    (async function () {
+        try {
+            if (!window.firebase || !firebase.auth || !firebase.database) { showDead(false); return; }
+            var db = firebase.database();
+            var auth = firebase.auth();
+
+            /* the session ends with the tab: a card opened once does not leave
+               this browser signed in as the card for ever */
+            try { await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) { }
+
+            var current = auth.currentUser;
+            if (current) {
+                var em = String(current.email || '').toLowerCase();
+                if (em !== email) {
+                    /* someone's own account is signed in here. A couple or the
+                       master does not need the card: their session already opens
+                       the vault. Another card is signed out and replaced. */
+                    if (em.indexOf(CARD_DOMAIN) === -1) { location.replace('vault.html'); return; }
+                    try { await auth.signOut(); } catch (e) { }
+                    current = null;
+                }
+            }
+
+            if (!current) {
+                try {
+                    var cred = await auth.signInWithEmailAndPassword(email, password);
+                    current = cred && cred.user;
+                } catch (e) {
+                    var code = String((e && e.code) || '');
+                    if (code.indexOf('too-many-requests') !== -1 || code.indexOf('network') !== -1) {
+                        showDead(true);
+                    } else {
+                        showDead(false);
+                    }
+                    return;
+                }
+            }
+
+            var snap = null;
+            try { snap = await db.ref('cards/' + token).once('value'); }
+            catch (e) { showDead(false); return; }
+            var card = snap && snap.val();
+            if (!card || card.on === false || !card.v) { showDead(false); return; }
+
+            vault = String(card.v);
+            window.__zkCardSide = (card.s === 'B') ? 'B' : 'A';
+
+            /* the console can see a card being used; a failure here never
+               stands between the visitor and the vault */
+            try {
+                var ua = navigator.userAgent || '';
+                var device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
+                    : (/Android/.test(ua) ? 'Android'
+                        : (/Macintosh/.test(ua) ? 'Mac'
+                            : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
+                db.ref('cards/' + token + '/seen').set({ at: Date.now(), device: device, ua: ua.slice(0, 120) });
+            } catch (e) { }
+
+            go();
+        } catch (e) {
+            showDead(false);
+        }
+    })();
+})();
+</script>
+<script src="apple-emoji.js" defer></script>
+</body>
+</html>

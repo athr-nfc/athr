@@ -1,0 +1,449 @@
+/* ==========================================================================
+   ATHAR · Know Me - the sheet, in the room's own materials
+
+   Cream paper, the room's rose, the same hairline borders and the same
+   Quicksand as every other card inside Between us. Nothing new is invented
+   here on purpose: this screen should read as another corner of the room, not
+   as a form that landed on top of it.
+   ========================================================================== */
+
+.zk-knowme {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(58, 45, 40, 0.32);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.zk-knowme[hidden] { display: none !important; }
+
+.zk-knowme .zk-km-sheet {
+    position: relative;
+    width: min(460px, 100%);
+    max-height: min(760px, 92vh);
+    display: flex;
+    flex-direction: column;
+    background: #FFFDF9;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    border-radius: 22px;
+    box-shadow: 0 18px 60px rgba(90, 60, 70, 0.18);
+    overflow: hidden;
+    font-family: 'Quicksand', sans-serif;
+    color: #3A2D28;
+}
+
+.zk-knowme .zk-km-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid rgba(182, 134, 148, 0.18);
+    background: #FFFCF6;
+}
+
+.zk-knowme .zk-km-icon-btn {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    background: #FFFDF9;
+    color: #7B6962;
+    font-size: 15px;
+    cursor: pointer;
+}
+.zk-knowme .zk-km-icon-btn:hover { background: #FFFFFF; border-color: rgba(217, 107, 138, 0.4); }
+
+.zk-knowme .zk-km-progress {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.zk-knowme .zk-km-progress-text {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #A08C86;
+    text-align: center;
+}
+.zk-knowme .zk-km-progress-track {
+    display: block;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(196, 81, 115, 0.12);
+    overflow: hidden;
+}
+.zk-knowme .zk-km-progress-track > i {
+    display: block;
+    height: 100%;
+    width: 2%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E9A7B9, #C45173);
+    transition: width 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.zk-knowme .zk-km-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 18px 22px;
+}
+
+.zk-knowme .zk-km-screen { display: flex; flex-direction: column; gap: 12px; }
+.zk-knowme .zk-km-centre { align-items: center; text-align: center; padding-top: 18px; }
+
+.zk-knowme .zk-km-plant {
+    font-size: 34px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(196, 81, 115, 0.18));
+}
+
+.zk-knowme .zk-eyebrow {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #B08994;
+}
+
+.zk-knowme .zk-km-title {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #3A2D28;
+    margin: 0;
+}
+
+.zk-knowme .zk-km-line,
+.zk-knowme .zk-km-soft,
+.zk-knowme .zk-km-note {
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #6B5A52;
+    margin: 0;
+}
+.zk-knowme .zk-km-soft { font-size: 11.5px; color: #9E8C85; }
+.zk-knowme .zk-km-note {
+    font-size: 11px;
+    color: #8A6B4F;
+    background: #FBF3E3;
+    border: 1px solid rgba(168, 136, 92, 0.26);
+    border-radius: 12px;
+    padding: 9px 11px;
+}
+
+.zk-knowme .zk-km-points {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.zk-knowme .zk-km-points li { display: flex; gap: 9px; align-items: flex-start; }
+.zk-knowme .zk-km-dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #E9A7B9;
+}
+
+.zk-knowme .zk-km-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+.zk-knowme .zk-km-wide { width: 100%; }
+
+.zk-knowme .zk-btn-rose,
+.zk-knowme .zk-btn-cream {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.zk-knowme .zk-btn-rose {
+    background: #e65c87;
+    border: 1px solid #e65c87;
+    color: #FFFFFF;
+}
+.zk-knowme .zk-btn-rose:hover { background: #d84b78; }
+.zk-knowme .zk-btn-cream {
+    background: #FFFDF9;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    color: #3A2D28;
+}
+.zk-knowme .zk-btn-cream:hover { background: #FFFFFF; border-color: rgba(217, 107, 138, 0.4); }
+
+.zk-knowme .zk-km-qhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.zk-knowme .zk-km-qcount {
+    font-size: 10px;
+    font-weight: 700;
+    color: #A08C86;
+    white-space: nowrap;
+}
+
+.zk-knowme .zk-km-question {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.65;
+    color: #3A2D28;
+    margin: 2px 0 2px;
+}
+.zk-knowme .zk-km-hint { font-size: 11px; color: #A08C86; margin: -2px 0 0; }
+
+.zk-knowme .zk-km-opts { display: flex; flex-direction: column; gap: 8px; }
+.zk-knowme .zk-km-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: start;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: #FFFCF6;
+    color: #3A2D28;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease, transform 120ms ease;
+}
+.zk-knowme .zk-km-opt:hover { border-color: rgba(217, 107, 138, 0.38); background: #FFFFFF; }
+.zk-knowme .zk-km-opt.is-on {
+    border-color: #E2568A;
+    background: #FBE9EE;
+    color: #A83C60;
+}
+.zk-knowme .zk-km-tick { opacity: 0; font-size: 15px; color: #C45173; }
+.zk-knowme .zk-km-opt.is-on .zk-km-tick { opacity: 1; }
+
+.zk-knowme .zk-km-scale { display: flex; flex-direction: column; gap: 8px; }
+.zk-knowme .zk-km-scale-track { display: flex; gap: 8px; }
+.zk-knowme .zk-km-scale-btn {
+    flex: 1 1 0;
+    height: 52px;
+    border-radius: 14px;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: #FFFCF6;
+    color: #3A2D28;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease;
+}
+.zk-knowme .zk-km-scale-btn.is-on {
+    border-color: #E2568A;
+    background: #FBE9EE;
+    color: #A83C60;
+}
+.zk-knowme .zk-km-scale-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 10.5px;
+    color: #9E8C85;
+}
+
+.zk-knowme .zk-km-text {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: #FFFDF6;
+    padding: 12px 13px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #3A2D28;
+    resize: vertical;
+    outline: none;
+}
+.zk-knowme .zk-km-text:focus { border-color: rgba(217, 107, 138, 0.5); background: #FFFFFF; }
+
+.zk-knowme .zk-km-profile-head { display: flex; flex-direction: column; gap: 6px; }
+.zk-knowme .zk-km-block {
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 16px;
+    background: #FFFCF6;
+    padding: 12px 12px 6px;
+}
+.zk-knowme .zk-km-block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(182, 134, 148, 0.28);
+}
+.zk-knowme .zk-km-block-head h3 { font-size: 12.5px; font-weight: 700; color: #3A2D28; margin: 0; }
+.zk-knowme .zk-km-block-head span { font-size: 10px; font-weight: 700; color: #B08994; }
+
+.zk-knowme .zk-km-rows { list-style: none; margin: 0; padding: 0; }
+.zk-knowme .zk-km-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(182, 134, 148, 0.12);
+}
+.zk-knowme .zk-km-row:last-child { border-bottom: none; }
+.zk-knowme .zk-km-row-copy { min-width: 0; }
+.zk-knowme .zk-km-row-q { font-size: 11.5px; font-weight: 700; color: #4A3B35; margin: 0 0 3px; line-height: 1.55; }
+.zk-knowme .zk-km-row-a { font-size: 11.5px; color: #6B5A52; margin: 0; line-height: 1.6; }
+.zk-knowme .zk-km-row-a.is-empty { color: #C0AEA8; font-style: italic; }
+.zk-knowme .zk-km-edit {
+    flex: 0 0 auto;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: #FFFFFF;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.zk-knowme .zk-km-edit:hover { border-color: rgba(217, 107, 138, 0.4); color: #C45173; }
+
+.zk-knowme .zk-km-seal {
+    margin-top: 6px;
+    border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 16px;
+    padding: 12px;
+    background: #FFFDF9;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.zk-knowme .zk-km-seal-out { font-size: 11px; line-height: 1.65; color: #6B5A52; margin: 0; min-height: 0; }
+.zk-knowme .zk-km-seal-out.is-ok { color: #3F7A5B; }
+.zk-knowme .zk-km-seal-out.is-bad { color: #B23B4E; font-weight: 700; }
+.zk-knowme .zk-km-seal-out.is-checking { color: #A08C86; }
+
+.zk-knowme .zk-km-danger { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.zk-knowme .zk-km-danger-row { display: flex; gap: 8px; }
+.zk-knowme .zk-km-danger-row > * { flex: 1 1 0; }
+.zk-knowme .zk-km-danger-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    color: #B23B4E;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.zk-knowme .zk-km-danger-yes {
+    min-height: 40px;
+    border-radius: 12px;
+    border: 1px solid #B23B4E;
+    background: #B23B4E;
+    color: #FFFFFF;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---------- the card inside the plant tab ---------- */
+
+#zk-knowme-mount { margin-top: 12px; }
+
+.zk-km-card {
+    border: 1px solid rgba(182, 134, 148, 0.24);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #FBF2F4 100%);
+    padding: 13px 14px 12px;
+    font-family: 'Quicksand', sans-serif;
+}
+.zk-km-card-top { display: flex; gap: 11px; align-items: flex-start; }
+.zk-km-card-orb {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FBE9EE;
+    border: 1px solid rgba(217, 107, 138, 0.22);
+    font-size: 16px;
+}
+.zk-km-card-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.zk-km-card-title { font-size: 14px; font-weight: 700; color: #3A2D28; margin: 0; line-height: 1.4; }
+.zk-km-card-line { font-size: 11.5px; color: #7B6962; margin: 0; line-height: 1.6; }
+.zk-km-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 11px;
+}
+.zk-km-card-foot .zk-btn-rose {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 15px;
+    min-height: 36px;
+    border-radius: 12px;
+    border: none;
+    background: #e65c87;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+.zk-km-card-foot .zk-btn-rose:hover { background: #d84b78; }
+.zk-km-card-partner { font-size: 10px; color: #A08C86; text-align: end; }
+
+/* the sheet is a phone sheet on a phone */
+@media (max-width: 520px) {
+    .zk-knowme { padding: 0; align-items: flex-end; }
+    .zk-knowme .zk-km-sheet {
+        width: 100%;
+        max-height: 94vh;
+        border-radius: 22px 22px 0 0;
+        border-bottom: none;
+    }
+    .zk-knowme .zk-km-body { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* the device-only line sits above the question, not in a corner: someone
+   answering fifty private questions should see where they are going */
+.zk-knowme .zk-km-note-top {
+    margin: 0 0 2px;
+    font-size: 10.5px;
+    line-height: 1.6;
+    padding: 7px 10px;
+}
