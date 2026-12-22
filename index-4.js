@@ -401,6 +401,8 @@
            table: a few of its lines share an Arabic sentence with a page label
            and would be lost in the reverse map. */
         var FLOW_AR = {
+            "Card colour": "لون الكارت",
+
             "Total": "الإجمالي",
             " + delivery": " + التوصيل",
             " incl. delivery": " شامل التوصيل",
