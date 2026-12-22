@@ -112,6 +112,47 @@
         }
     }
 
+    /* ---- the mirror ------------------------------------------------------
+       Arabic reads right to left, so the sheet's own chrome has to face that
+       way too: the first tab belongs on the right, the close button on the
+       left, the stage before its light count, and the meter filling from the
+       right. dir=rtl on the container does all of it at once - grid and flex
+       rows reverse, space-between swaps ends, and a width-based fill anchors
+       to the inline start. Only the pieces that are Arabic yet are mirrored,
+       so the English tabs behind them are not left facing backwards. */
+    var MIRROR = ['#zk-corner-modal .zk-modal-head', '#zk-corner-modal .zk-modal-tabs',
+                  '#sec-little-space'];
+    var RTL_CSS = '#zk-corner-modal .zk-meter-fill{background:linear-gradient(270deg,#E89FB4 0%,#D96B8A 100%)}';
+
+    function mirror() {
+        if (!wantsArabic()) return;
+        MIRROR.forEach(function (sel) {
+            var els = document.querySelectorAll(sel);
+            for (var i = 0; i < els.length; i++) {
+                if (els[i].getAttribute('dir') !== 'rtl') els[i].setAttribute('dir', 'rtl');
+            }
+        });
+        if (!document.getElementById('zk-room-ar-rtl')) {
+            var st = document.createElement('style');
+            st.id = 'zk-room-ar-rtl';
+            st.textContent = RTL_CSS;
+            (document.head || document.documentElement).appendChild(st);
+        }
+    }
+
+    /* the page's big heading above the sheet is the couple's own title when
+       they wrote one; when it is still the default it is the page's voice and
+       belongs in the sample too */
+    var STORY_DEFAULT = '\u062d\u0643\u0627\u064a\u062a\u0646\u0627';
+    function translateStoryHeading() {
+        var el = document.getElementById('ui-story-text');
+        if (!el) return;
+        var own = '';
+        try { own = (window.vaultState && window.vaultState.w) || ''; } catch (e) { own = ''; }
+        if (own) return;
+        if ((el.textContent || '').trim() === 'Our Story') el.textContent = STORY_DEFAULT;
+    }
+
     var OBSERVE = ['#sec-little-space', '#zk-tab-btn-space', '#zk-tab-btn-rituals',
                    '#zk-tab-btn-moments', '#zk-tab-btn-together', '.zk-tab-bar', '.zk-room-tabs',
                    /* the sheet's own title: four Arabic tabs under an English
@@ -124,6 +165,8 @@
             var els = document.querySelectorAll(sel);
             for (var i = 0; i < els.length; i++) translateEl(els[i]);
         });
+        translateStoryHeading();
+        mirror();
     }
 
     var scheduled = false;
@@ -145,5 +188,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
     else start();
 
-    window.AtharRoomArabic = { translate: translateRoom, arabicFor: arabicFor };
+    window.AtharRoomArabic = { translate: translateRoom, arabicFor: arabicFor, mirror: mirror };
 })();
