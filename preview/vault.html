@@ -5686,7 +5686,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
 </head>
 
 <body id="b-wrap" style="display: block !important;">
-<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · 6a47439 · this is a branch, not the live room</div>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · fcf004e · this is a branch, not the live room</div>
 <style>body{padding-top:34px !important}</style>
     <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <script>
@@ -19434,10 +19434,34 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var d = new Date();
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
+    /* The day's question, in the room's language. Same question on the same
+       day in both: the two lists sit at the same indexes, so the day picks the
+       same slot and only the words change. The answer is stored under the day,
+       not under the words, so switching language never loses an answer. */
+    var QUESTIONS_AR = [
+        "إيه الحاجة اللي انت شاكرها في التاني النهاردة؟",
+        "إيه اللي خلّى النهاردة أحسن من إمبارح؟",
+        "إيه الحاجة الصغيرة اللي انت عايزها ومش بتقولها؟",
+        "فين مكانكوا المفضل اللي بتروحوه سوا؟",
+        "إيه اللي في دماغك دلوقتي؟",
+        "إيه أحلى حاجة التاني قالها لك؟",
+        "عايزين تعملوا إيه الشهر ده انتوا الاتنين؟",
+        "إيه اللي بيهدّيك لما تكون متضايق؟",
+        "إيه الحاجة اللي عايز تتعلمها سوا؟",
+        "إيه اللي بيخليك تضحك من قلبك؟",
+        "لو النهاردة يتكرر، هتحب يتكرر؟",
+        "إيه اللي محتاجه من التاني ومش بتقوله؟",
+        "إيه الذكرى اللي بترجعكوا لبعض؟",
+        "إيه الحاجة البسيطة اللي تعملها النهاردة وتفرّح التاني؟"
+    ];
     function questionOfTheDay() {
         var d = new Date();
         var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-        return QUESTIONS[n % QUESTIONS.length];
+        var i = n % QUESTIONS.length;
+        var ar = false;
+        try { ar = (window.ZK_I18N && window.ZK_I18N.lang === 'ar') || (localStorage.getItem('zk_room_lang') === 'ar'); } catch (e) { }
+        if (ar && QUESTIONS_AR[i]) return QUESTIONS_AR[i];
+        return QUESTIONS[i];
     }
     function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
     function store() {
