@@ -20614,6 +20614,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    as opening it */
                 var hq = document.getElementById('master-hq-admin');
                 if (hq) { hq.style.display = 'flex'; }
+                /* the console's markup arrives as HTML, so a <script> inside
+                   master-hq.html never executes. The console's own behaviour
+                   lives in master-console.js, loaded here and nowhere else. */
+                try {
+                    if (!document.getElementById('zk-master-console-js')) {
+                        var mc = document.createElement('script');
+                        mc.id = 'zk-master-console-js';
+                        mc.src = 'master-console.js?v=1';
+                        document.body.appendChild(mc);
+                    }
+                } catch (e) { }
                 try { if (window.initMasterHQValues) window.initMasterHQValues(); } catch (e) { }
                 try { if (window.loadMasterInvites) window.loadMasterInvites(); } catch (e) { }
                 /* the console opens on Today, so Today has to be filled: it used
