@@ -36,13 +36,13 @@
         (document.head || document.documentElement).appendChild(st);
     }
 
-    /* the two names as the page has them right now, without the plant, the
-       ampersand or our own spans */
+    /* the two names as the page has them right now: the plant and our own spans
+       come out, the ampersand stays because it is the separator */
     function names() {
         var el = document.getElementById('ui-n');
         if (!el) return null;
         var c = el.cloneNode(true);
-        var junk = c.querySelectorAll('#zk-couple-plant-inline, .zk-amp, .zk-name-a, .zk-name-b');
+        var junk = c.querySelectorAll('#zk-couple-plant-inline, .zk-name-a, .zk-name-b');
         for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
         var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
         var at = t.indexOf('&');
