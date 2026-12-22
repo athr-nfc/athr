@@ -96,6 +96,12 @@
                 el.appendChild(mk);
             }
             el.appendChild(sb);
+            /* an Arabic pair reads right to left, and in a left-to-right line
+               box the plant lands at the far left of the second line, past the
+               name instead of in front of it. The heading takes the direction
+               of the names it is showing. */
+            if (/[\u0600-\u06FF]/.test(n.a + n.b)) el.setAttribute('dir', 'rtl');
+            else el.removeAttribute('dir');
             el.classList.add('zk-names-split');
             fit(el);
         } finally {
