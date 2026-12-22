@@ -491,7 +491,7 @@
                view, so they were never collected and never followed the
                language: the picture a customer sends on WhatsApp stayed English
                on an Arabic page. They are part of the page's copy too. */
-            var SCOPE = ['home-view', 'global-header', 'checkout-summary-render', 'order-success-modal'];
+            var SCOPE = ['home-view', 'global-header', 'checkout-summary-render', 'order-success-modal', 'checkout-view'];
             SCOPE.forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) all = all.concat(textNodes(el));
