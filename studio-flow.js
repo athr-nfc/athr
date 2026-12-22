@@ -964,8 +964,11 @@
     function paintAdjustHint() {
         var hint = $('canvas-avatar-hint');
         if (!hint) return;
-        var t = hint.lastChild;
-        if (t && t.nodeType === 3) t.nodeValue = ' ' + A('Adjust Mode');
+        var word = ' ' + A('Adjust Mode');
+        var w = document.createTreeWalker(hint, NodeFilter.SHOW_TEXT, null), n;
+        while ((n = w.nextNode())) {
+            if (n.nodeValue && n.nodeValue.trim()) n.nodeValue = word;
+        }
     }
 
     function boot() {
