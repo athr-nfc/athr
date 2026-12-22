@@ -170,11 +170,25 @@
             }
             el.appendChild(sb);
             /* an Arabic pair reads right to left, and in a left-to-right line
-               box the plant lands at the far left of the second line, past the
-               name instead of in front of it. The heading takes the direction
-               of the names it is showing. */
-            if (/[\u0600-\u06FF]/.test(n.a + n.b)) el.setAttribute('dir', 'rtl');
-            else el.removeAttribute('dir');
+               box the ampersand ends up on the wrong side of the name it
+               joins. The direction is pinned on the heading itself, not only
+               as an attribute: the page's own tidy pass can drop the attribute,
+               and an inline declaration survives it. Each name is isolated too,
+               so the ampersand stays with the name it belongs to whatever the
+               line around it does. */
+            var arabic = /[\u0600-\u06FF]/.test(n.a + n.b);
+            if (arabic) {
+                el.setAttribute('dir', 'rtl');
+                el.style.setProperty('direction', 'rtl', 'important');
+            } else {
+                el.removeAttribute('dir');
+                el.style.removeProperty('direction');
+            }
+            var unitsAll = [sa, sb];
+            for (var ui = 0; ui < unitsAll.length; ui++) {
+                unitsAll[ui].style.direction = arabic ? 'rtl' : 'ltr';
+                unitsAll[ui].style.unicodeBidi = 'isolate';
+            }
             el.classList.add('zk-names-split');
             if (plant) { el.classList.add('zk-names-split'); fit(el); }
             else { el.classList.add('zk-names-join'); fitPlate(el); }
