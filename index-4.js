@@ -6,6 +6,15 @@
             "بلون التصميم، وبيتحط على أي حاجة.": "in your colours, and it sticks to anything.",
             "أثر Magic Card": "Athr Magic Card",
             "200 جنيه + التوصيل": "200 EGP + delivery",
+            /* the hero writes its price with Arabic-Indic digits, so the line
+               above never matched it and an English page kept "٢٠٠ جنيه" and
+               "+ التوصيل" in Arabic. The number is the same one; only its
+               script changes. */
+            "٢٠٠ جنيه": "200 EGP",
+            "+ التوصيل": "+ delivery",
+            "اسمك": "your name",
+            "الاسم اللي هنكلمك بيه": "The name we will call you",
+            "التصميم مقفول دلوقتي، هيفتح قريب.": "The design is locked for now. It opens soon.",
             "2. Send to أثر": "2. Send to Athr",
             "أثر.": "Athr.",
             "Your full name": "اسمك بالكامل",
@@ -533,7 +542,7 @@
                view, so they were never collected and never followed the
                language: the picture a customer sends on WhatsApp stayed English
                on an Arabic page. They are part of the page's copy too. */
-            var SCOPE = ['home-view', 'global-header', 'checkout-summary-render', 'order-success-modal', 'checkout-view'];
+            var SCOPE = ['home-view', 'global-header', 'checkout-summary-render', 'order-success-modal', 'checkout-view', 'save-loader'];
             SCOPE.forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) all = all.concat(textNodes(el));
