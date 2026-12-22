@@ -147,8 +147,13 @@
 
     /* an Arabic name inside an English sentence is its own run, or the bidi
        algorithm moves it and the sentence reads backwards */
+    /* A name in a sentence gets a space on both sides as well as the isolate.
+       An Arabic prefix glued to it - the "and" in "و⁨Amir⁩" - reads as part of
+       the name, "Amirg" on screen, because the waw is drawn next to a Latin
+       run. Extra spaces collapse in HTML, so this costs nothing anywhere it is
+       not needed. */
     function nm(sideKey) {
-        return isolate(nameOf(sideKey));
+        return ' ' + isolate(nameOf(sideKey)) + ' ';
     }
 
     /* ---------- identity ---------- */
