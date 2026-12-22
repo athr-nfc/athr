@@ -706,36 +706,36 @@
 
             <!-- 1. who it's for -->
             <section class="zk-step" data-step="1" aria-hidden="false">
-                <p class="zk-eyebrow">Step 1 of 8</p>
-                <h2 class="zk-title">Who is this card for?</h2>
+                <p class="zk-eyebrow">خطوة ١ من ٨</p>
+                <h2 class="zk-title">الكارت لمين؟</h2>
                 <p class="zk-help">A set is two cards, one for each of you, in one box. Design one, then
                     switch and design the other. Both keep the same look.</p>
                 <div class="zk-choices" id="version-toggle-container" style="display:flex;flex-direction:column">
                     <button type="button" id="btn-version-bf" class="zk-choice version-btn" onclick="switchVersion('bf')"
                         aria-pressed="true">
                         <span class="zk-dot"><i class="ri-check-line"></i></span>
-                        <span><span>Boyfriend card</span><span class="zk-choice-sub">His name, his photo</span></span>
+                        <span><span>كارت الحبيب</span><span class="zk-choice-sub">اسمه وصورته</span></span>
                         <span class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs bf-check hidden ml-auto"><i class="ri-check-line"></i></span>
                     </button>
                     <button type="button" id="btn-version-gf" class="zk-choice version-btn" onclick="switchVersion('gf')"
                         aria-pressed="false">
                         <span class="zk-dot"><i class="ri-check-line"></i></span>
-                        <span><span>Girlfriend card</span><span class="zk-choice-sub">Her name, her photo</span></span>
+                        <span><span>كارت الحبيبة</span><span class="zk-choice-sub">اسمها وصورتها</span></span>
                         <span class="w-6 h-6 rounded-full border-2 border-[var(--ink)] flex items-center justify-center text-xs gf-check hidden ml-auto"><i class="ri-check-line"></i></span>
                     </button>
                 </div>
-                <p class="zk-hintline" id="zk-set-note">You are designing the boyfriend card.</p>
+                <p class="zk-hintline" id="zk-set-note">إنت بتصمم كارت الحبيب.</p>
             </section>
 
             <!-- 2. photo -->
             <section class="zk-step" data-step="2" aria-hidden="true">
-                <p class="zk-eyebrow">Step 2 of 8</p>
-                <h2 class="zk-title">Their photo</h2>
+                <p class="zk-eyebrow">خطوة ٢ من ٨</p>
+                <h2 class="zk-title">الصورة</h2>
                 <p class="zk-help">A square photo works best. It sits in the frame on the left of the card, and you
                     can zoom and turn it here.</p>
                 <div class="zk-card">
                     <div class="zk-field">
-                        <span class="zk-label">Photo</span>
+                        <span class="zk-label">صورة</span>
                         <div class="zk-photorow">
                             <div id="zk-photo-thumb" class="zk-thumb" aria-hidden="true"></div>
                             <input type="file" id="real-photo-input" onchange="uploadLocalImage(event)" accept="image/*" class="hidden">
@@ -744,45 +744,45 @@
                                 <i class="ri-image-add-line"></i> Choose a photo
                             </button>
                             <button type="button" class="zk-iconbtn" onclick="toggleElement('canvas-avatar-container', this)"
-                                aria-label="Show or hide the photo"><i class="ri-eye-line"></i></button>
+                                aria-label="ورّي أو خبّي الصورة"><i class="ri-eye-line"></i></button>
                         </div>
-                        <p class="zk-hintline">JPG or PNG. Large photos are shrunk before they upload.</p>
+                        <p class="zk-hintline">JPG أو PNG. الصور الكبيرة بتتصغّر قبل ما تترفع.</p>
                     </div>
 
                     <div class="zk-field">
-                        <span class="zk-label">Frame size</span>
+                        <span class="zk-label">حجم البرواز</span>
                         <div class="zk-slider">
                             <i class="ri-arrow-left-right-line"></i>
-                            <input type="range" min="10" max="80" value="30" oninput="updateAvatarSize(this.value, 'width')" aria-label="Frame width">
+                            <input type="range" min="10" max="80" value="30" oninput="updateAvatarSize(this.value, 'width')" aria-label="عرض البرواز">
                             <span id="avatar-w-val" class="zk-slider-val">30%</span>
                         </div>
                         <div class="zk-slider">
                             <i class="ri-arrow-up-down-line"></i>
-                            <input type="range" min="10" max="90" value="50" oninput="updateAvatarSize(this.value, 'height')" aria-label="Frame height">
+                            <input type="range" min="10" max="90" value="50" oninput="updateAvatarSize(this.value, 'height')" aria-label="طول البرواز">
                             <span id="avatar-h-val" class="zk-slider-val">50%</span>
                         </div>
-                        <button type="button" class="zk-copy" id="btn-avatar-ratio" onclick="toggleAvatarRatio()">Square mode</button>
+                        <button type="button" class="zk-copy" id="btn-avatar-ratio" onclick="toggleAvatarRatio()">مربع</button>
                     </div>
 
                     <div class="zk-field">
-                        <span class="zk-label">Photo inside the frame</span>
+                        <span class="zk-label">الصورة جوه البرواز</span>
                         <div class="zk-slider">
                             <i class="ri-zoom-in-line"></i>
-                            <input type="range" min="100" max="300" value="100" oninput="updatePhotoZoom(this.value)" aria-label="Photo zoom">
+                            <input type="range" min="100" max="300" value="100" oninput="updatePhotoZoom(this.value)" aria-label="تكبير الصورة">
                             <span id="photo-zoom-val" class="zk-slider-val">100%</span>
                         </div>
                         <div class="zk-slider">
                             <i class="ri-refresh-line"></i>
-                            <input type="range" min="-180" max="180" value="0" oninput="updatePhotoRotation(this.value)" aria-label="Photo rotation">
+                            <input type="range" min="-180" max="180" value="0" oninput="updatePhotoRotation(this.value)" aria-label="لف الصورة">
                             <span id="photo-rot-val" class="zk-slider-val">0&deg;</span>
                         </div>
                         <div class="zk-inline">
-                            <button type="button" class="zk-copy" onclick="togglePhotoMove()" id="btn-toggle-photo-move">Move the photo</button>
+                            <button type="button" class="zk-copy" onclick="togglePhotoMove()" id="btn-toggle-photo-move">حرّك الصورة</button>
                         </div>
                     </div>
 
                     <details class="zk-more">
-                        <summary>Background image</summary>
+                        <summary>صورة الخلفية</summary>
                         <div class="zk-field" style="margin-top:12px">
                             <div class="zk-photorow" id="bg-upload-container">
                                 <input type="file" id="real-bg-input" onchange="uploadBackgroundImage(event)" accept="image/*" class="hidden">
@@ -790,10 +790,10 @@
                                     onclick="document.getElementById('real-bg-input').click()">
                                     <i class="ri-landscape-line"></i> Upload a background
                                 </button>
-                                <button type="button" class="zk-copy" onclick="toggleBgMove()" id="btn-toggle-bg-move">Move it</button>
-                                <button type="button" class="zk-copy" onclick="clearBgImage()">Clear</button>
+                                <button type="button" class="zk-copy" onclick="toggleBgMove()" id="btn-toggle-bg-move">حرّكها</button>
+                                <button type="button" class="zk-copy" onclick="clearBgImage()">امسح</button>
                             </div>
-                            <p class="zk-hintline">A photo behind the whole card. Leave it empty for a clean card.</p>
+                            <p class="zk-hintline">صورة ورا الكارت كله. سيبها فاضية لو عايز كارت نضيف.</p>
                         </div>
                     </details>
                 </div>
@@ -801,28 +801,28 @@
 
             <!-- 3. name -->
             <section class="zk-step" data-step="3" aria-hidden="true">
-                <p class="zk-eyebrow">Step 3 of 8</p>
-                <h2 class="zk-title">The name</h2>
-                <p class="zk-help">The name at the top of the card and the name in the details line.</p>
+                <p class="zk-eyebrow">خطوة ٣ من ٨</p>
+                <h2 class="zk-title">الاسم</h2>
+                <p class="zk-help">الاسم اللي فوق الكارت، والاسم اللي في سطر البيانات.</p>
                 <div class="zk-card">
                     <div class="zk-field">
-                        <label class="zk-label" for="studio-header-label">Top label</label>
+                        <label class="zk-label" for="studio-header-label">اللي فوق</label>
                         <input type="text" id="studio-header-label" placeholder="BOYFRIEND ID" onkeyup="updateLivePreview()"
                             autocomplete="off" spellcheck="false">
                     </div>
                     <div class="zk-field">
-                        <label class="zk-label" for="studio-header">Top value</label>
+                        <label class="zk-label" for="studio-header">الاسم اللي فوق</label>
                         <input type="text" id="studio-header" placeholder="YOSSIF" onkeyup="updateLivePreview()"
                             autocomplete="off" spellcheck="false">
                     </div>
                     <div class="zk-field">
-                        <label class="zk-label" for="studio-name">Name on the card</label>
+                        <label class="zk-label" for="studio-name">الاسم على الكارت</label>
                         <input type="text" id="studio-name" placeholder="Sarah" onkeyup="updateLivePreview()"
                             autocomplete="off" spellcheck="false">
                         <div class="zk-slider">
                             <i class="ri-font-size"></i>
-                            <input type="range" min="8" max="80" value="24" oninput="updateFontSize('canvas-name-render', this.value)" aria-label="Name text size">
-                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-name', this)">Show</button>
+                            <input type="range" min="8" max="80" value="24" oninput="updateFontSize('canvas-name-render', this.value)" aria-label="حجم خط الاسم">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-name', this)">ورّيه</button>
                         </div>
                     </div>
                 </div>
@@ -830,18 +830,18 @@
 
             <!-- 4. date -->
             <section class="zk-step" data-step="4" aria-hidden="true">
-                <p class="zk-eyebrow">Step 4 of 8</p>
-                <h2 class="zk-title">The date</h2>
-                <p class="zk-help">The day it started, or the day you are celebrating.</p>
+                <p class="zk-eyebrow">خطوة ٤ من ٨</p>
+                <h2 class="zk-title">التاريخ</h2>
+                <p class="zk-help">اليوم اللي بدأت فيه، أو اليوم اللي بتحتفلوا بيه.</p>
                 <div class="zk-card">
                     <div class="zk-field">
-                        <label class="zk-label" for="studio-date">Date on the card</label>
+                        <label class="zk-label" for="studio-date">التاريخ على الكارت</label>
                         <input type="text" id="studio-date" placeholder="22 / 05 / 2024" onkeyup="updateLivePreview()"
                             autocomplete="off">
                         <div class="zk-slider">
                             <i class="ri-font-size"></i>
-                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-date-render', this.value)" aria-label="Date text size">
-                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-date', this)">Show</button>
+                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-date-render', this.value)" aria-label="حجم خط التاريخ">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-date', this)">ورّيه</button>
                         </div>
                     </div>
                 </div>
@@ -849,18 +849,18 @@
 
             <!-- 5. place -->
             <section class="zk-step" data-step="5" aria-hidden="true">
-                <p class="zk-eyebrow">Step 5 of 8</p>
-                <h2 class="zk-title">The place</h2>
-                <p class="zk-help">Where it happened. A city, a street, a cafe, whatever the two of you call it.</p>
+                <p class="zk-eyebrow">خطوة ٥ من ٨</p>
+                <h2 class="zk-title">المكان</h2>
+                <p class="zk-help">المكان اللي حصل فيه. مدينة، شارع، قهوة، أو أي اسم انتوا الاتنين بتسموه بيه.</p>
                 <div class="zk-card">
                     <div class="zk-field">
-                        <label class="zk-label" for="studio-addr">Place on the card</label>
+                        <label class="zk-label" for="studio-addr">المكان على الكارت</label>
                         <input type="text" id="studio-addr" placeholder="Cairo" onkeyup="updateLivePreview()"
                             autocomplete="off">
                         <div class="zk-slider">
                             <i class="ri-font-size"></i>
-                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-addr-render', this.value)" aria-label="Place text size">
-                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-addr', this)">Show</button>
+                            <input type="range" min="8" max="60" value="18" oninput="updateFontSize('canvas-addr-render', this.value)" aria-label="حجم خط المكان">
+                            <button type="button" class="zk-copy" onclick="toggleElement('canvas-line-addr', this)">ورّيه</button>
                         </div>
                     </div>
                 </div>
@@ -868,76 +868,76 @@
 
             <!-- 6. look -->
             <section class="zk-step" data-step="6" aria-hidden="true">
-                <p class="zk-eyebrow">Step 6 of 8</p>
-                <h2 class="zk-title">The look</h2>
+                <p class="zk-eyebrow">خطوة ٦ من ٨</p>
+                <h2 class="zk-title">الشكل</h2>
                 <p class="zk-help">One colour, one face, one frame. Pick them and stop; the card is quieter than it
                     looks when you leave it alone.</p>
 
                 <div class="zk-card">
-                    <span class="zk-label">Card colour</span>
+                    <span class="zk-label">لون الكارت</span>
                     <div class="zk-swatchrow">
                         <button type="button" onclick="applyCustomColor('#FFCDD2')" style="background:#FFCDD2" title="Rose" aria-label="Rose"></button>
-                        <button type="button" onclick="applyCustomColor('#F8BBD0')" style="background:#F8BBD0" title="Pink" aria-label="Pink"></button>
-                        <button type="button" onclick="applyCustomColor('#E1BEE7')" style="background:#E1BEE7" title="Lavender" aria-label="Lavender"></button>
-                        <button type="button" onclick="applyCustomColor('#D1C4E9')" style="background:#D1C4E9" title="Purple" aria-label="Purple"></button>
-                        <button type="button" onclick="applyCustomColor('#C5CAE9')" style="background:#C5CAE9" title="Indigo" aria-label="Indigo"></button>
-                        <button type="button" onclick="applyCustomColor('#BBDEFB')" style="background:#BBDEFB" title="Blue" aria-label="Blue"></button>
-                        <button type="button" onclick="applyCustomColor('#B3E5FC')" style="background:#B3E5FC" title="Sky" aria-label="Sky"></button>
-                        <button type="button" onclick="applyCustomColor('#B2EBF2')" style="background:#B2EBF2" title="Cyan" aria-label="Cyan"></button>
-                        <button type="button" onclick="applyCustomColor('#B2DFDB')" style="background:#B2DFDB" title="Teal" aria-label="Teal"></button>
-                        <button type="button" onclick="applyCustomColor('#C8E6C9')" style="background:#C8E6C9" title="Mint" aria-label="Mint"></button>
-                        <button type="button" onclick="applyCustomColor('#DCEDC8')" style="background:#DCEDC8" title="Sage" aria-label="Sage"></button>
-                        <button type="button" onclick="applyCustomColor('#F0F4C3')" style="background:#F0F4C3" title="Lime" aria-label="Lime"></button>
-                        <button type="button" onclick="applyCustomColor('#FFF9C4')" style="background:#FFF9C4" title="Yellow" aria-label="Yellow"></button>
-                        <button type="button" onclick="applyCustomColor('#FFE0B2')" style="background:#FFE0B2" title="Peach" aria-label="Peach"></button>
-                        <button type="button" onclick="applyCustomColor('#FFCCBC')" style="background:#FFCCBC" title="Coral" aria-label="Coral"></button>
-                        <button type="button" onclick="applyCustomColor('#FFFFFF')" style="background:#FFFFFF" title="White" aria-label="White"></button>
-                        <button type="button" onclick="applyCustomColor('#F5F5F5')" style="background:#F5F5F5" title="Ivory" aria-label="Ivory"></button>
-                        <button type="button" onclick="applyCustomColor('#E0E0E0')" style="background:#E0E0E0" title="Gray" aria-label="Gray"></button>
-                        <input type="color" onchange="applyCustomColor(this.value)" title="Pick any colour" aria-label="Pick any colour" style="width:100%;aspect-ratio:1;border-radius:999px">
+                        <button type="button" onclick="applyCustomColor('#F8BBD0')" style="background:#F8BBD0" title="بمبي" aria-label="بمبي"></button>
+                        <button type="button" onclick="applyCustomColor('#E1BEE7')" style="background:#E1BEE7" title="لافندر" aria-label="لافندر"></button>
+                        <button type="button" onclick="applyCustomColor('#D1C4E9')" style="background:#D1C4E9" title="بنفسجي" aria-label="بنفسجي"></button>
+                        <button type="button" onclick="applyCustomColor('#C5CAE9')" style="background:#C5CAE9" title="نيلي" aria-label="نيلي"></button>
+                        <button type="button" onclick="applyCustomColor('#BBDEFB')" style="background:#BBDEFB" title="أزرق" aria-label="أزرق"></button>
+                        <button type="button" onclick="applyCustomColor('#B3E5FC')" style="background:#B3E5FC" title="سماوي" aria-label="سماوي"></button>
+                        <button type="button" onclick="applyCustomColor('#B2EBF2')" style="background:#B2EBF2" title="تركوازي" aria-label="تركوازي"></button>
+                        <button type="button" onclick="applyCustomColor('#B2DFDB')" style="background:#B2DFDB" title="أخضر مزرق" aria-label="أخضر مزرق"></button>
+                        <button type="button" onclick="applyCustomColor('#C8E6C9')" style="background:#C8E6C9" title="نعناعي" aria-label="نعناعي"></button>
+                        <button type="button" onclick="applyCustomColor('#DCEDC8')" style="background:#DCEDC8" title="مريمية" aria-label="مريمية"></button>
+                        <button type="button" onclick="applyCustomColor('#F0F4C3')" style="background:#F0F4C3" title="ليموني" aria-label="ليموني"></button>
+                        <button type="button" onclick="applyCustomColor('#FFF9C4')" style="background:#FFF9C4" title="أصفر" aria-label="أصفر"></button>
+                        <button type="button" onclick="applyCustomColor('#FFE0B2')" style="background:#FFE0B2" title="خوخي" aria-label="خوخي"></button>
+                        <button type="button" onclick="applyCustomColor('#FFCCBC')" style="background:#FFCCBC" title="مرجاني" aria-label="مرجاني"></button>
+                        <button type="button" onclick="applyCustomColor('#FFFFFF')" style="background:#FFFFFF" title="أبيض" aria-label="أبيض"></button>
+                        <button type="button" onclick="applyCustomColor('#F5F5F5')" style="background:#F5F5F5" title="عاجي" aria-label="عاجي"></button>
+                        <button type="button" onclick="applyCustomColor('#E0E0E0')" style="background:#E0E0E0" title="رمادي" aria-label="رمادي"></button>
+                        <input type="color" onchange="applyCustomColor(this.value)" title="اختار أي لون" aria-label="اختار أي لون" style="width:100%;aspect-ratio:1;border-radius:999px">
                     </div>
                 </div>
 
                 <div class="zk-card" style="margin-top:14px">
-                    <span class="zk-label">Starting point</span>
+                    <span class="zk-label">نقطة البداية</span>
                     <div class="zk-choices">
                 <button type="button" class="zk-template" onclick="applyPreset('boyfriend')">
                     <span class="zk-template-emoji"><i class="ri-id-card-line"></i></span>
-                    <span><span class="zk-template-t">Boyfriend license</span><span class="zk-choice-sub">The official certification look.</span></span>
+                    <span><span class="zk-template-t">رخصة الحبيب</span><span class="zk-choice-sub">شكل الشهادة الرسمية.</span></span>
                 </button>
                 <button type="button" class="zk-template" onclick="applyPreset('pet')">
                     <span class="zk-template-emoji"><i class="ri-bear-smile-line"></i></span>
-                    <span><span class="zk-template-t">Pet identity</span><span class="zk-choice-sub">For the furry one.</span></span>
+                    <span><span class="zk-template-t">هوية الحيوان</span><span class="zk-choice-sub">للي عنده فرو.</span></span>
                 </button>
                 <button type="button" class="zk-template" onclick="applyPreset('soulmate')">
                     <span class="zk-template-emoji"><i class="ri-heart-3-line"></i></span>
-                    <span><span class="zk-template-t">Soulmate ID</span><span class="zk-choice-sub">For the pair.</span></span>
+                    <span><span class="zk-template-t">هوية نصك التاني</span><span class="zk-choice-sub">للاتنين.</span></span>
                 </button>
                 <button type="button" class="zk-template" onclick="applyPreset('clear-pro')">
                     <span class="zk-template-emoji"><i class="ri-palette-line"></i></span>
-                    <span><span class="zk-template-t">Blank card</span><span class="zk-choice-sub">Start from nothing.</span></span>
+                    <span><span class="zk-template-t">كارت فاضي</span><span class="zk-choice-sub">ابدأ من الصفر.</span></span>
                 </button>
                     </div>
                 </div>
 
                 <div class="zk-card" style="margin-top:14px">
                     <div class="zk-field">
-                        <label class="zk-label" for="font-selector">Type on the card</label>
+                        <label class="zk-label" for="font-selector">الخط على الكارت</label>
                         <select id="font-selector" onchange="updateFont(this.value)">
-                            <option value="font-handdrawn">Handwritten</option>
-                            <option value="font-dancing">Elegant script</option>
+                            <option value="font-handdrawn">إيد</option>
+                            <option value="font-dancing">مشبّك</option>
                             <option value="font-pixel">Pixel</option>
                             <option value="font-anton">Ticket</option>
                         </select>
                     </div>
                     <div class="zk-field">
-                        <span class="zk-label">Frame</span>
+                        <span class="zk-label">برواز</span>
                         <div class="zk-frames">
                 <button type="button" class="zk-frame" onclick="applyFrame('none')">
-                    <span class="zk-frame-chip" style="border:1px dashed #CFC6BC"></span><span>No frame</span>
+                    <span class="zk-frame-chip" style="border:1px dashed #CFC6BC"></span><span>من غير برواز</span>
                 </button>
                 <button type="button" class="zk-frame" onclick="applyFrame('gold')">
-                    <span class="zk-frame-chip" style="border:2px solid #D4AF37"></span><span>Gold leaf</span>
+                    <span class="zk-frame-chip" style="border:2px solid #D4AF37"></span><span>ورق دهب</span>
                 </button>
                 <button type="button" class="zk-frame" onclick="applyFrame('neon')">
                     <span class="zk-frame-chip" style="border:2px solid #B4432F"></span><span>Neon</span>
@@ -945,25 +945,25 @@
                         </div>
                     </div>
                     <details class="zk-more">
-                        <summary>More styling</summary>
+                        <summary>تنسيق أكتر</summary>
                         <div class="zk-grid2" style="margin-top:12px">
                             <div class="zk-field">
-                                <span class="zk-label">Ink colour</span>
-                                <input type="color" onchange="updateTextColor(this.value)" value="#1e3a8a" aria-label="Ink colour">
+                                <span class="zk-label">لون الحبر</span>
+                                <input type="color" onchange="updateTextColor(this.value)" value="#1e3a8a" aria-label="لون الحبر">
                             </div>
                             <div class="zk-field">
-                                <span class="zk-label">Face</span>
+                                <span class="zk-label">وش الخط</span>
                                 <select onchange="updateTextFont(this.value)">
                                     <option value="font-vt323">Pixel</option>
-                                    <option value="font-handdrawn">Handwritten</option>
+                                    <option value="font-handdrawn">إيد</option>
                                     <option value="font-anton">Anton</option>
                                     <option value="font-dancing">Script</option>
                                 </select>
                             </div>
                         </div>
                         <div class="zk-inline">
-                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-avatar-container', this)">Photo frame</button>
-                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-line-name', this)">Text frame</button>
+                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-avatar-container', this)">برواز الصورة</button>
+                            <button type="button" class="zk-copy" onclick="toggleFrame('canvas-line-name', this)">برواز الكلام</button>
                         </div>
                     </details>
                 </div>
@@ -971,81 +971,81 @@
 
             <!-- 7. the back -->
             <section class="zk-step" data-step="7" aria-hidden="true">
-                <p class="zk-eyebrow">Step 7 of 8</p>
-                <h2 class="zk-title">The back</h2>
+                <p class="zk-eyebrow">خطوة ٧ من ٨</p>
+                <h2 class="zk-title">الضهر</h2>
                 <p class="zk-help">Add what you want them to find when they turn the card over. Everything here is
                     optional.</p>
 
                 <div class="zk-choices">
                 <button type="button" class="zk-add" onclick="addSideBElement('spotify')">
                     <i class="ri-spotify-fill"></i>
-                    <span><span class="zk-template-t">Spotify bar</span><span class="zk-choice-sub">A song, printed as a barcode.</span></span>
+                    <span><span class="zk-template-t">شريط سبوتيفاي</span><span class="zk-choice-sub">أغنية، مطبوعة زي الباركود.</span></span>
                 </button>
                 <button type="button" class="zk-add" onclick="addSideBElement('qr')">
                     <i class="ri-qr-code-line"></i>
-                    <span><span class="zk-template-t">QR code</span><span class="zk-choice-sub">A link they can scan.</span></span>
+                    <span><span class="zk-template-t">كود QR</span><span class="zk-choice-sub">لينك يتقرا بالسكان.</span></span>
                 </button>
                 <button type="button" class="zk-add" onclick="addSideBElement('date')">
                     <i class="ri-calendar-event-line"></i>
-                    <span><span class="zk-template-t">Date tag</span><span class="zk-choice-sub">One date, set on the back.</span></span>
+                    <span><span class="zk-template-t">تاج التاريخ</span><span class="zk-choice-sub">تاريخ واحد، على الضهر.</span></span>
                 </button>
                 <button type="button" class="zk-add" onclick="addSideBElement('message')">
                     <i class="ri-chat-voice-line"></i>
-                    <span><span class="zk-template-t">Message</span><span class="zk-choice-sub">A note in your own words.</span></span>
+                    <span><span class="zk-template-t">رسالة</span><span class="zk-choice-sub">كلمة منك بكلامك.</span></span>
                 </button>
                 </div>
 
                 <div class="zk-card" style="margin-top:14px">
                     <div id="controls-spotify-links" class="zk-field">
-                        <label class="zk-label" for="studio-spotify-url">Spotify link</label>
+                        <label class="zk-label" for="studio-spotify-url">لينك سبوتيفاي</label>
                         <input type="url" id="studio-spotify-url" placeholder="https://open.spotify.com/track/..."
                             inputmode="url" autocomplete="off">
                         <div class="zk-slider">
                             <span class="zk-slider-val" id="spotify-w-label">300px</span>
-                            <input type="range" id="spotify-width" min="100" max="800" value="300" oninput="updateSpotifyDynamics()" aria-label="Spotify bar width">
+                            <input type="range" id="spotify-width" min="100" max="800" value="300" oninput="updateSpotifyDynamics()" aria-label="عرض شريط سبوتيفاي">
                         </div>
                         <div class="zk-slider">
                             <span class="zk-slider-val" id="spotify-h-label">80px</span>
-                            <input type="range" id="spotify-height" min="40" max="200" value="80" oninput="updateSpotifyDynamics()" aria-label="Spotify bar height">
+                            <input type="range" id="spotify-height" min="40" max="200" value="80" oninput="updateSpotifyDynamics()" aria-label="طول شريط سبوتيفاي">
                         </div>
                         <div class="zk-inline">
-                            <input type="color" id="spotify-color-picker" value="#000000" onchange="updateSpotifyDynamics()" aria-label="Spotify accent colour">
-                            <button type="button" class="zk-copy" onclick="saveLink('spotify')">Save the song</button>
+                            <input type="color" id="spotify-color-picker" value="#000000" onchange="updateSpotifyDynamics()" aria-label="لون شريط سبوتيفاي">
+                            <button type="button" class="zk-copy" onclick="saveLink('spotify')">احفظ الأغنية</button>
                         </div>
                     </div>
 
                     <div id="controls-qr-links" class="zk-field">
-                        <label class="zk-label" for="studio-qr-url">QR link</label>
+                        <label class="zk-label" for="studio-qr-url">لينك الكود</label>
                         <input type="url" id="studio-qr-url" placeholder="https://..." inputmode="url" autocomplete="off">
                         <div class="zk-inline">
-                            <button type="button" class="zk-copy" onclick="saveLink('qr')">Save the link</button>
+                            <button type="button" class="zk-copy" onclick="saveLink('qr')">احفظ اللينك</button>
                         </div>
                     </div>
 
                     <div id="controls-date" class="zk-field">
-                        <label class="zk-label" for="studio-date-b">Date on the back</label>
+                        <label class="zk-label" for="studio-date-b">التاريخ على الضهر</label>
                         <input type="date" id="studio-date-b" oninput="updateSideBPreview()">
                     </div>
 
                     <div id="controls-message" class="zk-field">
-                        <label class="zk-label" for="studio-message-b">Message</label>
+                        <label class="zk-label" for="studio-message-b">رسالة</label>
                         <textarea id="studio-message-b" oninput="updateSideBPreview()" rows="3"
-                            placeholder="The thing you would say if you were braver."></textarea>
+                            placeholder="الحاجة اللي كنت هتقولها لو كنت أجرأ."></textarea>
                     </div>
 
-                    <button type="button" class="zk-copy" onclick="clearActiveCanvas()">Clear the back</button>
+                    <button type="button" class="zk-copy" onclick="clearActiveCanvas()">امسح الضهر</button>
                 </div>
             </section>
 
             <!-- 8. finishing touches -->
             <section class="zk-step" data-step="8" aria-hidden="true">
-                <p class="zk-eyebrow">Step 8 of 8</p>
-                <h2 class="zk-title">Finishing touches</h2>
+                <p class="zk-eyebrow">خطوة ٨ من ٨</p>
+                <h2 class="zk-title">اللمسات الأخيرة</h2>
                 <p class="zk-help">Optional. Draw on the card, move things, hide what you do not want. Skip it and the
                     card is still finished.</p>
 
                 <div class="zk-card">
-                    <span class="zk-label">Tapping the card</span>
+                    <span class="zk-label">لما حد يدوس على الكارت</span>
                     <div class="zk-inline">
                         <button type="button" class="zk-choice" id="mode-btn-drag" onclick="setInteractionMode('drag')" aria-pressed="true">
                             <span class="zk-dot"><i class="ri-check-line"></i></span> Select and move
@@ -1058,76 +1058,76 @@
 
                 <div class="zk-card" style="margin-top:14px">
                     <div class="zk-field">
-                        <span class="zk-label">Brush</span>
+                        <span class="zk-label">قلم</span>
                         <div class="zk-inline">
-                            <button type="button" class="zk-copy" id="btn-mode-draw" onclick="setBrushMode('draw')">Draw</button>
-                            <button type="button" class="zk-copy" id="btn-mode-erase" onclick="setBrushMode('erase')">Erase</button>
-                            <input type="color" id="brush-color-picker" onchange="setBrush(this.value)" value="#000000" aria-label="Brush colour">
+                            <button type="button" class="zk-copy" id="btn-mode-draw" onclick="setBrushMode('draw')">ارسم</button>
+                            <button type="button" class="zk-copy" id="btn-mode-erase" onclick="setBrushMode('erase')">امسح</button>
+                            <input type="color" id="brush-color-picker" onchange="setBrush(this.value)" value="#000000" aria-label="لون القلم">
                         </div>
                         <div class="zk-brushrow">
-                            <button type="button" onclick="setBrush('#000000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#000000" aria-label="Brush colour #000000"></button>
-                            <button type="button" onclick="setBrush('#ffffff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffffff" aria-label="Brush colour #ffffff"></button>
-                            <button type="button" onclick="setBrush('#ff0000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff0000" aria-label="Brush colour #ff0000"></button>
-                            <button type="button" onclick="setBrush('#00ff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#00ff00" aria-label="Brush colour #00ff00"></button>
-                            <button type="button" onclick="setBrush('#0000ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#0000ff" aria-label="Brush colour #0000ff"></button>
-                            <button type="button" onclick="setBrush('#ffff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffff00" aria-label="Brush colour #ffff00"></button>
-                            <button type="button" onclick="setBrush('#ff00ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff00ff" aria-label="Brush colour #ff00ff"></button>
-                            <button type="button" onclick="setBrush('#ff8800')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff8800" aria-label="Brush colour #ff8800"></button>
+                            <button type="button" onclick="setBrush('#000000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#000000" aria-label="لون القلم أسود"></button>
+                            <button type="button" onclick="setBrush('#ffffff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffffff" aria-label="لون القلم أبيض"></button>
+                            <button type="button" onclick="setBrush('#ff0000')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff0000" aria-label="لون القلم أحمر"></button>
+                            <button type="button" onclick="setBrush('#00ff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#00ff00" aria-label="لون القلم أخضر"></button>
+                            <button type="button" onclick="setBrush('#0000ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#0000ff" aria-label="لون القلم أزرق"></button>
+                            <button type="button" onclick="setBrush('#ffff00')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ffff00" aria-label="لون القلم أصفر"></button>
+                            <button type="button" onclick="setBrush('#ff00ff')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff00ff" aria-label="لون القلم بمبي"></button>
+                            <button type="button" onclick="setBrush('#ff8800')" style="width:100%;aspect-ratio:1;border-radius:999px;border:1px solid rgba(42,33,28,.18);background:#ff8800" aria-label="لون القلم برتقالي"></button>
                         </div>
                     </div>
                     <div class="zk-slider">
                         <span class="zk-slider-val" id="brush-size-val">4px</span>
-                        <input type="range" id="brush-size" min="1" max="50" value="4" oninput="updateBrushSettings()" aria-label="Brush thickness">
+                        <input type="range" id="brush-size" min="1" max="50" value="4" oninput="updateBrushSettings()" aria-label="سُمك القلم">
                     </div>
                     <div class="zk-slider">
                         <span class="zk-slider-val" id="brush-opacity-val">100%</span>
-                        <input type="range" id="brush-opacity" min="1" max="100" value="100" oninput="updateBrushSettings()" aria-label="Brush opacity">
+                        <input type="range" id="brush-opacity" min="1" max="100" value="100" oninput="updateBrushSettings()" aria-label="شفافية القلم">
                     </div>
                     <div class="zk-inline">
-                        <button type="button" class="zk-copy" onclick="clearCanvas()">Wipe the drawing</button>
+                        <button type="button" class="zk-copy" onclick="clearCanvas()">امسح الرسم كله</button>
                     </div>
                 </div>
 
                 <details class="zk-more">
-                    <summary>Show or hide parts of the card</summary>
+                    <summary>ورّي أو خبّي حاجات في الكارت</summary>
                     <div style="margin-top:12px">
-                        <span class="zk-label">Front</span>
+                        <span class="zk-label">الوش</span>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-user-smile-line"></i> Profile photo</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-avatar-container', this)" aria-label="Show or hide Profile photo"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-user-smile-line"></i> صورة البروفايل</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-avatar-container', this)" aria-label="ورّي أو خبّي صورة البروفايل"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-heading"></i> Header title</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-header', this)" aria-label="Show or hide Header title"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-heading"></i> عنوان الكارت</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-header', this)" aria-label="ورّي أو خبّي عنوان الكارت"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-text"></i> Name line</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-name', this)" aria-label="Show or hide Name line"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-text"></i> سطر الاسم</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-name', this)" aria-label="ورّي أو خبّي سطر الاسم"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-calendar-line"></i> Date line</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-date', this)" aria-label="Show or hide Date line"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-calendar-line"></i> سطر التاريخ</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-date', this)" aria-label="ورّي أو خبّي سطر التاريخ"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-map-pin-line"></i> Place line</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-addr', this)" aria-label="Show or hide Place line"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-map-pin-line"></i> سطر المكان</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-line-addr', this)" aria-label="ورّي أو خبّي سطر المكان"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
-                        <span class="zk-label" style="margin-top:14px">Back</span>
+                        <span class="zk-label" style="margin-top:14px">الضهر</span>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-spotify-line"></i> Spotify bar</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-spotify-container', this)" aria-label="Show or hide Spotify bar"><i class="ri-checkbox-circle-line"></i></button>
-                </div>
-                <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-qr-code-line"></i> QR code</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-qr-container', this)" aria-label="Show or hide QR code"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-spotify-line"></i> شريط سبوتيفاي</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-spotify-container', this)" aria-label="ورّي أو خبّي شريط سبوتيفاي"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-calendar-event-line"></i> Date tag</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-date-line', this)" aria-label="Show or hide Date tag"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-qr-code-line"></i> كود QR</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-qr-container', this)" aria-label="ورّي أو خبّي كود الـ QR"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                 <div class="zk-layer">
-                    <span class="zk-layer-k"><i class="ri-chat-voice-line"></i> Message</span>
-                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-message-box', this)" aria-label="Show or hide Message"><i class="ri-checkbox-circle-line"></i></button>
+                    <span class="zk-layer-k"><i class="ri-calendar-event-line"></i> تاج التاريخ</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-date-line', this)" aria-label="ورّي أو خبّي تاج التاريخ"><i class="ri-checkbox-circle-line"></i></button>
+                </div>
+                <div class="zk-layer">
+                    <span class="zk-layer-k"><i class="ri-chat-voice-line"></i> رسالة</span>
+                    <button type="button" class="zk-toggle" onclick="toggleElement('canvas-message-box', this)" aria-label="ورّي أو خبّي الرسالة"><i class="ri-checkbox-circle-line"></i></button>
                 </div>
                     </div>
                 </details>
@@ -1135,19 +1135,19 @@
 
             <!-- 9. read it back -->
             <section class="zk-step" data-step="9" aria-hidden="true">
-                <p class="zk-eyebrow">Read it back</p>
-                <h2 class="zk-title">This is what you get</h2>
+                <p class="zk-eyebrow">شوفه تاني</p>
+                <h2 class="zk-title">ده اللي هيوصلك</h2>
                 <p class="zk-help">Two cards, printed with the design above. Check the lines, then carry on to
                     delivery and payment.</p>
 
                 <div class="zk-receipt">
                     <div class="zk-receipt-head">
                         <img class="zk-brand" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
-                        <span class="zk-stamp">Your order</span>
+                        <span class="zk-stamp">طلبك</span>
                     </div>
                     <div id="zk-review-rows"></div>
                     <div class="zk-total">
-                        <span class="zk-total-k">Card price</span>
+                        <span class="zk-total-k">سعر الكارت</span>
                         <span class="zk-total-v" id="zk-review-total">&mdash;</span>
                     </div>
                 </div>
@@ -1161,8 +1161,8 @@
     </div>
 
     <div class="zk-actions">
-        <button type="button" class="zk-btn zk-btn-ghost" id="zk-back">Back</button>
-        <button type="button" class="zk-btn zk-btn-primary" id="zk-next">Continue</button>
+        <button type="button" class="zk-btn zk-btn-ghost" id="zk-back">الضهر</button>
+        <button type="button" class="zk-btn zk-btn-primary" id="zk-next">كمّل</button>
     </div>
 </div>
     </div>
@@ -1197,7 +1197,7 @@
             <div class="absolute inset-0 border-8 border-pink-500 rounded-full border-t-transparent animate-spin"></div>
             <i class="ri-magic-line absolute inset-0 flex items-center justify-center text-5xl text-pink-500"></i>
         </div>
-        <h3 class="text-5xl font-black mb-4">Saving Your Magic...</h3>
+        <h3 class="text-5xl font-black mb-4">بنحفظ تصميمك...</h3>
         <p class="text-2xl text-gray-400 max-w-md">We're packaging up your design for production. This takes just a
             second!</p>
     </div>
@@ -1216,62 +1216,62 @@
 <!-- CHECKOUT VIEW: receipt layout, one column, real fields -->
 <div id="checkout-view" class="zk-checkout" role="dialog" aria-modal="true" aria-labelledby="co-title">
     <div class="zk-bar">
-        <button type="button" class="zk-iconbtn" id="co-back" aria-label="Back to the studio"><i class="ri-arrow-left-s-line"></i></button>
+        <button type="button" class="zk-iconbtn" id="co-back" aria-label="ارجع للاستوديو"><i class="ri-arrow-left-s-line"></i></button>
         <div class="zk-bar-mid">
-            <span class="zk-count">Checkout</span>
-            <span class="zk-bar-title" id="co-title">Delivery and payment</span>
+            <span class="zk-count">إتمام الطلب</span>
+            <span class="zk-bar-title" id="co-title">التوصيل والدفع</span>
         </div>
-        <button type="button" class="zk-iconbtn" id="co-close" aria-label="Close checkout"><i class="ri-close-line"></i></button>
+        <button type="button" class="zk-iconbtn" id="co-close" aria-label="اقفل صفحة الطلب"><i class="ri-close-line"></i></button>
     </div>
 
     <div class="zk-grid">
         <form id="co-form" class="zk-panel" novalidate>
-            <p class="zk-eyebrow">Where it goes</p>
-            <h2 class="zk-title">Delivery</h2>
-            <p class="zk-help">Only used to deliver the card and confirm your transfer.</p>
+            <p class="zk-eyebrow">هيتبعت فين</p>
+            <h2 class="zk-title">التوصيل</h2>
+            <p class="zk-help">بنستخدمه للتوصيل وتأكيد التحويل بس.</p>
 
             <div class="zk-card">
                 <div class="zk-field">
-                    <label class="zk-label" for="co-name">Full name</label>
-                    <input class="zk-co-input" id="co-name" name="name" type="text" autocomplete="name" placeholder="Your full name" required>
+                    <label class="zk-label" for="co-name">الاسم بالكامل</label>
+                    <input class="zk-co-input" id="co-name" name="name" type="text" autocomplete="name" placeholder="اسمك بالكامل" required>
                     <p class="zk-error" id="co-name-err"></p>
                 </div>
                 <div class="zk-field">
-                    <label class="zk-label" for="co-phone">WhatsApp number</label>
+                    <label class="zk-label" for="co-phone">رقم الواتساب</label>
                     <input class="zk-co-input" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01012345678" required>
-                    <p class="zk-hintline">The courier calls this number before delivery.</p>
+                    <p class="zk-hintline">المندوب بيكلم الرقم ده قبل التوصيل.</p>
                     <p class="zk-error" id="co-phone-err"></p>
                 </div>
                 <div class="zk-field">
-                    <label class="zk-label" for="co-city">Governorate</label>
+                    <label class="zk-label" for="co-city">المحافظة</label>
                     <select class="zk-co-input" id="co-city" name="city" autocomplete="address-level1" required>
-                        <option value="">Choose one</option>
+                        <option value="">اختار واحدة</option>
                     </select>
                     <p class="zk-error" id="co-city-err"></p>
                 </div>
                 <div class="zk-field">
-                    <label class="zk-label" for="co-area">Area or district</label>
-                    <input class="zk-co-input" id="co-area" name="area" type="text" autocomplete="address-level2" placeholder="Area" required>
+                    <label class="zk-label" for="co-area">المنطقة</label>
+                    <input class="zk-co-input" id="co-area" name="area" type="text" autocomplete="address-level2" placeholder="المنطقة" required>
                     <p class="zk-error" id="co-area-err"></p>
                 </div>
                 <div class="zk-field">
-                    <label class="zk-label" for="co-address">Street and building</label>
-                    <textarea class="zk-co-input" id="co-address" name="address" autocomplete="street-address" rows="2" placeholder="Street, building, floor, flat" required></textarea>
+                    <label class="zk-label" for="co-address">الشارع والعمارة</label>
+                    <textarea class="zk-co-input" id="co-address" name="address" autocomplete="street-address" rows="2" placeholder="الشارع، العمارة، الدور، الشقة" required></textarea>
                     <p class="zk-error" id="co-address-err"></p>
                 </div>
                 <div class="zk-field">
-                    <label class="zk-label" for="co-notes">Anything we should know? (optional)</label>
-                    <textarea class="zk-co-input" id="co-notes" name="notes" rows="2" placeholder="A gift note, a landmark, a time that suits you"></textarea>
+                    <label class="zk-label" for="co-notes">حاجة تحب تقولها؟ (اختياري)</label>
+                    <textarea class="zk-co-input" id="co-notes" name="notes" rows="2" placeholder="كلمة هدية، علامة مميزة، وقت يناسبك"></textarea>
                 </div>
             </div>
 
-            <p class="zk-eyebrow" style="margin-top:26px">How you pay</p>
-            <h2 class="zk-title">Payment</h2>
-            <p class="zk-help" id="co-pay-help">Pick one, send the total, then send us the screenshot. We start the same day.</p>
+            <p class="zk-eyebrow" style="margin-top:26px">هتدفع إزاي</p>
+            <h2 class="zk-title">الدفع</h2>
+            <p class="zk-help" id="co-pay-help">اختار طريقة، ابعت الإجمالي، وبعدها ابعتلنا صورة التحويل. بنبدأ في نفس اليوم.</p>
             <div class="zk-choices" id="co-payments"></div>
             <div class="zk-payrow">
                 <p class="zk-pay-note" id="co-pay-note"></p>
-                <button type="button" class="zk-copy" id="co-copy">Copy</button>
+                <button type="button" class="zk-copy" id="co-copy">انسخ</button>
             </div>
         </form>
 
@@ -1279,11 +1279,11 @@
             <div class="zk-receipt">
                 <div class="zk-receipt-head">
                     <img class="zk-brand" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
-                    <span class="zk-stamp">Order summary</span>
+                    <span class="zk-stamp">ملخص الطلب</span>
                 </div>
                 <div id="co-summary-rows"></div>
                 <div class="zk-total">
-                    <span class="zk-total-k">Total</span>
+                    <span class="zk-total-k">الإجمالي</span>
                     <span class="zk-total-v" id="co-total">&mdash;</span>
                 </div>
             </div>
@@ -1293,59 +1293,59 @@
 
     <div class="zk-actions">
         <span class="zk-actions-sum" id="co-actions-sum"></span>
-        <button type="button" class="zk-btn zk-btn-accent" id="co-submit">Place order</button>
+        <button type="button" class="zk-btn zk-btn-accent" id="co-submit">أكّد الطلب</button>
     </div>
 
     <div class="zk-done" id="co-done">
         <div class="zk-done-mark"><i class="ri-check-line"></i></div>
-        <p class="zk-eyebrow">Order placed</p>
-        <h2 class="zk-title">Order <span id="co-done-number"></span></h2>
-        <p class="zk-help" id="co-done-help">Your two cards are in the queue. One step left: send the transfer.</p>
+        <p class="zk-eyebrow">الطلب اتسجل</p>
+        <h2 class="zk-title">الطلب <span id="co-done-number"></span></h2>
+        <p class="zk-help" id="co-done-help">الكارتين بتوعك في الطابور. فاضل خطوة واحدة: ابعت التحويل.</p>
         <div class="zk-receipt">
             <div class="zk-row">
-                <span class="zk-row-k">Total</span>
+                <span class="zk-row-k">الإجمالي</span>
                 <span class="zk-row-v" id="co-done-total"></span>
             </div>
             <div class="zk-row">
-                <span class="zk-row-k">Pay to</span>
+                <span class="zk-row-k">حوّل على</span>
                 <span class="zk-row-v" id="co-done-pay"></span>
             </div>
         </div>
         <ol class="zk-next-list">
-            <li id="co-next-1">Send the total to the number above.</li>
-            <li id="co-next-2">Send us the screenshot with your order number.</li>
-            <li>We confirm and start printing. Delivery takes 2-3 days.</li>
+            <li id="co-next-1">ابعت الإجمالي على الرقم اللي فوق.</li>
+            <li id="co-next-2">ابعتلنا صورة التحويل ومعاها رقم طلبك.</li>
+            <li>بنأكد ونبدأ الطباعة. التوصيل بياخد ٢-٣ أيام.</li>
         </ol>
         <div class="zk-actions" style="position:static;padding:16px 0 0;background:none;border:0">
             <a class="zk-btn zk-btn-primary" id="co-done-wa" href="#" target="_blank" rel="noopener"
-                style="text-align:center;line-height:52px;text-decoration:none">Send the screenshot</a>
-            <button type="button" class="zk-btn zk-btn-ghost" id="co-done-back">Back to the studio</button>
+                style="text-align:center;line-height:52px;text-decoration:none">ابعت صورة التحويل</a>
+            <button type="button" class="zk-btn zk-btn-ghost" id="co-done-back">ارجع للاستوديو</button>
         </div>
     </div>
 
     <!-- ORDER NOT PLACED: no amount, no payment details, no transfer instructions -->
     <div class="zk-failed" id="co-failed" role="alert" aria-live="assertive">
         <div class="zk-failed-mark"><i class="ri-error-warning-line"></i></div>
-        <p class="zk-eyebrow zk-eyebrow-alert">Not placed</p>
-        <h2 class="zk-title">Your order was not placed</h2>
+        <p class="zk-eyebrow zk-eyebrow-alert">الطلب ما تمّش</p>
+        <h2 class="zk-title">طلبك ما اتسجلش</h2>
         <p class="zk-help">Our server did not confirm it. Nothing is being printed, nothing has been charged, and
             nothing has been sent. Please do not send any money yet.</p>
 
         <div class="zk-card zk-failed-card">
-            <p class="zk-failed-k">Your design is not lost</p>
+            <p class="zk-failed-k">تصميمك مش ضايع</p>
             <p class="zk-fineprint" style="margin-top:6px">It is saved in this browser. Try again, or save the picture and
                 send it to us so we can place the order by hand.</p>
         </div>
 
         <div class="zk-actions" style="position:static;padding:18px 0 0;background:none;border:0">
-            <button type="button" class="zk-btn zk-btn-accent" id="co-retry">Try again</button>
-            <button type="button" class="zk-btn zk-btn-ghost" id="co-save-design">Save my design</button>
+            <button type="button" class="zk-btn zk-btn-accent" id="co-retry">جرّب تاني</button>
+            <button type="button" class="zk-btn zk-btn-ghost" id="co-save-design">احفظ تصميمي</button>
         </div>
         <a class="zk-btn zk-btn-ghost" id="co-failed-wa" href="#" target="_blank" rel="noopener"
-            style="display:block;width:100%;margin-top:10px;text-align:center;line-height:52px;text-decoration:none">Send it to us instead</a>
-        <p class="zk-fineprint" id="co-failed-hint">Save the picture first, then attach it in the chat that opens.</p>
+            style="display:block;width:100%;margin-top:10px;text-align:center;line-height:52px;text-decoration:none">ابعتهولنا إحنا بدالها</a>
+        <p class="zk-fineprint" id="co-failed-hint">احفظ الصورة الأول، وبعدها ارفعها في الشات اللي هيفتح.</p>
         <button type="button" class="zk-btn zk-btn-ghost" id="co-failed-back"
-            style="width:100%;margin-top:14px">Back to the studio</button>
+            style="width:100%;margin-top:14px">ارجع للاستوديو</button>
         <p class="zk-fineprint" id="co-failed-detail"></p>
     </div>
 </div>
