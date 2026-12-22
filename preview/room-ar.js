@@ -57,7 +57,18 @@
         'Busy': 'مشغول',
         'Free': 'فاضي',
         'Tired': 'تعبان',
-        'Just now': 'دلوقتي'
+        'Just now': 'دلوقتي',
+        /* the same labels without their emoji, and the last few the room shows */
+        'Our Song': 'أغنيتنا',
+        'Our Moments': 'لحظاتنا',
+        'Our Love Letters': 'جوابات حبنا',
+        'Our Next Memory': 'ذكرانا الجاية',
+        'Our First Date': 'أول يوم',
+        'Daily Msg & Days': 'رسالة اليوم والأيام',
+        'What We Feel': 'اللي بنحسه',
+        'Heartbeats in Sync': 'نبضنا سوا',
+        'Bucket List': 'قائمة الأمنيات',
+        'All': 'الكل'
     };
 
     function lang() {
