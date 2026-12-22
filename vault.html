@@ -78,8 +78,11 @@
         if (el && el.style) el.style[prop] = val;
     };
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet used to load here. Nothing on this page draws a map: no L.map,
+     no L.tileLayer, no .leaflet-container anywhere in the markup or the code,
+     and Our Special Place is a text and photo card. It was a blocking
+     third-party stylesheet and script on every visit, so it is gone. Put the
+     two tags back on the page that actually grows a map. -->
 <!-- Firebase SDKs (Required for SanctuaryEngine v2.0) -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
