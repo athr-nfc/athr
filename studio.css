@@ -186,6 +186,19 @@
     box-shadow: var(--zk-shadow);
 }
 
+/* the two words in the pill are one run of text, not two flex items of the
+   pill itself: the Arabic word keeps the 8px the pill gives between them, and
+   the English "Flip to the back" reads as one phrase on a single space */
+.zk-preview .zk-flip-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html[data-lang="en"] .zk-preview .zk-flip-text {
+    gap: .3em;
+}
+
 .zk-preview .zk-flip:active {
     transform: scale(.97);
 }
