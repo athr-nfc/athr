@@ -144,6 +144,7 @@
        again in the new one */
     document.addEventListener('zk:lang', function () {
         try { render(); } catch (e) { }
+        try { paintAdjustHint(); } catch (e) { }
         /* the checkout writes its own copy when it opens, so a switch while
            it is open has to write it again */
         try {
@@ -958,9 +959,19 @@
         });
     }
 
+    /* the photo hint sits inside the card, and the card is printed artwork
+       that the language map leaves alone, so the hint paints its own word */
+    function paintAdjustHint() {
+        var hint = $('canvas-avatar-hint');
+        if (!hint) return;
+        var t = hint.lastChild;
+        if (t && t.nodeType === 3) t.nodeValue = ' ' + A('Adjust Mode');
+    }
+
     function boot() {
         if (!document.querySelector('#studio-overlay .zk-step')) return;
         wire();
+        paintAdjustHint();
         wireTiles();
         goTo(0);
         fitPreview();
