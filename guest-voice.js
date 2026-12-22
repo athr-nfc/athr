@@ -46,6 +46,15 @@
         if (now - lastSaid < 2600) return;      /* one voice, not a chorus */
         lastSaid = now;
         var line = notice();
+        /* the guest pill first: it is the one surface on this page certain to
+           paint. The plant's bubble is hidden by the plant's own stylesheet,
+           so speaking there is the same silence in a new place. */
+        try {
+            if (typeof window.ATHAR_GUEST_TOAST === 'function') {
+                window.ATHAR_GUEST_TOAST(line);
+                return;
+            }
+        } catch (x) { }
         try {
             if (window.ZekraCompanion && typeof window.ZekraCompanion.say === 'function') {
                 window.ZekraCompanion.say(line);

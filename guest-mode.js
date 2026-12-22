@@ -57,21 +57,34 @@
     } catch (e) { }
 
     /* ---- 2. the quiet line that says what this is ---------------------- */
+    /* One visible voice on the page. The plant's own bubble cannot carry it:
+       plant-streak.css hides .zk-pet-speech with !important, so a line spoken
+       there is spoken into nothing. This pill is the surface a guest can
+       actually read, and guest-voice.js asks for it by name. */
+    var toastTimer = null;
     function toast(text) {
-        if (document.getElementById('athar-guest-toast')) return;
-        var el = document.createElement('div');
-        el.id = 'athar-guest-toast';
+        var el = document.getElementById('athar-guest-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'athar-guest-toast';
+            el.style.cssText = [
+                'position:fixed', 'left:50%', 'bottom:calc(22px + env(safe-area-inset-bottom))',
+                'transform:translateX(-50%)', 'z-index:2147483000', 'max-width:min(92vw,420px)',
+                'background:#2A211C', 'color:#FFF9F2', 'font:600 12.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif',
+                'padding:11px 16px', 'border-radius:14px', 'text-align:center',
+                'box-shadow:0 10px 30px -18px rgba(42,33,28,.6)'
+            ].join(';');
+            document.body.appendChild(el);
+        }
+        /* the line decides its own direction, so an English line in an English
+           room is not laid out right-to-left */
+        var rtl = /[\u0600-\u06FF]/.test(String(text || ''));
+        el.style.direction = rtl ? 'rtl' : 'ltr';
         el.textContent = text;
-        el.style.cssText = [
-            'position:fixed', 'left:50%', 'bottom:calc(22px + env(safe-area-inset-bottom))',
-            'transform:translateX(-50%)', 'z-index:2147483000', 'max-width:min(92vw,420px)',
-            'background:#2A211C', 'color:#FFF9F2', 'font:600 12.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif',
-            'padding:11px 16px', 'border-radius:14px', 'text-align:center', 'direction:' + (LANG === 'ar' ? 'rtl' : 'ltr'),
-            'box-shadow:0 10px 30px -18px rgba(42,33,28,.6)'
-        ].join(';');
-        document.body.appendChild(el);
-        setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 5200);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); toastTimer = null; }, 5200);
     }
+    window.ATHAR_GUEST_TOAST = toast;
 
     function chip() {
         if (document.getElementById('athar-guest-chip')) return;
