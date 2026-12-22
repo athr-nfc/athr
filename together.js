@@ -113,11 +113,27 @@
         return out;
     }
 
+    /* A name dropped into a sentence is its own run, and it keeps a space on
+       both sides whatever the bank wrote around {p}: an Arabic word ending in a
+       connecting letter and a Latin name next to it otherwise read as one word
+       ("بيضايقLayla" instead of "بيضايق Layla"). FSI ... PDI is what keeps the
+       Latin name left-to-right and in place inside an Arabic sentence, and an
+       Arabic name right-to-left inside an English one. */
+    function isolate(s) {
+        return '\u2068' + s + '\u2069';
+    }
+
     function text(item, who) {
         if (!item) return '';
         var s = item.ar || item.en || '';
         var person = state.names[who || 'B'] || 'شريكك';
-        return s.replace(/\{p\}/g, '\u2068' + person + '\u2069');
+        return s.replace(/\{p\}/g, function (m, offset, whole) {
+            var before = whole.charAt(offset - 1);
+            var after = whole.charAt(offset + 3);
+            var lead = (before && !/\s/.test(before)) ? ' ' : '';
+            var tail = (after && !/\s/.test(after)) ? ' ' : '';
+            return lead + isolate(person) + tail;
+        });
     }
 
     function initial(sideKey) {
@@ -132,7 +148,7 @@
     /* an Arabic name inside an English sentence is its own run, or the bidi
        algorithm moves it and the sentence reads backwards */
     function nm(sideKey) {
-        return '\u2068' + nameOf(sideKey) + '\u2069';
+        return isolate(nameOf(sideKey));
     }
 
     /* ---------- identity ---------- */
@@ -394,7 +410,7 @@
             if (state.done[s.key] && state.done[s.key].A) a++;
             if (state.done[s.key] && state.done[s.key].B) b++;
         });
-        var A = nameOf('A'), B = nameOf('B');
+        var A = nm('A'), B = nm('B');
         if (!a && !b) return 'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.';
         if (a && !b) return A + ' بدأ النهاردة، و' + B + ' لسه. السكوت ده أنا بحسّه.';
         if (b && !a) return B + ' سبقتك يا ' + A + '. حاجة واحدة بس وتلحقها.';
