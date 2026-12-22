@@ -7848,14 +7848,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <!-- Global UI Components -->
     <!-- Global UI Components -->
     <div id="global-loading" class="loading-overlay">
+        <!-- The loading plant cycles all seven stages at 112px wide, and it was
+             pulling the room's full-size art to do it: 543 KB of webp before the
+             first screen could settle. These are the same seven pictures cut to
+             224px (2x for a retina screen), so the animation is identical and the
+             bytes are a quarter of it. The room keeps the full-size files. -->
         <div class="zk-plant-load" aria-hidden="true">
-            <img src="plant/1-seed.webp" alt="">
-            <img src="plant/2-sprout.webp" alt="">
-            <img src="plant/3-bud.webp" alt="">
-            <img src="plant/4-buds.webp" alt="">
-            <img src="plant/5-blooms.webp" alt="">
-            <img src="plant/6-fuller.webp" alt="">
-            <img src="plant/7-full.webp" alt="">
+            <img src="plant/loader/1-seed.webp" alt="">
+            <img src="plant/loader/2-sprout.webp" alt="">
+            <img src="plant/loader/3-bud.webp" alt="">
+            <img src="plant/loader/4-buds.webp" alt="">
+            <img src="plant/loader/5-blooms.webp" alt="">
+            <img src="plant/loader/6-fuller.webp" alt="">
+            <img src="plant/loader/7-full.webp" alt="">
         </div>
         <p class="zk-load-line">بنجهّز صفحتك...</p>
     </div>
