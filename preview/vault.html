@@ -24,13 +24,13 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=4b4f313">
+<link rel="stylesheet" href="theme-lab.css?v=081c129">
 
-<link rel="stylesheet" href="plant-streak.css?v=4b4f313">
-<link rel="stylesheet" href="together.css?v=4b4f313">
-<link rel="stylesheet" href="know-me.css?v=4b4f313">
-<link rel="stylesheet" href="arabic.css?v=4b4f313">
-<script src="theme-lab.js?v=4b4f313"></script>
+<link rel="stylesheet" href="plant-streak.css?v=081c129">
+<link rel="stylesheet" href="together.css?v=081c129">
+<link rel="stylesheet" href="know-me.css?v=081c129">
+<link rel="stylesheet" href="arabic.css?v=081c129">
+<script src="theme-lab.js?v=081c129"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -91,16 +91,16 @@
 <!-- firebase-storage is not loaded: nothing on the site calls it, and every upload goes
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
-<script src="firebase-config.js?v=4b4f313"></script>
-<script src="sanctuary-engine.js?v=4b4f313"></script>
-<script src="offline.js?v=4b4f313"></script>
+<script src="firebase-config.js?v=081c129"></script>
+<script src="sanctuary-engine.js?v=081c129"></script>
+<script src="offline.js?v=081c129"></script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
-<link rel="stylesheet" href="inspect-mode.css?v=4b4f313">
-<script src="inspect-mode.js?v=4b4f313"></script>
-<script src="guest-mode.js?v=4b4f313"></script>
+<link rel="stylesheet" href="inspect-mode.css?v=081c129">
+<script src="inspect-mode.js?v=081c129"></script>
+<script src="guest-mode.js?v=081c129"></script>
 <script>
     // --- ROUTE GUARDIAN ---
     SanctuaryEngine.checkSession();
@@ -361,6 +361,20 @@
     }
 
     /* Vinyl Animation */
+    /* Our own song card. A phone is not a small desktop here: under a phone's
+       pixel ratio Spotify's own player lays itself out narrower than the frame
+       we give it and clips its own controls, so the phone gets this instead -
+       the artwork, the song, and one clear way in. The same card stands in on
+       a wide screen if the embed never arrives. */
+    .zk-song-card{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(120,80,90,.10);text-decoration:none;color:inherit}
+    .zk-song-card-art{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 56px;background:#f3e7ea}
+    .zk-song-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+    .zk-song-card-eyebrow{font:800 9px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C9738C}
+    .zk-song-card-title{font:800 14px/1.2 Inter,system-ui,sans-serif;color:#1F2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .zk-song-card-artist{font:600 11px/1.2 Inter,system-ui,sans-serif;color:#8B7C80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .zk-song-card-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#121820;color:#fff;border-radius:999px;padding:9px 13px;font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+    .zk-song-frame{width:100%;display:block}
+
     .vinyl-disc {
         width: 140px;
         height: 140px;
@@ -5476,9 +5490,9 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=4b4f313">
+<link rel="stylesheet" href="admin-surface.css?v=081c129">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
-<script src="admin-panel-ar.js?v=4b4f313" defer></script>
+<script src="admin-panel-ar.js?v=081c129" defer></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -5667,7 +5681,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=4b4f313" defer></script>
+    <script src="arabic-runs.js?v=081c129" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5683,7 +5697,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=4b4f313">
+<link rel="stylesheet" href="tw.css?v=081c129">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -8686,6 +8700,52 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             let isPlayerPlaying = false;
             let vAudio = new Audio();
 
+            /* The song card we draw ourselves: artwork, the song, one way in.
+               Nothing here depends on Spotify answering, so it is the same card
+               whether the embed loads or not. The title and the artist come
+               from the room when the couple filled them in, and otherwise from
+               Spotify's own public oEmbed - which only ever improves the card,
+               never blocks it. */
+            function songCardHtml(embedUrl, trackUrl) {
+                const fallbackArt = 'plant/7-full.webp';
+                const t = String(vaultState.title || '').trim();
+                const a = String(vaultState.artist || '').trim();
+                const art = String(vaultState.art || '').trim() || fallbackArt;
+                const title = (t && t !== 'Memory Song') ? t : 'Our song';
+                const artist = (a && a !== 'Our Track') ? a : 'On Spotify';
+                const href = trackUrl || embedUrl.replace('/embed/', '/');
+                const html = '<a class="zk-song-card" href="' + href + '" target="_blank" rel="noopener">' +
+                    '<img class="zk-song-card-art" src="' + art + '" alt="" onerror="this.onerror=null;this.src=\'' + fallbackArt + '\'">' +
+                    '<span class="zk-song-card-copy">' +
+                    '<span class="zk-song-card-eyebrow">Our song</span>' +
+                    '<b class="zk-song-card-title" id="zk-song-card-title">' + title.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</b>' +
+                    '<small class="zk-song-card-artist" id="zk-song-card-artist">' + artist.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</small>' +
+                    '</span>' +
+                    '<span class="zk-song-card-go"><i class="ri-spotify-fill"></i>Open</span>' +
+                    '</a>';
+                if (!t || !a) songCardLookup(href);
+                return html;
+            }
+
+            /* one quiet lookup, and only to fill in what the room does not know */
+            function songCardLookup(href) {
+                try {
+                    if (!/spotify\.com/i.test(href)) return;
+                    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(href))
+                        .then(r => r.ok ? r.json() : null)
+                        .then(d => {
+                            if (!d) return;
+                            const titleEl = document.getElementById('zk-song-card-title');
+                            const artistEl = document.getElementById('zk-song-card-artist');
+                            const artEl = document.querySelector('.zk-song-card-art');
+                            if (titleEl && d.title) titleEl.textContent = String(d.title);
+                            if (artistEl && d.author_name) artistEl.textContent = String(d.author_name);
+                            if (artEl && d.thumbnail_url) artEl.src = String(d.thumbnail_url);
+                        })
+                        .catch(() => { });
+                } catch (e) { }
+            }
+
             async function renderSmartPlayer(url, lytics) {
                 const spr = document.getElementById('spotify-container');
                 const vpl = document.getElementById('vinyl-player');
@@ -8733,8 +8793,35 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        352, or Spotify clips its own list inside the frame. The
                        player takes the card's width either way. */
                     const embedHeight = /\/(playlist|album|artist)\//.test(embedUrl) ? 352 : 152;
-                    spr.innerHTML = `<iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+
+                    /* On a phone, Spotify's own player is the fragment: under a
+                       phone's pixel ratio it lays itself out about a fifth
+                       narrower than the frame it is given and clips its own
+                       controls - the Preview pill lands on the artwork, inside
+                       a wide white card with a large empty area under it.
+                       Measured, not guessed: the same frame at dpr 1 is
+                       perfect, at dpr 2 it is that fragment, and a phone is 2
+                       or 3. So the phone gets a card of our own, and the embed
+                       keeps the screens where it renders properly. If the
+                       embed does not arrive within four seconds there, the
+                       same card takes its place - the card looks deliberate
+                       whether or not the embed loads. */
+                    const phoneWidth = !!(window.matchMedia && window.matchMedia('(max-width: 560px)').matches);
+                    const cardFor = (u) => songCardHtml(u, url);
+                    const host = document.getElementById('smart-player-container');
+                    if (phoneWidth) {
+                        if (host) host.style.minHeight = '0';
+                        spr.innerHTML = cardFor(embedUrl);
+                        if (lyBox) lyBox.classList.add('hidden');
+                        return;
+                    }
+                    if (host) host.style.minHeight = '';
+                    spr.innerHTML = `<div class="zk-song-frame"><iframe style="border-radius:12px;width:100%;max-width:100%;display:block" src="${embedUrl}?utm_source=generator&theme=0" width="100%" height="${embedHeight}" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`;
                     if (lyBox) lyBox.classList.add('hidden');
+                    /* No timer here on purpose: an iframe that is still
+                       arriving must not be swapped for a card that says less,
+                       and the frame is lazy, so "not loaded yet" is normal.
+                       The phone never takes this path at all. */
                 } else {
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
                     const vTitle = document.getElementById('v-title');
@@ -19376,7 +19463,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=4b4f313"></script>
+    <script src="zekra-companion.js?v=081c129"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -19419,17 +19506,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=4b4f313"></script>
-    <script src="plant-streak.js?v=4b4f313"></script>
-    <script src="together-bank.js?v=4b4f313"></script>
-    <script src="together.js?v=4b4f313"></script>
-    <script src="know-me-bank.js?v=4b4f313"></script>
-    <script src="know-me.js?v=4b4f313"></script>
-    <script src="plant-bank.js?v=4b4f313"></script>
-    <script src="plant.js?v=4b4f313"></script>
-    <script src="cover-names.js?v=4b4f313"></script>
-    <script src="guest-voice.js?v=4b4f313"></script>
-<script src="badges.js?v=4b4f313"></script>
+    <script src="zk-notes.js?v=081c129"></script>
+    <script src="plant-streak.js?v=081c129"></script>
+    <script src="together-bank.js?v=081c129"></script>
+    <script src="together.js?v=081c129"></script>
+    <script src="know-me-bank.js?v=081c129"></script>
+    <script src="know-me.js?v=081c129"></script>
+    <script src="plant-bank.js?v=081c129"></script>
+    <script src="plant.js?v=081c129"></script>
+    <script src="cover-names.js?v=081c129"></script>
+    <script src="guest-voice.js?v=081c129"></script>
+<script src="badges.js?v=081c129"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -20806,7 +20893,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=4b4f313" defer></script>
+    <script src="error-collector.js?v=081c129" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -20905,7 +20992,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=4b4f313" defer></script>
+<script src="error-collector.js?v=081c129" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -21465,7 +21552,7 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=4b4f313" defer></script>
-<script src="preview-lock.js?v=4b4f313" defer></script>
+<script src="apple-emoji.js?v=081c129" defer></script>
+<script src="preview-lock.js?v=081c129" defer></script>
 </body>
 </html>

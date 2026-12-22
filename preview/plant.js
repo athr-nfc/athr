@@ -854,6 +854,41 @@
         }
     }
 
+    /* ---------- the day counts itself when the question is answered ---------- */
+
+    function countDailyIfAnswered(answeredHere) {
+        if (!answeredHere && !window.ZKQuestionMine) return;
+        try {
+            var dk = 'zk_daily_seen_' + state.vault;
+            var seenDaily = JSON.parse(localStorage.getItem(dk) || '{}');
+            if (seenDaily[dayKey()]) return;
+            seenDaily[dayKey()] = 1;
+            localStorage.setItem(dk, JSON.stringify(seenDaily));
+            state.counts.daily = Object.keys(seenDaily).length;
+            privSet('counts', state.counts);
+            state.rewards = rewardsEarned();
+            noteNewRewards();
+            paintCard();
+            if (el.wrap && !el.wrap.hidden) paint();
+        } catch (e) { }
+    }
+
+    function watchDailyAnswer() {
+        var d = db();
+        try { console.log('[diag] watchDailyAnswer db=' + !!d + ' vault=' + state.vault + ' day=' + dayKey() + ' side=' + state.side); } catch (e) { }
+        if (!d || !state.vault) return;
+        try {
+            d.ref('dq/' + state.vault + '/' + dayKey() + '/' + state.side).on('value', function (snap) {
+                /* the room's own flag is set by a different listener, so it can
+                   still be false in the same turn as the write: the answer in
+                   the snapshot is the fact, not the flag */
+                var v = snap && snap.val();
+                try { console.log('[diag] dq listener fired: ' + JSON.stringify(v)); } catch (e) { }
+                countDailyIfAnswered(!!(v && typeof v.t === 'string' && v.t.trim()));
+            });
+        } catch (e) { }
+    }
+
     /* ---------- daily: the question of the day from the plant's bank ---------- */
 
     function dailyToday() {
@@ -971,6 +1006,12 @@
         } catch (e) { }
         setTimeout(paintCard, 800);
         setTimeout(function () { addNotThis(); watchDailyIndex(); }, 1200);
+        /* The daily question is one of the five things the day counts, so the
+           count has to move the moment it is answered - not on the next open,
+           which is where it used to wait. Until now the reward for the first
+           answer only appeared after a reload, which reads as a button that
+           did nothing. */
+        watchDailyAnswer();
         setTimeout(addNotThis, 4000);
         document.addEventListener('athar:lang', function () {
             var b = $('zk-dq-not');
