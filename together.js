@@ -581,7 +581,12 @@
 
         if (!sealedA) {
             if (state.side !== guessSide) {
-                card.appendChild(el('p', 'tg-note', 'Waiting for ' + guesser + ' to write a guess. Nothing is shown until it is sealed.'));
+                /* Where does the answer get written? Here - and it says so out
+                   loud instead of leaving a sentence where a field should be.
+                   The box is drawn where it will open, closed until it is this
+                   side's turn, so nobody has to hunt for it or guess. */
+                card.appendChild(el('p', 'tg-note', 'Waiting for ' + guesser + ' to write a guess. Your box opens here the moment it is sealed.'));
+                card.appendChild(field('Your true answer', 'tg-answer-waiting', 'Your true answer', sealAnswer, { locked: true }));
                 return card;
             }
             card.appendChild(field('Your guess about ' + answerer, 'tg-guess', 'Your guess', sealGuess));
@@ -614,8 +619,9 @@
         return box;
     }
 
-    function field(label, id, placeholder, submit) {
-        var wrap = el('div', 'tg-field');
+    function field(label, id, placeholder, submit, opts) {
+        var locked = !!(opts && opts.locked);
+        var wrap = el('div', 'tg-field' + (locked ? ' is-locked' : ''));
         wrap.appendChild(el('label', 'tg-label', label));
         var input = el('input', 'tg-input');
         input.id = id;
@@ -623,9 +629,17 @@
         input.maxLength = 160;
         input.placeholder = placeholder;
         input.setAttribute('dir', 'rtl');
+        if (locked) {
+            input.disabled = true;
+            input.setAttribute('aria-disabled', 'true');
+        }
         wrap.appendChild(input);
-        var btn = el('button', 'tg-btn tg-btn-rose tg-btn-wide', 'Seal it');
+        var btn = el('button', 'tg-btn tg-btn-rose tg-btn-wide', locked ? 'Waiting' : 'Seal it');
         btn.type = 'button';
+        if (locked) {
+            btn.disabled = true;
+            btn.setAttribute('aria-disabled', 'true');
+        }
         btn.addEventListener('click', function () {
             if (!input.value.trim()) return;
             btn.disabled = true;

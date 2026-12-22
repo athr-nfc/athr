@@ -366,3 +366,16 @@
     font-size: 12px;
     color: #8e7b74;
 }
+
+/* the writing box, drawn where it will open: closed until it is this side's
+   turn, so the place to write is visible before it is usable */
+.tg-field.is-locked .tg-input {
+    background: #fbf7ef;
+    color: #a99a90;
+    border-style: dashed;
+    cursor: not-allowed;
+}
+.tg-field.is-locked .tg-btn {
+    opacity: .55;
+    cursor: not-allowed;
+}
