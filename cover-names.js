@@ -25,7 +25,11 @@
         '#ui-n.zk-names-split .zk-name-a,',
         '#ui-n.zk-names-split .zk-name-b { white-space: nowrap; }',
         '#ui-n.zk-names-loose .zk-name-a,',
-        '#ui-n.zk-names-loose .zk-name-b { white-space: normal; }'
+        '#ui-n.zk-names-loose .zk-name-b { white-space: normal; }',
+        /* unicode-bidi: plaintext takes the direction of the first strong
+           character and ignores dir=, which put the plant back at the far left.
+           With normal bidi the heading's own direction decides. */
+        '#ui-n.zk-names-split[dir="rtl"] { unicode-bidi: normal; }'
     ].join('\n');
 
     function injectCss() {
