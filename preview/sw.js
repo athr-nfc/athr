@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v4-preview-d74878d-202612221959';
+var VERSION = 'zk-offline-v5-preview-98dfe40-202612222014';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -115,6 +115,12 @@ function isAsset(url) {
 function pageFetch(event) {
     var req = event.request;
     var fallback = function () {
+        /* A page asked for at a versioned address must be that page or nothing.
+           The network used to be given up on after 3.5s and the copy on the
+           phone served instead - an older build, one that still sent people to
+           a sign-in they cannot pass - so a fixed page was never seen on a slow
+           connection. A versioned page that fails is a failure. */
+        if (/[?&]v=/.test(req.url)) return Response.error();
         return caches.match(req, { ignoreSearch: true }).then(function (hit) {
             if (hit) return hit;
             if (/vault\.html|\/$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.slice(-1) === '/') {
@@ -131,7 +137,10 @@ function pageFetch(event) {
             }
             return res;
         }),
-        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 3500); })
+        /* 3.5s was nowhere near enough for a heavy page on a phone connection,
+           and the cost of being early is the worst one there is: the stale copy
+           wins and the person never sees the fix. */
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 12000); })
     ]).catch(fallback);
 }
 
