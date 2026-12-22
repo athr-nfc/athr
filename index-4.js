@@ -8,6 +8,46 @@
             "200 جنيه + التوصيل": "200 EGP + delivery",
             "2. Send to أثر": "2. Send to Athr",
             "أثر.": "Athr.",
+            "الطقم كارتين، واحد لكل واحد فيكم، في علبة واحدة. صمّم واحد، وبعدها بدّل وصمّم التاني. الاتنين بنفس الشكل.": "A set is two cards, one for each of you, in one box. Design one, then switch and design the other. Both keep the same look.",
+            "اقلب لـ": "Flip to",
+            "النوع": "Set",
+            "الصورة": "Photo",
+            "الاسم": "Name",
+            "التاريخ": "Date",
+            "المكان": "Place",
+            "الشكل": "Look",
+            "متحطّ": "Added",
+            "بنحاول تاني…": "Trying again…",
+            "الكارت لمين؟": "Who it's for",
+            "الصورة": "Their photo",
+            "الاسم": "The name",
+            "التاريخ": "The date",
+            "المكان": "The place",
+            "الشكل": "The look",
+            "الضهر": "The back",
+            "اللمسات الأخيرة": "Finishing touches",
+            "شوفه تاني": "Read it back",
+            "كمّل": "Continue",
+            "كمّل لإتمام الطلب": "Continue to checkout",
+            "مراجعة": "Review",
+            "إنت بتصمم كارت الحبيب.": "You are designing the boyfriend card.",
+            "إنت بتصمم كارت الحبيبة.": "You are designing the girlfriend card.",
+            "طقم الاتنين · كارتين": "His & hers pair · 2 cards",
+            "مفيش صورة لسه": "No photo yet",
+            "مش متحدد": "Not set",
+            "كارت أبيض": "Default white card",
+            "ضهر الكارت": "Back of card",
+            "مفيش حاجة اتضافت": "Nothing added yet",
+            "التوصيل بيتحسب عند الطلب وبيتأكد قبل الشحن": "Delivery is added at checkout and confirmed before dispatch",
+            "٢-٣ أيام": "2-3 days",
+            "فودافون كاش": "Vodafone Cash",
+            "حوّل على": "Transfer to",
+            "ادفع بكود": "Pay with code",
+            "بنسجّل الطلب…": "Placing order…",
+            "أكّد الطلب": "Place order",
+            "جرّب تاني": "Try again",
+            "ضيف صورة أو اسم قبل ما تكمّل الطلب.": "Add a photo or a name before you check out.",
+            "اكتب الاسم اللي الكارت هيتكتب عليه.": "Add the name the card is going to.",
             "شوفه تاني": "Read it back",
             "ده اللي هيوصلك": "This is what you get",
             "طلبك": "Your order",
@@ -332,6 +372,21 @@
             "نبتة أثر: الفرع الحيّ في النص، والفرع الميّت معلّق على الشمال": "Athr plant: the living branch in the middle, the dead branch hanging on the left",
             "شكل أثر": "Athr forms"
 };
+        /* the same table, read the other way: the studio's flow writes its
+           copy at runtime, after the map has collected the page, so it asks
+           for the Arabic of an English line instead of being collected. */
+        var AR_FROM_EN = {};
+        Object.keys(EN).forEach(function (k) {
+            if (AR_FROM_EN[EN[k]] === undefined) AR_FROM_EN[EN[k]] = k;
+        });
+        window.ZKToArabic = function (text) {
+            if (text === null || text === undefined) return text;
+            var lang = document.documentElement.getAttribute('data-lang') || 'ar';
+            if (lang !== 'ar') return text;
+            var key = String(text).replace(/\s+/g, ' ').trim();
+            return Object.prototype.hasOwnProperty.call(AR_FROM_EN, key) ? AR_FROM_EN[key] : text;
+        };
+
         var all = [], allLabels = [];
 
         function textNodes(root) {
