@@ -172,7 +172,92 @@
       MAP.knowme_meta[DEMO_ID][side] = { done: true, n: bank.length, at: Date.now() };
     });
   }
-  try { seedKnowMe(); } catch (e) { }
+  /* ------------------------------------------------------------------
+     WHEN the seed runs matters as much as what it writes.
+
+     The questions and the plant's traits live in know-me-bank.js and
+     plant-bank.js, and both of them are loaded at the end of the page - long
+     after this file. Seeding here, at parse time, found no bank and returned,
+     so the demo opened on "Start" with an empty profile: every plant screen
+     was behind fifty questions nobody was going to answer. So the seed runs
+     again on DOMContentLoaded (after every bank is on the page) and, as a
+     belt, the first time the room asks the stand-in for anything under
+     knowme/ - which is always before the read that would otherwise come back
+     empty.
+     ------------------------------------------------------------------ */
+  var knowMeSeeded = false;
+  function trySeedKnowMe() {
+    if (knowMeSeeded) return;
+    try {
+      seedKnowMe();
+      knowMeSeeded = !!(window.ATHAR_KNOWME_BANK && window.ATHAR_KNOWME_BANK.length);
+    } catch (e) { }
+  }
+  trySeedKnowMe();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', trySeedKnowMe);
+  } else {
+    setTimeout(trySeedKnowMe, 0);
+  }
+  window.__demoSeedKnowMe = trySeedKnowMe;
+
+  /* ------------------------------------------------------------------
+     A listener that hears once is not a listener.
+
+     Real Firebase re-fires every .on('value') callback on every write to that
+     node, to its children and to its parents. This stand-in fired each one a
+     single time and forgot it, so every control that writes and then waits to
+     be told what changed looked dead: Surprise me, the reward that follows
+     the daily question, the plant's memory counters and the five Together
+     rows. The registry below is the missing half - each listener is kept, and
+     each write tells the listeners whose path is an ancestor or a descendant
+     of the path that changed, the way Firebase does.
+     ------------------------------------------------------------------ */
+  var LISTENERS = [];
+  function pathTouches(listenerPath, writtenPath) {
+    if (!listenerPath || !writtenPath) return true;
+    if (listenerPath === writtenPath) return true;
+    return listenerPath.indexOf(writtenPath + '/') === 0 || writtenPath.indexOf(listenerPath + '/') === 0;
+  }
+  function listen(p, evt, cb) {
+    LISTENERS.push({ path: p, evt: evt, cb: cb, last: undefined });
+  }
+  /* the value a listener was last handed, so a write somewhere else in the
+     tree does not repaint the whole room for nothing */
+  function deliver(l) {
+    var v = clone(lookup(l.path));
+    var key = JSON.stringify(v);
+    if (key === l.last) return;
+    l.last = key;
+    try { l.cb(snap(v)); } catch (e) { }
+  }
+  function unlisten(p, cb) {
+    LISTENERS = LISTENERS.filter(function (l) {
+      if (l.path !== p) return true;
+      return cb ? l.cb !== cb : false;
+    });
+  }
+  var PENDING = [], flushQueued = false;
+  function notify(writtenPath) {
+    if (!LISTENERS.length) return;
+    PENDING.push(writtenPath);
+    if (flushQueued) return;
+    flushQueued = true;
+    /* delivered out of the write, as Firebase delivers: a listener that writes
+       back must not re-enter the call that is still running. All the writes in
+       one turn are delivered together, so a burst is one repaint, not twenty. */
+    setTimeout(function () {
+      var paths = PENDING.slice();
+      PENDING = [];
+      flushQueued = false;
+      LISTENERS.slice().forEach(function (l) {
+        if (l.evt !== 'value') return;
+        for (var i = 0; i < paths.length; i++) {
+          if (pathTouches(l.path, paths[i])) { deliver(l); return; }
+        }
+      });
+    }, 0);
+  }
 
   function snap(v) {
     return {
@@ -190,22 +275,34 @@
     };
   }
   function makeRef(p) {
+    /* the room's first look at the profile is what the seed has to answer */
+    if (/^knowme(_meta)?\//.test(p)) trySeedKnowMe();
     var r = {
       key: parts(p).pop() || '',
       once: function () { return Promise.resolve(snap(clone(lookup(p)))); },
-      on: function (evt, cb) { setTimeout(function () { cb(snap(clone(lookup(p)))); }, 30); return cb; },
-      off: function () { },
+      on: function (evt, cb) {
+        listen(p, evt, cb);
+        var entry = LISTENERS[LISTENERS.length - 1];
+        setTimeout(function () { if (evt === 'value') deliver(entry); else { try { cb(snap(clone(lookup(p)))); } catch (e) { } } }, 30);
+        return cb;
+      },
+      off: function (evt, cb) { unlisten(p, cb); },
       child: function (c) { return makeRef(p + '/' + c); },
-      set: function (v) { setPath(p, clone(v)); persist(); return Promise.resolve(); },
+      set: function (v) { setPath(p, clone(v)); persist(); notify(p); return Promise.resolve(); },
       update: function (v) {
-        Object.keys(v || {}).forEach(function (k) { setPath(p + '/' + k, clone(v[k])); });
+        Object.keys(v || {}).forEach(function (k) {
+          setPath(p + '/' + k, clone(v[k]));
+          notify(p + '/' + k);
+        });
         persist();
+        notify(p);
         return Promise.resolve();
       },
-      remove: function () { setPath(p, null); persist(); return Promise.resolve(); },
+      remove: function () { setPath(p, null); persist(); notify(p); return Promise.resolve(); },
       push: function (v) {
         var k = '-demo' + Math.random().toString(36).slice(2, 8);
-        if (v !== undefined) { setPath(p + '/' + k, clone(v)); persist(); }
+        if (v !== undefined) { setPath(p + '/' + k, clone(v)); persist(); notify(p + '/' + k); }
+        notify(p);
         var child = makeRef(p + '/' + k); child.key = k; return child;
       },
       orderByChild: function () { return r; },
@@ -218,7 +315,7 @@
       transaction: function (fn) {
         var cur = clone(lookup(p)), next = fn(cur);
         if (next === undefined) return Promise.resolve({ committed: false });
-        setPath(p, next); persist();
+        setPath(p, next); persist(); notify(p);
         return Promise.resolve({ committed: true });
       }
     };
@@ -241,10 +338,17 @@
     signOut: function () { return Promise.resolve(); },
     sendPasswordResetEmail: function () { return Promise.resolve(); }
   };
+  /* `firebase.apps` is what the room, Know Me and the plant all check before
+     they touch the database (`!firebase.apps.length` means "no backend, stay
+     on this device"). With it empty the stand-in was never asked for a single
+     value: Know Me read nothing and showed an empty profile even with the
+     answers sitting right here, and the plant never saw them either. A real
+     SDK has one app in that list, so the stand-in has one too. */
+  var fakeApp = { name: '[DEFAULT]', database: function () { return dbApi; }, auth: function () { return authApi; } };
   window.firebase = {
-    apps: [],
+    apps: [fakeApp],
     initializeApp: function () { return { database: function () { return dbApi; }, auth: function () { return authApi; } }; },
-    app: function () { return { database: function () { return dbApi; }, auth: function () { return authApi; } }; },
+    app: function () { return fakeApp; },
     database: function () { return dbApi; },
     auth: function () { return authApi; },
     storage: function () { return { ref: function () { return { put: function () { return Promise.resolve({}); }, getDownloadURL: function () { return Promise.resolve(''); } }; } }; }
