@@ -467,7 +467,24 @@
             "Date": "التاريخ",
             "Place": "المكان",
             "Look": "الشكل",
-            "Added": "متحطّ"
+            "Added": "متحطّ",
+
+            /* the checkout receipt and the note under it: written at runtime,
+               so they ask the map for their Arabic like the rest of the flow */
+            "Card": "الكارت",
+            "Delivery": "التوصيل",
+            "Zekra card, custom design": "كارت أثر بتصميمك",
+            "Zekra Pairs edition": "إصدار الأزواج من أثر",
+            "Confirmed before dispatch": "بيتأكد قبل الشحن",
+            "Cost confirmed before dispatch": "التكلفة بتتأكد قبل الشحن",
+            "Arrives in {w}": "بيوصل في {w}",
+            "2-3 days": "٢-٣ أيام",
+            "Delivery is added at checkout and confirmed before dispatch ({w}).": "التوصيل بيتحسب عند الطلب وبيتأكد قبل الشحن ({w}).",
+            "Delivery ({f}) is added at checkout. Arrives in {w}.": "التوصيل ({f}) بيتحسب عند الطلب. بيوصل في {w}.",
+            "Add a photo or a name so the card says who it is for.": "ضيف صورة أو اسم عشان الكارت يقول لمين.",
+            "Use code {n} at any Fawry outlet, then send us the receipt.": "استخدم كود {n} من أي فرع فوري، وبعدين ابعتلنا الإيصال.",
+            "We agree the total with you on WhatsApp, then you pay it to {n}. Your card goes into production as soon as it lands.": "بناتفق معاك على الإجمالي على واتساب، وبعدين تحوّله على {n}. الكارت بيدخل الإنتاج أول ما يوصل.",
+            "Transfer the total to {n}, then send us the transfer screenshot. Your card goes into production as soon as it lands.": "حوّل الإجمالي على {n}، وبعدين ابعتلنا صورة التحويل. الكارت بيدخل الإنتاج أول ما يوصل."
 };
 
         window.ZKToArabic = function (text) {

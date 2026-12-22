@@ -44,13 +44,19 @@
         return Array.prototype.slice.call(document.querySelectorAll('#studio-overlay .zk-step'));
     }
 
+    // the currency word follows the page like every other visible string
+    function currencyLabel() {
+        var lang = document.documentElement.getAttribute('data-lang') || 'ar';
+        return lang === 'ar' ? 'جنيه' : CURRENCY;
+    }
+
     // A price that is not set is shown as a dash, never as 0 and never with
     // a currency. shop-config.js holds the numbers.
     function money(n) {
         if (n === null || n === undefined || n === '') return '—';
         var v = Number(n);
         if (!isFinite(v)) return '—';
-        return v.toLocaleString('en-US') + ' ' + CURRENCY;
+        return v.toLocaleString('en-US') + ' ' + currencyLabel();
     }
     function priced(n) { return n !== null && n !== undefined && isFinite(Number(n)); }
 
@@ -256,16 +262,17 @@
         var note = $('zk-review-note');
         if (note) {
             var fee = deliveryFee();
+            var win = (SHOP.delivery || {}).window || '2-3 days';
             note.textContent = (fee === null)
-                ? 'Delivery is added at checkout and confirmed before dispatch (' + ((SHOP.delivery || {}).window || '2-3 days') + ').'
-                : 'Delivery (' + money(fee) + ') is added at checkout. Arrives in ' + ((SHOP.delivery || {}).window || '2-3 days') + '.';
+                ? A('Delivery is added at checkout and confirmed before dispatch ({w}).').replace('{w}', A(win))
+                : A('Delivery ({f}) is added at checkout. Arrives in {w}.').replace('{f}', money(fee)).replace('{w}', A(win));
         }
 
         var warn = $('zk-review-warn');
         if (warn) {
             var missing = !photoReady() && !val('studio-name');
             warn.classList.toggle('is-on', missing);
-            warn.textContent = missing ? 'Add a photo or a name so the card says who it is for.' : '';
+            warn.textContent = missing ? A('Add a photo or a name so the card says who it is for.') : '';
         }
     }
 
@@ -339,15 +346,20 @@
         if (!note) return;
         var m = chosenMethod();
         var p = SHOP.payment || {};
+        /* the note carries a number in the middle of the sentence, so the
+           translation runs on a placeholder and the number is dropped in
+           after it: the Arabic keeps its own word order and the number
+           stays left to right inside the line */
+        var put = function (line, num) {
+            return A(line).replace('{n}', '<strong>' + num + '</strong>');
+        };
         if (m === 'fawry') {
-            note.innerHTML = 'Use code <strong>' + p.fawryCode + '</strong> at any Fawry outlet, then send us the receipt.';
+            note.innerHTML = put('Use code {n} at any Fawry outlet, then send us the receipt.', p.fawryCode);
         } else if (!priced(totalNow())) {
             // no price yet: there is no amount to send, so the total is agreed first
-            note.innerHTML = 'We agree the total with you on WhatsApp, then you pay it to <strong>' +
-                (p.vodafoneCash || '') + '</strong>. Your card goes into production as soon as it lands.';
+            note.innerHTML = put('We agree the total with you on WhatsApp, then you pay it to {n}. Your card goes into production as soon as it lands.', p.vodafoneCash || '');
         } else {
-            note.innerHTML = 'Transfer the total to <strong>' + (p.vodafoneCash || '') +
-                '</strong>, then send us the transfer screenshot. Your card goes into production as soon as it lands.';
+            note.innerHTML = put('Transfer the total to {n}, then send us the transfer screenshot. Your card goes into production as soon as it lands.', p.vodafoneCash || '');
         }
     }
 
@@ -382,11 +394,12 @@
         var item = itemEntry();
         var fee = deliveryFee();
 
-        host.appendChild(summaryRow('Card', item.label, money(item.price)));
-        host.appendChild(summaryRow('Delivery',
-            (fee === null ? ((SHOP.delivery || {}).pendingNote || 'Cost confirmed before dispatch')
-                : 'Arrives in ' + ((SHOP.delivery || {}).window || '2-3 days')),
-            fee === null ? ((SHOP.delivery || {}).window || '2-3 days') : money(fee)));
+        var win = (SHOP.delivery || {}).window || '2-3 days';
+        host.appendChild(summaryRow(A('Card'), A(item.label), money(item.price)));
+        host.appendChild(summaryRow(A('Delivery'),
+            (fee === null ? A((SHOP.delivery || {}).pendingNote || 'Cost confirmed before dispatch')
+                : A('Arrives in {w}').replace('{w}', A(win))),
+            fee === null ? A(win) : money(fee)));
 
         var total = $('co-total');
         if (total) total.textContent = money(totalNow());
@@ -405,7 +418,7 @@
         if (note) {
             note.textContent = (fee === null)
                 ? A('We confirm the delivery cost with you before dispatch. Nothing is charged for delivery yet.')
-                : A('Delivery is included above and arrives in') + ' ' + ((SHOP.delivery || {}).window || A('2-3 days')) + '.';
+                : A('Delivery is included above and arrives in') + ' ' + A((SHOP.delivery || {}).window || '2-3 days') + '.';
         }
     }
 
@@ -539,27 +552,62 @@
         view.scrollTop = 0;
     }
 
+    /* The message the customer sends us is theirs, and it speaks the page's
+       language: the labels follow the mode, the values are whatever they
+       typed, and the numbers stay left to right. */
     function waLink(payload, forHelp) {
+        var ar = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
+        var L = ar
+            ? {
+                hi: 'السلام عليكم. طلب رقم ',
+                hiHelp: 'السلام عليكم. الموقع مقدرش يسجّل طلبي (',
+                hiHelpEnd: '). ممكن تسجلوهولي؟',
+                card: 'الكارت: ',
+                form: 'الشكل: ',
+                name: 'الاسم على الكارت: ',
+                total: 'الإجمالي: ',
+                cust: 'الاسم: ',
+                phone: 'الموبايل: ',
+                addr: 'العنوان: ',
+                notes: 'ملاحظات: ',
+                attach: 'هبعت صورة التصميم.',
+                plusDel: ' + التوصيل',
+                sep: '، '
+            }
+            : {
+                hi: 'Hello Zekra. Order ',
+                hiHelp: 'Hello Zekra. The site could not save my order (',
+                hiHelpEnd: '). Can you place it for me?',
+                card: 'Card: ',
+                form: 'Form: ',
+                name: 'Name on the card: ',
+                total: 'Total: ',
+                cust: 'Name: ',
+                phone: 'Phone: ',
+                addr: 'Address: ',
+                notes: 'Notes: ',
+                attach: 'I will attach the picture of my design.',
+                plusDel: ' + delivery',
+                sep: ', '
+            };
+        var cardLine = L.card + A(payload.itemName);
         var lines = [
-            forHelp
-                ? 'Hello Zekra. The site could not save my order (' + payload.orderNumber + '). Can you place it for me?'
-                : 'Hello Zekra. Order ' + payload.orderNumber + '.',
+            forHelp ? L.hiHelp + payload.orderNumber + L.hiHelpEnd : L.hi + payload.orderNumber + '.',
             '',
-            'Card: ' + payload.itemName,
-            'Name on the card: ' + (val('studio-name') || '—'),
-            (priced(payload.total)
-                ? 'Total: ' + money(payload.total) + (deliveryFee() === null ? ' + delivery' : '')
-                : 'Total: —'),
-            'Name: ' + payload.customerName,
-            'Phone: ' + payload.customerPhone,
-            'Address: ' + payload.customerCity + ', ' + payload.customerArea + ', ' + payload.customerAddress
+            cardLine,
+            L.name + (val('studio-name') || '—'),
+            L.total + (priced(payload.total)
+                ? money(payload.total) + (deliveryFee() === null ? L.plusDel : '')
+                : '—'),
+            L.cust + payload.customerName,
+            L.phone + payload.customerPhone,
+            L.addr + payload.customerCity + L.sep + payload.customerArea + L.sep + payload.customerAddress
         ];
         if (payload.nfcFormLabel) {
-            var at = lines.indexOf('Card: ' + payload.itemName);
-            lines.splice(at + 1, 0, 'Form: ' + payload.nfcFormLabel);
+            lines.splice(lines.indexOf(cardLine) + 1, 0, L.form + payload.nfcFormLabel);
         }
-        if (payload.customerNotes) lines.push('Notes: ' + payload.customerNotes);
-        if (forHelp) lines.push('', 'I will attach the picture of my design.');
+        if (payload.customerNotes) lines.push(L.notes + payload.customerNotes);
+        if (forHelp) lines.push('', L.attach);
         return 'https://wa.me/' + (SHOP.whatsapp || '') + '?text=' + encodeURIComponent(lines.join('\n'));
     }
 
@@ -771,7 +819,7 @@
                     var warn = $('zk-review-warn');
                     if (warn) {
                         warn.classList.add('is-on');
-                        warn.textContent = 'Add a photo or a name before you check out.';
+                        warn.textContent = A('Add a photo or a name before you check out.');
                     }
                     goTo(1);
                     return;
