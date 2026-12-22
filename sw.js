@@ -139,8 +139,17 @@ function pageFetch(event) {
 function assetFetch(event) {
     var req = event.request;
     var fallback = function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-            return hit || Response.error();
+        /* A versioned address (?v=) must never be answered with another
+           version's copy. On a slow connection the network was given up on
+           after four seconds and the search-blind copy was served instead, so
+           a page could be new while the script it asked for was old - a fixed
+           file still looking broken to the person who reported it. */
+        var versioned = /[?&]v=/.test(req.url);
+        return caches.match(req).then(function (hit) {
+            if (hit || versioned) return hit || Response.error();
+            return caches.match(req, { ignoreSearch: true }).then(function (h) {
+                return h || Response.error();
+            });
         });
     };
     return Promise.race([
