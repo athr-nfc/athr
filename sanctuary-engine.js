@@ -1255,6 +1255,31 @@
             } catch (e) { return 'unknown'; }
         }
 
+        /* Which address belongs to which side, written once.
+
+           A vault approves several addresses per person - the name they signed
+           in with, an older one, a Google one - and the first two entries are
+           not always the two people. This records, for each side, the address
+           that side actually signs in with, so the room can tell who is who
+           without guessing from the order of the list.
+
+           It writes only into an empty slot. A slot that already holds an
+           address is left alone, even if it differs: overwriting it would let
+           one partner claim the other's side and read what was sealed. */
+        static recordSideEmail(folder, side, email) {
+            try {
+                if (!folder || !email || !window.firebase || !firebase.database) return Promise.resolve(false);
+                const key = (String(side).toUpperCase() === 'B') ? 'B' : 'A';
+                const ref = firebase.database().ref('users/' + folder + '/settings/sideEmails/' + key);
+                return ref.once('value').then(function (snap) {
+                    const cur = snap.val();
+                    if (cur && String(cur).toLowerCase() === String(email).toLowerCase()) return true;
+                    if (cur) return false;
+                    return ref.set(email).then(function () { return true; });
+                }).catch(function () { return false; });
+            } catch (e) { return Promise.resolve(false); }
+        }
+
         static recordSession(folder, side) {
             try {
                 if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
@@ -1271,15 +1296,17 @@
                     : (/Windows/.test(ua) ? 'Windows'
                     : (/Linux/.test(ua) ? 'Linux' : 'unknown'))));
                 const now = Date.now();
+                const sideKey = String(side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
                 return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
                     at: now,
                     lastSeen: now,
-                    side: String(side || 'A').toUpperCase(),
+                    side: sideKey,
                     device: device,
                     platform: platform,
                     ua: ua.slice(0, 120),
                     email: u.email || ''
-                }).then(function () { return true; }).catch(function () { return false; });
+                }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
+                  .then(function () { return true; }).catch(function () { return false; });
             } catch (e) { return Promise.resolve(false); }
         }
 
