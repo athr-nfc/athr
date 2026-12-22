@@ -447,3 +447,7 @@
     line-height: 1.6;
     padding: 7px 10px;
 }
+
+/* In an Arabic room the back control sits on the right, so its arrow has to
+   point right: a left-pointing arrow there reads as "forward". */
+.zk-knowme[dir="rtl"] #zk-km-back i { transform: scaleX(-1); }
