@@ -379,11 +379,54 @@
         Object.keys(EN).forEach(function (k) {
             if (AR_FROM_EN[EN[k]] === undefined) AR_FROM_EN[EN[k]] = k;
         });
+        /* the flow's own copy, English to Arabic, kept apart from the page's
+           table: a few of its lines share an Arabic sentence with a page label
+           and would be lost in the reverse map. */
+        var FLOW_AR = {
+            "Who it's for": "الكارت لمين؟",
+            "Their photo": "الصورة",
+            "The name": "الاسم",
+            "The date": "التاريخ",
+            "The place": "المكان",
+            "The look": "الشكل",
+            "The back": "الضهر",
+            "Finishing touches": "اللمسات الأخيرة",
+            "Read it back": "شوفه تاني",
+            "Continue": "كمّل",
+            "Continue to checkout": "كمّل لإتمام الطلب",
+            "Review": "مراجعة",
+            "You are designing the boyfriend card.": "إنت بتصمم كارت الحبيب.",
+            "You are designing the girlfriend card.": "إنت بتصمم كارت الحبيبة.",
+            "His & hers pair · 2 cards": "طقم الاتنين · كارتين",
+            "No photo yet": "مفيش صورة لسه",
+            "Not set": "مش متحدد",
+            "Default white card": "كارت أبيض",
+            "Back of card": "ضهر الكارت",
+            "Nothing added yet": "مفيش حاجة اتضافت",
+            "Vodafone Cash": "فودافون كاش",
+            "Transfer to": "حوّل على",
+            "Pay with code": "ادفع بكود",
+            "Placing order…": "بنسجّل الطلب…",
+            "Place order": "أكّد الطلب",
+            "Try again": "جرّب تاني",
+            "Trying again…": "بنحاول تاني…",
+            "Add a photo or a name before you check out.": "ضيف صورة أو اسم قبل ما تكمّل الطلب.",
+            "Add the name the card is going to.": "اكتب الاسم اللي الكارت هيتكتب عليه.",
+            "Set": "النوع",
+            "Photo": "الصورة",
+            "Name": "الاسم",
+            "Date": "التاريخ",
+            "Place": "المكان",
+            "Look": "الشكل",
+            "Added": "متحطّ"
+};
+
         window.ZKToArabic = function (text) {
             if (text === null || text === undefined) return text;
             var lang = document.documentElement.getAttribute('data-lang') || 'ar';
             if (lang !== 'ar') return text;
             var key = String(text).replace(/\s+/g, ' ').trim();
+            if (Object.prototype.hasOwnProperty.call(FLOW_AR, key)) return FLOW_AR[key];
             return Object.prototype.hasOwnProperty.call(AR_FROM_EN, key) ? AR_FROM_EN[key] : text;
         };
 
