@@ -3,7 +3,7 @@
    Nothing here introduces a colour, a radius or a face of its own: the cards
    are the room's cream, the accent is the room's rose, the type is the room's
    own stack. The Arabic runs in the same face as the two names at the top of
-   the room (#zk-room-duo-line is .zk-eyebrow: 'Quicksand', sans-serif), so the
+   the room (#zk-room-duo-line is .zk-eyebrow: 'Quicksand', 'Cairo', sans-serif), so the
    question looks like it belongs to the sheet it sits in. */
 
 #sec-together {
@@ -13,6 +13,20 @@
 #tg-root { direction: ltr; text-align: left; }
 
 #tg-root [dir="auto"] { unicode-bidi: isolate; }
+
+/* The two names at the top of the room are Cairo (.f-nun). Quicksand has no
+   Arabic glyphs, so it is first in the stack only for the Latin; Cairo catches
+   every Arabic word rather than the browser's generic fallback. Anything that
+   is Arabic first is set in Cairo outright. */
+#tg-root { font-family: 'Quicksand', 'Cairo', sans-serif; }
+
+#tg-root [dir="rtl"],
+#tg-root [data-zk-ar-major] {
+    /* arabic-runs.js gives every mostly-Arabic element IBM Plex Sans Arabic
+       with !important. Inside this panel the Arabic belongs to the same face as
+       the two names at the top of the room, so the panel states it here. */
+    font-family: 'Cairo', 'Nunito', sans-serif !important;
+}
 
 /* the room now has four tabs, not three */
 #zk-corner-modal .zk-modal-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -39,7 +53,7 @@
 
 .tg-title {
     margin: 0;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: #2b2427;
@@ -47,7 +61,7 @@
 }
 
 .tg-pill {
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 10px;
     font-weight: 700;
     color: #c45173;
@@ -65,7 +79,7 @@
     background: #fffdf9;
     border: 1px solid rgba(182, 134, 148, 0.14);
     border-radius: 14px;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12.5px;
     font-weight: 600;
     line-height: 1.65;
@@ -95,7 +109,7 @@
 
 .tg-rowtext b {
     display: block;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12.5px;
     font-weight: 700;
     color: #3a2d28;
@@ -105,7 +119,7 @@
 .tg-rowtext em {
     display: block;
     font-style: normal;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12px;
     color: #8e7b74;
     line-height: 1.6;
@@ -125,7 +139,7 @@
     border: 1px solid rgba(182, 134, 148, 0.3);
     background: #fffdf9;
     color: #a9938d;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 10px;
     font-weight: 700;
     line-height: 1;
@@ -150,7 +164,7 @@
     border: 1px solid rgba(182, 134, 148, 0.28);
     background: #fffdf9;
     color: #3a2d28;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 11.5px;
     font-weight: 700;
     padding: 8px 12px;
@@ -203,7 +217,7 @@
 
 .tg-question {
     margin: 10px 0 4px;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 14px;
     font-weight: 700;
     line-height: 1.7;
@@ -221,7 +235,7 @@
 
 .tg-sealed b {
     display: block;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12.5px;
     color: #3a2d28;
 }
@@ -239,7 +253,7 @@
 
 .tg-label {
     display: block;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 10.5px;
     font-weight: 700;
     color: #7b6962;
@@ -253,7 +267,7 @@
     background: #fffdf6;
     border-radius: 12px;
     padding: 10px 12px;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 13px;
     color: #3a2d28;
     min-height: 44px;
@@ -275,7 +289,7 @@
 
 .tg-answerlabel {
     display: block;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 9.5px;
     font-weight: 700;
     text-transform: uppercase;
@@ -285,7 +299,7 @@
 
 .tg-answerbox p {
     margin: 3px 0 0;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 13px;
     font-weight: 700;
     color: #3a2d28;
@@ -305,7 +319,7 @@
 }
 
 .tg-verdict b {
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12px;
     color: #3a2d28;
 }
@@ -319,7 +333,7 @@
 
 .tg-score {
     margin: 8px 0 0;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 11px;
     font-weight: 700;
     color: #7b6962;
@@ -341,14 +355,14 @@
 }
 
 .tg-history b {
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 11px;
     color: #3a2d28;
 }
 
 .tg-history p {
     margin: 2px 0 0;
-    font-family: 'Quicksand', sans-serif;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
     font-size: 12px;
     color: #8e7b74;
 }

@@ -49,10 +49,24 @@
 
     function $(id) { return document.getElementById(id); }
 
+    /* a line whose words are Arabic is an Arabic paragraph; a line built around
+       English chrome is an English one, whatever names it carries. Without this
+       the panel inherits the room's Arabic direction and punctuation jumps to
+       the wrong end of plain English. */
+    function isArabicLine(s) {
+        var str = String(s == null ? '' : s);
+        var ar = (str.match(/[\u0600-\u06FF]/g) || []).length;
+        var la = (str.match(/[A-Za-z]/g) || []).length;
+        return ar > 0 && la === 0;
+    }
+
     function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
-        if (text != null) n.textContent = text;
+        if (text != null) {
+            n.textContent = text;
+            n.setAttribute('dir', isArabicLine(text) ? 'rtl' : 'ltr');
+        }
         return n;
     }
 
@@ -103,7 +117,7 @@
         if (!item) return '';
         var s = item.ar || item.en || '';
         var person = state.names[who || 'B'] || 'شريكك';
-        return s.replace(/\{p\}/g, person);
+        return s.replace(/\{p\}/g, '\u2068' + person + '\u2069');
     }
 
     function initial(sideKey) {
@@ -381,10 +395,10 @@
             if (state.done[s.key] && state.done[s.key].B) b++;
         });
         var A = nameOf('A'), B = nameOf('B');
-        if (!a && !b) return 'لسه محدش بدأ النهاردة. أول واحد يبدأ أنا بزهر.';
+        if (!a && !b) return 'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.';
         if (a && !b) return A + ' بدأ النهاردة، و' + B + ' لسه. السكوت ده أنا بحسّه.';
         if (b && !a) return B + ' سبقتك يا ' + A + '. حاجة واحدة بس وتلحقها.';
-        if (a + b === SLOTS.length * 2) return 'خلصتوا الخمسة. النهاردة يوم كامل، والنبتة كبرت شوية بيكم.';
+        if (a + b === SLOTS.length * 2) return 'خلصتوا الخمسة. النهاردة يوم كامل، والنبتة كبرت شوية معاكم.';
         return 'بقتوا الاتنين هنا النهاردة. ناقص ' + (SLOTS.length * 2 - a - b) + ' لمسات وأنا بكمل يومي مبسوطة.';
     }
 
@@ -425,7 +439,7 @@
             if (state.done[s.key] && state.done[s.key].A) doneCount++;
             if (state.done[s.key] && state.done[s.key].B) doneCount++;
         });
-        head.appendChild(el('span', 'tg-pill', doneCount + ' of ' + SLOTS.length * 2));
+        head.appendChild(el('span', 'tg-pill', doneCount + ' of ' + SLOTS.length * 2 + ' done'));
         var badge = $('tg-tab-count');
         if (badge) badge.textContent = doneCount + '/' + (SLOTS.length * 2);
         card.appendChild(head);
