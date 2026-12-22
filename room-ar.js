@@ -113,7 +113,10 @@
     }
 
     var OBSERVE = ['#sec-little-space', '#zk-tab-btn-space', '#zk-tab-btn-rituals',
-                   '#zk-tab-btn-moments', '#zk-tab-btn-together', '.zk-tab-bar', '.zk-room-tabs'];
+                   '#zk-tab-btn-moments', '#zk-tab-btn-together', '.zk-tab-bar', '.zk-room-tabs',
+                   /* the sheet's own title: four Arabic tabs under an English
+                      "Between us" is the mix this sample exists to remove */
+                   '#zk-modal-title', '.zk-modal-head'];
 
     function translateRoom() {
         if (!wantsArabic()) return;
