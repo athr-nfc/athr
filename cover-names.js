@@ -91,6 +91,12 @@
        until it cannot be: shrink the type to fit, and only then break, at the
        joint between the two names. A floor keeps the names readable - below it
        the pair wraps rather than shrinking to a caption. */
+    function units(el) {
+        var a = el.querySelector('.zk-name-a'), b = el.querySelector('.zk-name-b');
+        var w = function (n) { return n ? n.getBoundingClientRect().width : 0; };
+        return { a: w(a), b: w(b) };
+    }
+
     function fitPlate(el) {
         var FLOOR = 22;
         el.style.removeProperty('font-size');
@@ -99,26 +105,20 @@
            reads as an accident, not a cover */
         var avail = el.clientWidth - 8;
         if (avail < 40) return;
-        /* scrollWidth on a wrapping box only ever reports the box, so the pair
-           is measured with the line held open */
-        var prev = el.style.whiteSpace;
-        el.style.whiteSpace = 'nowrap';
-        var natural = el.scrollWidth;
-        el.style.whiteSpace = prev;
-        if (natural <= avail + 1) return;       /* one line at full size */
-        /* it needs two lines. The break goes at the joint, so what has to fit
-           is each name with its half of the ampersand, not the whole pair. */
-        var a = el.querySelector('.zk-name-a'), b = el.querySelector('.zk-name-b');
-        var wide = Math.max(a ? a.getBoundingClientRect().width : 0,
-                            b ? b.getBoundingClientRect().width : 0);
-        if (!wide) return;
-        if (wide > avail + 1) {
-            var cur = parseFloat(window.getComputedStyle(el).fontSize) || 40;
-            var size = Math.max(FLOOR, Math.floor(cur * (avail / wide) * 10) / 10);
+        var u = units(el);
+        if (!u.a || !u.b) return;
+        var em = parseFloat(window.getComputedStyle(el).fontSize) || 40;
+        /* the pair as one line: both names and the space between them */
+        var pair = u.a + u.b + em * 0.28;
+        if (pair <= avail) return;
+        /* it needs two lines, and the break goes at the joint, so what has to
+           fit is each name with its half of the ampersand */
+        var wide = Math.max(u.a, u.b);
+        if (wide > avail) {
+            var size = Math.max(FLOOR, Math.floor(em * (avail / wide) * 10) / 10);
             el.style.setProperty('font-size', size + 'px', 'important');
-            var after = Math.max(a ? a.getBoundingClientRect().width : 0,
-                                 b ? b.getBoundingClientRect().width : 0);
-            if (after > avail + 1) el.classList.add('zk-names-loose');
+            var after = units(el);
+            if (Math.max(after.a, after.b) > avail) el.classList.add('zk-names-loose');
         }
     }
 
