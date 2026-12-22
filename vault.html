@@ -7115,16 +7115,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 1. Branding -->
             <div class="t-pan p-act" id="tp-1">
-                <!-- The language of the room, changeable at any time and
-                     remembered. It sits at the top of the first tab so it is
-                     found without hunting. What the two of them write is never
-                     touched by it. -->
-                <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Language</span>
-                <div class="zk-theme-pick" id="zk-lang-pick">
-                    <button type="button" id="zk-lang-btn-en" data-lang="en"><span>English</span><small>questions in English</small></button>
-                    <button type="button" id="zk-lang-btn-ar" data-lang="ar"><span>العربية</span><small>الأسئلة بالعربي</small></button>
-                </div>
-                <p class="text-[10px] text-gray-400 mb-6 -mt-2">The questions in the room follow this, and it stays where you put it. What the two of you write stays exactly as you wrote it.</p>
+                <!-- the language, changeable at any time, and the place to say
+                     something is wrong. Both live at the top of the first tab so
+                     they are found without hunting. -->
+                
 
                 <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Theme</span>
                 <div class="zk-theme-pick" id="zk-theme-pick">
@@ -19378,7 +19372,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="zk-notes.js"></script>
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
-    <script src="together.js?v=5"></script>
+    <script src="together.js?v=4"></script>
     <script src="cover-names.js?v=6"></script>
     <script src="guest-voice.js?v=3"></script>
 <script src="badges.js?v=1"></script>
@@ -20791,81 +20785,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         } catch (e) { /* the choice is kept locally either way */ }
     };
 
-
-    /* The room's language. One choice per person, remembered on this device and
-       in the vault, applied to the questions on every load and on every change.
-       The bank carries both lines for every question, so nothing is translated
-       on the fly and nothing the couple wrote is ever touched. */
-    window.ZK_I18N = window.ZK_I18N || {
-        lang: 'ar',
-        set: function (lang) {
-            this.lang = (lang === 'ar') ? 'ar' : 'en';
-            try { document.documentElement.setAttribute('data-zk-lang', this.lang); } catch (e) { }
-        }
-    };
-
-    window.zkPaintRoomLangButtons = function () {
-        var lang = (window.ZK_I18N && window.ZK_I18N.lang) || 'ar';
-        [['zk-lang-btn-ar', 'ar'], ['zk-lang-btn-en', 'en']].forEach(function (pair) {
-            var b = document.getElementById(pair[0]);
-            if (!b) return;
-            var on = pair[1] === lang;
-            b.style.background = on ? '#ff7096' : '#fff';
-            b.style.color = on ? '#fff' : '#374151';
-            b.style.borderColor = on ? '#ff7096' : '#e5e7eb';
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-    };
-
-    window.zkApplyRoomLang = function (lang, save) {
-        var v = (lang === 'ar') ? 'ar' : 'en';
-        if (window.ZK_I18N) window.ZK_I18N.set(v);
-        try { localStorage.setItem('zk_room_lang', v); } catch (e) { }
-        try { localStorage.setItem(cachedKey(), v); } catch (e) { }
-        window.zkPaintRoomLangButtons();
-        try { window.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: v } })); } catch (e) { }
-        if (!save) return;
-        var id = vaultId();
-        if (!id || !window.firebase || !firebase.database) return;
-        try {
-            firebase.database().ref('users/' + id + '/settings/lang/' + sideOf()).set(v).catch(function () { });
-        } catch (e) { /* the choice is kept on this device either way */ }
-    };
-
-    /* on load: this device's choice, then the one the vault remembers for this
-       side, then Arabic - which is the language the questions already open in */
-    (function bootRoomLang() {
-        var start = 'ar';
-        try {
-            var local = localStorage.getItem('zk_room_lang');
-            if (local === 'ar' || local === 'en') start = local;
-            else {
-                var cached = localStorage.getItem(cachedKey());
-                if (cached === 'ar' || cached === 'en') start = cached;
-            }
-        } catch (e) { }
-        window.zkApplyRoomLang(start, false);
-        var id = vaultId();
-        if (!id || !window.firebase || !firebase.database) return;
-        try {
-            firebase.database().ref('users/' + id + '/settings/lang/' + sideOf()).once('value').then(function (snap) {
-                var v = snap && snap.val();
-                if (v !== 'ar' && v !== 'en') return;
-                try { if (localStorage.getItem('zk_room_lang')) return; } catch (e) { }
-                window.zkApplyRoomLang(v, false);
-            }).catch(function () { });
-        } catch (e) { }
-    })();
-
-    (function wireRoomLangButtons() {
-        var box = document.getElementById('zk-lang-pick');
-        if (!box) return;
-        box.addEventListener('click', function (ev) {
-            var b = ev.target && ev.target.closest ? ev.target.closest('[data-lang]') : null;
-            if (!b) return;
-            window.zkApplyRoomLang(b.getAttribute('data-lang'), true);
-        });
-    })();
 
     window.zkPaintLangButtons = function () {
         var lang = (window.ZK_I18N && window.ZK_I18N.lang) || 'en';
