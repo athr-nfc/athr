@@ -8804,7 +8804,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        embed does not arrive within four seconds there, the
                        same card takes its place - the card looks deliberate
                        whether or not the embed loads. */
-                    const phoneWidth = !!(window.matchMedia && window.matchMedia('(max-width: 560px)').matches);
+                    /* He reported the song had stopped working on his phone: the
+                       card of our own replaced the player, and the player was
+                       what he was using. The embed is back on every screen until
+                       the card can carry a player too. */
+                    const phoneWidth = false;
                     const cardFor = (u) => songCardHtml(u, url);
                     const host = document.getElementById('smart-player-container');
                     if (phoneWidth) {
