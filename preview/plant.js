@@ -32,7 +32,7 @@
             cardProfile: 'اللي النبتة تعرفه عنك',
             cardProfileSub: 'من إجاباتك انت. مش من حد تاني.',
             cardSuggest: 'حاجة تفرحها',
-            cardSuggestSub: 'حاجة صغيرة، مربوطة بحاجة بتحبها.',
+            cardSuggestSub: 'حاجة صغيرة، مربوطة باللي هو بيحبه.',
             cardConflict: 'مالك النهارده؟',
             cardConflictSub: 'كلام بيني وبينك. مش هيوصل لحد.',
             cardWall: 'نتكلم؟',
@@ -48,7 +48,8 @@
             profileEdit: 'غيّر إجابة',
             suggestTitle: 'حاجة تفرحها',
             suggestLead: 'حاجة واحدة صغيرة النهاردة.',
-            suggestWhy: 'جت من حاجة بتحبها انت',
+            suggestNoReason: 'حاجة صغيرة، من غير سبب. مش هقولك ليه.',
+            suggestPlain: 'حاجة صغيرة، مش مربوطة بحاجة معينة.',
             suggestDone: 'عملتها',
             suggestNot: 'مش ده',
             suggestNoted: 'تمام. مش هسأل تاني.',
@@ -94,7 +95,7 @@
             cardProfile: 'What the plant knows about you',
             cardProfileSub: 'From your answers. Nobody else’s.',
             cardSuggest: 'Something to make them happy',
-            cardSuggestSub: 'One small thing, tied to something you like.',
+            cardSuggestSub: 'One small thing, shaped by what they like.',
             cardConflict: 'What is wrong today?',
             cardConflictSub: 'Between you and me. It goes nowhere.',
             cardWall: 'Shall we talk?',
@@ -110,7 +111,8 @@
             profileEdit: 'Change an answer',
             suggestTitle: 'Something to make them happy',
             suggestLead: 'One small thing today.',
-            suggestWhy: 'It comes from something you like',
+            suggestNoReason: 'One small thing, no reason. I will not tell you why.',
+            suggestPlain: 'One small thing, not tied to anything in particular.',
             suggestDone: 'I did it',
             suggestNot: 'Not this',
             suggestNoted: 'Fine. I will not ask again.',
@@ -256,7 +258,11 @@
     function metaSet(v) {
         var d = db();
         if (!d || !state.vault) return;
-        try { d.ref('plant_meta/' + state.vault + '/' + state.side).set(v).catch(function () { }); } catch (e) { }
+        /* one write carries all of it: the flag the other side reads, and the
+           one suggestion this person has chosen for them today */
+        var row = { ready: !!v.ready, at: v.at || Date.now() };
+        if (state.gift) row.gift = state.gift;
+        try { d.ref('plant_meta/' + state.vault + '/' + state.side).set(row).catch(function () { }); } catch (e) { }
     }
     function metaGet(side) {
         var d = db();
@@ -295,22 +301,52 @@
 
     /* ---------- the suggestion: a written mapping, never a model ---------- */
 
+    /* The suggestion that reaches you is chosen on the OTHER person's device,
+       from their own traits, and only the chosen entry travels: no trait, no
+       answer, no reason. That is what makes it land on them instead of on you,
+       and it is also why the plant can say "no reason" and mean it. */
     function suggestionFor() {
-        var traits = state.traits;
-        if (!traits.length) return null;
-        var done = state.memory.done || [];
-        var pool = [];
-        traits.forEach(function (tr) {
-            var list = (P.suggestions || {})[tr.t];
-            if (list) list.forEach(function (s) { pool.push({ s: s, why: tr }); });
-        });
-        if (!pool.length) return null;
-        var fresh = pool.filter(function (x) { return done.indexOf(x.s.id) < 0; });
-        if (!fresh.length) fresh = pool;
-        /* the same suggestion should not come back every day: pick by day so it
-           changes on its own and both of you see the same one */
+        var today = dayKey();
+        var gift = state.partner && state.partner.gift;
+        if (gift && gift.id && (!gift.day || gift.day === today)) {
+            var hit = findSuggestion(gift.id);
+            if (hit) return { s: hit, from: 'them' };
+        }
+        /* nothing came from the other side yet: a plain small thing, with no
+           claim that it was chosen for anyone */
+        var generic = (P.generic || []);
+        if (!generic.length) return null;
         var n = Math.floor(Date.now() / 86400000);
-        return fresh[n % fresh.length];
+        return { s: generic[n % generic.length], from: 'plain' };
+    }
+
+    function findSuggestion(id) {
+        var all = P.suggestions || {};
+        var keys = Object.keys(all);
+        for (var i = 0; i < keys.length; i++) {
+            var list = all[keys[i]];
+            for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j];
+        }
+        return null;
+    }
+
+    /* what this person offers the other one, chosen from their OWN traits on
+       their OWN device. Only the entry's id is published, once a day. */
+    function publishGift() {
+        if (!state.traits.length || !state.vault) return;
+        var pool = [];
+        state.traits.forEach(function (tr) {
+            var list = (P.suggestions || {})[tr.t];
+            if (list) list.forEach(function (s) { pool.push(s); });
+        });
+        if (!pool.length) return;
+        var today = dayKey();
+        var mine = state.gift;
+        if (mine && mine.day === today) return;
+        var n = Math.floor(Date.now() / 86400000);
+        var chosen = pool[n % pool.length];
+        state.gift = { id: chosen.id, day: today };
+        metaSet({ ready: !!(state.wall && state.wall.ready), at: Date.now() });
     }
 
     /* ---------- the voice ---------- */
@@ -365,8 +401,31 @@
         wrap.addEventListener('click', function (ev) { if (ev.target === wrap) close(); });
     }
 
+    /* The plant reacts in the room, not only in this sheet: one interaction
+       stamp and a repaint is the whole of the coupling, so nothing here can
+       move the plant backwards or undo what the couple did. */
+    function nudgePlant() {
+        try { if (window.ZKPlantMood && window.ZKPlantMood.record) window.ZKPlantMood.record(); } catch (e) { }
+        try { if (window.ZKPlantMood && window.ZKPlantMood.repaint) window.ZKPlantMood.repaint(); } catch (e) { }
+    }
+
+    /* the first time a reward is earned it is worth saying out loud; after that
+       it is just part of what they have */
+    function noteNewRewards() {
+        var got = (state.rewards || []).map(function (r) { return r.id; });
+        var seen = [];
+        try { seen = JSON.parse(localStorage.getItem('zk_plant_rewards_' + state.vault + '_' + state.side) || '[]'); } catch (e) { seen = []; }
+        var fresh = got.filter(function (id) { return seen.indexOf(id) < 0; });
+        if (fresh.length) {
+            try { localStorage.setItem('zk_plant_rewards_' + state.vault + '_' + state.side, JSON.stringify(got)); } catch (e) { }
+            state.newReward = fresh[fresh.length - 1];
+            nudgePlant();
+        }
+    }
+
     function open(screen) {
         buildSheet();
+        nudgePlant();
         state.lang = currentLang();
         el.wrap.hidden = false;
         state.screen = screen || 'hub';
@@ -390,10 +449,12 @@
             privGet('memory').then(function (v) { if (v) state.memory = v; }),
             privGet('counts').then(function (v) { if (v) state.counts = v; }),
             privGet('wall').then(function (v) { state.wall = v || null; }),
-            metaGet(otherSide()).then(function (v) { state.partner = { seen: !!v, ready: !!(v && v.ready) }; })
+            metaGet(otherSide()).then(function (v) { state.partner = { seen: !!v, ready: !!(v && v.ready), gift: (v && v.gift) || null }; })
         ]).then(function () {
             state.suggestion = suggestionFor();
             state.rewards = rewardsEarned();
+            noteNewRewards();
+            publishGift();
             state.line = voiceLine();
         });
     }
@@ -495,11 +556,11 @@
             body += '<p class="zk-km-soft">' + esc(t('profileEmpty')) + '</p>';
         } else {
             var text = lang() === 'en' ? s.s.en : s.s.ar;
-            var why = lang() === 'en' ? s.why.en : s.why.ar;
+            var why = s.from === 'them' ? t('suggestNoReason') : t('suggestPlain');
             body += '<div class="zk-plant-suggest">' +
                 '<span class="zk-plant-suggest-ico">🌱</span>' +
                 '<p class="zk-plant-suggest-text"' + dir(text) + '>' + esc(text) + '</p>' +
-                '<p class="zk-km-soft">' + esc(t('suggestWhy')) + ': ' + esc(why) + '</p>' +
+                '<p class="zk-km-soft">' + esc(why) + '</p>' +
                 '</div>';
             body += '<div class="zk-km-actions">' +
                 '<button type="button" class="zk-btn-rose zk-km-wide" id="zk-sg-done">' + esc(t('suggestDone')) + '</button>' +
@@ -512,6 +573,7 @@
         if (done) done.addEventListener('click', function () {
             state.memory.done = (state.memory.done || []).concat([s.s.id]);
             privSet('memory', state.memory);
+            nudgePlant();
             el.body.innerHTML = '<div class="zk-km-screen zk-km-centre"><span class="zk-km-plant">🌸</span><p class="zk-km-line">' + esc(t('suggestThanks')) + '</p></div>';
         });
         if (not) not.addEventListener('click', function () {
@@ -776,6 +838,16 @@
         }
         var p = card.querySelector('.zk-km-card-line');
         if (p && state.traits.length && line) { p.textContent = line; p.setAttribute('dir', isAr(line) ? 'rtl' : 'auto'); }
+        if (state.newReward) {
+            var chip = card.querySelector('.zk-km-reward');
+            if (!chip) {
+                chip = document.createElement('p');
+                chip.className = 'zk-km-reward';
+                if (p && p.parentNode) p.parentNode.appendChild(chip);
+            }
+            chip.textContent = (lang() === 'en' ? state.newReward.en : state.newReward.ar);
+            chip.setAttribute('dir', isAr(chip.textContent) ? 'rtl' : 'auto');
+        }
     }
 
     /* ---------- daily: the question of the day from the plant's bank ---------- */
@@ -866,7 +938,7 @@
         loadProfile();
         privGet('memory').then(function (v) { if (v) state.memory = v; paintCard(); });
         privGet('counts').then(function (v) { if (v) { state.counts = v; } paintCard(); });
-        metaGet(otherSide()).then(function (v) { state.partner = { seen: !!v, ready: !!(v && v.ready) }; paintCard(); });
+        metaGet(otherSide()).then(function (v) { state.partner = { seen: !!v, ready: !!(v && v.ready), gift: (v && v.gift) || null }; paintCard(); });
         document.addEventListener('athar:lang', function () { state.lang = currentLang(); if (el.wrap && !el.wrap.hidden) paint(); });
         /* a day the plant saw you: counted once per day, privately */
         try {

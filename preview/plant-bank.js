@@ -201,6 +201,15 @@ window.ATHAR_PLANT = {
         ]
     },
 
+    /* when nothing has come from the other side yet: a plain small thing, with
+       no claim that it was chosen for anyone */
+    generic: [
+        { id: 'gen-1', ar: 'قول حاجة حلوة النهاردة، أي حاجة صغيرة.', en: 'Say one good thing today, anything small.' },
+        { id: 'gen-2', ar: 'افتكر حاجة حصلت بينكم وضحكتوا، وقولها.', en: 'Bring up something that made you both laugh.' },
+        { id: 'gen-3', ar: 'اسأل عن يومه، واسمع للآخر.', en: 'Ask about their day, and hear it to the end.' },
+        { id: 'gen-4', ar: 'اعمل حاجة صغيرة توفر عليه، من غير ما تقول.', en: 'Do one small thing that saves them effort, and do not mention it.' }
+    ],
+
     /* ---------- 4. conflict mode ---------- */
 
     conflict: {
