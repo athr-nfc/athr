@@ -48,7 +48,7 @@
             "التاريخ": "The date",
             "المكان": "The place",
             "الشكل": "The look",
-            "الضهر": "The back",
+            "الضهر": "Back",
             "اللمسات الأخيرة": "Finishing touches",
             "شوفه تاني": "Read it back",
             "كمّل": "Continue",
@@ -181,7 +181,7 @@
             "برواز الصورة": "Photo frame",
             "برواز الكلام": "Text frame",
             "خطوة ٧ من ٨": "Step 7 of 8",
-            "الضهر": "The back",
+            "الضهر": "Back",
             "شريط سبوتيفاي": "Spotify bar",
             "أغنية، مطبوعة زي الباركود.": "A song, printed as a barcode.",
             "كود QR": "QR code",
@@ -487,6 +487,12 @@
                 var p = n.parentNode;
                 if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') continue;
                 if (p.closest && p.closest('#zk-form-pick')) continue;
+                /* the face label in the flip pill says which side is showing,
+                   not what the button does: it is written by the flip itself
+                   and repainted on zk:lang, so the map must not own it or a
+                   flip followed by a language switch would put the wrong
+                   side's word back */
+                if (p.closest && p.closest('#flip-side-label')) continue;
                 out.push(n);
             }
             return out;
@@ -508,6 +514,11 @@
                not a .zk-panel, so its printed artwork is never collected. */
             var panels = document.querySelectorAll('.zk-panel');
             for (var pi = 0; pi < panels.length; pi++) all = all.concat(textNodes(panels[pi]));
+            /* the flip pill under the card and the ghost button at the foot of
+               the flow sit beside the panels, not in one, so "اقلب لـ" and the
+               button's "الضهر" stayed Arabic on an English screen */
+            var beside = document.querySelectorAll('.zk-flip, #zk-back');
+            for (var bi = 0; bi < beside.length; bi++) all = all.concat(textNodes(beside[bi]));
             var f = document.querySelector('body > footer');
             if (f) all = all.concat(textNodes(f));
             /* attributes carry copy too: a placeholder is the only text a

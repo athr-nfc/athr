@@ -1070,15 +1070,26 @@
 
         // --- SIDE B LOGIC ---
         let isFlipped = false;
+        /* the word after "flip to" is the side the card would turn to, so it
+           follows the flip and the language together: the map skips this label
+           (index-4.js) and this repaints it when the page changes language */
+        function paintFlipLabel() {
+            const label = document.getElementById('flip-side-label');
+            if (!label) return;
+            const arNow = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
+            label.innerText = arNow ? (isFlipped ? 'الوش' : 'الضهر') : (isFlipped ? 'the front' : 'the back');
+        }
+        document.addEventListener('zk:lang', function () { try { paintFlipLabel(); } catch (e) { } });
+        /* the markup carries the Arabic word; an English page has to say it
+           before the first flip too */
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { paintFlipLabel(); } catch (e) { } });
+        else { try { paintFlipLabel(); } catch (e) { } }
+
         function flipCard() {
             isFlipped = !isFlipped;
             document.getElementById('card-flipper').classList.toggle('is-flipped', isFlipped);
 
-            const label = document.getElementById('flip-side-label');
-            if (label) {
-                const arNow = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
-                label.innerText = arNow ? (isFlipped ? 'الوش' : 'الضهر') : (isFlipped ? 'FRONT' : 'BACK');
-            }
+            paintFlipLabel();
 
             // Switch Contexts
             switchCanvasContext();
