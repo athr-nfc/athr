@@ -95,8 +95,10 @@
         var FLOOR = 22;
         el.style.removeProperty('font-size');
         el.classList.remove('zk-names-loose');
-        var avail = el.clientWidth;
-        if (!avail) return;
+        /* a little air inside the plate's border: type that runs edge to edge
+           reads as an accident, not a cover */
+        var avail = el.clientWidth - 8;
+        if (avail < 40) return;
         /* scrollWidth on a wrapping box only ever reports the box, so the pair
            is measured with the line held open */
         var prev = el.style.whiteSpace;
