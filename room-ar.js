@@ -1,0 +1,146 @@
+/* ==========================================================================
+   ATHAR · the room's own chrome, in Arabic (sample branch)
+
+   The room is English chrome around Arabic content: the plant's line is
+   Arabic, the 126 questions are Arabic, everything the couple writes is
+   Arabic - and every label around them is English.
+
+   This is a sample, not a switch: it translates the Plant panel and the four
+   tab labels into the voice the room already speaks in - the plant's own line,
+   warm and spoken, not written. Nothing else is touched: no question, no name,
+   no word the couple wrote, and the plant's Arabic line is left exactly as it
+   is.
+
+   It only runs when the page declares Arabic (data-zk-lang / lang / dir on the
+   html element), the same switch pageIsArabic() reads, so English pages are
+   untouched. The panel re-renders itself constantly, so a small observer keeps
+   the labels Arabic after every render.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var AR = {
+        /* the four tabs */
+        'Plant': 'النبتة',
+        'Today': 'النهاردة',
+        'Little Moments': 'لحظات صغيرة',
+        'Together': 'مع بعض',
+        /* the panel */
+        'Between us': 'بينا',
+        'Our Rose': 'وردتنا',
+        'Sweet notes': 'كلام حلو',
+        'To talk about': 'نتكلم فيه',
+        'Say hello': 'قول أهلاً',
+        'Style Room': 'ظبّط الأوضة',
+        'Tuck': 'خبّيها',
+        'Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it':
+            'النور بينمّي النبتة: +٣ لكل حاجة تعلّم عليها · +٥ لليوم اللي تبان فيه · +١ لفتح الأوضة · ومفيش حاجة للمس',
+        /* the words on screen that the inventory missed, kept here so the
+           sample does not leave three English words in the middle of it */
+        'Morning': 'الصبح',
+        'Evening': 'بعد الضهر',
+        'Night': 'بالليل'
+    };
+
+    var STAGE_AR = { 'Seed': 'بذرة', 'Sprout': 'برعم', 'Leafy': 'ورق', 'Budding': 'براعم',
+                     'First roses': 'أول ورد', 'In bloom': 'مفتّحة', 'Full bloom': 'ورد كامل' };
+
+    var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function digits(s) {
+        return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+    }
+
+    function wantsArabic() {
+        try {
+            var el = document.documentElement;
+            var l = String(el.getAttribute('data-zk-lang') || el.getAttribute('lang') || '').toLowerCase();
+            if (l.indexOf('ar') === 0) return true;
+            return String(el.getAttribute('dir') || '').toLowerCase() === 'rtl';
+        } catch (e) { return false; }
+    }
+
+    /* a label that is only a count keeps its count: "0 leaves" is a number and
+       a word, and both are the room's */
+    function byShape(text) {
+        var t = String(text || '').trim();
+        var m;
+        if ((m = t.match(/^(\d+)\s+leaves?$/))) return digits(m[1]) + ' ورق';
+        if ((m = t.match(/^(\d+)\s+blooms?$/))) return digits(m[1]) + ' ورد';
+        if ((m = t.match(/^(\d+)\s+light$/))) return digits(m[1]) + ' نور';
+        if ((m = t.match(/^Stage (\d+) of (\d+) · (.+)$/))) {
+            var stage = STAGE_AR[m[3]] || m[3];
+            return 'مرحلة ' + digits(m[1]) + ' من ' + digits(m[2]) + ' · ' + stage;
+        }
+        if ((m = t.match(/^(\d+) more sweet notes to (.+)\.$/))) {
+            var next = STAGE_AR[m[2]] || m[2];
+            return 'فاضل ' + digits(m[1]) + ' كلام حلو وتطلع ' + next;
+        }
+        if ((m = t.match(/^(\d+) more light to (.+)\.$/))) {
+            var to = STAGE_AR[m[2]] || m[2];
+            return 'فاضل ' + digits(m[1]) + ' نور وتطلع ' + to;
+        }
+        return null;
+    }
+
+    function arabicFor(text) {
+        var key = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!key) return null;
+        if (Object.prototype.hasOwnProperty.call(AR, key)) return AR[key];
+        return byShape(key);
+    }
+
+    function translateEl(el) {
+        if (!el || el.nodeType !== 1) return;
+        if (el.closest('[data-room-ar-skip]')) return;
+        var kids = el.childNodes;
+        for (var i = 0; i < kids.length; i++) {
+            var n = kids[i];
+            if (n.nodeType === 3) {
+                var ar = arabicFor(n.nodeValue);
+                if (ar) {
+                    n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), ar);
+                    var host = n.parentElement;
+                    if (host && !host.hasAttribute('dir')) host.setAttribute('dir', 'rtl');
+                }
+            } else if (n.nodeType === 1) {
+                translateEl(n);
+            }
+        }
+        if (el.hasAttribute && el.hasAttribute('title')) {
+            var t = arabicFor(el.getAttribute('title'));
+            if (t) el.setAttribute('title', t);
+        }
+    }
+
+    var OBSERVE = ['#sec-little-space', '#zk-tab-btn-space', '#zk-tab-btn-rituals',
+                   '#zk-tab-btn-moments', '#zk-tab-btn-together', '.zk-tab-bar', '.zk-room-tabs'];
+
+    function translateRoom() {
+        if (!wantsArabic()) return;
+        OBSERVE.forEach(function (sel) {
+            var els = document.querySelectorAll(sel);
+            for (var i = 0; i < els.length; i++) translateEl(els[i]);
+        });
+    }
+
+    var scheduled = false;
+    function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(function () { scheduled = false; translateRoom(); }, 60);
+    }
+
+    function start() {
+        translateRoom();
+        try {
+            var obs = new MutationObserver(function () { schedule(); });
+            obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+        } catch (e) { }
+        setInterval(translateRoom, 1500);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+
+    window.AtharRoomArabic = { translate: translateRoom, arabicFor: arabicFor };
+})();
