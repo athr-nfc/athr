@@ -78,6 +78,12 @@
             </div>
         </div>
     </div>
+<script>
+/* a returning visitor is not asked again: the gate's own stylesheet shows it
+   by default, so it is hidden before the first paint when a language is
+   already stored. First visit: nothing is stored, nothing is hidden. */
+try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElementById('zk-lang-gate').style.display='none';}}catch(e){}
+</script>
 
     <!-- GLOBAL STICKY HEADER -->
     <header id="global-header">
@@ -393,7 +399,7 @@
     </div> <!-- END HOME VIEW -->
 
     <script src="index-3.js"></script>
-    <script src="index-4.js?v=1"></script>
+    <script src="index-4.js?v=2"></script>
 
 
 

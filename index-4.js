@@ -658,8 +658,11 @@
             var known = (saved === 'en' || saved === 'ar');
             setLang(saved === 'en' ? 'en' : 'ar', false);
             /* The gate is a first-visit question, not a toll gate. Once a
-               language is stored, opening the site must not ask again. */
-            if (!known) openGate();
+               language is stored, opening the site must not ask again. It used
+               to stay up anyway: the gate's own stylesheet gives it display:grid
+               and nothing ever closed it on a return visit, so the site asked
+               every single time even though the choice was stored. */
+            if (known) closeGate(); else openGate();
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
         else boot();
