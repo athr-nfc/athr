@@ -1114,7 +1114,7 @@
                             <i class="ri-play-fill"></i>
                         </button>
                         <div class="flex-1 min-w-0">
-                            <strong class="block text-xs text-[#3A2D28]">${escapeHtml(names[s])}'s Voice Hello</strong>
+                            <strong class="block text-xs text-[#3A2D28]">\u2066${escapeHtml(names[s])}\u2069's Voice Hello</strong>
                             <span class="text-[10.5px] text-[#7B6962]">${escapeHtml(item.durationLabel)} · Today only</span>
                         </div>
                     </div>
@@ -2096,7 +2096,24 @@
             return;
         }
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            /* A browser with no microphone can leave getUserMedia pending for
+               ever: no prompt, no rejection, no error, and the Record button
+               just looks dead. Give it eight seconds, then say something. */
+            const gum = navigator.mediaDevices.getUserMedia({ audio: true });
+            let micTimer = null;
+            const micDeadline = new Promise((_, reject) => {
+                micTimer = setTimeout(() => reject(new Error('mic-timeout')), 8000);
+            });
+            let stream;
+            try {
+                stream = await Promise.race([gum, micDeadline]);
+            } catch (micErr) {
+                // close it if it turns up after we gave up on it
+                gum.then(s2 => { try { s2.getTracks().forEach(t => t.stop()); } catch (x) { } }).catch(() => { });
+                throw micErr;
+            } finally {
+                clearTimeout(micTimer);
+            }
             recordedChunks = [];
             try {
                 mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
@@ -2141,7 +2158,9 @@
                 if (recordingSeconds >= 15) stopMicRecording();
             }, 1000);
         } catch (err) {
-            showPetSpeech('mic permission needed — or try Sample Hello');
+            showPetSpeech((err && err.message === 'mic-timeout')
+                ? 'the mic did not answer — try "Try Hello" instead'
+                : 'mic permission needed — or try Sample Hello');
         }
     }
 
