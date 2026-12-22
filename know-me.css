@@ -451,3 +451,22 @@
 /* In an Arabic room the back control sits on the right, so its arrow has to
    point right: a left-pointing arrow there reads as "forward". */
 .zk-knowme[dir="rtl"] #zk-km-back i { transform: scaleX(-1); }
+
+/* The sheet's own language control: the room may not have a switch yet, and
+   the questions exist in both languages, so the sheet carries the way between
+   them. It shows the language you would switch to, not the one you are in. */
+.zk-knowme .zk-km-lang-btn {
+    flex: 0 0 auto;
+    min-width: 40px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    background: #FFFDF9;
+    color: #7B6962;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.zk-knowme .zk-km-lang-btn:hover { background: #FFFFFF; border-color: rgba(217, 107, 138, 0.4); color: #C45173; }
