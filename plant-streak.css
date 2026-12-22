@@ -223,10 +223,11 @@
     animation: zk-breathe 7.5s ease-in-out infinite;
 }
 
-/* the dead branch is a shoot of its own, from the soil, so the pot and the
-   living leaves keep their edges and the branch shows where it clears them */
+/* the dead branch is a shoot of its own, out of the same soil: it is drawn
+   between the pot and the living plant, so it comes out of the dirt and stays
+   behind the leaves. Order is the order in the drawing, not a z-index. */
 .zk-layer-dead {
-    z-index: 1;
+    z-index: auto;
 }
 
 @keyframes zk-breathe {
