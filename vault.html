@@ -19360,7 +19360,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="together-bank.js?v=2"></script>
     <script src="together.js?v=3"></script>
     <script src="cover-names.js?v=6"></script>
-    <script src="guest-voice.js?v=1"></script>
+    <script src="guest-voice.js?v=2"></script>
 <script src="badges.js?v=1"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
@@ -19521,8 +19521,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // "nobody answered". Saying nobody answered was a lie whenever the
             // other side had already written theirs, and it talked people out of
             // answering. This line only claims what the client can actually know.
+            /* One language per page: the refusal follows the room's own, the
+               same attribute every other line reads, so it is English on an
+               English room and Arabic only when the room itself is Arabic.
+               render() runs every four seconds, so a switch is picked up
+               without a reload. */
+            var _lang = "";
+            try {
+                _lang = (window.ZK_I18N && window.ZK_I18N.lang) || "";
+                if (!_lang) _lang = document.documentElement.getAttribute("data-zk-lang") || "";
+            } catch (e) { _lang = ""; }
             state.textContent = _guest
-                ? "الكارت ده للفرجة بس · الإجابة بتتكتب من عندكم"
+                ? ((_lang === "ar")
+                    ? "الكارت ده للفرجة بس · الإجابة بتتكتب من عندكم"
+                    : "This card is for reading · the answer is written from your own page")
                 : (mine ? (theirs ? "Both answers are in." : "Saved. Waiting for the other side.")
                     : (theirs ? "The other side has answered. Answer too to see it." : "Answer first, then you both see each other's."));
         }

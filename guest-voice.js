@@ -14,8 +14,25 @@
 (function () {
     'use strict';
 
-    var NOTICE = 'الكارت ده للفرجة بس · الحكاية بتتكتب من عندكم';
+    /* The room speaks one language at a time, and this line is part of the
+       room. It read Arabic inside an English page; the page's own language
+       attribute decides now, the same one the corner and the settings sheet
+       write, and it is read at the moment of speaking so a switch is honoured
+       without a reload. */
+    var NOTICE = {
+        ar: 'الكارت ده للفرجة بس · الحكاية بتتكتب من عندكم',
+        en: 'This card is for reading · the story is written from your own page'
+    };
     var lastSaid = 0;
+
+    function lang() {
+        var l = '';
+        try { l = (window.ZK_I18N && window.ZK_I18N.lang) || ''; } catch (x) { }
+        if (!l) { try { l = document.documentElement.getAttribute('data-zk-lang') || ''; } catch (x) { } }
+        return (l === 'ar') ? 'ar' : 'en';
+    }
+
+    function notice() { return NOTICE[lang()]; }
 
     function isGuest() {
         try {
@@ -28,9 +45,10 @@
         var now = Date.now();
         if (now - lastSaid < 2600) return;      /* one voice, not a chorus */
         lastSaid = now;
+        var line = notice();
         try {
             if (window.ZekraCompanion && typeof window.ZekraCompanion.say === 'function') {
-                window.ZekraCompanion.say(NOTICE);
+                window.ZekraCompanion.say(line);
                 return;
             }
         } catch (e) { }
@@ -39,9 +57,9 @@
             var bubble = document.getElementById('zk-floating-pet-bubble');
             var text = document.getElementById('zk-floating-pet-speech');
             var whisper = document.getElementById('zk-modal-whisper');
-            if (whisper) { whisper.textContent = NOTICE; whisper.classList.remove('hidden'); }
+            if (whisper) { whisper.textContent = line; whisper.classList.remove('hidden'); }
             if (bubble && text) {
-                text.textContent = NOTICE;
+                text.textContent = line;
                 bubble.classList.remove('hidden');
                 setTimeout(function () { bubble.classList.add('hidden'); }, 2800);
             }
@@ -65,8 +83,27 @@
         } catch (e) { }
     }
 
+    /* Some write taps never reach the database at all: they open an editor a
+       guest does not have, or return early because there is no side to write
+       as. The hook above never fires for those, so the tap said nothing - the
+       same silence, one step earlier. These are the surfaces a person taps
+       first, and on a guest session each of them now answers out loud. The tap
+       itself still does whatever it did before; nothing is taken away. */
+    var WRITE_TAP = '#ui-msg, #ui-n, #ui-story-text, [onclick*="editTopContent"], [onclick*="openAdminSheet"], #zk-dq-save';
+
+    function onTap(e) {
+        if (!isGuest()) return;
+        var t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        var hit = null;
+        try { hit = t.closest(WRITE_TAP); } catch (x) { return; }
+        if (!hit) return;
+        say();
+    }
+
     function start() {
         if (!isGuest()) return;
+        document.addEventListener('click', onTap, true);
         wrap();
         /* firebase arrives in its own script tag; try again shortly after */
         setTimeout(wrap, 800);
