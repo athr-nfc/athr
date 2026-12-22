@@ -300,13 +300,21 @@
         return out;
     }
 
+    /* the governorate list is stored in English so the order reads the same
+       whoever opens it; on the page it speaks the page's language */
+    function cityLabel(c) {
+        var lang = document.documentElement.getAttribute('data-lang') || 'ar';
+        var map = (SHOP.citiesAr || {});
+        return (lang === 'ar' && map[c]) ? map[c] : c;
+    }
+
     function buildCheckout() {
         var citySel = $('co-city');
         if (citySel && citySel.options.length <= 1) {
             (SHOP.cities || []).forEach(function (c) {
                 var o = document.createElement('option');
                 o.value = c;
-                o.textContent = c;
+                o.textContent = cityLabel(c);
                 citySel.appendChild(o);
             });
         }
@@ -601,7 +609,7 @@
                 : '—'),
             L.cust + payload.customerName,
             L.phone + payload.customerPhone,
-            L.addr + payload.customerCity + L.sep + payload.customerArea + L.sep + payload.customerAddress
+            L.addr + (ar ? cityLabel(payload.customerCity) : payload.customerCity) + L.sep + payload.customerArea + L.sep + payload.customerAddress
         ];
         if (payload.nfcFormLabel) {
             lines.splice(lines.indexOf(cardLine) + 1, 0, L.form + payload.nfcFormLabel);

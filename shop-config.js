@@ -57,5 +57,37 @@ window.ZEKRA_SHOP = {
         'New Valley', 'Matrouh', 'North Sinai', 'South Sinai'
     ],
 
+    /* the same governorates in Arabic, keyed by the value stored on the
+       order: the page shows these, the order keeps the English key */
+    citiesAr: {
+        'Cairo': 'القاهرة',
+        'Giza': 'الجيزة',
+        'Alexandria': 'الإسكندرية',
+        'Qalyubia': 'القليوبية',
+        'Port Said': 'بورسعيد',
+        'Suez': 'السويس',
+        'Damietta': 'دمياط',
+        'Dakahlia': 'الدقهلية',
+        'Sharqia': 'الشرقية',
+        'Kafr El Sheikh': 'كفر الشيخ',
+        'Gharbia': 'الغربية',
+        'Monufia': 'المنوفية',
+        'Beheira': 'البحيرة',
+        'Ismailia': 'الإسماعيلية',
+        'Faiyum': 'الفيوم',
+        'Beni Suef': 'بني سويف',
+        'Minya': 'المنيا',
+        'Asyut': 'أسيوط',
+        'Sohag': 'سوهاج',
+        'Qena': 'قنا',
+        'Luxor': 'الأقصر',
+        'Aswan': 'أسوان',
+        'Red Sea': 'البحر الأحمر',
+        'New Valley': 'الوادي الجديد',
+        'Matrouh': 'مطروح',
+        'North Sinai': 'شمال سيناء',
+        'South Sinai': 'جنوب سيناء'
+    },
+
     whatsapp: '201090672847'
 };
