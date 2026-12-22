@@ -8,6 +8,11 @@
             "200 جنيه + التوصيل": "200 EGP + delivery",
             "2. Send to أثر": "2. Send to Athr",
             "أثر.": "Athr.",
+            "مراجعة": "Review",
+            "غيّر": "Change",
+            "بتصمم": "Designing",
+            "كارت الحبيب": "Boyfriend card",
+            "كارت الحبيبة": "Girlfriend card",
             "ارسم": "Draw",
             "أحسن صورة هي المربعة. بتقعد في البرواز على شمال الكارت، وتقدر تكبّرها وتلفّها من هنا.": "A square photo works best. It sits in the frame on the left of the card, and you can zoom and turn it here.",
             "اختار صورة": "Choose a photo",
@@ -396,6 +401,12 @@
            table: a few of its lines share an Arabic sentence with a page label
            and would be lost in the reverse map. */
         var FLOW_AR = {
+            "Review": "مراجعة",
+            "Change": "غيّر",
+            "Designing": "بتصمم",
+            "Boyfriend card": "كارت الحبيب",
+            "Girlfriend card": "كارت الحبيبة",
+
             "Who it's for": "الكارت لمين؟",
             "Their photo": "الصورة",
             "The name": "الاسم",

@@ -114,7 +114,7 @@
         var back = $('zk-back');
         var next = $('zk-next');
 
-        if (now) now.textContent = isReview ? 'Review' : ('0' + (current + 1)).slice(-2);
+        if (now) now.textContent = isReview ? A('Review') : ('0' + (current + 1)).slice(-2);
         if (total) total.textContent = isReview ? '' : '/ 08';
         if (title) title.textContent = A(step.name);
         if (fill) fill.style.width = (isReview ? 100 : ((current + 1) / STEPS.length) * 100) + '%';
@@ -223,7 +223,7 @@
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'zk-edit';
-            b.textContent = 'Change';
+            b.textContent = A('Change');
             b.onclick = function () { goTo(stepIndex); };
             wrap.appendChild(b);
         }
@@ -235,10 +235,10 @@
         if (!host) return;
         host.innerHTML = '';
 
-        var side = activeSide() === 'gf' ? 'Girlfriend card' : 'Boyfriend card';
+        var side = A(activeSide() === 'gf' ? 'Girlfriend card' : 'Boyfriend card');
 
         host.appendChild(row(A('Set'), A('His & hers pair · 2 cards'), 0));
-        host.appendChild(row('Designing', side, 0));
+        host.appendChild(row(A('Designing'), side, 0));
         host.appendChild(row(A('Photo'), photoReady() ? A('Added') : A('No photo yet'), 1));
         host.appendChild(row(A('Name'), val('studio-name') || A('Not set'), 2));
         host.appendChild(row(A('Date'), val('studio-date') || A('Not set'), 3));
