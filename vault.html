@@ -17585,14 +17585,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.__zkPartnerNames = { a, b };
             /* The header is painted before the vault record arrives, so a cold open
                shows the generic name and then never corrects itself. Once both real
-               names are known, the title is the couple's own names. */
+               names are known, the title is the couple's own names.
+               A stored title outranks the two names put back together: when someone
+               renames themselves the vault writes the new title, and this line used
+               to paint the old pair over it - so the person who had just changed
+               their name saw it everywhere except their own cover, and the other
+               side kept reading the old one. The pair is the fallback for a room
+               that has no title of its own, never a replacement for one it has. */
             try {
                 const uiN = document.getElementById('ui-n');
+                const vs = window.vaultState || (typeof vaultState !== 'undefined' ? vaultState : null) || {};
+                const storedTitle = String(vs.n == null ? '' : vs.n).trim();
+                const noStoredTitle = !storedTitle || /^(Parent\s*A\s*&\s*Parent\s*B|Partner\s*A\s*&\s*Partner\s*B|Vault)$/i.test(storedTitle);
                 const unknown = !a || !b || a === 'My Love' || b === 'Beloved';
-                if (uiN && !unknown) {
-                    const title = a + ' & ' + b;
-                    if (String(uiN.innerText || '').trim() !== title) uiN.innerText = title;
+                let title = '';
+                if (!noStoredTitle) {
+                    title = (typeof window.zkCoupleTitle === 'function' ? window.zkCoupleTitle(storedTitle) : storedTitle) || storedTitle;
+                } else if (!unknown) {
+                    title = a + ' & ' + b;
                 }
+                if (uiN && title && String(uiN.innerText || '').trim() !== title) uiN.innerText = title;
             } catch (e) { }
             const elA = document.getElementById('nf-a-name');
             const elB = document.getElementById('nf-b-name');
