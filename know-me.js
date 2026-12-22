@@ -201,7 +201,22 @@
     }
     function dirAttr(s) { return isArabicLine(s) ? ' dir="rtl"' : ' dir="auto"'; }
 
+    /* One language per screen. The card follows the room it sits in, and the
+       room's own switch is the only thing that decides which language that is:
+       if the switch is on the page (ZK_I18N, the Arabic room walker, or its
+       picker) the card follows it in both directions. If it is not there yet,
+       the room is the English-only room it has been since Dec 17, so the card
+       is English too - an Arabic card under "Sweet notes" and "Say hello" is
+       the mix he objects to. */
+    function roomHasSwitch() {
+        try { if (window.ZK_I18N) return true; } catch (e) { }
+        try { if (typeof window.zkRoomArabic === 'function') return true; } catch (e) { }
+        try { if (document.getElementById('zk-lang-pick')) return true; } catch (e) { }
+        return false;
+    }
+
     function readLang() {
+        if (!roomHasSwitch()) return 'en';
         var l = '';
         try { l = (window.ZK_I18N && window.ZK_I18N.lang) || ''; } catch (e) { l = ''; }
         if (l !== 'ar' && l !== 'en') {
@@ -210,9 +225,7 @@
         if (l !== 'ar' && l !== 'en') {
             try { l = localStorage.getItem('zk_room_lang') || ''; } catch (e) { l = ''; }
         }
-        /* Arabic is where this feature was written and where the questions are
-           his own words; English only when the room itself has chosen it. */
-        return (l === 'en') ? 'en' : 'ar';
+        return (l === 'ar') ? 'ar' : 'en';
     }
 
     function vaultId() {
