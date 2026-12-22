@@ -208,6 +208,18 @@
        the room is the English-only room it has been since Dec 17, so the card
        is English too - an Arabic card under "Sweet notes" and "Say hello" is
        the mix he objects to. */
+    /* What the room actually reads as, measured on the room's own chrome: the
+       tab labels are the one string every version of the room carries and the
+       switch translates. This beats guessing from a global or an attribute,
+       which can disagree with what is on the screen. */
+    function roomIsArabic() {
+        try {
+            var tab = document.getElementById('zk-tab-btn-space');
+            var txt = tab ? tab.textContent : '';
+            return /[\u0600-\u06FF]/.test(txt);
+        } catch (e) { return false; }
+    }
+
     function roomHasSwitch() {
         try { if (window.ZK_I18N) return true; } catch (e) { }
         try { if (typeof window.zkRoomArabic === 'function') return true; } catch (e) { }
@@ -224,16 +236,7 @@
             var mine = localStorage.getItem(langKey());
             if (mine === 'ar' || mine === 'en') return mine;
         } catch (e) { }
-        if (!roomHasSwitch()) return 'en';
-        var l = '';
-        try { l = (window.ZK_I18N && window.ZK_I18N.lang) || ''; } catch (e) { l = ''; }
-        if (l !== 'ar' && l !== 'en') {
-            try { l = document.documentElement.getAttribute('data-zk-lang') || ''; } catch (e) { l = ''; }
-        }
-        if (l !== 'ar' && l !== 'en') {
-            try { l = localStorage.getItem('zk_room_lang') || ''; } catch (e) { l = ''; }
-        }
-        return (l === 'ar') ? 'ar' : 'en';
+        return roomIsArabic() ? 'ar' : 'en';
     }
 
     function vaultId() {
@@ -422,6 +425,7 @@
 
         var open = $('zk-km-open');
         if (open) open.addEventListener('click', function () { openSheet(answeredCount() ? (answeredCount() >= TOTAL ? 'profile' : 'flow') : 'intro'); });
+        try { if (window.Plant && window.Plant.refreshCard) window.Plant.refreshCard(); } catch (e) { }
     }
 
     /* ---------- the sheet ---------- */
@@ -895,5 +899,10 @@
         boot();
     }
 
-    window.KnowMe = { open: function () { openSheet('intro'); }, refresh: function () { paintCard(); loadAnswers(); } };
+    window.KnowMe = {
+        open: function () { openSheet('intro'); },
+        refresh: function () { paintCard(); loadAnswers(); },
+        answers: function () { return state.answers || {}; },
+        lang: function () { return readLang(); }
+    };
 })();

@@ -20,6 +20,9 @@
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
     function questionOfTheDay() {
+        /* the plant's own bank, when it is loaded: same question for the two
+           of them, swapped by either of them, never repeated for months */
+        try { if (window.ATHAR_DAILY && window.ATHAR_DAILY.today) { var _pd = window.ATHAR_DAILY.today(); if (_pd) return _pd; } } catch (e) { }
         var d = new Date();
         var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
         return QUESTIONS[n % QUESTIONS.length];
