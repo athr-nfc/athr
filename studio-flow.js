@@ -213,7 +213,7 @@
             sw.className = 'zk-swatch';
             sw.style.background = value;
             v.appendChild(sw);
-            v.appendChild(document.createTextNode('Card colour'));
+            v.appendChild(document.createTextNode(A('Card colour')));
         } else {
             v.textContent = value;
         }
