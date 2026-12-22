@@ -1164,7 +1164,7 @@
 
         let responseHtml = '';
         if (m.ackText) {
-            responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${isoText(escapeHtml(m.ackTime || ''))}</div>`;
+            responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${isoText(escapeHtml(momentWhen({ createdAt: m.ackAt, timestamp: m.ackTime })))}</div>`;
         } else if (!isRecipient) {
             responseHtml += '';
         }
@@ -1581,6 +1581,7 @@
             if (!entry) return;
             entry.ackText = ackBtn.dataset.ackMsg;
             entry.ackTime = `Today · ${formatNowTime()}`;
+            entry.ackAt = Date.now();
             renderMomentsLog();
             renderBranchPopover();
             await writeNode(`moments_log/${entry.id}`, entry);
