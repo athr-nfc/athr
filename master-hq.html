@@ -965,34 +965,3 @@ if (window.top === window.self) { try { location.replace('vault.html'); } catch 
 </div>
 
 <script src="apple-emoji.js" defer></script>
-<script>
-/* The vault search note told a lie while the list was still loading: with no
-   rows on the page yet it said "No vault matches that.", which reads as "your
-   vault does not exist" - the exact sentence a person would panic at. It says
-   what is actually happening instead, and only speaks for a real miss once
-   there are rows to miss in. */
-(function () {
-    var wrapped = function (q) {
-        var term = String(q || '').trim();
-        var rows = document.querySelectorAll('#users-tree-container [data-vault-row]');
-        if (term && !rows.length) {
-            var note = document.getElementById('vault-search-note');
-            if (note) note.textContent = 'Still loading the list...';
-            return 0;
-        }
-        return wrapped.orig ? wrapped.orig.apply(this, arguments) : 0;
-    };
-    function install() {
-        var live = window.filterVaultTree;
-        if (typeof live === 'function' && !live.__zkNote) {
-            wrapped.orig = live;
-            wrapped.__zkNote = true;
-            window.filterVaultTree = wrapped;
-        }
-    }
-    install();
-    document.addEventListener('DOMContentLoaded', install);
-    setTimeout(install, 1200);
-    setTimeout(install, 4000);
-})();
-</script>
