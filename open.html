@@ -34,12 +34,14 @@
    the token in the address is the key, and the Firebase identity behind it
    exists for this link alone and can read this one vault and nothing else.
 
-   What is different from card.html: card.html asks the database which vault a
-   token belongs to (cards/<token>), and only the console can write that node.
-   This page carries the one answer itself, so the link works without the
-   console. That also means it is one link, for one vault, for one side:
-   to revoke it, delete this file (and, if you want the identity gone too,
-   delete the auth user whose address is the token below).
+   It asks the database which vault a token belongs to, the same way card.html
+   does: the console writes cards/<token> when it makes a card, and the card's
+   own identity is allowed to read that one node. Revoking a card is a flip of
+   its 'on' field in the console, not an edit to this file.
+
+   The one link this page used to carry on its own still works: the table below
+   is read first, so anything already printed keeps opening its vault. Nothing
+   in that table is needed for a new card.
 
    It opens read-only. The identity can read the vault and cannot write to it,
    so a link handed to someone filming cannot change the room.
@@ -58,8 +60,8 @@
         if (msg) console.warn('open link:', msg);
     }
     var token = String((new URLSearchParams(location.search).get('c')) || '').replace(/[^A-Za-z0-9]/g, '');
-    var hit = LINKS[token];
-    if (!token || !hit) { dead('no such token'); return; }
+    if (!token) { dead('no token'); return; }
+    var hit = LINKS[token] || null;      /* a link printed before the database existed */
 
     (async function () {
         try {
@@ -72,6 +74,31 @@
                 if (current) { try { await auth.signOut(); } catch (e) { } }
                 try { await auth.signInWithEmailAndPassword(email, 'k' + token); }
                 catch (e) { dead(e && (e.code || e.message)); return; }
+            }
+
+            /* No entry in the table above: ask the database, the way card.html
+               does. The card's own identity may read this one node and nothing
+               else, and a card that is switched off in the console opens
+               nothing at all. */
+            if (!hit) {
+                var card = null;
+                try {
+                    var snap = await firebase.database().ref('cards/' + token).once('value');
+                    card = snap && snap.val();
+                } catch (e) { dead('card unreadable'); return; }
+                if (!card || card.on === false || !card.v) { dead('card off or unknown'); return; }
+                hit = { v: String(card.v), s: (card.s === 'B' ? 'B' : 'A'), n: String(card.n || '') };
+                /* the console can see a card being used; a failure here never
+                   stands between the visitor and the vault */
+                try {
+                    var ua = navigator.userAgent || '';
+                    var device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
+                        : (/Android/.test(ua) ? 'Android'
+                            : (/Macintosh/.test(ua) ? 'Mac'
+                                : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
+                    firebase.database().ref('cards/' + token + '/seen')
+                        .set({ at: Date.now(), device: device, ua: ua.slice(0, 120) });
+                } catch (e) { }
             }
             try {
                 localStorage.setItem('zekra_session_id', JSON.stringify({
