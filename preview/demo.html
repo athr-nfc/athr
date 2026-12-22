@@ -24,13 +24,13 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=bfbb821">
+<link rel="stylesheet" href="theme-lab.css?v=9715190">
 
-<link rel="stylesheet" href="plant-streak.css?v=bfbb821">
-<link rel="stylesheet" href="together.css?v=bfbb821">
-<link rel="stylesheet" href="know-me.css?v=bfbb821">
-<link rel="stylesheet" href="arabic.css?v=bfbb821">
-<script src="theme-lab.js?v=bfbb821"></script>
+<link rel="stylesheet" href="plant-streak.css?v=9715190">
+<link rel="stylesheet" href="together.css?v=9715190">
+<link rel="stylesheet" href="know-me.css?v=9715190">
+<link rel="stylesheet" href="arabic.css?v=9715190">
+<script src="theme-lab.js?v=9715190"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -92,8 +92,8 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 
-<script src="demo/demo-data.js?v=bfbb821"></script>
-<script src="sanctuary-engine.js?v=bfbb821"></script>
+<script src="demo/demo-data.js?v=9715190"></script>
+<script src="sanctuary-engine.js?v=9715190"></script>
 
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
@@ -5477,7 +5477,7 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=bfbb821">
+<link rel="stylesheet" href="admin-surface.css?v=9715190">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 
 <style>
@@ -5668,7 +5668,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=bfbb821" defer></script>
+    <script src="arabic-runs.js?v=9715190" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5684,12 +5684,21 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=bfbb821">
+<link rel="stylesheet" href="tw.css?v=9715190">
 </head>
 
 <body id="b-wrap" style="display: block !important;">
 <div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · know-me · this is a branch, not the live room</div>
 <style>body{padding-top:34px !important}</style>
+<script>/* demo: a session, seeded before the room's own scripts run, so the room's
+   session guard finds a signed-in couple and nothing ever asks for a password */
+(function(){try{
+  if(!localStorage.getItem('zekra_session_id')){
+    localStorage.setItem('zekra_session_id', JSON.stringify(Object.assign({ id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' }, { lastLogin: Date.now() })));
+  }
+  localStorage.setItem('zekra_partner_side','A');
+  localStorage.setItem('zekra_partner_name','آدم');
+}catch(e){}})();</script>
     <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <script>
     /* The gate is the first thing painted, so the code that lifts it lives here,
@@ -8219,7 +8228,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.vaultState = vaultState;
 
             // Zokra Sanctuary Engine - Session Integration & Persistent Auth
-            const currentUserSession = SanctuaryEngine.getCurrentUser();
+            const currentUserSession = SanctuaryEngine.getCurrentUser() || { id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' };
 
             // GLOBAL SAFE HELPER (Prevent null.style errors)
             window.gs = function (id, prop, val) {
@@ -8233,11 +8242,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // SESSION GUARD: Force redirect if no session
-            if (!currentUserSession || !currentUserSession.id) {
-                // Keep the card link (?v=, side=, n=) so it survives sign-in.
-                window.location.href = 'login.html' + (window.location.search || '');
-                throw new Error("Unauthorized Access Terminated.");
-            }
+            /* demo build: there is no door here, so there is nothing to guard */
 
             let currentUser = currentUserSession.id;
             window.currentUser = currentUser;
@@ -14668,7 +14673,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', id);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             /* The eye on a vault's row opens that vault's own page so the master can
@@ -14682,7 +14687,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', user);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             window.editUserSide = function(user, side) {
@@ -15520,7 +15525,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     sessionStorage.setItem('zekra_master_view_uid', superAdminTarget);
                     sessionStorage.setItem('zekra_master_inspect', '1');
                 } catch (e) { }
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
             window.closeSuperPanel = function () {
@@ -15934,7 +15939,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* and open it the only way the master opens somebody's page now:
                    in inspect mode, with their content unreadable */
                 sessionStorage.setItem('zekra_master_inspect', '1');
-                window.location.href = 'vault.html?inspect=1';
+                /* demo: the page never leaves */
             };
 
 
@@ -18614,7 +18619,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=bfbb821"></script>
+    <script src="zekra-companion.js?v=9715190"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -18657,17 +18662,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=bfbb821"></script>
-    <script src="plant-streak.js?v=bfbb821"></script>
-    <script src="together-bank.js?v=bfbb821"></script>
-    <script src="together.js?v=bfbb821"></script>
-    <script src="know-me-bank.js?v=bfbb821"></script>
-    <script src="know-me.js?v=bfbb821"></script>
-    <script src="plant-bank.js?v=bfbb821"></script>
-    <script src="plant.js?v=bfbb821"></script>
-    <script src="cover-names.js?v=bfbb821"></script>
-    <script src="guest-voice.js?v=bfbb821"></script>
-<script src="badges.js?v=bfbb821"></script>
+    <script src="zk-notes.js?v=9715190"></script>
+    <script src="plant-streak.js?v=9715190"></script>
+    <script src="together-bank.js?v=9715190"></script>
+    <script src="together.js?v=9715190"></script>
+    <script src="know-me-bank.js?v=9715190"></script>
+    <script src="know-me.js?v=9715190"></script>
+    <script src="plant-bank.js?v=9715190"></script>
+    <script src="plant.js?v=9715190"></script>
+    <script src="cover-names.js?v=9715190"></script>
+    <script src="guest-voice.js?v=9715190"></script>
+<script src="badges.js?v=9715190"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -20044,7 +20049,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=bfbb821" defer></script>
+    <script src="error-collector.js?v=9715190" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -20143,7 +20148,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=bfbb821" defer></script>
+<script src="error-collector.js?v=9715190" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -20703,7 +20708,7 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=bfbb821" defer></script>
-<script src="preview-lock.js?v=bfbb821" defer></script>
+<script src="apple-emoji.js?v=9715190" defer></script>
+<script src="preview-lock.js?v=9715190" defer></script>
 </body>
 </html>
