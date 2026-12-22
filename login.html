@@ -747,9 +747,13 @@ f.addEventListener('submit',function(e){
     var note=document.getElementById('from-vault-note');
     if(!box||!openBtn) return;
 
+    /* just signed out: land on the form, whatever storage still says */
+    var justOut=/[?&]out=1/.test(window.location.search);
+    if(justOut){ try{ localStorage.removeItem('zekra_session_id'); }catch(e){ } }
+
     var sess=null;
     try{ sess=(window.SanctuaryEngine&&SanctuaryEngine.getCurrentUser)?SanctuaryEngine.getCurrentUser():null; }catch(e){ sess=null; }
-    if(!sess||!sess.id){ return; }
+    if(justOut||!sess||!sess.id){ return; }
 
     var who=String(sess.displayName||sess.username||'').trim();
     var partner=String(sess.partnerName||'').trim();
@@ -773,11 +777,16 @@ f.addEventListener('submit',function(e){
     });
     outBtn.addEventListener('click',function(ev){
         ev.preventDefault();
-        try{ if(window.SanctuaryEngine&&SanctuaryEngine.logout) SanctuaryEngine.logout(); }catch(e){}
+        stopped=true;
+        /* clear first, then sign out: SanctuaryEngine.logout() navigates away,
+           so anything written after it never runs and the next load still finds
+           the session and opens the vault again - which is what made sign out
+           look like it did nothing. */
         try{ localStorage.removeItem('zekra_session_id'); }catch(e){}
-        try{ sessionStorage.clear(); }catch(e){}
+        try{ localStorage.removeItem('zk_room_lang'); }catch(e){}
         try{ firebase.auth().signOut(); }catch(e){}
-        window.location.reload();
+        try{ if(window.SanctuaryEngine&&SanctuaryEngine.logout) SanctuaryEngine.logout(); }catch(e){}
+        window.location.replace('login.html?out=1');
     });
 
     if(autoNote) autoNote.textContent='Opening your vault…';
