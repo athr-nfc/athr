@@ -397,7 +397,7 @@
         if (state.other && state.other.seen) partner = state.other.done ? t('partnerDone') : t('partnerStarted');
 
         host.innerHTML =
-            '<div class="zk-km-card" id="zk-km-card">' +
+            '<div class="zk-km-card" id="zk-km-card" dir="' + (state.lang === 'ar' ? 'rtl' : 'ltr') + '">' +
             '<div class="zk-km-card-top">' +
             '<span class="zk-km-card-orb" aria-hidden="true">🌱</span>' +
             '<div class="zk-km-card-copy">' +
