@@ -304,7 +304,7 @@
     function loadAnswers() {
         state.answers = loadDraft();
         var ref = privateRef();
-        if (!ref) { state.localOnly = true; paint(); return; }
+        if (!ref) { state.localOnly = true; paint(); paintCard(); return; }
         ref.once('value').then(function (snap) {
             var v = snap && snap.val();
             var remote = (v && v.answers && typeof v.answers === 'object') ? v.answers : {};
@@ -322,11 +322,16 @@
                 }
             });
             paint();
+            /* the card is the first thing seen in the Plant tab, and it was
+               painted before the answers arrived: repaint it with the real
+               count instead of leaving "Start" on a finished profile */
+            paintCard();
         }).catch(function () {
             /* refused: the rules for this node are not deployed yet, or this
                session is a guest. Keep what is on the device and say so. */
             state.localOnly = true;
             paint();
+            paintCard();
         });
     }
 

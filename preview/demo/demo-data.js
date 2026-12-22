@@ -93,6 +93,40 @@
     }
     if (v === null) delete cur[ps[ps.length - 1]]; else cur[ps[ps.length - 1]] = v;
   }
+  /* ------------------------------------------------------------------
+     The demo keeps what you do to it.
+
+     Everything the room writes went into this object and nowhere else, so a
+     reload put the seed back: a chosen name font, a surprise, a reward, a
+     memory counter all vanished, and a control that had worked looked dead.
+     The tree is now saved after every change and read back on the next load.
+     ------------------------------------------------------------------ */
+  var TREE_KEY = 'zkdemo_tree_v1';
+  function deepMerge(dst, src) {
+    Object.keys(src || {}).forEach(function (k) {
+      var v = src[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) {
+        deepMerge(dst[k], v);
+      } else {
+        dst[k] = v;
+      }
+    });
+    return dst;
+  }
+  var saveTimer = null;
+  function persist() {
+    try {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        try { localStorage.setItem(TREE_KEY, JSON.stringify(MAP)); } catch (e) { }
+      }, 120);
+    } catch (e) { }
+  }
+  try {
+    var savedTree = JSON.parse(localStorage.getItem(TREE_KEY) || 'null');
+    if (savedTree && typeof savedTree === 'object') deepMerge(MAP, savedTree);
+  } catch (e) { }
+
   function snap(v) {
     return {
       val: function () { return v === undefined ? null : v; },
@@ -115,15 +149,16 @@
       on: function (evt, cb) { setTimeout(function () { cb(snap(clone(lookup(p)))); }, 30); return cb; },
       off: function () { },
       child: function (c) { return makeRef(p + '/' + c); },
-      set: function (v) { setPath(p, clone(v)); return Promise.resolve(); },
+      set: function (v) { setPath(p, clone(v)); persist(); return Promise.resolve(); },
       update: function (v) {
         Object.keys(v || {}).forEach(function (k) { setPath(p + '/' + k, clone(v[k])); });
+        persist();
         return Promise.resolve();
       },
-      remove: function () { setPath(p, null); return Promise.resolve(); },
+      remove: function () { setPath(p, null); persist(); return Promise.resolve(); },
       push: function (v) {
         var k = '-demo' + Math.random().toString(36).slice(2, 8);
-        if (v !== undefined) setPath(p + '/' + k, clone(v));
+        if (v !== undefined) { setPath(p + '/' + k, clone(v)); persist(); }
         var child = makeRef(p + '/' + k); child.key = k; return child;
       },
       orderByChild: function () { return r; },
@@ -136,7 +171,7 @@
       transaction: function (fn) {
         var cur = clone(lookup(p)), next = fn(cur);
         if (next === undefined) return Promise.resolve({ committed: false });
-        setPath(p, next);
+        setPath(p, next); persist();
         return Promise.resolve({ committed: true });
       }
     };
