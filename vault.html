@@ -19530,6 +19530,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         });
     }
     function render() {
+        /* the language switch paints this line again: it is built here, so the
+           switch has no other way to reach it */
+        window.zkRenderDailyQuestion = render;
         var qEl = document.getElementById("zk-dq-text");
         if (!qEl) return;
         qEl.textContent = questionOfTheDay();
@@ -20849,6 +20852,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         try { localStorage.setItem(cachedKey(), v); } catch (e) { }
         window.zkPaintRoomLangButtons();
         try { window.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: v } })); } catch (e) { }
+        try { if (window.zkRenderDailyQuestion) window.zkRenderDailyQuestion(); } catch (e) { }
         if (!save) return;
         var id = vaultId();
         if (!id || !window.firebase || !firebase.database) return;
