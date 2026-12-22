@@ -2787,6 +2787,11 @@
         }
     }
 
+    /* the room's own scripts ask for the couple's names through this name;
+       it was called but never defined, so every caller fell back to
+       "You" and "The other side". */
+    window.ZekraCompanionNames = getPartnerNames;
+
     window.ZekraCompanion = {
         init,
         refresh: renderAll,

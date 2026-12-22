@@ -19435,9 +19435,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
         var row = document.getElementById("zk-status-question");
         if (row) {
+            // The other four check-ins name the two people through the
+            // companion's helper; this row was asking for a global that was
+            // never defined, so it always fell back to "You" and "The other
+            // side". Same helper now, and the names are escaped on the way in.
             var nm = (window.ZekraCompanionNames && window.ZekraCompanionNames()) || { A: "You", B: "The other side" };
+            var escName = function (v) {
+                return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+                });
+            };
             var pill = function (done, label) {
-                return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + label + "</span>";
+                return "<span class=\"zk-check-pill " + (done ? "done" : "is-pending") + "\"><i class=\"" + (done ? "ri-check-line" : "ri-heart-3-line") + "\"></i>" + escName(label) + "</span>";
             };
             var hint = (mine && theirs) ? "Both answers shared" : ((mine || theirs) ? "One side left" : "Open to both");
             row.innerHTML = pill(!!mine, nm.A) + pill(!!theirs, nm.B) + "<span class=\"zk-ritual-soft-status\">" + hint + "</span>";
