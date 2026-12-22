@@ -445,6 +445,15 @@
             if (state.done[s.key] && state.done[s.key].B) b++;
         });
         var A = nm('A'), B = nm('B');
+        /* the plant speaks the room's language too: an Arabic line under English
+           chrome is the half-translated page, so both are written */
+        if (roomLang() === 'en') {
+            if (!a && !b) return 'Nobody has started today. The first one to begin, I will bloom for them.';
+            if (a && !b) return A + ' has started today, and ' + B + ' has not. I feel that quiet.';
+            if (b && !a) return B + ' is ahead of you, ' + A + '. One thing and you catch up.';
+            if (a + b === SLOTS.length * 2) return 'You finished the five. A whole day, and the plant grew a little with you.';
+            return 'You are both here today. ' + (SLOTS.length * 2 - a - b) + ' touches left and I will close my day happy.';
+        }
         if (!a && !b) return 'لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.';
         if (a && !b) return A + ' بدأ النهاردة، و' + B + ' لسه. السكوت ده أنا بحسّه.';
         if (b && !a) return B + ' سبقتك يا ' + A + '. حاجة واحدة بس وتلحقها.';
