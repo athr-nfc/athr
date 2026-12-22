@@ -65,7 +65,7 @@
             conflictHowTalk: 'عايز أعرف أتكلم إزاي',
             wallTitle: 'نتكلم؟',
             wallLead: 'أربع أسئلة، إجاباتك مش هتظهر لحد. لو انتوا الاتنين عايزين، هقولكم.',
-            wallNotNow: 'مش دلوقتي',
+            wallNotNow: 'سيبها بعدين',   /* the questions already offer "مش دلوقتي" as an answer */
             wallBoth: 'يمكن انتوا الاتنين مستنيين نفس الخطوة، بس محدش عايز يبدأ. إيه رأيكم نجرب نكسر الصمت؟',
             wallChallenges: 'حاجات صغيرة ممكن تبدأوا بيها',
             wallNoPressure: 'مفيش حد لازم يعتذر هنا. دي خطوة، مش حكم.',
@@ -128,7 +128,7 @@
             conflictHowTalk: 'I want to know how to talk about it',
             wallTitle: 'Shall we talk?',
             wallLead: 'Four questions, and your answers are shown to nobody. If you both want to, I will say so.',
-            wallNotNow: 'Not now',
+            wallNotNow: 'Leave it for now',   /* "Not now" is already one of the answers */
             wallBoth: 'You may both be waiting for the same step, and neither wants to start. Shall we try breaking the silence?',
             wallChallenges: 'Small things you could start with',
             wallNoPressure: 'Nobody has to apologise here. This is a step, not a verdict.',
