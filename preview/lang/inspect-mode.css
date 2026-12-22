@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Inspect mode - see inspect-mode.js for what this is and why.
+
+   The room keeps its exact shape: text is painted as a smudge at its own
+   size and position, pictures are painted blurred inside their own box.
+   Nothing is hidden with display:none, so a broken layout still looks broken.
+
+   The furniture is drawn in the product's own language - cream #F6EDE8,
+   maroon #4D1727, Nile #A9C6D8, IBM Plex Sans Arabic - so it reads as part of
+   Athar and not as a developer overlay. It borrows the chip shape the card's
+   view-only mode uses, so the two "look, do not touch" states feel related.
+   ========================================================================== */
+
+:root {
+    --zk-in-ink: #2A211C;
+    --zk-in-maroon: #4D1727;
+    --zk-in-cream: #F6EDE8;
+    --zk-in-field: #A9C6D8;
+    --zk-in-line: #E6DFD5;
+    --zk-in-soft: #8A8078;
+}
+
+/* ------------------------------------------------------------------ the bar */
+
+#zk-inspect-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* 46 is the number the page is pushed down by; the border is inside it, so
+       the bar cannot be one pixel taller than the space reserved for it */
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 12px;
+    background: var(--zk-in-cream);
+    color: var(--zk-in-ink);
+    font-family: 'IBM Plex Sans Arabic', 'Quicksand', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    border-bottom: 1px solid var(--zk-in-line);
+    box-shadow: 0 6px 22px -18px rgba(42, 33, 28, .55);
+    direction: ltr;
+}
+
+#zk-inspect-bar .zk-ib-eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--zk-in-line);
+    color: var(--zk-in-maroon);
+    flex: 0 0 auto;
+}
+
+#zk-inspect-bar .zk-ib-mode {
+    color: var(--zk-in-maroon);
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-size: 10px;
+}
+
+#zk-inspect-bar .zk-ib-sep { color: #C9BFB4; }
+
+#zk-inspect-bar .zk-ib-vault {
+    color: var(--zk-in-ink);
+    font-weight: 600;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#zk-inspect-bar .zk-ib-note {
+    flex: 0 0 auto;
+    color: var(--zk-in-soft);
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+#zk-inspect-bar #zk-ib-exit {
+    margin-left: auto;
+    flex: 0 0 auto;
+    background: var(--zk-in-maroon);
+    color: #FFF9F2;
+    border: 1px solid var(--zk-in-maroon);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+#zk-inspect-bar #zk-ib-exit:active { transform: scale(.97); }
+
+/* the page sits below the bar instead of under it */
+html.zk-inspect body { padding-top: 46px !important; }
+
+/* ------------------------------------------------------- "this is a mode" */
+
+#zk-inspect-frame {
+    position: fixed;
+    inset: 52px 6px 6px 6px;
+    border: 2px dashed rgba(77, 23, 39, .26);
+    border-radius: 12px;
+    pointer-events: none;
+    z-index: 2147482000;
+}
+
+#zk-inspect-pill {
+    position: fixed;
+    left: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    white-space: nowrap;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, .94);
+    border: 1px solid var(--zk-in-line);
+    color: #5E544C;
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    box-shadow: 0 8px 22px -18px rgba(42, 33, 28, .6);
+    pointer-events: none;
+}
+
+#zk-inspect-pill .zk-ib-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--zk-in-field);
+    box-shadow: 0 0 0 3px rgba(169, 198, 216, .3);
+}
+
+#zk-inspect-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px);
+    z-index: 2147483001;
+    max-width: min(92vw, 420px);
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: var(--zk-in-ink);
+    color: #FFF9F2;
+    font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+#zk-inspect-toast.is-on {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ------------------------------------------------------------- the content */
+
+/* Text keeps its own glyphs, size, line breaks and position; only the ink is
+   taken away and a blurred shadow is left where the words were. */
+html.zk-inspect .zk-rd {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: 0 0 12px rgba(58, 45, 52, .95), 0 0 5px rgba(58, 45, 52, .95) !important;
+    filter: blur(4px);
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+/* A picture keeps its box, its crop and its weight in the layout, and loses
+   its detail. */
+html.zk-inspect .zk-rd-media {
+    filter: blur(22px) saturate(.55) contrast(.9) !important;
+    user-select: none !important;
+}
+
+html.zk-inspect .zk-rd-field {
+    filter: blur(6px) !important;
+    user-select: none !important;
+}
+
+html.zk-inspect input::placeholder,
+html.zk-inspect textarea::placeholder {
+    color: transparent !important;
+}
+
+html.zk-inspect img,
+html.zk-inspect video {
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+/* Nothing lives under the bar. The page itself is pushed down by exactly the
+   bar's height (html.zk-inspect body, above), and every full-screen surface -
+   the journal, the musings, the chat, the settings sheet - starts below the bar
+   and keeps its own height minus the bar, so a drawer's own heading is never
+   cut and its close button is never out of reach. */
+html.zk-inspect .drawer,
+html.zk-inspect .locked-full-overlay,
+html.zk-inspect #profile-overlay {
+    top: 46px !important;
+    height: calc(100dvh - 46px) !important;
+    max-height: calc(100dvh - 46px) !important;
+}
+
+/* The page furniture that is pinned to the viewport's top rather than laid out
+   in the page: the corner mark, and the plant's floating button. Both move down
+   by the bar's height so neither is half-hidden behind it. */
+html.zk-inspect #zekra-logo {
+    top: calc(1.25rem + 46px) !important;
+}
+html.zk-inspect .zk-floating-pet {
+    top: calc(16px + 46px) !important;
+}
+/* the little cloud that says "syncing" shares that corner; it moves below the
+   plant button instead of hiding under the bar */
+html.zk-inspect #sync-i {
+    top: calc(16px + 46px + 58px) !important;
+}
+
+/* The master console's own preview bar is replaced by the inspect bar. */
+html.zk-inspect #master-preview-bar { display: none !important; }
+
+/* Narrow phones: the mode's own bar keeps its name and its way out, and gives
+   up the explanatory line instead of pushing the button off the screen. */
+@media (max-width: 560px) {
+    #zk-inspect-bar .zk-ib-note { display: none; }
+    #zk-inspect-bar #zk-ib-exit { padding: 8px 10px; font-size: 9px; letter-spacing: .06em; }
+}
