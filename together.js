@@ -510,7 +510,10 @@
             row.appendChild(head2);
 
             if (slot.key === 'game' && item) {
-                var play = el('button', 'tg-btn tg-btn-soft', 'Open the round');
+                /* once the round is played there is nothing left to open: the
+                   button only takes you to today's round and its verdict */
+                var roundDone = state.round && state.round.result;
+                var play = el('button', 'tg-btn tg-btn-soft', roundDone ? "Today's round" : 'Open the round');
                 play.type = 'button';
                 play.addEventListener('click', function () {
                     var panel = document.querySelector('[data-zk-panel="together"]');
