@@ -17982,9 +17982,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (titleEl && data.by) titleEl.innerText = `\u2066${data.by}\u2069's Vibe:`;
             if (timeEl && data.timestamp) {
                 const diffMin = Math.floor((Date.now() - data.timestamp) / 60000);
+                /* a clock time is a Latin run: in the Arabic page the bidi
+                   algorithm moves the AM to the front of it unless it is isolated */
                 if (diffMin < 1) timeEl.innerText = 'Just now 🟢';
                 else if (diffMin < 60) timeEl.innerText = `${diffMin}m ago`;
-                else timeEl.innerText = new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                else timeEl.innerText = '\u2066' + new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '\u2069';
             }
         }
 
@@ -19242,7 +19244,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=3"></script>
+    <script src="zekra-companion.js?v=4"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once

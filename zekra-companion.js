@@ -363,6 +363,15 @@
         return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     }
 
+    /* A clock time or a date is a Latin run. In a right-to-left page the bidi
+       algorithm moves the "AM" to the front of it ("AM 6:08"), so anything of
+       that shape is wrapped in an isolate before it goes on the page. The
+       stored text stays plain; only what is shown is wrapped. */
+    function isoText(value) {
+        const t = String(value == null ? '' : value);
+        return t ? '\u2066' + t + '\u2069' : '';
+    }
+
     function getVaultCounts() {
         const memories = (window.vaultState && Array.isArray(window.vaultState.g)) ? window.vaultState.g.length : 0;
         const planItems = document.querySelectorAll('#plans-list-container > div').length;
@@ -1068,7 +1077,7 @@
                         <img src="${item.dataUrl}" alt="\u2066${escapeHtml(names[s])}\u2069's snapshot">
                         <div class="zk-snap-cap">
                             <span>${escapeHtml(names[s])}</span>
-                            <span>${escapeHtml(item.time)}</span>
+                            <span>${isoText(escapeHtml(item.time))}</span>
                         </div>
                     </div>
                 `;
@@ -1082,7 +1091,7 @@
                 if (!item) return '';
                 return `
                     <div class="zk-pinned-note" data-side="${s}">
-                        <span>${escapeHtml(names[s])} · ${escapeHtml(item.time)}</span>
+                        <span>${escapeHtml(names[s])} · ${isoText(escapeHtml(item.time))}</span>
                         <p>${escapeHtml(item.text)}</p>
                     </div>
                 `;
@@ -1097,7 +1106,7 @@
                 return `
                     <div class="zk-doodle-mini" data-side="${s}">
                         <img src="${item.dataUrl}" alt="Doodle by ${escapeHtml(names[s])}">
-                        <span>${escapeHtml(names[s])} · ${escapeHtml(item.time)}</span>
+                        <span>${escapeHtml(names[s])} · ${isoText(escapeHtml(item.time))}</span>
                     </div>
                 `;
             }).join('');
@@ -1136,7 +1145,7 @@
 
         let responseHtml = '';
         if (m.ackText) {
-            responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${escapeHtml(m.ackTime || '')}</div>`;
+            responseHtml += `<div class="zk-ack-status mb-1.5"><i class="ri-check-double-line"></i> ${escapeHtml(receiverName)}: "${escapeHtml(m.ackText)}" · ${isoText(escapeHtml(m.ackTime || ''))}</div>`;
         } else if (!isRecipient) {
             responseHtml += '';
         }
@@ -1192,7 +1201,7 @@
             <article class="zk-moment-card tone-${m.tone}" data-moment-id="${escapeHtml(m.id)}">
                 ${whoHtml}
                 <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
-                ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${escapeHtml(m.timestamp)}</span>` : ''}
+                ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${isoText(escapeHtml(m.timestamp))}</span>` : ''}
                 ${responseHtml ? `<div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>` : ''}
             </article>
         `;
@@ -1323,7 +1332,7 @@
                 <span class="zk-topic-card-title">${escapeHtml(topicTitle(m))}</span>
                 <span class="zk-topic-card-foot">
                     ${statusChip(state, arabic)}
-                    ${m.timestamp ? `<span class="zk-topic-when">${escapeHtml(m.timestamp)}</span>` : ''}
+                    ${m.timestamp ? `<span class="zk-topic-when">${isoText(escapeHtml(m.timestamp))}</span>` : ''}
                     <span class="zk-topic-replies"><i class="ri-chat-1-line"></i>${replyCount(topicReplies(m), arabic)}</span>
                 </span>
             </button>`;
@@ -1361,7 +1370,7 @@
             <div class="zk-topic-open" data-topic-id="${escapeHtml(m.id)}">
                 <button type="button" class="zk-topic-back" data-topic-back="1"><i class="${arabic ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
                 <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
-                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${escapeHtml(m.timestamp)}</span>` : ''}</div>
+                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${isoText(escapeHtml(m.timestamp))}</span>` : ''}</div>
                 ${details ? `<div class="zk-topic-own"><p>${escapeHtml(details)}</p></div>` : ''}
                 ${replies.length ? `<div class="zk-topic-replies-head">${arabic ? 'الردود' : 'Replies'}</div><ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
                 ${controls}
@@ -1689,14 +1698,14 @@
                 } else if (kind === 'doodle' && item.dataUrl) {
                     lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> ' + escapeHtml(w.drew) + ' <img class="zk-past-thumb" src="' + item.dataUrl + '" alt=""></p>');
                 } else if (kind === 'note' && item.text) {
-                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> · ' + escapeHtml(item.time || '') + ' — ' + escapeHtml(item.text) + '</p>');
+                    lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> · ' + isoText(escapeHtml(item.time || '')) + ' — ' + escapeHtml(item.text) + '</p>');
                 } else if (kind === 'voice') {
                     lines.push('<p class="zk-past-line"><b>' + who(side) + '</b> ' + escapeHtml(w.hello) + (item.durationLabel ? ' · ' + escapeHtml(item.durationLabel) : '') + '</p>');
                 }
             });
         });
         if (!lines.length) return '';
-        return '<div class="zk-past-day"><span class="zk-past-date">' + escapeHtml(pastDayLabel(key)) + '</span>' + lines.join('') + '</div>';
+        return '<div class="zk-past-day"><span class="zk-past-date">' + isoText(escapeHtml(pastDayLabel(key))) + '</span>' + lines.join('') + '</div>';
     }
 
     async function loadPastDays() {
