@@ -134,6 +134,12 @@
         fitPreview();
     }
 
+    /* the page can switch language while the flow is open: write the copy
+       again in the new one */
+    document.addEventListener('zk:lang', function () {
+        try { render(); } catch (e) { }
+    });
+
     function goTo(i) {
         var nodes = steps();
         current = Math.max(0, Math.min(nodes.length - 1, i));
