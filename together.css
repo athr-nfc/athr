@@ -1,0 +1,354 @@
+/* ATHAR · Together — the block inside the room's fourth tab.
+
+   Nothing here introduces a colour, a radius or a face of its own: the cards
+   are the room's cream, the accent is the room's rose, the type is the room's
+   own stack. The Arabic runs in the same face as the two names at the top of
+   the room (#zk-room-duo-line is .zk-eyebrow: 'Quicksand', sans-serif), so the
+   question looks like it belongs to the sheet it sits in. */
+
+#sec-together {
+    text-align: left;
+}
+
+#tg-root { direction: ltr; text-align: left; }
+
+#tg-root [dir="auto"] { unicode-bidi: isolate; }
+
+/* the room now has four tabs, not three */
+#zk-corner-modal .zk-modal-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* plant-streak.css hides the first span of every tab, because the other three
+   lead with an emoji and the room does not want the emoji. This tab is a word,
+   so it keeps its one span. */
+#zk-corner-modal #zk-tab-btn-together > span.zk-tab-label { display: inline !important; }
+
+.tg-card {
+    background: rgba(255, 253, 249, 0.9);
+    border: 1px solid rgba(182, 134, 148, 0.14);
+    border-radius: 20px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+}
+
+.tg-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tg-title {
+    margin: 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #2b2427;
+    letter-spacing: -0.01em;
+}
+
+.tg-pill {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #c45173;
+    background: #fbe9ee;
+    border: 1px solid rgba(196, 81, 115, 0.16);
+    border-radius: 999px;
+    padding: 4px 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tg-plantline {
+    margin: 8px 0 0;
+    padding: 9px 11px;
+    background: #fffdf9;
+    border: 1px solid rgba(182, 134, 148, 0.14);
+    border-radius: 14px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.65;
+    color: #3a2d28;
+}
+
+.tg-rows {
+    margin-top: 10px;
+}
+
+.tg-row {
+    border-top: 1px solid rgba(182, 134, 148, 0.14);
+    padding: 10px 0;
+}
+
+.tg-row:first-child {
+    border-top: none;
+    padding-top: 2px;
+}
+
+.tg-rowhead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: start;
+}
+
+.tg-rowtext b {
+    display: block;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3a2d28;
+    line-height: 1.3;
+}
+
+.tg-rowtext em {
+    display: block;
+    font-style: normal;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    color: #8e7b74;
+    line-height: 1.6;
+    margin-top: 2px;
+}
+
+.tg-chips {
+    display: flex;
+    gap: 4px;
+    padding-top: 2px;
+}
+
+.tg-chip {
+    width: 23px;
+    height: 23px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.3);
+    background: #fffdf9;
+    color: #a9938d;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+}
+
+.tg-chip.is-on {
+    background: #fbe9ee;
+    border-color: rgba(196, 81, 115, 0.42);
+    color: #c45173;
+}
+
+.tg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    background: #fffdf9;
+    color: #3a2d28;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 12px;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.tg-btn-rose {
+    background: #e65c87;
+    border-color: transparent;
+    color: #fff;
+}
+
+.tg-btn-wide {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+}
+
+.tg-btn-soft {
+    background: #fbe9ee;
+    border-color: rgba(196, 81, 115, 0.2);
+    color: #c45173;
+    margin-top: 8px;
+}
+
+.tg-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.tg-note {
+    margin: 8px 0 0;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #ab938d;
+}
+
+.tg-error {
+    color: #b23b5b;
+}
+
+.tg-who {
+    margin: 7px 0 0;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #7b6962;
+}
+
+.tg-question {
+    margin: 10px 0 4px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+    color: #2b2427;
+}
+
+.tg-sealed {
+    margin-top: 10px;
+    padding: 14px;
+    background: #fffdf9;
+    border: 1px solid rgba(182, 134, 148, 0.14);
+    border-radius: 16px;
+    text-align: center;
+}
+
+.tg-sealed b {
+    display: block;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12.5px;
+    color: #3a2d28;
+}
+
+.tg-sealed p {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #7b6962;
+}
+
+.tg-field {
+    margin-top: 10px;
+}
+
+.tg-label {
+    display: block;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #7b6962;
+    margin-bottom: 5px;
+}
+
+.tg-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(182, 134, 148, 0.28);
+    background: #fffdf6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    color: #3a2d28;
+    min-height: 44px;
+    outline: none;
+    margin-bottom: 7px;
+}
+
+.tg-input:focus {
+    border-color: rgba(230, 92, 135, 0.5);
+}
+
+.tg-answerbox {
+    background: #fffdf9;
+    border: 1px solid rgba(182, 134, 148, 0.14);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-top: 8px;
+}
+
+.tg-answerlabel {
+    display: block;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #a4788a;
+}
+
+.tg-answerbox p {
+    margin: 3px 0 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3a2d28;
+}
+
+.tg-verdict {
+    background: #fdf3e4;
+    border: 1px solid rgba(201, 139, 68, 0.22);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-top: 9px;
+}
+
+.tg-verdict.is-match {
+    background: #ecf2ed;
+    border-color: rgba(111, 142, 118, 0.26);
+}
+
+.tg-verdict b {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    color: #3a2d28;
+}
+
+.tg-verdict p {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #7b6962;
+}
+
+.tg-score {
+    margin: 8px 0 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7b6962;
+}
+
+.tg-form {
+    display: grid;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.tg-gap {
+    margin-top: 14px;
+}
+
+.tg-history {
+    border-top: 1px solid rgba(182, 134, 148, 0.12);
+    padding: 8px 0;
+}
+
+.tg-history b {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    color: #3a2d28;
+}
+
+.tg-history p {
+    margin: 2px 0 0;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px;
+    color: #8e7b74;
+}
