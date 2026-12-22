@@ -353,6 +353,11 @@
      answers sitting right here, and the plant never saw them either. A real
      SDK has one app in that list, so the stand-in has one too. */
   var fakeApp = { name: '[DEFAULT]', database: function () { return dbApi; }, auth: function () { return authApi; } };
+  /* firebase.database.ServerValue is a static on the namespace, not on the
+     database object, and the room writes it in a dozen places. Without it the
+     page throws "Cannot read properties of undefined (reading 'TIMESTAMP')"
+     the moment one of those writes runs. */
+  dbApi.ServerValue = { TIMESTAMP: Date.now() };
   window.firebase = {
     apps: [fakeApp],
     initializeApp: function () { return { database: function () { return dbApi; }, auth: function () { return authApi; } }; },
@@ -361,6 +366,7 @@
     auth: function () { return authApi; },
     storage: function () { return { ref: function () { return { put: function () { return Promise.resolve({}); }, getDownloadURL: function () { return Promise.resolve(''); } }; } }; }
   };
+  window.firebase.database.ServerValue = dbApi.ServerValue;
   window.firebase.auth.Auth = { Persistence: { LOCAL: 'local', SESSION: 'session', NONE: 'none' } };
   window.firebase.auth.GoogleAuthProvider = function () { this.setCustomParameters = function () { }; };
   /* the page reads a bare `firebaseConfig`; the demo never uses it */
