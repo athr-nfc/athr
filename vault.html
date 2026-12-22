@@ -11714,9 +11714,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         headerN.innerHTML = "Master HQ<br>Terminal";
                     } else {
                         // Dynamically pull partner names directly
-                        /* same rule as the cover: never blank a name we
-                           already know while the vault is still loading */
-                        let _t = window.zkCoupleTitle(vaultState.n) || '';
+                        /* The cover is the couple's two names with his plant
+                           between them, and this line is the last thing that
+                           paints it. It used to read only the room's stored
+                           title, so a rename wrote the new name into the record
+                           and this paint put the old one back - on the person's
+                           own page and on the other side's, on every load.
+                           When both names are known they are the title; the
+                           stored title is what a room without them falls back
+                           to. */
+                        let _t = '';
+                        try {
+                            const _pn = window.__zkPartnerNames || null;
+                            if (_pn && _pn.a && _pn.b && _pn.a !== 'My Love' && _pn.b !== 'Beloved') {
+                                _t = _pn.a + ' & ' + _pn.b;
+                            }
+                        } catch (e) { }
+                        if (!_t) _t = window.zkCoupleTitle(vaultState.n) || '';
                         if (!_t) {
                             try {
                                 const _sid = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getCurrentUser() && SanctuaryEngine.getCurrentUser().id) || 'Vault';
