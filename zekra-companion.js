@@ -2059,7 +2059,13 @@
                 const cvs = document.createElement('canvas');
                 cvs.width = Math.round(img.width * scale);
                 cvs.height = Math.round(img.height * scale);
-                cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
+                const ctx = cvs.getContext('2d');
+                /* a picture with transparency comes out on black once it is a
+                   JPEG, so the canvas starts white: a photo with a transparent
+                   edge keeps the colour a person expects behind it */
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, cvs.width, cvs.height);
+                ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
                 callback(cvs.toDataURL('image/jpeg', 0.72));
             };
             img.src = ev.target.result;

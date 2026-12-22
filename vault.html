@@ -9551,6 +9551,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (w > maxW) { h = (maxW / w) * h; w = maxW; }
                             canvas.width = w; canvas.height = h;
                             const ctx = canvas.getContext('2d');
+                            /* white first: a transparent picture turns black in JPEG */
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
                             ctx.drawImage(img, 0, 0, w, h);
                             const base64 = canvas.toDataURL('image/jpeg', qual);
                             if (!base64) return reject("Compression failed");
@@ -9700,6 +9703,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (w > maxW) { h = (maxW / w) * h; w = maxW; }
                             canvas.width = w; canvas.height = h;
                             const ctx = canvas.getContext('2d');
+                            /* white first: a transparent picture turns black in JPEG */
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
                             ctx.drawImage(img, 0, 0, w, h);
                             canvas.toBlob((blob) => {
                                 if (blob) resolve(blob);
@@ -12025,6 +12031,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                             b.innerHTML = `${content}<div class="msg-time">${safeAt}</div>`;
                             chatMsgs.appendChild(b);
+                            /* the row used to read 0:00 until someone played it.
+                               Read the clip's own length and write it in. */
+                            if (data.type === 'audio') {
+                                const tEl = b.querySelector('[id^="v-time-"]');
+                                if (tEl) zkShowVoiceLength(tEl, safeUrl);
+                            }
                         });
                         chatMsgs.scrollTop = chatMsgs.scrollHeight;
                     }, err => console.warn('Chat listener error:', err && err.message));
@@ -12034,6 +12046,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } else {
                     attachChatMsgs();
                 }
+            }
+
+            /* a voice row's length, read from the file itself instead of
+               waiting for a play that may never come */
+            function zkShowVoiceLength(el, url) {
+                try {
+                    const a = new Audio();
+                    a.preload = 'metadata';
+                    a.addEventListener('loadedmetadata', function () {
+                        const d = a.duration;
+                        if (!isFinite(d) || d <= 0) return;
+                        const total = Math.round(d);
+                        el.textContent = Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+                        a.removeAttribute('src');
+                    }, { once: true });
+                    a.addEventListener('error', function () { }, { once: true });
+                    a.src = url;
+                } catch (e) { }
             }
 
             function postToChat(data) {
