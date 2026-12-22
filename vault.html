@@ -19359,7 +19359,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
     <script src="together.js?v=3"></script>
-    <script src="cover-names.js?v=4"></script>
+    <script src="cover-names.js?v=5"></script>
     <script src="guest-voice.js?v=1"></script>
 <script src="badges.js?v=1"></script>
 
@@ -21072,7 +21072,11 @@ html[data-zk-couple="plate"] body.zk-photo-bg.zk-text-surface main#app-v > heade
     backdrop-filter: none !important;
     border: 1.5px solid #4B1326;
     border-radius: 46px;
-    max-width: 330px;
+    /* the plate was 330 wide, which could not hold a normal pair of names on
+       one line at display size: "Layla & Amir" broke after the ampersand. The
+       plate now takes the whole column, and the names size themselves to fit
+       it (cover-names.js). */
+    max-width: 100%;
     margin: 4px auto 22px;
     padding: 26px 18px 34px;
     position: relative;
@@ -21095,9 +21099,12 @@ html[data-zk-couple="plate"] #zk-couple-eyebrow .zk-cs-dot { display: none; }
 html[data-zk-couple="plate"] #zk-couple-plant {
     display: block;
     position: absolute;
-    right: 16px;
-    bottom: -20px;
-    width: 58px;
+    /* hung off the plate's corner rather than sitting on the type: the script
+       line reaches the plate's right edge, so the plant hangs past it and
+       below the last line */
+    right: -12px;
+    bottom: -26px;
+    width: 46px;
     height: auto;
     pointer-events: none;
     filter: drop-shadow(0 3px 6px rgba(75, 19, 38, .18));

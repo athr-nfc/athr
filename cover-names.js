@@ -29,7 +29,14 @@
         /* unicode-bidi: plaintext takes the direction of the first strong
            character and ignores dir=, which put the plant back at the far left.
            With normal bidi the heading's own direction decides. */
-        '#ui-n.zk-names-split[dir="rtl"] { unicode-bidi: normal; }'
+        '#ui-n.zk-names-split[dir="rtl"] { unicode-bidi: normal; }',
+        /* the plate: the ampersand belongs to the second name, so a pair too
+           long for one line breaks between the names and never leaves the
+           ampersand stranded at the end of the first line */
+        '#ui-n.zk-names-join .zk-name-b { white-space: nowrap; }',
+        '#ui-n.zk-names-join .zk-name-a { white-space: nowrap; }',
+        '#ui-n.zk-names-join.zk-names-loose .zk-name-a,',
+        '#ui-n.zk-names-join.zk-names-loose .zk-name-b { white-space: normal; }'
     ].join('\n');
 
     function injectCss() {
@@ -58,8 +65,11 @@
 
     function already(n) {
         var a = n.el.querySelector('.zk-name-a'), b = n.el.querySelector('.zk-name-b');
-        return !!(a && b && a.textContent === n.a && b.textContent === n.b &&
-                  n.el.classList.contains('zk-names-split'));
+        if (!(a && b)) return false;
+        var bText = (b.textContent || '').replace(/^[&\s]+/, '').trim();
+        var same = a.textContent === n.a && (b.textContent === n.b || bText === n.b);
+        return !!(same && (n.el.classList.contains('zk-names-split') ||
+                           n.el.classList.contains('zk-names-join')));
     }
 
     function fit(el) {
@@ -70,34 +80,67 @@
     }
 
     var busy = false;
+
+    /* which cover the room is wearing: 'plate' shows the ampersand, 'plant'
+       stands the rose in its place, 'line' is the plain one */
+    function style() {
+        return (document.documentElement.getAttribute('data-zk-couple') || '');
+    }
+
+    /* the plate has no rose between the names, so the whole pair is one line
+       until it cannot be: shrink the type to fit, and only then break, at the
+       joint between the two names. A floor keeps the names readable - below it
+       the pair wraps rather than shrinking to a caption. */
+    function fitPlate(el) {
+        var FLOOR = 22;
+        el.style.removeProperty('font-size');
+        el.classList.remove('zk-names-loose');
+        var avail = el.clientWidth;
+        if (!avail) return;
+        var natural = el.scrollWidth;
+        if (natural <= avail + 1) return;
+        var cur = parseFloat(window.getComputedStyle(el).fontSize) || 40;
+        var size = Math.max(FLOOR, Math.floor(cur * (avail / natural) * 10) / 10);
+        el.style.setProperty('font-size', size + 'px', 'important');
+        if (el.scrollWidth > avail + 1) {
+            /* still too wide at the floor: give it a second line at the joint */
+            el.classList.add('zk-names-loose');
+        }
+    }
+
     function build() {
         if (busy) return;
         var n = names();
         if (!n) return;
         var plant = document.getElementById('zk-couple-plant-inline');
-        if (!plant) return;                     /* the other cover style, untouched */
-        if (already(n)) { fit(n.el); return; }
+        var plate = style() === 'plate';
+        if (!plant && !plate) return;           /* the plain cover, untouched */
+        if (already(n)) { if (plate) fitPlate(n.el); else fit(n.el); return; }
 
         busy = true;
         try {
             var el = n.el;
             var amp = el.querySelector('.zk-amp');
+            var ampText = amp ? (amp.textContent || '&') : '&';
             el.textContent = '';
             var sa = document.createElement('span');
             sa.className = 'zk-name-a';
             sa.textContent = n.a;
             var sb = document.createElement('span');
             sb.className = 'zk-name-b';
-            sb.textContent = n.b;
             el.appendChild(sa);
-            el.appendChild(document.createTextNode(' '));
-            el.appendChild(plant);              /* the break falls here */
-            if (amp) el.appendChild(amp);
-            else {
-                var mk = document.createElement('span');
-                mk.className = 'zk-amp';
-                mk.textContent = '&';
-                el.appendChild(mk);
+            if (plant) {
+                el.appendChild(document.createTextNode(' '));
+                el.appendChild(plant);          /* the break falls here */
+                if (amp) el.appendChild(amp);
+                sb.textContent = n.b;
+            } else {
+                /* the plate: the ampersand travels with the second name */
+                var ma = document.createElement('span');
+                ma.className = 'zk-amp';
+                ma.textContent = ampText;
+                sb.appendChild(ma);
+                sb.appendChild(document.createTextNode(' ' + n.b));
             }
             el.appendChild(sb);
             /* an Arabic pair reads right to left, and in a left-to-right line
@@ -107,7 +150,8 @@
             if (/[\u0600-\u06FF]/.test(n.a + n.b)) el.setAttribute('dir', 'rtl');
             else el.removeAttribute('dir');
             el.classList.add('zk-names-split');
-            fit(el);
+            if (plant) { el.classList.add('zk-names-split'); fit(el); }
+            else { el.classList.add('zk-names-join'); fitPlate(el); }
         } finally {
             busy = false;
         }
