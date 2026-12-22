@@ -1075,7 +1075,10 @@
             document.getElementById('card-flipper').classList.toggle('is-flipped', isFlipped);
 
             const label = document.getElementById('flip-side-label');
-            if (label) label.innerText = isFlipped ? 'FRONT' : 'BACK';
+            if (label) {
+                const arNow = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
+                label.innerText = arNow ? (isFlipped ? 'الوش' : 'الضهر') : (isFlipped ? 'FRONT' : 'BACK');
+            }
 
             // Switch Contexts
             switchCanvasContext();

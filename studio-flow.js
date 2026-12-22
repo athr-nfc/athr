@@ -30,6 +30,16 @@
 
     function $(id) { return document.getElementById(id); }
 
+    /* The flow writes its own copy after the page has been collected, so the
+       language map never sees it: every line it writes goes through here and
+       asks the map for the Arabic. English mode gets the English back. */
+    function A(text) {
+        try {
+            if (typeof window.ZKToArabic === 'function') return window.ZKToArabic(text);
+        } catch (e) { }
+        return text;
+    }
+
     function steps() {
         return Array.prototype.slice.call(document.querySelectorAll('#studio-overlay .zk-step'));
     }
@@ -106,15 +116,15 @@
 
         if (now) now.textContent = isReview ? 'Review' : ('0' + (current + 1)).slice(-2);
         if (total) total.textContent = isReview ? '' : '/ 08';
-        if (title) title.textContent = step.name;
+        if (title) title.textContent = A(step.name);
         if (fill) fill.style.width = (isReview ? 100 : ((current + 1) / STEPS.length) * 100) + '%';
 
         if (back) {
             back.style.display = current === 0 ? 'none' : '';
         }
         if (next) {
-            next.textContent = isReview ? 'Continue to checkout'
-                : (current === STEPS.length - 1 ? 'Read it back' : 'Continue');
+            next.textContent = A(isReview ? 'Continue to checkout'
+                : (current === STEPS.length - 1 ? 'Read it back' : 'Continue'));
             next.classList.toggle('zk-btn-accent', isReview);
             next.classList.toggle('zk-btn-primary', !isReview);
         }
@@ -144,7 +154,7 @@
         if (gf) gf.setAttribute('aria-pressed', side === 'gf' ? 'true' : 'false');
         var note = $('zk-set-note');
         if (note) {
-            note.textContent = 'You are designing the ' + (side === 'gf' ? 'girlfriend' : 'boyfriend') + ' card.';
+            note.textContent = A(side === 'gf' ? 'You are designing the girlfriend card.' : 'You are designing the boyfriend card.');
         }
     }
 
@@ -221,18 +231,18 @@
 
         var side = activeSide() === 'gf' ? 'Girlfriend card' : 'Boyfriend card';
 
-        host.appendChild(row('Set', 'His & hers pair · 2 cards', 0));
+        host.appendChild(row(A('Set'), A('His & hers pair · 2 cards'), 0));
         host.appendChild(row('Designing', side, 0));
-        host.appendChild(row('Photo', photoReady() ? 'Added' : 'No photo yet', 1));
-        host.appendChild(row('Name', val('studio-name') || 'Not set', 2));
-        host.appendChild(row('Date', val('studio-date') || 'Not set', 3));
-        host.appendChild(row('Place', val('studio-addr') || 'Not set', 4));
+        host.appendChild(row(A('Photo'), photoReady() ? A('Added') : A('No photo yet'), 1));
+        host.appendChild(row(A('Name'), val('studio-name') || A('Not set'), 2));
+        host.appendChild(row(A('Date'), val('studio-date') || A('Not set'), 3));
+        host.appendChild(row(A('Place'), val('studio-addr') || A('Not set'), 4));
 
         var bg = canvasBg();
-        host.appendChild(bg ? row('Look', bg, 5, 'swatch') : row('Look', 'Default white card', 5));
+        host.appendChild(bg ? row(A('Look'), bg, 5, 'swatch') : row(A('Look'), A('Default white card'), 5));
 
         var back = backItems();
-        host.appendChild(row('Back of card', back.length ? back.join(' · ') : 'Nothing added yet', 6));
+        host.appendChild(row(A('Back of card'), back.length ? back.join(' · ') : A('Nothing added yet'), 6));
 
         var total = $('zk-review-total');
         if (total) total.textContent = money(itemEntry().price);
@@ -261,8 +271,8 @@
         if (p.vodafoneCash) {
             out.push({
                 id: 'vodafone',
-                label: 'Vodafone Cash',
-                sub: 'Transfer to ' + p.vodafoneCash,
+                label: A('Vodafone Cash'),
+                sub: A('Transfer to') + ' ' + p.vodafoneCash,
                 detail: p.vodafoneCash
             });
         }
@@ -270,7 +280,7 @@
             out.push({
                 id: 'fawry',
                 label: 'Fawry',
-                sub: 'Pay with code ' + p.fawryCode,
+                sub: A('Pay with code') + ' ' + p.fawryCode,
                 detail: p.fawryCode
             });
         }
@@ -376,7 +386,7 @@
         if (total) total.textContent = money(totalNow());
 
         var submit = $('co-submit');
-        if (submit) submit.textContent = priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order';
+        if (submit) submit.textContent = A(priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order');
 
         var sum = $('co-actions-sum');
         if (sum) {
@@ -662,12 +672,12 @@
         var btn = $('co-submit');
         if (btn) {
             btn.disabled = !!on;
-            btn.textContent = on ? 'Placing order…' : (priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order');
+            btn.textContent = A(on ? 'Placing order…' : (priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order'));
         }
         var retry = $('co-retry');
         if (retry) {
             retry.disabled = !!on;
-            retry.textContent = on ? 'Trying again…' : 'Try again';
+            retry.textContent = A(on ? 'Trying again…' : 'Try again');
         }
     }
 
