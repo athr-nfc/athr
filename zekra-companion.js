@@ -197,18 +197,23 @@
     const READY_ACCEPT_PLAIN = { ar: 'خلاص', en: 'Close it' };
 
     // The page is English with Arabic runs inside it, so the sentences follow
-    // the page: Arabic only when the page itself says it is Arabic, which is
-    // the same switch the rest of the page uses for its Arabic. Nothing here
-    // changes direction, it only picks which three words to show.
+    // the page: Arabic only when the page itself says it is Arabic. Nothing
+    // here changes direction, it only picks which words to show.
+    //
+    // The page, and nothing else. This used to read a language key kept in this
+    // browser, which each person sets for themselves - one of them arrives
+    // through the card and gets it written for them, the other signs in at the
+    // login page and never sets it - so the two seats of the same room read
+    // different languages at the same time. What both seats share is the page.
     function pageIsArabic() {
         try {
             var el = document.documentElement;
             var lang = String(el.getAttribute('lang') || '').toLowerCase();
             if (lang.indexOf('ar') === 0) return true;
             if (String(el.getAttribute('dir') || '').toLowerCase() === 'rtl') return true;
-            var stored = String(localStorage.getItem('zk_lang') || '').toLowerCase();
-            if (stored) return stored.indexOf('ar') === 0;
-        } catch (e) { /* nothing stored, nothing declared: English */ }
+            var page = String(el.getAttribute('data-zk-lang') || '').toLowerCase();
+            if (page) return page.indexOf('ar') === 0;
+        } catch (e) { /* nothing declared: English */ }
         return false;
     }
 
