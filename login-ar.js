@@ -182,6 +182,9 @@
     function run() {
         direction();
         document.title = lang() === 'ar' ? TITLE.ar : TITLE.en;
+        /* in a right-to-left page the way back points the other way */
+        var back = document.querySelector('.zk-back span[aria-hidden="true"]');
+        if (back) back.textContent = lang() === 'ar' ? '\u2192' : '\u2190';
         walk(document.body);
         switchLink();
         /* the page writes its own strings as it goes (Signing in..., errors), so
