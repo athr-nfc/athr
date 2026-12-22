@@ -136,6 +136,7 @@
             if (value === null) {
                 var patterned = arPattern(node.nodeValue);
                 if (patterned === null) continue;
+                if (node.__zkEn === undefined) node.__zkEn = node.nodeValue;
                 var lead = /^\s/.test(node.nodeValue) ? ' ' : '';
                 node.nodeValue = lead + patterned;
                 mark(parent || root);
@@ -143,10 +144,31 @@
                 continue;
             }
             var keep = /^\s/.test(node.nodeValue) ? ' ' : '';
+            if (node.__zkEn === undefined) node.__zkEn = node.nodeValue;
             node.nodeValue = keep + value;
             mark(parent || root);
             changed++;
         }
+        return changed;
+    }
+
+    /* The sheet's header and tabs are fixed markup, not redrawn by the block, so
+       the Arabic written into them has to be taken back out when the switch
+       moves the other way - otherwise the page is Arabic above English. Every
+       replaced node keeps the text it had, and this puts it back. */
+    function restoreText(root) {
+        if (!root) return 0;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var node, changed = 0;
+        while ((node = walker.nextNode())) {
+            if (node.__zkEn === undefined) continue;
+            if (node.nodeValue !== node.__zkEn) { node.nodeValue = node.__zkEn; changed++; }
+        }
+        Array.prototype.forEach.call(root.querySelectorAll('[data-zk-en-placeholder],[data-zk-en-title],[data-zk-en-aria-label]'), function (el) {
+            if (el.hasAttribute('data-zk-en-placeholder')) { el.setAttribute('placeholder', el.getAttribute('data-zk-en-placeholder')); el.removeAttribute('data-zk-en-placeholder'); changed++; }
+            if (el.hasAttribute('data-zk-en-title')) { el.setAttribute('title', el.getAttribute('data-zk-en-title')); el.removeAttribute('data-zk-en-title'); changed++; }
+            if (el.hasAttribute('data-zk-en-aria-label')) { el.setAttribute('aria-label', el.getAttribute('data-zk-en-aria-label')); el.removeAttribute('data-zk-en-aria-label'); changed++; }
+        });
         return changed;
     }
 
@@ -157,6 +179,8 @@
             ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
                 var value = ar(el.getAttribute(attr));
                 if (value === null) return;
+                var store = 'data-zk-en-' + attr;
+                if (!el.hasAttribute(store)) el.setAttribute(store, el.getAttribute(attr));
                 el.setAttribute(attr, value);
                 changed++;
             });
@@ -179,7 +203,15 @@
     }
 
     function translateNow() {
-        if (lang() !== 'ar') return 0;
+        if (lang() !== 'ar') {
+            var c0 = chrome();
+            var back = 0;
+            if (c0) {
+                if (c0.head) back += restoreText(c0.head);
+                if (c0.tabs) back += restoreText(c0.tabs);
+            }
+            return back;
+        }
         var n = 0;
         var root = target();
         if (root) n += walkText(root) + walkAttrs(root);
