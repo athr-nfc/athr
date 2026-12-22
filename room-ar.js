@@ -189,11 +189,35 @@
         }
     }
 
+    /* The cover's subtitle is a couple-written line, so it is never translated -
+       except the default the room shows before they write their own. Only that
+       exact default moves; anything they typed is left alone. */
+    var COVER_DEFAULT = ['Our Story', 'Our story'];
+    var COVER_AR = '\u0642\u0635\u062a\u0646\u0627';
+
+    function setCoverSub(isAr) {
+        var el = document.getElementById('ui-story-text');
+        if (!el) return;
+        var now = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (isAr) {
+            if (now === COVER_AR) return;
+            if (COVER_DEFAULT.indexOf(now) === -1) { el.removeAttribute('data-zk-en-sub'); return; }
+            if (!el.hasAttribute('data-zk-en-sub')) el.setAttribute('data-zk-en-sub', el.textContent);
+            el.textContent = COVER_AR;
+        } else {
+            var en = el.getAttribute('data-zk-en-sub');
+            if (en === null) return;
+            el.textContent = en;
+            el.removeAttribute('data-zk-en-sub');
+        }
+    }
+
     function translateNow() {
         var root = rootEl();
         if (!root) return 0;
-        if (lang() !== 'ar') { setLockup(false); return restoreText(root); }
+        if (lang() !== 'ar') { setLockup(false); setCoverSub(false); return restoreText(root); }
         setLockup(true);
+        setCoverSub(true);
         return walkText(root) + walkAttrs(root);
     }
 
