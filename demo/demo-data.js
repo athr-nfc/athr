@@ -127,6 +127,53 @@
     if (savedTree && typeof savedTree === 'object') deepMerge(MAP, savedTree);
   } catch (e) { }
 
+  /* ------------------------------------------------------------------
+     A demo that opens on "Start" hides the whole product behind a fifty
+     question test nobody will take to look at it: every plant screen (the
+     hub, conflict mode, the wall, guidance, memories, rewards) hangs off the
+     one entry that only appears once a profile exists. So the demo couple
+     arrive already knowing each other: fifty answers each, chosen so that
+     some of them land on the plant's own written traits, and the card reads
+     "My answers · 50 of 50" with the way in visible on the first visit.
+     Nothing here is real: it is sample content for the ad, written by the
+     same bank the room uses.
+     ------------------------------------------------------------------ */
+  function seedKnowMe() {
+    var bank = window.ATHAR_KNOWME_BANK;
+    var plant = window.ATHAR_PLANT;
+    if (!bank || !bank.length) return;
+    var traits = (plant && plant.traits) || {};
+    function pickValue(q, preferTrait) {
+      var keys;
+      if (q.t === 'scale') keys = ['1', '2', '3', '4', '5'];
+      else if (q.t === 'open') return '';
+      else keys = (q.o || []).map(function (o) { return o.k; });
+      if (!keys.length) return '';
+      if (preferTrait) {
+        for (var i = 0; i < keys.length; i++) {
+          if (traits[q.id + ':' + keys[i]]) return keys[i];
+        }
+      }
+      return keys[keys.length > 1 ? 1 : 0];
+    }
+    MAP.knowme = MAP.knowme || {};
+    MAP.knowme_meta = MAP.knowme_meta || {};
+    ['A', 'B'].forEach(function (side) {
+      var room = MAP.knowme[DEMO_ID] = MAP.knowme[DEMO_ID] || {};
+      var mine = room[side] = room[side] || {};
+      if (mine.answers && Object.keys(mine.answers).length) return;   /* never overwrite a visit */
+      var answers = {};
+      bank.forEach(function (q, i) {
+        var value = pickValue(q, (i + (side === 'B' ? 1 : 0)) % 3 === 0);
+        answers[q.id] = { t: q.t, v: value, at: Date.now() };
+      });
+      mine.answers = answers;
+      MAP.knowme_meta[DEMO_ID] = MAP.knowme_meta[DEMO_ID] || {};
+      MAP.knowme_meta[DEMO_ID][side] = { done: true, n: bank.length, at: Date.now() };
+    });
+  }
+  try { seedKnowMe(); } catch (e) { }
+
   function snap(v) {
     return {
       val: function () { return v === undefined ? null : v; },
