@@ -62,6 +62,9 @@
             if (b.spotify && b.spotify.link) set('studio-spotify-url', b.spotify.link);
             if (b.qr && b.qr.link) set('studio-qr-url', b.qr.link);
             if (typeof updateLivePreview === 'function') updateLivePreview();
+            /* the back of the card has its own painter, so the message and the
+               back date are not on the card without this */
+            if (typeof updateSideBPreview === 'function') updateSideBPreview();
             console.log("Draft restored into the studio.");
         }
 
