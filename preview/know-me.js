@@ -215,7 +215,15 @@
         return false;
     }
 
+    function langKey() { return 'zk_knowme_lang_' + (state.vault || 'vault') + '_' + state.side; }
+
     function readLang() {
+        /* an explicit choice made in this sheet outranks the room: he asked for
+           both languages, and the page he is looking at has no switch of its own */
+        try {
+            var mine = localStorage.getItem(langKey());
+            if (mine === 'ar' || mine === 'en') return mine;
+        } catch (e) { }
         if (!roomHasSwitch()) return 'en';
         var l = '';
         try { l = (window.ZK_I18N && window.ZK_I18N.lang) || ''; } catch (e) { l = ''; }
@@ -429,6 +437,7 @@
             '<header class="zk-km-head">' +
             '<button type="button" class="zk-km-icon-btn" id="zk-km-back" aria-label="Back"><i class="ri-arrow-left-line"></i></button>' +
             '<div class="zk-km-progress" id="zk-km-progress"><span class="zk-km-progress-text" id="zk-km-progress-text"></span><span class="zk-km-progress-track"><i id="zk-km-progress-fill"></i></span></div>' +
+            '<button type="button" class="zk-km-lang-btn" id="zk-km-lang" aria-label="Language"></button>' +
             '<button type="button" class="zk-km-icon-btn" id="zk-km-close" aria-label="Close"><i class="ri-close-line"></i></button>' +
             '</header>' +
             '<div class="zk-km-body" id="zk-km-body"></div>' +
@@ -443,6 +452,14 @@
         el.prog = $('zk-km-progress');
 
         el.close.addEventListener('click', closeSheet);
+        el.lang = $('zk-km-lang');
+        el.lang.addEventListener('click', function () {
+            var next = (readLang() === 'ar') ? 'en' : 'ar';
+            try { localStorage.setItem(langKey(), next); } catch (e) { }
+            state.lang = next;
+            paint();
+            paintCard();
+        });
         el.back.addEventListener('click', goBack);
         wrap.addEventListener('click', function (ev) {
             if (ev.target === wrap) closeSheet();
@@ -501,6 +518,10 @@
         state.lang = readLang();
         var n = answeredCount();
         el.progText.textContent = t('ofTotal', { n: n, total: TOTAL });
+        if (el.lang) {
+            el.lang.textContent = (state.lang === 'ar') ? 'EN' : 'عربي';
+            el.lang.setAttribute('aria-label', (state.lang === 'ar') ? 'English' : 'العربية');
+        }
         el.progFill.style.width = Math.max(2, Math.round((n / TOTAL) * 100)) + '%';
         el.prog.style.visibility = (state.screen === 'intro') ? 'hidden' : 'visible';
         el.back.style.visibility = (state.screen === 'intro') ? 'hidden' : 'visible';
