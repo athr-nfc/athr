@@ -372,6 +372,25 @@
         return t ? '\u2066' + t + '\u2069' : '';
     }
 
+    /* A moment is written once with the words of the day it was written on
+       ("Today · 7:01 AM"), so a note from last week still says Today. Those
+       words were true for the writer and are wrong for anyone reading it
+       later. Read the clock again at render time: createdAt decides the day,
+       and the stored label stays the fallback for entries written before it
+       existed. */
+    function momentWhen(m) {
+        const stored = String((m && m.timestamp) || '');
+        const at = m && Number(m.createdAt);
+        if (!at || !isFinite(at)) return stored;
+        const d = new Date(at);
+        const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+        const days = Math.round((startOf(new Date()) - startOf(d)) / 86400000);
+        if (days <= 0) return 'Today \u00b7 ' + time;
+        if (days === 1) return 'Yesterday \u00b7 ' + time;
+        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + time;
+    }
+
     function getVaultCounts() {
         const memories = (window.vaultState && Array.isArray(window.vaultState.g)) ? window.vaultState.g.length : 0;
         const planItems = document.querySelectorAll('#plans-list-container > div').length;
@@ -1201,7 +1220,7 @@
             <article class="zk-moment-card tone-${m.tone}" data-moment-id="${escapeHtml(m.id)}">
                 ${whoHtml}
                 <p class="text-[13px] font-semibold text-[#3A2D28] leading-relaxed f-qs">${escapeHtml(m.text)}</p>
-                ${m.timestamp ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${isoText(escapeHtml(m.timestamp))}</span>` : ''}
+                ${momentWhen(m) ? `<span class="block mt-1.5 text-[10.5px] text-[#9E8C85] f-qs">${isoText(escapeHtml(momentWhen(m)))}</span>` : ''}
                 ${responseHtml ? `<div class="mt-2.5 pt-2.5 border-t border-dashed border-[#b68694]/25">${responseHtml}</div>` : ''}
             </article>
         `;
@@ -1332,7 +1351,7 @@
                 <span class="zk-topic-card-title">${escapeHtml(topicTitle(m))}</span>
                 <span class="zk-topic-card-foot">
                     ${statusChip(state, arabic)}
-                    ${m.timestamp ? `<span class="zk-topic-when">${isoText(escapeHtml(m.timestamp))}</span>` : ''}
+                    ${momentWhen(m) ? `<span class="zk-topic-when">${isoText(escapeHtml(momentWhen(m)))}</span>` : ''}
                     <span class="zk-topic-replies"><i class="ri-chat-1-line"></i>${replyCount(topicReplies(m), arabic)}</span>
                 </span>
             </button>`;
@@ -1370,7 +1389,7 @@
             <div class="zk-topic-open" data-topic-id="${escapeHtml(m.id)}">
                 <button type="button" class="zk-topic-back" data-topic-back="1"><i class="${arabic ? 'ri-arrow-right-s-line' : 'ri-arrow-left-s-line'}"></i>${arabic ? 'المواضيع' : 'Topics'}</button>
                 <h4 class="zk-topic-open-title">${escapeHtml(topicTitle(m))}</h4>
-                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${m.timestamp ? `<span class="zk-topic-open-when">${isoText(escapeHtml(m.timestamp))}</span>` : ''}</div>
+                <div class="zk-topic-open-meta">${statusChip(state, arabic)}<span class="zk-topic-open-who">${escapeHtml(names[author] || '')}</span>${momentWhen(m) ? `<span class="zk-topic-open-when">${isoText(escapeHtml(momentWhen(m)))}</span>` : ''}</div>
                 ${details ? `<div class="zk-topic-own"><p>${escapeHtml(details)}</p></div>` : ''}
                 ${replies.length ? `<div class="zk-topic-replies-head">${arabic ? 'الردود' : 'Replies'}</div><ul class="zk-topic-replies-list">${replies.join('')}</ul>` : ''}
                 ${controls}
