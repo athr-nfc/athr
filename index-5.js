@@ -31,19 +31,56 @@
             } catch (e) { console.warn("Auto-save failed:", e); }
         }
 
-        function loadSessionDraft() {
-            const saved = localStorage.getItem(AUTO_SAVE_KEY);
-            if (saved) {
-                try {
-                    const state = JSON.parse(saved);
-                    if (state.name) {
-                        document.getElementById('in-name').value = state.name;
-                        updateName(state.name);
-                    }
-                    console.log("Restored local session draft.");
-                } catch (e) { console.error("Restore failed:", e); }
-            }
+        /* Where the saved work comes back. The old block read a field that does
+           not exist (#in-name) and called a function that does not exist
+           (updateName), and it ran at page load, which is before the studio
+           wipes its own fields when it opens. So the draft is applied here, on
+           open, from the freshest copy, and the fields that exist are the ones
+           the account-draft path below already uses. */
+        let accountDraft = null;
+
+        function applySavedDraft() {
+            let draft = null;
+            try {
+                const raw = localStorage.getItem(AUTO_SAVE_KEY);
+                if (raw) draft = JSON.parse(raw);
+            } catch (e) { }
+            if (!draft) draft = accountDraft;
+            if (!draft) return;
+            const a = draft.sideA || {};
+            const b = draft.sideB || {};
+            const set = (id, value) => {
+                const el = document.getElementById(id);
+                if (el && value) el.value = value;
+            };
+            set('studio-header', a.header);
+            set('studio-name', a.name);
+            set('studio-date', a.date);
+            set('studio-addr', a.addr);
+            set('studio-date-b', b.date);
+            set('studio-message-b', b.message);
+            if (b.spotify && b.spotify.link) set('studio-spotify-url', b.spotify.link);
+            if (b.qr && b.qr.link) set('studio-qr-url', b.qr.link);
+            if (typeof updateLivePreview === 'function') updateLivePreview();
+            console.log("Draft restored into the studio.");
         }
+
+        /* Typing is work. Nothing saved it until a photo upload or the checkout,
+           so a name typed and a tab closed was gone. */
+        let autoSaveTimer = null;
+        function scheduleAutoSave() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => { try { triggerAutoSave(); } catch (e) { } }, 700);
+        }
+        function watchStudioFields() {
+            ['studio-header', 'studio-name', 'studio-date', 'studio-addr',
+                'studio-date-b', 'studio-message-b', 'studio-spotify-url', 'studio-qr-url']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('input', scheduleAutoSave);
+                });
+        }
+        window.addEventListener('load', watchStudioFields);
 
         // Signed-in customers: if this device has no local draft, pull the one
         // saved to their account so they can carry on where they left off.
@@ -53,20 +90,13 @@
             try {
                 const draft = await window.ZekraAccount.loadDraft();
                 if (!draft) return;
-                const set = (id, value) => {
-                    const el = document.getElementById(id);
-                    if (el && value) el.value = value;
-                };
-                set('studio-name', draft.sideA && draft.sideA.name);
-                set('studio-date', draft.sideA && draft.sideA.date);
-                set('studio-message-b', draft.sideB && draft.sideB.message);
-                set('studio-spotify-url', draft.sideB && draft.sideB.spotify && draft.sideB.spotify.link);
-                set('studio-qr-url', draft.sideB && draft.sideB.qr && draft.sideB.qr.link);
-                console.log("Restored account draft.");
+                /* kept for the studio to apply when it opens, the same way the
+                   local draft is, so opening the studio cannot wipe it */
+                accountDraft = draft;
+                console.log("Account draft ready.");
             } catch (e) { console.warn("Account draft restore skipped:", e); }
         }
 
-        window.addEventListener('load', loadSessionDraft);
         window.addEventListener('load', loadAccountDraft);
 
         // --- GLOBAL STATE ---
@@ -1428,6 +1458,7 @@
                         preloads.forEach(src => { const i = new Image(); i.src = src; });
                         refreshTemplateUI();
                     }
+                    applySavedDraft();
                     switchTab('brush');
                 }, 100);
             }
