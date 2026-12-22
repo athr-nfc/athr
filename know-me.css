@@ -470,3 +470,80 @@
     cursor: pointer;
 }
 .zk-knowme .zk-km-lang-btn:hover { background: #FFFFFF; border-color: rgba(217, 107, 138, 0.4); color: #C45173; }
+
+/* ==========================================================================
+   The plant's own screens. Same paper, same rose, same hairline: this is the
+   room's corner, not a new app.
+   ========================================================================== */
+
+.zk-plant .zk-plant-head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 2px; text-align: center; }
+.zk-plant .zk-plant-line { font-size: 13.5px; line-height: 1.8; color: #4A3B35; margin: 0; max-width: 34ch; }
+
+.zk-plant .zk-plant-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.zk-plant .zk-plant-row {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: start;
+    padding: 12px 12px; border-radius: 16px;
+    border: 1px solid rgba(182, 134, 148, 0.22);
+    background: #FFFCF6; cursor: pointer;
+    font-family: 'Quicksand', sans-serif;
+}
+.zk-plant .zk-plant-row:hover { background: #FFFFFF; border-color: rgba(217, 107, 138, 0.34); }
+.zk-plant .zk-plant-row-ico {
+    flex: 0 0 34px; width: 34px; height: 34px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #FBE9EE; border: 1px solid rgba(217, 107, 138, 0.2); color: #C45173; font-size: 16px;
+}
+.zk-plant .zk-plant-row-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; }
+.zk-plant .zk-plant-row-copy b { font-size: 13px; color: #3A2D28; font-weight: 700; }
+.zk-plant .zk-plant-row-copy small { font-size: 11px; color: #8A7670; line-height: 1.55; }
+.zk-plant .zk-plant-row-arrow { color: #C9AEB5; font-size: 16px; }
+.zk-plant[dir="rtl"] .zk-plant-row-arrow { transform: scaleX(-1); }
+
+.zk-plant .zk-plant-traits { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.zk-plant .zk-plant-traits li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; color: #4A3B35; line-height: 1.65; }
+.zk-plant .zk-plant-traits i { color: #9CBF8E; font-size: 15px; margin-top: 2px; }
+
+.zk-plant .zk-plant-suggest {
+    border: 1px solid rgba(182, 134, 148, 0.24); border-radius: 18px;
+    background: linear-gradient(180deg, #FFFDF9 0%, #FBF2F4 100%);
+    padding: 18px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.zk-plant .zk-plant-suggest-ico { font-size: 30px; line-height: 1; }
+.zk-plant .zk-plant-suggest-text { font-size: 15px; line-height: 1.8; color: #3A2D28; margin: 0; font-weight: 600; }
+
+.zk-plant .zk-plant-say {
+    font-size: 14px; line-height: 1.8; color: #3A2D28; margin: 0 0 4px;
+    background: #FFFCF6; border: 1px solid rgba(182, 134, 148, 0.2);
+    border-radius: 16px 16px 16px 4px; padding: 12px 14px;
+}
+.zk-plant[dir="rtl"] .zk-plant-say { border-radius: 16px 16px 4px 16px; }
+
+.zk-plant .zk-plant-h { font-size: 12px; font-weight: 700; color: #7B6962; margin: 14px 0 6px; }
+.zk-plant .zk-plant-challenges,
+.zk-plant .zk-plant-rewards,
+.zk-plant .zk-plant-next { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.zk-plant .zk-plant-challenges li,
+.zk-plant .zk-plant-rewards li,
+.zk-plant .zk-plant-next li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; color: #4A3B35; line-height: 1.65; }
+.zk-plant .zk-plant-challenges i { color: #C45173; font-size: 15px; margin-top: 2px; }
+.zk-plant .zk-plant-rewards i { color: #C79A3C; font-size: 15px; margin-top: 2px; }
+.zk-plant .zk-plant-next i { color: #C9AEB5; font-size: 14px; margin-top: 3px; }
+.zk-plant .zk-plant-next li { color: #9E8C85; }
+
+.zk-plant .zk-plant-mem { display: flex; flex-direction: column; border: 1px solid rgba(182, 134, 148, 0.2); border-radius: 16px; overflow: hidden; }
+.zk-plant .zk-plant-mem-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; font-size: 12.5px; color: #4A3B35; background: #FFFCF6; border-bottom: 1px solid rgba(182, 134, 148, 0.14); }
+.zk-plant .zk-plant-mem-row:last-child { border-bottom: none; }
+.zk-plant .zk-plant-mem-row b { color: #C45173; }
+
+/* the room's own "not this" beside the day's question */
+.zk-plant-notthis {
+    font-family: 'Quicksand', sans-serif; font-size: 11.5px; font-weight: 700;
+    padding: 8px 13px; min-height: 36px; border-radius: 12px;
+    border: 1px solid rgba(182, 134, 148, 0.28); background: #FFFDF9; color: #7B6962; cursor: pointer;
+}
+.zk-plant-notthis:hover { border-color: rgba(217, 107, 138, 0.4); color: #C45173; }
+
+/* the plant's sheet has no steps to count, so the track under its title is
+   not drawn at all */
+.zk-plant .zk-km-progress-track { display: none; }
+.zk-plant .zk-km-progress { gap: 0; }
