@@ -219,8 +219,8 @@
     if (listenerPath === writtenPath) return true;
     return listenerPath.indexOf(writtenPath + '/') === 0 || writtenPath.indexOf(listenerPath + '/') === 0;
   }
-  function listen(p, evt, cb) {
-    LISTENERS.push({ path: p, evt: evt, cb: cb, last: undefined });
+  function listen(p, evt, cb, owner) {
+    LISTENERS.push({ path: p, evt: evt, cb: cb, owner: owner, last: undefined });
   }
   /* the value a listener was last handed, so a write somewhere else in the
      tree does not repaint the whole room for nothing */
@@ -231,9 +231,15 @@
     l.last = key;
     try { l.cb(snap(v)); } catch (e) { }
   }
-  function unlisten(p, cb) {
+  /* .off() belongs to the ref that registered the listener, not to the path.
+     Real Firebase keeps a callback list per ref object, and the room leans on
+     that: it calls off() on its own daily-question ref to re-subscribe, and
+     with a path-wide off() that also unhooked the plant's listener on the very
+     same path - which is why the day never counted itself. */
+  function unlisten(p, cb, owner) {
     LISTENERS = LISTENERS.filter(function (l) {
       if (l.path !== p) return true;
+      if (l.owner !== owner) return true;
       return cb ? l.cb !== cb : false;
     });
   }
@@ -274,19 +280,21 @@
       }
     };
   }
+  var refSeq = 0;
   function makeRef(p) {
     /* the room's first look at the profile is what the seed has to answer */
     if (/^knowme(_meta)?\//.test(p)) trySeedKnowMe();
+    var owner = ++refSeq;
     var r = {
       key: parts(p).pop() || '',
       once: function () { return Promise.resolve(snap(clone(lookup(p)))); },
       on: function (evt, cb) {
-        listen(p, evt, cb);
+        listen(p, evt, cb, owner);
         var entry = LISTENERS[LISTENERS.length - 1];
         setTimeout(function () { if (evt === 'value') deliver(entry); else { try { cb(snap(clone(lookup(p)))); } catch (e) { } } }, 30);
         return cb;
       },
-      off: function (evt, cb) { unlisten(p, cb); },
+      off: function (evt, cb) { unlisten(p, cb, owner); },
       child: function (c) { return makeRef(p + '/' + c); },
       set: function (v) { setPath(p, clone(v)); persist(); notify(p); return Promise.resolve(); },
       update: function (v) {
