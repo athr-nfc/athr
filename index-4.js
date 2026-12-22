@@ -157,13 +157,18 @@
         }
         function collect() {
             all = [];
-            ['home-view', 'global-header'].forEach(function (id) {
+            /* The order summary and the success modal live outside the landing
+               view, so they were never collected and never followed the
+               language: the picture a customer sends on WhatsApp stayed English
+               on an Arabic page. They are part of the page's copy too. */
+            var SCOPE = ['home-view', 'global-header', 'checkout-summary-render', 'order-success-modal'];
+            SCOPE.forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) all = all.concat(textNodes(el));
             });
             var f = document.querySelector('body > footer');
             if (f) all = all.concat(textNodes(f));
-            ['home-view', 'global-header'].forEach(function (id) {
+            SCOPE.forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) allLabels = allLabels.concat([].slice.call(el.querySelectorAll('[aria-label]')));
             });
