@@ -97,14 +97,26 @@
         el.classList.remove('zk-names-loose');
         var avail = el.clientWidth;
         if (!avail) return;
+        /* scrollWidth on a wrapping box only ever reports the box, so the pair
+           is measured with the line held open */
+        var prev = el.style.whiteSpace;
+        el.style.whiteSpace = 'nowrap';
         var natural = el.scrollWidth;
-        if (natural <= avail + 1) return;
-        var cur = parseFloat(window.getComputedStyle(el).fontSize) || 40;
-        var size = Math.max(FLOOR, Math.floor(cur * (avail / natural) * 10) / 10);
-        el.style.setProperty('font-size', size + 'px', 'important');
-        if (el.scrollWidth > avail + 1) {
-            /* still too wide at the floor: give it a second line at the joint */
-            el.classList.add('zk-names-loose');
+        el.style.whiteSpace = prev;
+        if (natural <= avail + 1) return;       /* one line at full size */
+        /* it needs two lines. The break goes at the joint, so what has to fit
+           is each name with its half of the ampersand, not the whole pair. */
+        var a = el.querySelector('.zk-name-a'), b = el.querySelector('.zk-name-b');
+        var wide = Math.max(a ? a.getBoundingClientRect().width : 0,
+                            b ? b.getBoundingClientRect().width : 0);
+        if (!wide) return;
+        if (wide > avail + 1) {
+            var cur = parseFloat(window.getComputedStyle(el).fontSize) || 40;
+            var size = Math.max(FLOOR, Math.floor(cur * (avail / wide) * 10) / 10);
+            el.style.setProperty('font-size', size + 'px', 'important');
+            var after = Math.max(a ? a.getBoundingClientRect().width : 0,
+                                 b ? b.getBoundingClientRect().width : 0);
+            if (after > avail + 1) el.classList.add('zk-names-loose');
         }
     }
 
