@@ -7,6 +7,7 @@
             "أثر Magic Card": "Athr Magic Card",
             "200 جنيه + التوصيل": "200 EGP + delivery",
             "2. Send to أثر": "2. Send to Athr",
+            "أثر.": "Athr.",
             "ملخص الطلب": "Official Order Summary",
             "تاريخ الطلب": "Order Date",
             "بيانات العميل": "Customer Details",
