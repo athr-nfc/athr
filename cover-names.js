@@ -52,6 +52,15 @@
     function names() {
         var el = document.getElementById('ui-n');
         if (!el) return null;
+        /* once the pair is split, read it back from the two units: the clone
+           path below strips them, which would leave the heading looking empty
+           and stop the fit from ever running again */
+        var sa = el.querySelector('.zk-name-a'), sb = el.querySelector('.zk-name-b');
+        if (sa && sb) {
+            var ra = (sa.textContent || '').trim();
+            var rb = (sb.textContent || '').replace(/^[&\s]+/, '').trim();
+            if (ra && rb) return { a: ra, b: rb, el: el };
+        }
         var c = el.cloneNode(true);
         var junk = c.querySelectorAll('#zk-couple-plant-inline, .zk-name-a, .zk-name-b');
         for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
