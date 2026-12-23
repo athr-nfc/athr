@@ -26,8 +26,13 @@
             /* people drop the leading zero: 1090672847 is the same mobile, and a
                number he cannot dial straight away is a number he has to fix */
             if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
-            return d.slice(0, 11);
+            /* no silent truncation: a number that is too long is a wrong number,
+               not one to cut down to size */
+            return d;
         }
+        /* an Egyptian mobile is 11 digits and starts with 01. Anything else is a
+           number he cannot dial, so the order does not leave the page. */
+        function phoneOk() { return /^01[0-9]{9}$/.test(phoneDigits()); }
         function paint() {
             var tiles = document.querySelectorAll('.zr-form');
             for (var i = 0; i < tiles.length; i++) {
@@ -61,8 +66,15 @@
         document.addEventListener('input', function (e) {
             if (!e.target) return;
             if (e.target.id === 'zk-order-name' || e.target.id === 'zk-order-phone') {
-                var hint = document.getElementById('zk-phone-hint');
-                if (hint && e.target.id === 'zk-order-phone' && phoneDigits()) hint.hidden = true;
+                if (e.target.id === 'zk-order-phone') {
+                    var hint = document.getElementById('zk-phone-hint');
+                    var bad = document.getElementById('zk-phone-bad');
+                    var d = phoneDigits();
+                    /* the empty line is for an empty field; the wrong-number line
+                       stays up until the number is right or the field is cleared */
+                    if (hint && d) hint.hidden = true;
+                    if (bad && (phoneOk() || !d)) bad.hidden = true;
+                }
                 paint();
             }
         });
@@ -72,10 +84,13 @@
             var a = e.target && e.target.closest ? e.target.closest('[data-wa-order]') : null;
             if (!a) return;
             var hint = document.getElementById('zk-phone-hint');
-            if (phoneDigits()) { if (hint) hint.hidden = true; return; }
+            var bad = document.getElementById('zk-phone-bad');
+            if (phoneOk()) { if (hint) hint.hidden = true; if (bad) bad.hidden = true; return; }
             e.preventDefault();
             var el = document.getElementById('zk-order-phone');
-            if (hint) hint.hidden = false;
+            var empty = !phoneDigits();
+            if (hint) hint.hidden = !empty;
+            if (bad) bad.hidden = empty;
             if (el) {
                 try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { }
                 try { el.focus({ preventScroll: true }); } catch (err2) { }
