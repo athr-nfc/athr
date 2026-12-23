@@ -294,6 +294,13 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
                     <span>اسمك</span>
                     <input id="zk-order-name" type="text" name="name" autocomplete="name" maxlength="40" placeholder="الاسم اللي هنكلمك بيه">
                 </label>
+                <!-- the phone rides with the order: he calls the customer back on
+                     the number that arrives in the WhatsApp message -->
+                <label class="zr-namefield">
+                    <span>رقم موبايلك</span>
+                    <input id="zk-order-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx">
+                </label>
+                <p class="zr-formnote" id="zk-phone-hint" hidden>اكتب رقم موبايلك الأول عشان نقدر نكلمك.</p>
                 <!-- The design studio stays shut until he says it is ready. The two
                      live cards below are not links any more: no handler, no tab stop,
                      the site's own locked look and the lock it already uses on the
