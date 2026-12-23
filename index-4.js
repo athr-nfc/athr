@@ -15,6 +15,7 @@
             "اسمك": "your name",
             "رقم موبايلك": "your phone number",
             "اكتب رقم موبايلك الأول عشان نقدر نكلمك.": "Write your phone number first so we can call you.",
+            "اكتب رقم موبايل صح، 11 رقم بيبدأ بـ 01.": "Write a correct mobile number: 11 digits starting with 01.",
             "الاسم اللي هنكلمك بيه": "The name we will call you",
             "التصميم مقفول دلوقتي، هيفتح قريب.": "The design is locked for now. It opens soon.",
             "2. Send to أثر": "2. Send to Athr",
