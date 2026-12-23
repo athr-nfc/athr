@@ -367,6 +367,24 @@
        we give it and clips its own controls, so the phone gets this instead -
        the artwork, the song, and one clear way in. The same card stands in on
        a wide screen if the embed never arrives. */
+    /* The plant's own Arabic lines: the same treatment the rest of the site
+       gives Arabic - one Arabic face, right to left, and no tracking (tracking
+       pulls the joined letters apart and breaks the script). The sheet set
+       dir="rtl" and nothing else, so its lines took a Latin face and whatever
+       letter-spacing they inherited, which is what he saw as words running
+       into each other and letters turning round. Scoped to the sheet: nothing
+       outside .zk-plant is touched. */
+    .zk-plant [dir="rtl"],
+    .zk-plant .ar {
+        font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important;
+        direction: rtl !important;
+        unicode-bidi: isolate !important;
+        letter-spacing: 0 !important;
+        word-spacing: 0 !important;
+        text-transform: none !important;
+        font-style: normal !important;
+    }
+
     .zk-song-card{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 18px rgba(120,80,90,.10);text-decoration:none;color:inherit}
     .zk-song-card-art{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:0 0 56px;background:#f3e7ea}
     .zk-song-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
@@ -5699,6 +5717,78 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         })();
     </script>
 <link rel="stylesheet" href="tw.css?v=1">
+<style id="glass-surfaces">
+    /* Glass surfaces. Additions only: background, ring and blur. Nothing about
+       layout, spacing, size or order changes.
+       The clay theme paints two families cream: the panels (.s-box, .g-card,
+       .g-pink, the song card) and the white utility surfaces (.bg-white and
+       its opacity steps, .bg-gray-50). Both become glass while the couple has
+       a wallpaper, so no cream is left anywhere; with no wallpaper neither
+       rule matches and the room keeps its theme exactly as it was.
+       The tint is one number, --glass-alpha, which the settings slider writes
+       and the room saves as vaultState.glassAlpha. */
+    body.zk-has-wall #app-v .s-box,
+    body.zk-glass #app-v .s-box,
+    body.zk-has-wall #smart-player-container,
+    body.zk-glass #smart-player-container {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+            0 12px 34px rgba(40, 20, 10, 0.10) !important;
+    }
+    /* Cards inside a frame carry the tint and the blur but no ring and no
+       shadow: they sit close together and can overlap, and an edge on each one
+       draws a line across whatever is behind it. */
+    body.zk-has-wall #app-v .g-card,
+    body.zk-glass #app-v .g-card,
+    body.zk-has-wall #app-v .g-pink,
+    body.zk-glass #app-v .g-pink {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        box-shadow: none !important;
+    }
+    /* The words section stacks its message cards so one card's padding sits
+       over the words above it. In cream that overlap was invisible; on glass
+       it reads as a band across the text. Those cards carry no surface of
+       their own any more: the words sit on the frame's glass. */
+    body.zk-has-wall #app-v #sec-qts .g-card,
+    body.zk-glass #app-v #sec-qts .g-card {
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+    /* the smaller white surfaces - the vibe card, chips, small tiles - carry the
+       same tint but no blur: there are dozens of them and blurring each one
+       costs a phone more than it shows */
+    body.zk-has-wall #app-v .bg-white,
+    body.zk-glass #app-v .bg-white,
+    body.zk-has-wall #app-v .bg-white\/30,
+    body.zk-glass #app-v .bg-white\/30,
+    body.zk-has-wall #app-v .bg-white\/50,
+    body.zk-glass #app-v .bg-white\/50,
+    body.zk-has-wall #app-v .bg-white\/75,
+    body.zk-glass #app-v .bg-white\/75,
+    body.zk-has-wall #app-v .bg-gray-50,
+    body.zk-glass #app-v .bg-gray-50 {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+    }
+    /* the song card repeated the same cream inside the song frame. On glass it
+       is one pane, not two, so the embed sits on the frame's glass directly. */
+    body.zk-has-wall #app-v #smart-player-container,
+    body.zk-glass #app-v #smart-player-container,
+    body.zk-has-wall #smart-player-container,
+    body.zk-glass #smart-player-container {
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+</style>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -7339,6 +7429,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="spot-retro">Retro Frosted</option>
                 </select>
 
+                <label for="glass-alpha"
+                    class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Glass
+                    Transparency <span id="glass-alpha-val" class="text-gray-500">70%</span></label>
+                <input id="glass-alpha" type="range" min="5" max="95" step="1" value="70"
+                    class="w-full mb-4" style="accent-color: #ff7096"
+                    oninput="document.documentElement.style.setProperty('--glass-alpha', ((100 - this.value) / 100).toFixed(2)); if (window.vaultState) window.vaultState.glassAlpha = this.value; var l = document.getElementById('glass-alpha-val'); if (l) l.textContent = this.value + '%';">
+
                 <label for="music-lyrics-input" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Lyrics
                     (Manual Fallback)</label>
                 <textarea id="music-lyrics-input" rows="3"
@@ -8321,6 +8418,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
                     if (elN) elN.style.fontFamily = fontVal;
+                    /* The two names on the couple plate are the ones he actually
+                       sees: #ui-n is hidden behind them in this style, and it was
+                       the only element this handler touched, so picking a face
+                       looked like nothing happened. Paint the plate too. */
+                    ['nf-a-name', 'nf-b-name'].forEach(function (id) {
+                        var e = document.getElementById(id);
+                        if (e) e.style.fontFamily = fontVal;
+                    });
                     if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
@@ -8810,7 +8915,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        embed does not arrive within four seconds there, the
                        same card takes its place - the card looks deliberate
                        whether or not the embed loads. */
-                    const phoneWidth = !!(window.matchMedia && window.matchMedia('(max-width: 560px)').matches);
+                    /* He reported the song had stopped working on his phone: the
+                       card of our own replaced the player, and the player was
+                       what he was using. The embed is back on every screen until
+                       the card can carry a player too. */
+                    const phoneWidth = false;
                     const cardFor = (u) => songCardHtml(u, url);
                     const host = document.getElementById('smart-player-container');
                     if (phoneWidth) {
@@ -11535,7 +11644,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (motionSel && vaultState.motionStyle) motionSel.value = vaultState.motionStyle;
                 const map = {
                     'vaultState-color': 'color', 'vaultState-c': 'c', 'vaultState-ig': 'ig', 'vaultState-tk': 'tk', 'vaultState-sp': 'sp', 'float-img-url': 'float',
-                    'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle',
+                    'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle', 'glass-alpha': 'glassAlpha',
                     'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                     'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                     'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel',
@@ -11611,7 +11720,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // 2. APPLY TO LOCAL STATE
                         const map = {
                             'vaultState-color': 'color', 'vaultState-c': 'c', 'float-img-url': 'float',
-                            'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle',
+                            'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle', 'glass-alpha': 'glassAlpha',
                             'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                             'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                             'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel', 'vaultState-p-theme': 'p_theme',
@@ -20839,5 +20948,42 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 </script>
 <script src="apple-emoji.js" defer></script>
 <script src="preview-lock.js" defer></script>
+<script id="glass-surfaces-sync">
+    /* Glass surfaces: the room is glass while the couple has a wallpaper, and
+       the theme's own cream while it does not. vaultState.glassAlpha holds the
+       transparency percentage the settings slider writes (higher = clearer);
+       --glass-alpha is the tint opacity the stylesheet reads, so the two stay
+       one number. */
+    (function () {
+        var root = document.documentElement;
+        var DEFAULT_PCT = 70;
+        function pct() {
+            var v = window.vaultState ? window.vaultState.glassAlpha : null;
+            var n = parseInt(v, 10);
+            if (isNaN(n)) n = DEFAULT_PCT;
+            if (n < 5) n = 5;
+            if (n > 95) n = 95;
+            return n;
+        }
+        function sync() {
+            var wall = '';
+            try { wall = String(getComputedStyle(root).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { wall = ''; }
+            root.classList.toggle('zk-glass', !!wall);
+            var n = pct();
+            root.style.setProperty('--glass-alpha', ((100 - n) / 100).toFixed(2));
+            var slider = document.getElementById('glass-alpha');
+            var label = document.getElementById('glass-alpha-val');
+            if (slider && String(slider.value) !== String(n)) slider.value = String(n);
+            if (label) label.textContent = n + '%';
+        }
+        sync();
+        if (window.MutationObserver) {
+            new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        document.addEventListener('DOMContentLoaded', sync);
+        setInterval(sync, 1500);
+        window.zkGlassSync = sync;
+    })();
+</script>
 </body>
 </html>
