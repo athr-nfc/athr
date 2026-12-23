@@ -1817,7 +1817,13 @@
                 }
             }
 
-            if (modeParam === 'view') {
+            /* The studio is not his yet. A visitor must not open it by typing
+               ?mode=view on the landing page, so the preview now needs the vault it
+               is previewing. The only caller that ever passes mode=view is the
+               master panel (studio.html?v=<user>&side=..&mode=view), and it always
+               sends a target uid. Nothing is deleted: the studio and its page are
+               untouched, the bare parameter just does nothing. */
+            if (modeParam === 'view' && targetUID) {
                 document.body.classList.add('mode-read-only');
                 const studioOverlay = document.getElementById('studio-overlay');
                 if (studioOverlay) studioOverlay.classList.add('read-only-preview');
