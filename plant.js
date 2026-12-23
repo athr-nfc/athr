@@ -296,7 +296,10 @@
     function loadProfile() {
         var answers = (window.KnowMe && window.KnowMe.answers) ? window.KnowMe.answers() : {};
         state.traits = deriveTraits(answers || {});
-        if (state.traits.length) privSet('traits', state.traits.map(function (x) { return x.t; }));
+        /* The traits are derived from the answers on every load and nothing ever
+           reads them back, so the old write to knowme/<vault>/<side>/traits is
+           gone: that path is not in the rules, so every session's write was
+           refused and filled the console with permission_denied. */
     }
 
     /* ---------- the suggestion: a written mapping, never a model ---------- */
