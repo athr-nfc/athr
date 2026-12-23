@@ -40,6 +40,13 @@
         '  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif !important;',
         '  line-height: 1.85 !important;',
         '}',
+        /* a face the couple chose comes first, with the Arabic face right
+           behind it: Latin text takes the choice, Arabic falls through to a
+           face that can actually shape it. Without this the header font could
+           never show, because an Arabic line is forced onto an Arabic face. */
+        '[data-zk-ar-major][data-zk-choice-font] {',
+        '  font-family: var(--zk-choice-font), "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif !important;',
+        '}',
         /* numbers and dates are read digit by digit: never spaced out */
         '[data-zk-num] { letter-spacing: normal !important; }'
     ].join('\n');
