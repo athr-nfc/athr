@@ -12025,15 +12025,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
 
                 // USER ROLE UI RESTRICTIONS
+                /* The master console entry belongs to a master session, and the
+                   console itself decides that with SanctuaryEngine.isMaster().
+                   This block used to hide the button for two names and show it
+                   to everyone else, so every partner's settings carried a master
+                   sign-in while the master never saw one. Same check as the
+                   console, so the button and the console cannot disagree. */
                 const mHqBtn = document.getElementById('btn-master-hq-trigger');
                 const mSetBtn = document.getElementById('btn-msg-set');
-                if (u === 'marium' || u === 'yossif') {
-                    if (mHqBtn) mHqBtn.style.display = 'none';
-                    if (mSetBtn) mSetBtn.style.display = 'block'; // Ensure gear is visible
-                } else {
-                    if (mHqBtn) mHqBtn.style.display = 'flex';
-                    if (mSetBtn) mSetBtn.style.display = 'block';
-                }
+                let isMasterNow = false;
+                try { isMasterNow = !!(window.SanctuaryEngine && SanctuaryEngine.isMaster && SanctuaryEngine.isMaster()); } catch (e) { isMasterNow = false; }
+                if (mHqBtn) mHqBtn.style.display = isMasterNow ? 'flex' : 'none';
+                if (mSetBtn) mSetBtn.style.display = 'block';
 
                 // Update Coin Balance in Header
                 const coinsEl = document.getElementById('hdr-coins');
