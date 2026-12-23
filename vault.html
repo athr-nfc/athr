@@ -15849,7 +15849,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         `;
                     };
 
-                    listEl.innerHTML = pendingList.map(renderOrder).join('');
+                    /* Only draw the rows when there are rows: this line used to
+                       overwrite the "Queue Clear" notice above with an empty string,
+                       so an empty queue read as a blank card. */
+                    if (pendingList.length) listEl.innerHTML = pendingList.map(renderOrder).join('');
                     if (dashboardFeed) dashboardFeed.innerHTML = pendingList.slice(0, 3).map(renderOrder).join('');
                 });
             };
@@ -16656,10 +16659,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!container) return;
                 container.innerHTML = '<p class="text-center text-gray-600 py-10 font-black uppercase tracking-widest text-[10px]">Accessing Intelligence Feed...</p>';
 
-                window.firebaseData.ref('master_logs/logins').limitToLast(50).on('value', snap => {
+                /* The card read master_logs/logins, which nothing in the site ever
+                   writes: it said "No recent activity detected" over a log of 41
+                   rows. The log that is written is master_logs/activations
+                   (SanctuaryEngine, first-time card activation). Read that, and
+                   map its fields onto the row this card draws. */
+                window.firebaseData.ref('master_logs/activations').limitToLast(50).on('value', snap => {
                     container.innerHTML = '';
                     const logs = [];
-                    snap.forEach(m => { logs.unshift({ id: m.key, ...m.val() }); });
+                    snap.forEach(m => {
+                        const v = m.val() || {};
+                        logs.unshift({
+                            id: m.key,
+                            u: v.uid || v.u || '',
+                            at: Number(v.timestamp) || Number(v.at) || 0,
+                            role: v.role || 'user',
+                            ip: v.event || ''
+                        });
+                    });
 
                     if (logs.length === 0) {
                         container.innerHTML = '<p class="text-center text-gray-600 py-10">No recent activity detected.</p>';
