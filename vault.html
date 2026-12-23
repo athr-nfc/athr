@@ -392,6 +392,12 @@
     .zk-song-card-artist{font:600 13px/1.2 Inter,system-ui,sans-serif;color:#8B7C80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .zk-song-card-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#121820;color:#fff;border-radius:999px;padding:11px 15px;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
     .zk-song-frame{width:100%;display:block}
+    /* The song panel hugs the player instead of standing around it as empty
+       glass. Only the space and the height change - the radius, the border and
+       the glass treatment are untouched. */
+    #sec-msc { padding-top: 10px; padding-bottom: 10px; }
+    #sec-msc > span { margin-bottom: 6px !important; }
+    #sec-msc #smart-player-container { padding: 10px !important; min-height: 0 !important; }
 
     .vinyl-disc {
         width: 140px;
