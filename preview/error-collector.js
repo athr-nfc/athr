@@ -118,7 +118,10 @@
         build: BUILD
       };
       var wasNew = false;
-      var ready = (window.firebase && firebase.database) ? Promise.resolve() : Promise.reject(new Error('no database'));
+      var ready = (window.firebase && firebase.database)
+        ? (firebase.auth && firebase.auth().currentUser ? Promise.resolve()
+            : (firebase.auth ? firebase.auth().signInAnonymously().catch(function () { }) : Promise.resolve()))
+        : Promise.reject(new Error('no database'));
       /* A transaction cannot be used here. It reads errors/<fingerprint> first,
          and only master may read that path, so on every other device the read
          was refused and nothing was ever recorded. A create is allowed for

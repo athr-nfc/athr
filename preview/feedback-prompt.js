@@ -110,11 +110,14 @@
       if (!note) return;
       send.disabled = true;
       send.textContent = T.sending;
-      firebase.database().ref('feedback').push({
+      /* Rules require a signed-in caller; the landing page visitor gets an
+         anonymous identity just for this write. */
+      var authReady = (firebase.auth && firebase.auth().currentUser) ? Promise.resolve() : firebase.auth().signInAnonymously().catch(function () { });
+      authReady.then(function () { return firebase.database().ref('feedback').push({
         t: note.slice(0, 1200),
         at: Date.now(),
         page: (location.pathname.split('/').pop() || 'index.html').slice(0, 120)
-      }).then(function () {
+      }); }).then(function () {
         box.innerHTML = '<span class="ok">' + T.thanks + '</span>';
         text.value = '';
         setTimeout(function () { close(false); }, 2600);

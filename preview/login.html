@@ -8,9 +8,9 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=c9fdfb7"></script>
-    <script src="sanctuary-engine.js?v=c9fdfb7"></script>
-    <script src="account.js?v=c9fdfb7"></script>
+    <script src="firebase-config.js?v=aa61056"></script>
+    <script src="sanctuary-engine.js?v=aa61056"></script>
+    <script src="account.js?v=aa61056"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -245,13 +245,13 @@
         .sup-msg.bad { color: #B3261E; }
         .sup-msg.ok { color: #1E7A4B; }
 </style>
-    <link rel="stylesheet" href="type.css?v=c9fdfb7">
-<link rel="stylesheet" href="arabic.css?v=c9fdfb7">
+    <link rel="stylesheet" href="type.css?v=aa61056">
+<link rel="stylesheet" href="arabic.css?v=aa61056">
     <link rel="icon" type="image/png" sizes="32x32" href="athr-favicon-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athr-favicon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athr-favicon-180.png">
-    <script src="arabic-runs.js?v=c9fdfb7" defer></script>
-    <script src="login-ar.js?v=c9fdfb7" defer></script>
+    <script src="arabic-runs.js?v=aa61056" defer></script>
+    <script src="login-ar.js?v=aa61056" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -804,7 +804,7 @@ if(window.ZekraAccount){
      login-ar.js reads it and paints the page. A call to window.ZK_I18N used to
      sit here; that translator is not defined anywhere in the site, so it did
      nothing. login-ar.js owns this page's language. -->
-<script src="error-collector.js?v=c9fdfb7" defer></script>
+<script src="error-collector.js?v=aa61056" defer></script>
 <script>
 (function(){try{var q=new URLSearchParams(location.search);if(q.get('from')!=='vault')return;
 var el=document.getElementById('from-vault-note');if(el)el.style.display='';
@@ -876,6 +876,9 @@ try{history.replaceState({},document.title,location.pathname+keep);}catch(e){}}c
             };
             var addr = String(mail.value || '').trim();
             if (addr) row.contact = addr.slice(0, 120);
+            /* The rules now require a signed-in caller. A person who cannot sign in
+               is exactly who writes here, so give them an anonymous identity first. */
+            try { if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously(); } catch (e) { }
             var pushed = await firebase.database().ref('feedback').push(row);
             var ticket = String((pushed && pushed.key) || '').slice(-6);
             ta.value = ''; mail.value = '';
@@ -889,6 +892,6 @@ try{history.replaceState({},document.title,location.pathname+keep);}catch(e){}}c
     });
 })();
 </script>
-<script src="apple-emoji.js?v=c9fdfb7" defer></script>
+<script src="apple-emoji.js?v=aa61056" defer></script>
 </body>
 </html>
