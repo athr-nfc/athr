@@ -874,6 +874,9 @@ try{history.replaceState({},document.title,location.pathname+keep);}catch(e){}}c
             };
             var addr = String(mail.value || '').trim();
             if (addr) row.contact = addr.slice(0, 120);
+            /* The rules now require a signed-in caller. A person who cannot sign in
+               is exactly who writes here, so give them an anonymous identity first. */
+            try { if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously(); } catch (e) { }
             var pushed = await firebase.database().ref('feedback').push(row);
             var ticket = String((pushed && pushed.key) || '').slice(-6);
             ta.value = ''; mail.value = '';
