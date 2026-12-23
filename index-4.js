@@ -13,6 +13,8 @@
             "٢٠٠ جنيه": "200 EGP",
             "+ التوصيل": "+ delivery",
             "اسمك": "your name",
+            "رقم موبايلك": "your phone number",
+            "اكتب رقم موبايلك الأول عشان نقدر نكلمك.": "Write your phone number first so we can call you.",
             "الاسم اللي هنكلمك بيه": "The name we will call you",
             "التصميم مقفول دلوقتي، هيفتح قريب.": "The design is locked for now. It opens soon.",
             "2. Send to أثر": "2. Send to Athr",
