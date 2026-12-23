@@ -24,13 +24,13 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=4c6bae4">
+<link rel="stylesheet" href="theme-lab.css?v=221b1f4">
 
-<link rel="stylesheet" href="plant-streak.css?v=4c6bae4">
-<link rel="stylesheet" href="together.css?v=4c6bae4">
-<link rel="stylesheet" href="know-me.css?v=4c6bae4">
-<link rel="stylesheet" href="arabic.css?v=4c6bae4">
-<script src="theme-lab.js?v=4c6bae4"></script>
+<link rel="stylesheet" href="plant-streak.css?v=221b1f4">
+<link rel="stylesheet" href="together.css?v=221b1f4">
+<link rel="stylesheet" href="know-me.css?v=221b1f4">
+<link rel="stylesheet" href="arabic.css?v=221b1f4">
+<script src="theme-lab.js?v=221b1f4"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -91,16 +91,16 @@
 <!-- firebase-storage is not loaded: nothing on the site calls it, and every upload goes
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
-<script src="firebase-config.js?v=4c6bae4"></script>
-<script src="sanctuary-engine.js?v=4c6bae4"></script>
-<script src="offline.js?v=4c6bae4"></script>
+<script src="firebase-config.js?v=221b1f4"></script>
+<script src="sanctuary-engine.js?v=221b1f4"></script>
+<script src="offline.js?v=221b1f4"></script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
-<link rel="stylesheet" href="inspect-mode.css?v=4c6bae4">
-<script src="inspect-mode.js?v=4c6bae4"></script>
-<script src="guest-mode.js?v=4c6bae4"></script>
+<link rel="stylesheet" href="inspect-mode.css?v=221b1f4">
+<script src="inspect-mode.js?v=221b1f4"></script>
+<script src="guest-mode.js?v=221b1f4"></script>
 <script>
     // --- ROUTE GUARDIAN ---
     SanctuaryEngine.checkSession();
@@ -5508,9 +5508,9 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=4c6bae4">
+<link rel="stylesheet" href="admin-surface.css?v=221b1f4">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
-<script src="admin-panel-ar.js?v=4c6bae4" defer></script>
+<script src="admin-panel-ar.js?v=221b1f4" defer></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -5699,7 +5699,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=4c6bae4" defer></script>
+    <script src="arabic-runs.js?v=221b1f4" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5715,7 +5715,79 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=4c6bae4">
+<link rel="stylesheet" href="tw.css?v=221b1f4">
+<style id="glass-surfaces">
+    /* Glass surfaces. Additions only: background, ring and blur. Nothing about
+       layout, spacing, size or order changes.
+       The clay theme paints two families cream: the panels (.s-box, .g-card,
+       .g-pink, the song card) and the white utility surfaces (.bg-white and
+       its opacity steps, .bg-gray-50). Both become glass while the couple has
+       a wallpaper, so no cream is left anywhere; with no wallpaper neither
+       rule matches and the room keeps its theme exactly as it was.
+       The tint is one number, --glass-alpha, which the settings slider writes
+       and the room saves as vaultState.glassAlpha. */
+    body.zk-has-wall #app-v .s-box,
+    body.zk-glass #app-v .s-box,
+    body.zk-has-wall #smart-player-container,
+    body.zk-glass #smart-player-container {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+            0 12px 34px rgba(40, 20, 10, 0.10) !important;
+    }
+    /* Cards inside a frame carry the tint and the blur but no ring and no
+       shadow: they sit close together and can overlap, and an edge on each one
+       draws a line across whatever is behind it. */
+    body.zk-has-wall #app-v .g-card,
+    body.zk-glass #app-v .g-card,
+    body.zk-has-wall #app-v .g-pink,
+    body.zk-glass #app-v .g-pink {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        box-shadow: none !important;
+    }
+    /* The words section stacks its message cards so one card's padding sits
+       over the words above it. In cream that overlap was invisible; on glass
+       it reads as a band across the text. Those cards carry no surface of
+       their own any more: the words sit on the frame's glass. */
+    body.zk-has-wall #app-v #sec-qts .g-card,
+    body.zk-glass #app-v #sec-qts .g-card {
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+    /* the smaller white surfaces - the vibe card, chips, small tiles - carry the
+       same tint but no blur: there are dozens of them and blurring each one
+       costs a phone more than it shows */
+    body.zk-has-wall #app-v .bg-white,
+    body.zk-glass #app-v .bg-white,
+    body.zk-has-wall #app-v .bg-white\/30,
+    body.zk-glass #app-v .bg-white\/30,
+    body.zk-has-wall #app-v .bg-white\/50,
+    body.zk-glass #app-v .bg-white\/50,
+    body.zk-has-wall #app-v .bg-white\/75,
+    body.zk-glass #app-v .bg-white\/75,
+    body.zk-has-wall #app-v .bg-gray-50,
+    body.zk-glass #app-v .bg-gray-50 {
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.30)) !important;
+    }
+    /* the song card repeated the same cream inside the song frame. On glass it
+       is one pane, not two, so the embed sits on the frame's glass directly. */
+    body.zk-has-wall #app-v #smart-player-container,
+    body.zk-glass #app-v #smart-player-container,
+    body.zk-has-wall #smart-player-container,
+    body.zk-glass #smart-player-container {
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+</style>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -7348,6 +7420,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="spot-minimal">Deep Noir</option>
                     <option value="spot-retro">Retro Frosted</option>
                 </select>
+
+                <label for="glass-alpha"
+                    class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Glass
+                    Transparency <span id="glass-alpha-val" class="text-gray-500">70%</span></label>
+                <input id="glass-alpha" type="range" min="5" max="95" step="1" value="70"
+                    class="w-full mb-4" style="accent-color: #ff7096"
+                    oninput="document.documentElement.style.setProperty('--glass-alpha', ((100 - this.value) / 100).toFixed(2)); if (window.vaultState) window.vaultState.glassAlpha = this.value; var l = document.getElementById('glass-alpha-val'); if (l) l.textContent = this.value + '%';">
 
                 <label for="music-lyrics-input" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Lyrics
                     (Manual Fallback)</label>
@@ -11561,7 +11640,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (motionSel && vaultState.motionStyle) motionSel.value = vaultState.motionStyle;
                 const map = {
                     'vaultState-color': 'color', 'vaultState-c': 'c', 'vaultState-ig': 'ig', 'vaultState-tk': 'tk', 'vaultState-sp': 'sp', 'float-img-url': 'float',
-                    'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle',
+                    'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle', 'glass-alpha': 'glassAlpha',
                     'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                     'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                     'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel',
@@ -11637,7 +11716,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // 2. APPLY TO LOCAL STATE
                         const map = {
                             'vaultState-color': 'color', 'vaultState-c': 'c', 'float-img-url': 'float',
-                            'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle',
+                            'vaultState-a': 'a', 'vaultState-at': 'title', 'vaultState-aa': 'artist', 'music-lyrics-input': 'lyrics', 'spotify-widget-style': 'spotifyStyle', 'glass-alpha': 'glassAlpha',
                             'vaultState-c1t': 'c1t', 'vaultState-c1s': 'c1s', 'vaultState-c1b': 'c1b',
                             'vaultState-c2t': 'c2t', 'vaultState-c2s': 'c2s', 'vaultState-c2b': 'c2b', 'wallet-font-input': 'c1f',
                             'vaultState-bg': 'bg', 'vaultState-dim': 'dim', 'vaultState-pixel': 'pixel', 'vaultState-p-theme': 'p_theme',
@@ -19493,7 +19572,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=4c6bae4"></script>
+    <script src="zekra-companion.js?v=221b1f4"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -19536,17 +19615,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=4c6bae4"></script>
-    <script src="plant-streak.js?v=4c6bae4"></script>
-    <script src="together-bank.js?v=4c6bae4"></script>
-    <script src="together.js?v=4c6bae4"></script>
-    <script src="know-me-bank.js?v=4c6bae4"></script>
-    <script src="know-me.js?v=4c6bae4"></script>
-    <script src="plant-bank.js?v=4c6bae4"></script>
-    <script src="plant.js?v=4c6bae4"></script>
-    <script src="cover-names.js?v=4c6bae4"></script>
-    <script src="guest-voice.js?v=4c6bae4"></script>
-<script src="badges.js?v=4c6bae4"></script>
+    <script src="zk-notes.js?v=221b1f4"></script>
+    <script src="plant-streak.js?v=221b1f4"></script>
+    <script src="together-bank.js?v=221b1f4"></script>
+    <script src="together.js?v=221b1f4"></script>
+    <script src="know-me-bank.js?v=221b1f4"></script>
+    <script src="know-me.js?v=221b1f4"></script>
+    <script src="plant-bank.js?v=221b1f4"></script>
+    <script src="plant.js?v=221b1f4"></script>
+    <script src="cover-names.js?v=221b1f4"></script>
+    <script src="guest-voice.js?v=221b1f4"></script>
+<script src="badges.js?v=221b1f4"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -20923,7 +21002,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=4c6bae4" defer></script>
+    <script src="error-collector.js?v=221b1f4" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -21022,7 +21101,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=4c6bae4" defer></script>
+<script src="error-collector.js?v=221b1f4" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -21582,7 +21661,44 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=4c6bae4" defer></script>
-<script src="preview-lock.js?v=4c6bae4" defer></script>
+<script src="apple-emoji.js?v=221b1f4" defer></script>
+<script src="preview-lock.js?v=221b1f4" defer></script>
+<script id="glass-surfaces-sync">
+    /* Glass surfaces: the room is glass while the couple has a wallpaper, and
+       the theme's own cream while it does not. vaultState.glassAlpha holds the
+       transparency percentage the settings slider writes (higher = clearer);
+       --glass-alpha is the tint opacity the stylesheet reads, so the two stay
+       one number. */
+    (function () {
+        var root = document.documentElement;
+        var DEFAULT_PCT = 70;
+        function pct() {
+            var v = window.vaultState ? window.vaultState.glassAlpha : null;
+            var n = parseInt(v, 10);
+            if (isNaN(n)) n = DEFAULT_PCT;
+            if (n < 5) n = 5;
+            if (n > 95) n = 95;
+            return n;
+        }
+        function sync() {
+            var wall = '';
+            try { wall = String(getComputedStyle(root).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { wall = ''; }
+            root.classList.toggle('zk-glass', !!wall);
+            var n = pct();
+            root.style.setProperty('--glass-alpha', ((100 - n) / 100).toFixed(2));
+            var slider = document.getElementById('glass-alpha');
+            var label = document.getElementById('glass-alpha-val');
+            if (slider && String(slider.value) !== String(n)) slider.value = String(n);
+            if (label) label.textContent = n + '%';
+        }
+        sync();
+        if (window.MutationObserver) {
+            new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        document.addEventListener('DOMContentLoaded', sync);
+        setInterval(sync, 1500);
+        window.zkGlassSync = sync;
+    })();
+</script>
 </body>
 </html>
