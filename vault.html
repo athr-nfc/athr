@@ -5783,14 +5783,34 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     }
     /* The words were grey on grey: a grey message over a thin white pane over a
        dark wallpaper. The pane keeps its transparency and its blur - what
-       changes is the ink and a light edge under it, so the letters sit on the
-       glass instead of sinking into it. */
+       changes is the ink. The words are black, as asked, with a light edge under
+       them so the letters sit on the glass instead of sinking into it. */
     body.zk-has-wall #ui-msg,
     body.zk-glass #ui-msg,
     body.zk-has-wall #ui-story-text,
     body.zk-glass #ui-story-text {
-        color: #241C1A !important;
+        color: #000 !important;
         text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 12px rgba(255, 255, 255, 0.35) !important;
+    }
+    /* The same ink inside the panes: a phrase on a card was pink-300 or a soft
+       grey, which on a see-through pane over a dark wallpaper is written but not
+       readable. The pane keeps its frost; only the words go black. */
+    body.zk-has-wall #app-v .g-card p,
+    body.zk-glass #app-v .g-card p,
+    body.zk-has-wall #app-v .g-card h1,
+    body.zk-glass #app-v .g-card h1,
+    body.zk-has-wall #app-v .g-card h2,
+    body.zk-glass #app-v .g-card h2,
+    body.zk-has-wall #app-v .g-card h3,
+    body.zk-glass #app-v .g-card h3,
+    body.zk-has-wall #app-v .g-card h4,
+    body.zk-glass #app-v .g-card h4,
+    body.zk-has-wall #app-v .g-card span,
+    body.zk-glass #app-v .g-card span,
+    body.zk-has-wall #app-v .s-box > span,
+    body.zk-glass #app-v .s-box > span {
+        color: #000 !important;
+        text-shadow: none !important;
     }
 
     /* the song card repeated the same cream inside the song frame. On glass it
@@ -6613,38 +6633,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <section class="s-box w-full text-center" data-k="qts" id="sec-qts">
                 <span class="text-[10px] font-black text-pink-400 uppercase tracking-widest block mb-1">Our Words</span>
                 <span class="text-2xl text-gray-800 f-ser block mb-6 font-bold">What We Feel</span>
-                <div class="flex flex-col items-center w-full">
+                <div class="flex flex-col items-center w-full gap-4">
 
                     <!-- Card 1 -->
-                    <div class="g-card w-full pt-8 pb-14 px-6 flex flex-col items-center justify-center relative z-10">
+                    <div class="g-card w-full py-8 px-6 flex flex-col items-center justify-center relative z-10">
                         <span class="f-cur text-pink-300 text-[16px] mb-2 font-bold">always</span>
                         <h3 class="f-ser text-[26px] text-[#5c4a3d] font-bold mb-0 leading-tight">I'm always with you</h3>
                     </div>
 
-                    <!-- Divider 1 -->
-                    <div class="flex items-center gap-3 -mt-6 mb-1 relative z-20">
-                        <div class="w-16 h-[1px] bg-pink-200"></div>
-                        <i class="ri-sparkling-fill text-pink-300 text-[14px]"></i>
-                        <div class="w-16 h-[1px] bg-pink-200"></div>
-                    </div>
-
                     <!-- Card 2 -->
                     <div
-                        class="g-card w-full pt-10 pb-14 px-6 flex flex-col items-center justify-center -mt-8 relative z-10">
+                        class="g-card w-full py-8 px-6 flex flex-col items-center justify-center relative z-10">
                         <span class="f-cur text-pink-300 text-[16px] mb-2 font-bold">forever</span>
                         <h3 class="f-cur text-[34px] text-[#c2185b] font-bold leading-none">I never stop loving you</h3>
                     </div>
 
-                    <!-- Divider 2 -->
-                    <div class="flex items-center gap-3 -mt-6 mb-1 relative z-20">
-                        <div class="w-16 h-[1px] bg-pink-200"></div>
-                        <i class="ri-heart-line text-pink-300 text-[14px]"></i>
-                        <div class="w-16 h-[1px] bg-pink-200"></div>
-                    </div>
-
-                    <!-- Glowy Pixel Card 3 -->
-                    <div class="mt-8 flex flex-col items-center justify-center w-full relative z-10">
-                        <span class="f-cur text-pink-300 text-[18px] mb-6 font-bold">eternally</span>
+                    <!-- Card 3 -->
+                    <div class="g-card w-full py-8 px-6 flex flex-col items-center justify-center relative z-10">
+                        <span class="f-cur text-pink-300 text-[18px] mb-4 font-bold">eternally</span>
                         <h3 class="f-pix text-[14px] text-[#900020] uppercase text-center leading-[2] tracking-wide"
                             style="text-shadow: 0 0 10px rgba(255, 105, 180, 0.8), 0 0 20px rgba(255, 105, 180, 0.4);">
                             IT'S YOU,<br>ONLY YOU
