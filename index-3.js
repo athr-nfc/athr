@@ -21,13 +21,13 @@
             }
             var pick = document.getElementById('zk-form-pick');
             if (pick) pick.textContent = label(chosen);
-            /* The price rides in the message the customer sends, never in the
-               order record: the rules do not protect a stored price yet. */
+            /* No price here and none on the page: ordering happens in WhatsApp,
+               so the message names the shape and the person and stops there. */
             var nameEl = document.getElementById('zk-order-name');
             var who = nameEl && nameEl.value ? nameEl.value.trim().slice(0, 40) : '';
             var msg = lang() === 'en'
-                ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '. Price: 200 EGP plus delivery.'
-                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '. السعر: ٢٠٠ جنيه + التوصيل.';
+                ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '.'
+                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '.';
             if (who) msg += lang() === 'en' ? ' My name: ' + who + '.' : ' اسمي: ' + who + '.';
             var url = 'https://wa.me/201090672847?text=' + encodeURIComponent(msg);
             var links = document.querySelectorAll('[data-wa-order]');
