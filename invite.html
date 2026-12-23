@@ -314,7 +314,26 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     /* a partner stays signed in on their device */
     try { firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
     return firebase.auth().createUserWithEmailAndPassword(email, pass).catch(function (err) {
-      if (err && err.code === 'auth/email-already-in-use') return firebase.auth().signInWithEmailAndPassword(email, pass);
+      if (err && err.code === 'auth/email-already-in-use') {
+        /* The address is made from the name, so "already in use" means the
+           NAME is already taken - by the other partner on this vault, or by
+           someone else on the site. Signing in with the same password is the
+           one case that should work (they typed it twice on two devices), and
+           anything else is a taken name, not a broken page. Without this the
+           sign-in failure fell through to the network branch and told the
+           person their address was wrong. */
+        return firebase.auth().signInWithEmailAndPassword(email, pass).catch(function (e2) {
+          var c = (e2 && e2.code) || '';
+          if (c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials' ||
+              c === 'auth/user-not-found' || c === 'auth/internal-error' ||
+              /INVALID_LOGIN_CREDENTIALS|EMAIL_EXISTS/.test(String((e2 && e2.message) || ''))) {
+            var taken = new Error('taken');
+            taken.code = 'taken';
+            throw taken;
+          }
+          throw e2;
+        });
+      }
       throw err;
     });
   }
@@ -532,7 +551,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'weak') return fail(T.weak);
 
-      if (err && /email-already-in-use/.test(err.code || '')) return fail(T.taken || 'That name is taken. Try another.');
+      if (err && (err.code === 'taken' || /email-already-in-use/.test(err.code || ''))) return fail(T.taken || 'That name is taken. Try another.');
       /* the account call only answers on the site's own address; say so
          instead of leaving a client with "try again" forever */
       if (err && (err.code === 'auth/internal-error' || err.code === 'auth/network-request-failed')) {
