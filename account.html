@@ -220,8 +220,10 @@
         var methods = '';
         if (list.length) {
             list.forEach(function (email) {
-                var isGoogle = /@gmail\.|@googlemail\./i.test(email) || (account && String(account.provider) === 'google' && String(account.email) === email);
-                methods += row(isGoogle ? 'Google' : 'Password', esc(email), true);
+                /* the value beside this label is an address, so the label says
+                   address: it read "Password" next to an email, which reads as a
+                   password sitting on the screen in plain sight */
+                methods += row('Email address', esc(email), true);
             });
         } else {
             methods += '<p class="empty">This vault does not name an email address yet, so only the name-and-password door works.</p>';
