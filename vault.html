@@ -5755,16 +5755,18 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         backdrop-filter: blur(26px) saturate(180%) !important;
         box-shadow: none !important;
     }
-    /* The words section stacks its message cards so one card's padding sits
-       over the words above it. In cream that overlap was invisible; on glass
-       it reads as a band across the text. Those cards carry no surface of
-       their own any more: the words sit on the frame's glass. */
+    /* One phrase, one card. The words section used to stack its cards so one
+       card's padding sat over the words above it and the whole group read as a
+       single tall pane. Each phrase now carries its own surface, its own light
+       edge and a little air around it, so the lines never sit on one another. */
     body.zk-has-wall #app-v #sec-qts .g-card,
     body.zk-glass #app-v #sec-qts .g-card {
-        background: transparent !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
-        box-shadow: none !important;
+        background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+            0 10px 26px rgba(40, 20, 10, 0.10) !important;
     }
     /* the smaller white surfaces - the vibe card, chips, small tiles - carry the
        same tint but no blur: there are dozens of them and blurring each one
