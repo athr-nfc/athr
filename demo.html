@@ -7698,7 +7698,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <i class="ri-cloud-line"></i> Re-Sync All Data to Cloud
                 </button>
 
-                <div class="mt-8 pt-8 border-t border-gray-100 text-center">
+                <div id="m-hq-block" class="mt-8 pt-8 border-t border-gray-100 text-center">
                     <p class="text-[9px] text-[#FF7096] font-black uppercase tracking-widest mb-4">Master Admin
                         Restricted</p>
                     <button id="btn-master-hq-trigger"
@@ -12042,6 +12042,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 let isMasterNow = false;
                 try { isMasterNow = !!(window.SanctuaryEngine && SanctuaryEngine.isMaster && SanctuaryEngine.isMaster()); } catch (e) { isMasterNow = false; }
                 if (mHqBtn) mHqBtn.style.display = isMasterNow ? 'flex' : 'none';
+                /* the caption above the button says "Master Admin Restricted" - hiding
+                   only the button left that line standing in front of every partner */
+                const mHqBlock = document.getElementById('m-hq-block');
+                if (mHqBlock) mHqBlock.style.display = isMasterNow ? '' : 'none';
                 if (mSetBtn) mSetBtn.style.display = 'block';
 
                 // Update Coin Balance in Header
