@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v6-preview-1af7fb0-202612230550';
+var VERSION = 'zk-offline-v6-preview-3a0c2ed-202612230553';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -134,19 +134,19 @@ function pageFetch(event) {
        fetch this worker made could hand back the previous build while the
        server already had the new one: the page was "network first" and still
        old. no-store skips that copy; the worker's own cache is the fallback. */
-    return Promise.race([
-        fetch(req, { cache: 'no-store' }).then(function (res) {
-            if (res && res.ok) {
-                var copy = res.clone();
-                caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
-            }
-            return res;
-        }),
-        /* 3.5s was nowhere near enough for a heavy page on a phone connection,
-           and the cost of being early is the worst one there is: the stale copy
-           wins and the person never sees the fix. */
-        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 12000); })
-    ]).catch(fallback);
+    /* No race against a clock here. The page is the one thing a person must
+       see current, and the timeout that used to guard it was the way a stale
+       copy won: a heavy page on a slow connection took longer than the clock
+       allowed, the copy answered, and the fix that had just shipped was never
+       seen. A connection that is there gets the network's page, however long
+       it takes; only a connection that is gone falls back to the copy. */
+    return fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+        }
+        return res;
+    }).catch(fallback);
 }
 
 /* a script or a style: the network answers, the copy is the fallback */
