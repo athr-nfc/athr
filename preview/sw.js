@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v5-preview-aa61056-202612230543';
+var VERSION = 'zk-offline-v6-preview-17e4a5a-202612230546';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -129,8 +129,13 @@ function pageFetch(event) {
             return Response.error();
         });
     };
+    /* The network answer has to be the network's, not the browser's own http
+       copy of it. GitHub Pages lets a page be reused for ten minutes, so the
+       fetch this worker made could hand back the previous build while the
+       server already had the new one: the page was "network first" and still
+       old. no-store skips that copy; the worker's own cache is the fallback. */
     return Promise.race([
-        fetch(req).then(function (res) {
+        fetch(req, { cache: 'no-store' }).then(function (res) {
             if (res && res.ok) {
                 var copy = res.clone();
                 caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
