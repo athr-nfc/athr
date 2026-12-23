@@ -4113,6 +4113,125 @@
         border: 1px solid rgba(58, 45, 40, 0.2);
     }
 
+    /* About Athr: one question a day, at the top of the Today tab.
+
+       Not one of the five check-ins and deliberately not shaped like one: no
+       partner chips, no count in the tab badge, and nothing here touches the
+       plant's light. It reads as a small note that sits above the list. */
+    .zk-about {
+        background: rgba(255, 253, 249, 0.92);
+        border: 1px solid rgba(182, 134, 148, 0.18);
+        border-radius: 20px;
+        padding: 13px 14px;
+        margin: 0 0 12px;
+    }
+    .zk-about[hidden] { display: none; }
+    .zk-about-head {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: start;
+        cursor: pointer;
+        font: inherit;
+    }
+    .zk-about-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: #F3EEF5;
+        color: #8A7490;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex: 0 0 36px;
+    }
+    .zk-about-txt { flex: 1; min-width: 0; display: block; }
+    .zk-about-q {
+        display: block;
+        margin-top: 3px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        color: #3A2D28;
+        line-height: 1.25;
+    }
+    .zk-about-go {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: #3A2D28;
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.28);
+        border-radius: 14px;
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+    .zk-about[data-open="1"] .zk-about-go { display: none; }
+    .zk-about-sub {
+        margin: 9px 0 10px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #7B6962;
+    }
+    .zk-about-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .zk-about-chip {
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: #7B6962;
+        background: #FFFDF9;
+        border: 1px solid rgba(182, 134, 148, 0.26);
+        border-radius: 999px;
+        padding: 6px 10px;
+        cursor: pointer;
+    }
+    .zk-about-chip.is-on {
+        background: #FBE9EE;
+        border-color: #D96B8A;
+        color: #C45173;
+    }
+    .zk-about-input {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 16px;
+        border: 1px solid rgba(58, 45, 40, 0.10);
+        background: #fff;
+        padding: 10px 12px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #3A2D28;
+        resize: none;
+    }
+    .zk-about-input:focus { outline: none; border-color: #C45173; }
+    .zk-about-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; flex-wrap: wrap; }
+    .zk-about-skip {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #a99ea4;
+        cursor: pointer;
+    }
+    .zk-about-thanks {
+        margin: 9px 0 0;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: #6F8E76;
+    }
+    .zk-about[data-state="done"] .zk-about-head { cursor: default; }
+    .zk-about[data-state="done"] .zk-about-go { display: none; }
+
     /* Daily Rituals */
     .zk-rituals-list {
         display: flex;
@@ -6158,6 +6277,31 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 
                 <!-- TAB 2: DAILY RITUALS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="rituals" id="sec-daily-rituals">
+                    <!-- One question a day about Athr itself. An addition above
+                         the five check-ins, not a sixth one: no partner chips, no
+                         count in the badge, and no effect on the plant. -->
+                    <section class="zk-about" id="zk-about-athr" hidden>
+                        <button type="button" class="zk-about-head" id="zk-about-open" aria-expanded="false" aria-controls="zk-about-body">
+                            <span class="zk-about-ico" aria-hidden="true"><i class="ri-chat-3-line"></i></span>
+                            <span class="zk-about-txt">
+                                <span class="zk-eyebrow" id="zk-about-eyebrow">About Athr</span>
+                                <span class="zk-about-q" id="zk-about-q">Anything about Athr you would change?</span>
+                            </span>
+                            <span class="zk-about-go" id="zk-about-go">Answer</span>
+                        </button>
+                        <div id="zk-about-body" hidden>
+                            <p class="zk-about-sub" id="zk-about-sub">A problem, something that bugs you, a missing option, or an idea. One line is enough.</p>
+                            <div class="zk-about-chips" id="zk-about-chips" role="group" aria-label="What kind of note is this"></div>
+                            <textarea id="zk-about-text" class="zk-about-input" rows="2" maxlength="1200" placeholder="In your words..."></textarea>
+                            <div class="zk-about-row">
+                                <button type="button" class="zk-btn-rose" id="zk-about-send">Send</button>
+                                <button type="button" class="zk-about-skip" id="zk-about-skip">Not today</button>
+                                <span class="zk-ritual-soft-status" id="zk-about-state"></span>
+                            </div>
+                        </div>
+                        <p class="zk-about-thanks" id="zk-about-thanks" hidden>Thank you. We read every one.</p>
+                    </section>
+
                     <p class="zk-lead mt-0">
                         Five small check-ins that reset softly each morning.
                     </p>
@@ -19658,6 +19802,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     </style>
     <script src="zk-notes.js"></script>
     <script src="plant-streak.js"></script>
+    <script src="about-athr.js"></script>
     <script src="together-bank.js?v=2"></script>
     <script src="together.js?v=4"></script>
     <script src="know-me-bank.js?v=1"></script>
