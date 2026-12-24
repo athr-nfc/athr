@@ -2,6 +2,30 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- The page is written in English and login-ar.js swaps it to Arabic once
+         it loads, so a slow phone showed an English sign-in for a moment before
+         the Arabic arrived - the page seemed to open in the wrong language. The
+         language rule is the site's own: Arabic unless the person chose English
+         (zk_lang). It is applied here, before the first paint, so the page never
+         appears in the language the person did not pick. -->
+    <script>
+    (function () {
+        var lang = 'ar';
+        try { lang = (localStorage.getItem('zk_lang') || 'ar') === 'en' ? 'en' : 'ar'; } catch (e) { lang = 'ar'; }
+        var root = document.documentElement;
+        root.setAttribute('lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        if (lang === 'ar') {
+            root.style.visibility = 'hidden';
+            document.addEventListener('DOMContentLoaded', function () {
+                var done = false;
+                var show = function () { if (!done) { done = true; root.style.visibility = ''; } };
+                setTimeout(show, 1200);
+                window.addEventListener('load', function () { setTimeout(show, 60); });
+            });
+        }
+    })();
+    </script>
 <meta name="robots" content="noindex,nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Athr · Sign in</title>

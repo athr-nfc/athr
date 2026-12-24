@@ -2,15 +2,39 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- The page is written in English and login-ar.js swaps it to Arabic once
+         it loads, so a slow phone showed an English sign-in for a moment before
+         the Arabic arrived - the page seemed to open in the wrong language. The
+         language rule is the site's own: Arabic unless the person chose English
+         (zk_lang). It is applied here, before the first paint, so the page never
+         appears in the language the person did not pick. -->
+    <script>
+    (function () {
+        var lang = 'ar';
+        try { lang = (localStorage.getItem('zk_lang') || 'ar') === 'en' ? 'en' : 'ar'; } catch (e) { lang = 'ar'; }
+        var root = document.documentElement;
+        root.setAttribute('lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        if (lang === 'ar') {
+            root.style.visibility = 'hidden';
+            document.addEventListener('DOMContentLoaded', function () {
+                var done = false;
+                var show = function () { if (!done) { done = true; root.style.visibility = ''; } };
+                setTimeout(show, 1200);
+                window.addEventListener('load', function () { setTimeout(show, 60); });
+            });
+        }
+    })();
+    </script>
 <meta name="robots" content="noindex,nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Athr · Sign in</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=c3bd0f0"></script>
-    <script src="sanctuary-engine.js?v=c3bd0f0"></script>
-    <script src="account.js?v=c3bd0f0"></script>
+    <script src="firebase-config.js?v=e5cf2f4"></script>
+    <script src="sanctuary-engine.js?v=e5cf2f4"></script>
+    <script src="account.js?v=e5cf2f4"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -245,13 +269,13 @@
         .sup-msg.bad { color: #B3261E; }
         .sup-msg.ok { color: #1E7A4B; }
 </style>
-    <link rel="stylesheet" href="type.css?v=c3bd0f0">
-<link rel="stylesheet" href="arabic.css?v=c3bd0f0">
+    <link rel="stylesheet" href="type.css?v=e5cf2f4">
+<link rel="stylesheet" href="arabic.css?v=e5cf2f4">
     <link rel="icon" type="image/png" sizes="32x32" href="athr-favicon-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athr-favicon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athr-favicon-180.png">
-    <script src="arabic-runs.js?v=c3bd0f0" defer></script>
-    <script src="login-ar.js?v=c3bd0f0" defer></script>
+    <script src="arabic-runs.js?v=e5cf2f4" defer></script>
+    <script src="login-ar.js?v=e5cf2f4" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -804,7 +828,7 @@ if(window.ZekraAccount){
      login-ar.js reads it and paints the page. A call to window.ZK_I18N used to
      sit here; that translator is not defined anywhere in the site, so it did
      nothing. login-ar.js owns this page's language. -->
-<script src="error-collector.js?v=c3bd0f0" defer></script>
+<script src="error-collector.js?v=e5cf2f4" defer></script>
 <script>
 (function(){try{var q=new URLSearchParams(location.search);if(q.get('from')!=='vault')return;
 var el=document.getElementById('from-vault-note');if(el)el.style.display='';
@@ -892,6 +916,6 @@ try{history.replaceState({},document.title,location.pathname+keep);}catch(e){}}c
     });
 })();
 </script>
-<script src="apple-emoji.js?v=c3bd0f0" defer></script>
+<script src="apple-emoji.js?v=e5cf2f4" defer></script>
 </body>
 </html>
