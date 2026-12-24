@@ -9134,6 +9134,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!m) return t;
                 var a = m[1].trim(), b = m[2].trim();
                 if (!a || !b) return t;
+                /* one person cannot stand on both sides, but a vault built before
+                   the invitation refused that carries the same name twice: show
+                   the name once rather than the same name on both sides of the
+                   plant */
+                if (a.toLowerCase() === b.toLowerCase()) return a;
                 return a + ' & ' + b;
             };
             function _buildUICore() {
