@@ -1882,15 +1882,24 @@
 
             const claims = inv.claims || {};
             let a = claims.A, b = claims.B;
+            let legacySingle = false;
             if (!a || !b) {
                 /* an older single claim still works: one person, partner named by hand */
                 const c = inv.claim || {};
                 if (c.him && c.partner && c.pv && c.uid) {
                     a = { him: c.him, pv: c.pv, uid: c.uid };
                     b = { him: c.partner, pv: c.pv, uid: c.uid };
+                    legacySingle = true;
                 }
             }
             if (!a || !b) throw new Error('Both people have not finished their part yet.');
+            /* Two claims carrying one account are one person on both sides, not a
+               couple: that is how a vault gets named "Yassen and Yassen". The
+               older single-claim shape above shares its uid on purpose, so it is
+               left alone. */
+            if (!legacySingle && a.uid && b.uid && a.uid === b.uid) {
+                throw new Error('Both names on this invitation belong to one account. Send the second link to the other person.');
+            }
             const nameA = String(a.him || '').trim();
             const nameB = String(b.him || '').trim();
             if (!nameA || !nameB) throw new Error('One of the two names is missing.');
