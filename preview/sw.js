@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v7-preview-46f91e6-202612241118';
+var VERSION = 'zk-offline-v7-preview-c090cbe-202612241140';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';

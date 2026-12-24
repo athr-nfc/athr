@@ -27,8 +27,8 @@ window.ZEKRA_SHOP = {
     currency: 'EGP',
 
     items: {
-        custom: { label: 'Zekra card, custom design', price: null },
-        pairs: { label: 'Zekra Pairs edition', price: null }
+        custom: { label: 'Athr card, custom design', price: null },
+        pairs: { label: 'Athr Pairs edition', price: null }
     },
 
     forms: {

@@ -1687,7 +1687,7 @@
                 const isAr = (document.documentElement.getAttribute('data-lang') || 'ar') === 'ar';
                 const userName = document.getElementById('studio-name')?.value || (isAr ? 'من غير اسم' : 'Anonymous Lover');
                 const activeTheme = isTemplateMode
-                    ? (isAr ? 'إصدار الأزواج من أثر' : 'Zekra Pairs Edition')
+                    ? (isAr ? 'إصدار الأزواج من أثر' : 'Athr Pairs Edition')
                     : (isAr ? 'تصميم خاص' : 'Custom Design');
                 const activeVersionLabel = activeVersion === 'bf' ? 'Boyfriend' : 'Girlfriend';
                 const dateStr = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-GB');

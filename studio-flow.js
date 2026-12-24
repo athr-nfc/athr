@@ -68,8 +68,8 @@
 
     function itemEntry() {
         var items = SHOP.items || {};
-        return isPairs() ? (items.pairs || { label: 'Zekra Pairs edition', price: null })
-            : (items.custom || { label: 'Zekra card, custom design', price: null });
+        return isPairs() ? (items.pairs || { label: 'Athr Pairs edition', price: null })
+            : (items.custom || { label: 'Athr card, custom design', price: null });
     }
 
     function deliveryFee() {
@@ -598,8 +598,8 @@
                 sep: '، '
             }
             : {
-                hi: 'Hello Zekra. Order ',
-                hiHelp: 'Hello Zekra. The site could not save my order (',
+                hi: 'Hello Athr. Order ',
+                hiHelp: 'Hello Athr. The site could not save my order (',
                 hiHelpEnd: '). Can you place it for me?',
                 card: 'Card: ',
                 form: 'Form: ',
