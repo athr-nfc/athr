@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v7-preview-c090cbe-202612241140';
+var VERSION = 'zk-offline-v8-preview-3e90d99-202612241143';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -167,7 +167,10 @@ function assetFetch(event) {
         });
     };
     return Promise.race([
-        fetch(req).then(function (res) {
+        /* the network's answer, not the browser's ten-minute copy of it: a
+           script fixed on the server was still handed out old to a phone that
+           had loaded it before, so a copy fix looked like it had not shipped */
+        fetch(req, { cache: 'no-store' }).then(function (res) {
             if (res && res.ok) {
                 var copy = res.clone();
                 caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
