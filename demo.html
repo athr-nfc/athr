@@ -8524,21 +8524,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    Repaint the choice once more after those have had their turn. */
                 try {
                     var zkRepaintFont = function () {
+                        var face = '';
+                        try { face = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { face = ''; }
+                        if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
-                            if (n) n.style.fontFamily = vaultState.userNameFont || "'Nunito'";
+                            if (n) n.style.fontFamily = face || "'Nunito'";
                             ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                                 var e = document.getElementById(id);
-                                if (e) { e.style.fontFamily = vaultState.userNameFont || ''; e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', vaultState.userNameFont || ''); }
+                                if (e) { e.style.fontFamily = face || ''; e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
                             });
                             if (window.zkPaintNameFont) window.zkPaintNameFont();
                         } else if (vaultKey === 'bigFont') {
                             var m = document.getElementById('ui-msg');
-                            if (m) { m.style.fontFamily = vaultState.bigFont || "'Poppins'"; m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', vaultState.bigFont || ''); }
+                            if (m) { m.style.fontFamily = face || "'Poppins'"; m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', face || ''); }
                         }
                     };
                     requestAnimationFrame(zkRepaintFont);
-                    setTimeout(zkRepaintFont, 700);
+                    [300, 700, 1500, 3000, 5000].forEach(function (ms) { setTimeout(zkRepaintFont, ms); });
                 } catch (e) { }
                 pushToCloud();
             };
