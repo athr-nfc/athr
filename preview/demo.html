@@ -35,13 +35,13 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=92d30d7">
+<link rel="stylesheet" href="theme-lab.css?v=0321b40">
 
-<link rel="stylesheet" href="plant-streak.css?v=92d30d7">
-<link rel="stylesheet" href="together.css?v=92d30d7">
-<link rel="stylesheet" href="know-me.css?v=92d30d7">
-<link rel="stylesheet" href="arabic.css?v=92d30d7">
-<script src="theme-lab.js?v=92d30d7"></script>
+<link rel="stylesheet" href="plant-streak.css?v=0321b40">
+<link rel="stylesheet" href="together.css?v=0321b40">
+<link rel="stylesheet" href="know-me.css?v=0321b40">
+<link rel="stylesheet" href="arabic.css?v=0321b40">
+<script src="theme-lab.js?v=0321b40"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -103,8 +103,8 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 
-<script src="demo/demo-data.js?v=92d30d7"></script>
-<script src="sanctuary-engine.js?v=92d30d7"></script>
+<script src="demo/demo-data.js?v=0321b40"></script>
+<script src="sanctuary-engine.js?v=0321b40"></script>
 
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
@@ -5526,7 +5526,7 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=92d30d7">
+<link rel="stylesheet" href="admin-surface.css?v=0321b40">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 
 <style>
@@ -5717,7 +5717,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=92d30d7" defer></script>
+    <script src="arabic-runs.js?v=0321b40" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5733,7 +5733,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=92d30d7">
+<link rel="stylesheet" href="tw.css?v=0321b40">
 <style id="glass-surfaces">
     /* Glass surfaces. Additions only: background, ring and blur. Nothing about
        layout, spacing, size or order changes.
@@ -8434,6 +8434,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                face that can shape it. Without this the header font never
                reached #ui-msg, because its Arabic text is forced onto an Arabic
                face with !important and the choice lost every time. */
+            /* The face this device last picked, kept here as well as in the
+               vault. A session that cannot write - the master looking at
+               someone else's room, a card preview - had its choice wiped by the
+               next data echo, so picking a font looked like it did nothing.
+               The device's own pick wins on this device; the vault is told on
+               the next save that succeeds. */
+            window.zkFontChoice = function (vaultKey, fallback) {
+                var d = '';
+                try { d = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { d = ''; }
+                return d || fallback || '';
+            };
             window.zkPaintChosenFonts = function () {
                 try {
                     var st = window.vaultState || null;
@@ -8444,12 +8455,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         el.style.setProperty('--zk-choice-font', family);
                         el.style.fontFamily = family;
                     };
-                    if (window.zkNameFontChosen && window.zkNameFontChosen(st.userNameFont)) {
-                        mark(document.getElementById('ui-n'), st.userNameFont);
-                        mark(document.getElementById('nf-a-name'), st.userNameFont);
-                        mark(document.getElementById('nf-b-name'), st.userNameFont);
+                    var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
+                    var msgFace = window.zkFontChoice('bigFont', st.bigFont);
+                    if (window.zkNameFontChosen && window.zkNameFontChosen(nameFace)) {
+                        mark(document.getElementById('ui-n'), nameFace);
+                        mark(document.getElementById('nf-a-name'), nameFace);
+                        mark(document.getElementById('nf-b-name'), nameFace);
                     }
-                    if (st.bigFontCustom && st.bigFont) mark(document.getElementById('ui-msg'), st.bigFont);
+                    if (st.bigFontCustom && msgFace) mark(document.getElementById('ui-msg'), msgFace);
                 } catch (e) { }
             };
 
@@ -8459,6 +8472,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // 1. Save strictly to the targeted key
                 if (vaultKey) {
                     vaultState[vaultKey] = fontVal;
+                    try { localStorage.setItem('zk_font_' + vaultKey, fontVal); } catch (e) { }
                 }
                 // 2. Apply font directly to matching target
                 var markChoice = function (el) {
@@ -12001,8 +12015,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (!el) return;
-                    var chosen = window.zkNameFontChosen && window.zkNameFontChosen(vaultState.userNameFont);
-                    el.style.fontFamily = chosen ? vaultState.userNameFont : '';
+                    var face = window.zkFontChoice ? window.zkFontChoice('userNameFont', vaultState.userNameFont) : vaultState.userNameFont;
+                    var chosen = window.zkNameFontChosen && window.zkNameFontChosen(face);
+                    el.style.fontFamily = chosen ? face : '';
                 });
                 if (window.zkPaintNameFont) window.zkPaintNameFont();
                 if (storyEl) {
@@ -12010,8 +12025,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     storyEl.style.fontFamily = "'Dancing Script', cursive";
                 }
                 if (msgEl) {
-                    const useCustomMsgFont = vaultState.bigFont && (vaultState.bigFontCustom || vaultState.bigFont !== "'Nunito'");
-                    msgEl.style.fontFamily = useCustomMsgFont ? vaultState.bigFont : "'Poppins', sans-serif";
+                    const msgFace = window.zkFontChoice ? window.zkFontChoice('bigFont', vaultState.bigFont) : vaultState.bigFont;
+                    const useCustomMsgFont = msgFace && (vaultState.bigFontCustom || msgFace !== "'Nunito'");
+                    msgEl.style.fontFamily = useCustomMsgFont ? msgFace : "'Poppins', sans-serif";
                 }
                 if (noteTitleEl) {
                     noteTitleEl.style.fontFamily = "'Dancing Script', cursive";
@@ -18963,7 +18979,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=92d30d7"></script>
+    <script src="zekra-companion.js?v=0321b40"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -19006,17 +19022,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=92d30d7"></script>
-    <script src="plant-streak.js?v=92d30d7"></script>
-    <script src="together-bank.js?v=92d30d7"></script>
-    <script src="together.js?v=92d30d7"></script>
-    <script src="know-me-bank.js?v=92d30d7"></script>
-    <script src="know-me.js?v=92d30d7"></script>
-    <script src="plant-bank.js?v=92d30d7"></script>
-    <script src="plant.js?v=92d30d7"></script>
-    <script src="cover-names.js?v=92d30d7"></script>
-    <script src="guest-voice.js?v=92d30d7"></script>
-<script src="badges.js?v=92d30d7"></script>
+    <script src="zk-notes.js?v=0321b40"></script>
+    <script src="plant-streak.js?v=0321b40"></script>
+    <script src="together-bank.js?v=0321b40"></script>
+    <script src="together.js?v=0321b40"></script>
+    <script src="know-me-bank.js?v=0321b40"></script>
+    <script src="know-me.js?v=0321b40"></script>
+    <script src="plant-bank.js?v=0321b40"></script>
+    <script src="plant.js?v=0321b40"></script>
+    <script src="cover-names.js?v=0321b40"></script>
+    <script src="guest-voice.js?v=0321b40"></script>
+<script src="badges.js?v=0321b40"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -20393,7 +20409,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=92d30d7" defer></script>
+    <script src="error-collector.js?v=0321b40" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -20492,7 +20508,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=92d30d7" defer></script>
+<script src="error-collector.js?v=0321b40" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -21052,8 +21068,8 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=92d30d7" defer></script>
-<script src="preview-lock.js?v=92d30d7" defer></script>
+<script src="apple-emoji.js?v=0321b40" defer></script>
+<script src="preview-lock.js?v=0321b40" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the

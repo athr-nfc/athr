@@ -8432,6 +8432,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                face that can shape it. Without this the header font never
                reached #ui-msg, because its Arabic text is forced onto an Arabic
                face with !important and the choice lost every time. */
+            /* The face this device last picked, kept here as well as in the
+               vault. A session that cannot write - the master looking at
+               someone else's room, a card preview - had its choice wiped by the
+               next data echo, so picking a font looked like it did nothing.
+               The device's own pick wins on this device; the vault is told on
+               the next save that succeeds. */
+            window.zkFontChoice = function (vaultKey, fallback) {
+                var d = '';
+                try { d = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { d = ''; }
+                return d || fallback || '';
+            };
             window.zkPaintChosenFonts = function () {
                 try {
                     var st = window.vaultState || null;
@@ -8442,12 +8453,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         el.style.setProperty('--zk-choice-font', family);
                         el.style.fontFamily = family;
                     };
-                    if (window.zkNameFontChosen && window.zkNameFontChosen(st.userNameFont)) {
-                        mark(document.getElementById('ui-n'), st.userNameFont);
-                        mark(document.getElementById('nf-a-name'), st.userNameFont);
-                        mark(document.getElementById('nf-b-name'), st.userNameFont);
+                    var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
+                    var msgFace = window.zkFontChoice('bigFont', st.bigFont);
+                    if (window.zkNameFontChosen && window.zkNameFontChosen(nameFace)) {
+                        mark(document.getElementById('ui-n'), nameFace);
+                        mark(document.getElementById('nf-a-name'), nameFace);
+                        mark(document.getElementById('nf-b-name'), nameFace);
                     }
-                    if (st.bigFontCustom && st.bigFont) mark(document.getElementById('ui-msg'), st.bigFont);
+                    if (st.bigFontCustom && msgFace) mark(document.getElementById('ui-msg'), msgFace);
                 } catch (e) { }
             };
 
@@ -8457,6 +8470,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // 1. Save strictly to the targeted key
                 if (vaultKey) {
                     vaultState[vaultKey] = fontVal;
+                    try { localStorage.setItem('zk_font_' + vaultKey, fontVal); } catch (e) { }
                 }
                 // 2. Apply font directly to matching target
                 var markChoice = function (el) {
@@ -11999,8 +12013,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (!el) return;
-                    var chosen = window.zkNameFontChosen && window.zkNameFontChosen(vaultState.userNameFont);
-                    el.style.fontFamily = chosen ? vaultState.userNameFont : '';
+                    var face = window.zkFontChoice ? window.zkFontChoice('userNameFont', vaultState.userNameFont) : vaultState.userNameFont;
+                    var chosen = window.zkNameFontChosen && window.zkNameFontChosen(face);
+                    el.style.fontFamily = chosen ? face : '';
                 });
                 if (window.zkPaintNameFont) window.zkPaintNameFont();
                 if (storyEl) {
@@ -12008,8 +12023,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     storyEl.style.fontFamily = "'Dancing Script', cursive";
                 }
                 if (msgEl) {
-                    const useCustomMsgFont = vaultState.bigFont && (vaultState.bigFontCustom || vaultState.bigFont !== "'Nunito'");
-                    msgEl.style.fontFamily = useCustomMsgFont ? vaultState.bigFont : "'Poppins', sans-serif";
+                    const msgFace = window.zkFontChoice ? window.zkFontChoice('bigFont', vaultState.bigFont) : vaultState.bigFont;
+                    const useCustomMsgFont = msgFace && (vaultState.bigFontCustom || msgFace !== "'Nunito'");
+                    msgEl.style.fontFamily = useCustomMsgFont ? msgFace : "'Poppins', sans-serif";
                 }
                 if (noteTitleEl) {
                     noteTitleEl.style.fontFamily = "'Dancing Script', cursive";
