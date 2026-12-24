@@ -131,6 +131,27 @@
                 var sides = st.sideEmails || {};
                 var isA = !!me && (String(mails.a || '').toLowerCase() === me || String(sides.A || '').toLowerCase() === me);
                 var isB = !!me && (String(mails.b || '').toLowerCase() === me || String(sides.B || '').toLowerCase() === me);
+                /* the device's stored side can be stale - the person who finished
+                   the other partner's invite link carries that side - and the room
+                   reads it. When the account says which side it is, put the stored
+                   side right, once, and let the room load again. */
+                if (isA !== isB) {
+                    var want = isB ? 'B' : 'A';
+                    var have = (s.side === 'B') ? 'B' : 'A';
+                    if (have !== want) {
+                        try {
+                            var stored = JSON.parse(localStorage.getItem('zekra_session_id')) || {};
+                            stored.side = want;
+                            localStorage.setItem('zekra_session_id', JSON.stringify(stored));
+                            localStorage.setItem('zekra_partner_side', want);
+                            if (!sessionStorage.getItem('zk_side_fixed')) {
+                                sessionStorage.setItem('zk_side_fixed', '1');
+                                setTimeout(function () { location.reload(); }, 60);
+                                return;
+                            }
+                        } catch (e) { }
+                    }
+                }
                 /* the account decides the side; the stored session only when the
                    address is in neither slot (an older vault with one address) */
                 var side = isB ? 'B' : (isA ? 'A' : ((s.side === 'B') ? 'B' : 'A'));
