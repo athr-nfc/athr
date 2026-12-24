@@ -9788,8 +9788,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const pct = Math.max(0, Math.min(100, parseInt(vaultState && vaultState.wallBlur, 10) || 0));
                 const raw = vaultState ? vaultState.wallBlurOn : undefined;
                 const known = !(raw === undefined || raw === null || raw === '');
+                const rawOn = (raw === true || raw === 'true' || raw === 1 || raw === '1');
+                const rawOff = (raw === false || raw === 'false' || raw === 0 || raw === '0');
+                /* the switch has to read the room, not a stale flag: a vault can
+                   hold a strength and a blur that is really on while the saved
+                   switch value says otherwise (an old save, or a switch that was
+                   rendered before the vault loaded). The photo on the page is the
+                   truth, so an explicit off wins, and otherwise an applied blur
+                   means on. */
+                let inForce = false;
+                try { inForce = document.documentElement.classList.contains('zk-wall-blur'); } catch (e) { inForce = false; }
                 pctEl.value = String(pct);
-                on.checked = known ? (raw === true || raw === 'true') : pct > 0;
+                on.checked = rawOff ? false : (rawOn || inForce || (!known && pct > 0));
                 if (out) out.textContent = on.checked ? pct + '%' : 'Off';
             };
 
@@ -21138,7 +21148,7 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 </script>
 <script src="apple-emoji.js" defer></script>
 <script src="preview-lock.js" defer></script>
-<script src="password-gate.js?v=2" defer></script>
+<script src="password-gate.js?v=5" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
