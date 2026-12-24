@@ -118,26 +118,33 @@
         try { s = (window.SanctuaryEngine && SanctuaryEngine.getCurrentUser) ? SanctuaryEngine.getCurrentUser() : null; } catch (e) { s = null; }
         if (!s || !s.id) return false;
         if (s.role === 'master') return false;
-        var me = '';
-        try { me = String((firebase.auth().currentUser || {}).email || '').toLowerCase(); } catch (e) { me = ''; }
+        if (state || overlay) return true;
         var vault = s.id;
-        var done = false;
-        firebase.database().ref('users/' + vault + '/settings').once('value').then(function (snap) {
-            done = true;
-            var st = (snap && snap.val()) || {};
-            var mails = st.authEmails || {};
-            var sides = st.sideEmails || {};
-            var isA = !!me && (String(mails.a || '').toLowerCase() === me || String(sides.A || '').toLowerCase() === me);
-            var isB = !!me && (String(mails.b || '').toLowerCase() === me || String(sides.B || '').toLowerCase() === me);
-            /* the account decides the side; the stored session only when the
-               address is in neither slot (an older vault with one address) */
-            var side = isB ? 'B' : (isA ? 'A' : ((s.side === 'B') ? 'B' : 'A'));
-            var key = (side === 'B') ? 'b' : 'a';
-            var flags = st.mustChangePassword || {};
-            if (!flags[key]) return;
-            state = { vault: vault, key: key, side: side, busy: false };
-            box();
-        }).catch(function () { });
+        /* the account can arrive a moment after the scripts: wait for it, so
+           the side is read from the address that is really signed in */
+        var run = function (user) {
+            var me = String((user && user.email) || '').toLowerCase();
+            firebase.database().ref('users/' + vault + '/settings').once('value').then(function (snap) {
+                if (state || overlay) return;
+                var st = (snap && snap.val()) || {};
+                var mails = st.authEmails || {};
+                var sides = st.sideEmails || {};
+                var isA = !!me && (String(mails.a || '').toLowerCase() === me || String(sides.A || '').toLowerCase() === me);
+                var isB = !!me && (String(mails.b || '').toLowerCase() === me || String(sides.B || '').toLowerCase() === me);
+                /* the account decides the side; the stored session only when the
+                   address is in neither slot (an older vault with one address) */
+                var side = isB ? 'B' : (isA ? 'A' : ((s.side === 'B') ? 'B' : 'A'));
+                var key = (side === 'B') ? 'b' : 'a';
+                var flags = st.mustChangePassword || {};
+                if (!flags[key]) return;
+                state = { vault: vault, key: key, side: side, busy: false };
+                box();
+            }).catch(function () { });
+        };
+        try {
+            if (firebase.auth().currentUser) return run(firebase.auth().currentUser), true;
+            firebase.auth().onAuthStateChanged(function (u) { run(u); });
+        } catch (e) { }
         return true;
     }
 
