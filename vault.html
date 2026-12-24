@@ -12000,7 +12000,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const emgTitleEl = document.querySelector('#o-emg h2');
 
                 if (nameEl) {
-                    nameEl.style.fontFamily = vaultState.userNameFont || "'Nunito', sans-serif";
+                    var nameFaceNow = window.zkFontChoice ? window.zkFontChoice('userNameFont', vaultState.userNameFont) : vaultState.userNameFont;
+                    nameEl.style.fontFamily = nameFaceNow || "'Nunito', sans-serif";
                 }
                 /* the two names on the couple plate are the same choice as the
                    header: a face picked for the names belongs on both of them */
