@@ -84,8 +84,8 @@
 
         state.busy = true;
         say('Saving...');
+        var pv = null;
         user.updatePassword(a).then(function () {
-            var pv = null;
             return (window.SanctuaryEngine && SanctuaryEngine.hashSecret)
                 ? SanctuaryEngine.hashSecret(a).then(function (v) { pv = v; })
                 : null;
