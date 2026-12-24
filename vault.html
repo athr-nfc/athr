@@ -8445,7 +8445,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (!el || !family) return;
                         el.setAttribute('data-zk-choice-font', '');
                         el.style.setProperty('--zk-choice-font', family);
-                        el.style.fontFamily = family;
+                        /* the room's own class rules carry the default face; an
+                           inline declaration without !important lost to them on
+                           #ui-n, which is why the big names kept the old font */
+                        el.style.setProperty('font-family', family, 'important');
                     };
                     var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
                     var msgFace = window.zkFontChoice('bigFont', st.bigFont);
@@ -8477,21 +8480,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     // it through instead of holding the names in Cairo
                     vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
-                    if (elN) elN.style.fontFamily = fontVal;
+                    if (elN) elN.style.setProperty('font-family', fontVal, 'important');
                     /* The two names on the couple plate are the ones he actually
                        sees: #ui-n is hidden behind them in this style, and it was
                        the only element this handler touched, so picking a face
                        looked like nothing happened. Paint the plate too. */
                     ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                         var e = document.getElementById(id);
-                        if (e) { e.style.fontFamily = fontVal; markChoice(e); }
+                        if (e) { e.style.setProperty('font-family', fontVal, 'important'); markChoice(e); }
                     });
                     markChoice(elN);
                     if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
                     const elMsg = document.getElementById('ui-msg');
-                    if (elMsg) { elMsg.style.fontFamily = fontVal; markChoice(elMsg); }
+                    if (elMsg) { elMsg.style.setProperty('font-family', fontVal, 'important'); markChoice(elMsg); }
                     const wInput = document.getElementById('welcome-msg-input');
                     if (wInput) { wInput.style.fontFamily = fontVal; markChoice(wInput); }
                 } else if (targetElId) {
@@ -8523,15 +8526,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
-                            if (n) n.style.fontFamily = face || "'Nunito'";
+                            if (n) n.style.setProperty('font-family', face || "'Nunito'", 'important');
                             ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                                 var e = document.getElementById(id);
-                                if (e) { e.style.fontFamily = face || ''; e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
+                                if (e) { e.style.setProperty('font-family', face || '', 'important'); e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
                             });
                             if (window.zkPaintNameFont) window.zkPaintNameFont();
                         } else if (vaultKey === 'bigFont') {
                             var m = document.getElementById('ui-msg');
-                            if (m) { m.style.fontFamily = face || "'Poppins'"; m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', face || ''); }
+                            if (m) { m.style.setProperty('font-family', face || "'Poppins'", 'important'); m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', face || ''); }
                         }
                     };
                     requestAnimationFrame(zkRepaintFont);
