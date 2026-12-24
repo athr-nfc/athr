@@ -8449,6 +8449,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                            inline declaration without !important lost to them on
                            #ui-n, which is why the big names kept the old font */
                         el.style.setProperty('font-family', family, 'important');
+                        /* the names at the top of the room are painted by the
+                           two plate spans, not by #ui-n - they carried the
+                           default face and ignored the pick */
+                        var plates = document.querySelectorAll('.zk-name-a,.zk-name-b');
+                        for (var i = 0; i < plates.length; i++) {
+                            plates[i].setAttribute('data-zk-choice-font', '');
+                            plates[i].style.setProperty('--zk-choice-font', family);
+                            plates[i].style.setProperty('font-family', family, 'important');
+                        }
                     };
                     var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
                     var msgFace = window.zkFontChoice('bigFont', st.bigFont);
@@ -8527,6 +8536,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
                             if (n) n.style.setProperty('font-family', face || "'Nunito'", 'important');
+                            if (face) {
+                                var pl = document.querySelectorAll('.zk-name-a,.zk-name-b');
+                                for (var pi = 0; pi < pl.length; pi++) {
+                                    pl[pi].setAttribute('data-zk-choice-font', '');
+                                    pl[pi].style.setProperty('--zk-choice-font', face);
+                                    pl[pi].style.setProperty('font-family', face, 'important');
+                                }
+                            }
                             ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                                 var e = document.getElementById(id);
                                 if (e) { e.style.setProperty('font-family', face || '', 'important'); e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
