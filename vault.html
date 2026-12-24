@@ -8452,7 +8452,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         /* the names at the top of the room are painted by the
                            two plate spans, not by #ui-n - they carried the
                            default face and ignored the pick */
-                        var plates = document.querySelectorAll('.zk-name-a,.zk-name-b');
+                        var isNameEl = (el.id === 'ui-n') || (el.classList && el.classList.contains('f-nun'));
+                        var plates = isNameEl ? document.querySelectorAll('.zk-name-a,.zk-name-b') : [];
                         for (var i = 0; i < plates.length; i++) {
                             plates[i].setAttribute('data-zk-choice-font', '');
                             plates[i].style.setProperty('--zk-choice-font', family);
