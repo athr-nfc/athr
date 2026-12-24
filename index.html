@@ -73,7 +73,7 @@
     <style id="zk-gate-style">#zk-lang-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:#A9C6D8;font-family:'Almarai','IBM Plex Sans Arabic',sans-serif}#zk-lang-gate .zg-card{width:100%;max-width:330px;background:#F6EDE8;border:2px solid #4D1727;border-radius:6px;box-shadow:7px 7px 0 rgba(77,23,39,.18);padding:24px 18px 20px;text-align:center}#zk-lang-gate .zg-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:27px;line-height:1.2;color:#4D1727;margin:0 0 10px}#zk-lang-gate .zg-q{font-family:'Reem Kufi',sans-serif;font-size:15px;color:#4D1727;margin:0 0 2px}#zk-lang-gate .zg-q2{font-size:11.5px;color:rgba(77,23,39,.6);margin:0 0 18px;direction:rtl}#zk-lang-gate .zg-opts{display:grid;gap:10px}#zk-lang-gate .zg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;background:#4D1727;color:#F6EDE8;border:2px solid #4D1727;border-radius:4px;font-family:'Almarai',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:4px 4px 0 rgba(77,23,39,.18)}#zk-lang-gate .zg-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(77,23,39,.18)}#zk-lang-gate .zg-btn:focus-visible{outline:3px solid #4D1727;outline-offset:3px}</style>
     <div id="zk-lang-gate" role="dialog" aria-modal="true" aria-labelledby="zg-q">
         <div class="zg-card">
-            <p class="zg-brand"><img class="zg-mark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536"></p>
+            <p class="zg-brand"><img class="zg-mark" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220"></p>
             <p class="zg-q" id="zg-q">اختار اللغة</p>
             <p class="zg-q2" dir="rtl">الموقع بالعربي، وتقدر تكمّل بالإنجليزي</p>
             <div class="zg-opts">
@@ -93,8 +93,8 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
     <header id="global-header">
         <div class="flex items-center gap-4 cursor-pointer zk-brand" onmousedown="startAdminHold()" onmouseup="endAdminHold()"
             ontouchstart="startAdminHold()" ontouchend="endAdminHold()" onclick="handleLogoClick()">
-            <img class="zk-brandmark" src="assets/athr-wordmark.webp" alt="Athr" width="457" height="236" fetchpriority="high">
-            <img class="zk-brandmark zk-brandmark-ar" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
+            <img class="zk-brandmark" src="assets/athr-wordmark-240.webp" alt="Athr" width="240" height="124" loading="lazy" decoding="async">
+            <img class="zk-brandmark zk-brandmark-ar" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220">
         </div>
 
         <div class="flex items-center gap-6">
@@ -154,7 +154,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
                                  second name is a sample: he asked for two nice names and
                                  left the choice to us. -->
                             <span class="zr-medal-names" id="zk-medal-names">Layla &amp; Amir</span>
-                            <img class="zr-medal-plant" src="plant/7-full.webp" loading="lazy" decoding="async" alt="ود" width="120" height="120">
+                            <img class="zr-medal-plant" src="plant/7-full-landing.webp" loading="lazy" decoding="async" alt="ود" width="120" height="120">
                             <span class="zr-medal-rule" aria-hidden="true"></span>
                             <span class="zr-medal-sub">ذكريات للأبد</span>
                         </div>
@@ -225,7 +225,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
 
                 <div class="zr-figure">
                     <div class="zr-figbox">
-                        <img class="zr-dead-img" src="plant/dead-1.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                        <img class="zr-dead-img" src="plant/dead-1-landing.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
                         <svg viewBox="0 0 300 360" width="100%" height="100%" role="img"
                              aria-label="نبتة أثر: الفرع الحيّ في النص، والفرع الميّت معلّق على الشمال">
                             <defs>
@@ -234,7 +234,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
                                     <path d="M0 0 L8 4 L0 8 z" fill="#4D1727"/>
                                 </marker>
                             </defs>
-                            <image href="plant/7-full.webp" x="95" y="100" width="190" height="219"/>
+                            <image href="plant/7-full-landing.webp" x="95" y="100" width="190" height="219"/>
                             <path d="M233 48 C 237 70, 235 86, 233 100" fill="none" stroke="#4D1727" stroke-width="1.8"
                                   stroke-linecap="round" marker-end="url(#zr-ar)"/>
                             <path d="M78 312 C 66 306, 56 302, 46 297" fill="none" stroke="#4D1727" stroke-width="1.8"
@@ -311,8 +311,8 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
                 <div class="zr-shopgrid" data-zk-locked="1">
                     <div class="zr-shopcard zr-shopcard--soon">
                         <div class="zr-shopart">
-                            <div class="zr-minicard zr-minicard--a"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536"><span class="zr-minicard-label">له</span></div>
-                            <div class="zr-minicard zr-minicard--b"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536"><span class="zr-minicard-label">لها</span></div>
+                            <div class="zr-minicard zr-minicard--a"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220"><span class="zr-minicard-label">له</span></div>
+                            <div class="zr-minicard zr-minicard--b"><img class="zr-card-wordmark" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220"><span class="zr-minicard-label">لها</span></div>
                         </div>
                         <div class="zr-shopbody">
                             <h3 class="zr-tile-t">أثر · إصدار الأزواج</h3>
@@ -578,7 +578,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
             <!-- Front watermark: his artwork, never the name as type -->
             <div
             class="absolute bottom-2 right-4 z-40 opacity-40 pointer-events-none select-none zekra-decoration">
-            <img src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536" style="height:16px;width:auto;display:block">
+            <img src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220" style="height:16px;width:auto;display:block">
             </div>
             </div>
 
@@ -597,7 +597,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
             <div
             class="absolute bottom-2 left-4 z-40 opacity-30 pointer-events-none flex items-center gap-1 select-none zekra-decoration">
             <i class="ri-heart-pulse-fill text-pink-500"></i>
-            <img src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536" style="height:16px;width:auto;display:block">
+            <img src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220" style="height:16px;width:auto;display:block">
             </div>
 
             <div id="canvas-header-back" class="absolute z-30"
@@ -1154,7 +1154,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
 
                 <div class="zk-receipt">
                     <div class="zk-receipt-head">
-                        <img class="zk-brand" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
+                        <img class="zk-brand" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220">
                         <span class="zk-stamp">طلبك</span>
                     </div>
                     <div id="zk-review-rows"></div>
@@ -1184,7 +1184,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 text-center">
             <div class="flex items-center gap-4">
                 <a class="zk-footbrand" href="index.html" aria-label="أثر">
-                    <img class="zk-footbrand-img" src="assets/athar-mark-maroon-trim.webp" loading="lazy" decoding="async" alt="أثر" width="828" height="536">
+                    <img class="zk-footbrand-img" src="assets/athar-mark-maroon-trim-340.webp" loading="lazy" decoding="async" alt="أثر" width="340" height="220">
                 </a>
             </div>
             <p class="text-xl font-bold opacity-30">© 2026 أثر ستوديوز.</p>
@@ -1288,7 +1288,7 @@ try{if(/^(en|ar)$/.test(localStorage.getItem('zk_lang')||'')){document.getElemen
         <aside class="zk-panel">
             <div class="zk-receipt">
                 <div class="zk-receipt-head">
-                    <img class="zk-brand" src="assets/athar-mark-maroon-trim.webp" alt="أثر" width="828" height="536">
+                    <img class="zk-brand" src="assets/athar-mark-maroon-trim-340.webp" alt="أثر" width="340" height="220">
                     <span class="zk-stamp">ملخص الطلب</span>
                 </div>
                 <div id="co-summary-rows"></div>
