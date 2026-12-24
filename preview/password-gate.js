@@ -1,0 +1,146 @@
+/* ==========================================================================
+   ATHAR · the password gate
+
+   A vault can be opened for someone else: the master sets up their side and
+   gives them a name and a password to get in with. That first password is not
+   theirs - someone else chose it and knows it. So the room asks for a new one
+   before it opens, and does not let them past until they have set it.
+
+   The flag lives on the vault: settings/mustChangePassword/a or /b. It is set
+   when a side is opened on someone's behalf and cleared here, once they have
+   chosen a password of their own. Nothing about the ordinary path changes:
+   with no flag, this file does nothing at all.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var ACCENT = '#B4552D';
+    var overlay = null;
+
+    function box() {
+        if (overlay) return overlay;
+        overlay = document.createElement('div');
+        overlay.id = 'zk-password-gate';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;' +
+            'padding:24px 16px;background:#FDFCF0;overflow:auto;font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif';
+        overlay.innerHTML =
+            '<div style="width:100%;max-width:420px;background:#fff;border:1px solid #E9ECF1;border-radius:24px;padding:28px 22px;' +
+            'box-shadow:0 18px 50px rgba(16,24,40,.08);color:#2A211C">' +
+                '<p style="margin:0 0 18px;font-size:15px;font-weight:700;color:#8F3F1C">Athr</p>' +
+                '<h1 style="margin:0 0 8px;font-size:23px;line-height:1.4;font-weight:700">Choose your own password</h1>' +
+                '<p style="margin:0 0 20px;color:#4A423D;font-size:13.5px;line-height:1.7">' +
+                    'Your side of this vault was opened for you, and the password you were given was chosen by someone else. ' +
+                    'Set one only you know before you go in.</p>' +
+                '<label style="display:block;margin:0 0 14px"><span style="display:block;font-size:11px;font-weight:700;' +
+                    'letter-spacing:.04em;color:#8A8179;margin:0 0 6px">NEW PASSWORD</span>' +
+                    '<input id="zk-pg-1" type="password" autocomplete="new-password" maxlength="72" ' +
+                    'style="width:100%;box-sizing:border-box;border:1px solid #E9ECF1;background:#FBFAF7;border-radius:14px;' +
+                    'padding:13px 14px;font:inherit;font-size:15px;color:#2A211C;outline:none"></label>' +
+                '<label style="display:block;margin:0 0 6px"><span style="display:block;font-size:11px;font-weight:700;' +
+                    'letter-spacing:.04em;color:#8A8179;margin:0 0 6px">AGAIN</span>' +
+                    '<input id="zk-pg-2" type="password" autocomplete="new-password" maxlength="72" ' +
+                    'style="width:100%;box-sizing:border-box;border:1px solid #E9ECF1;background:#FBFAF7;border-radius:14px;' +
+                    'padding:13px 14px;font:inherit;font-size:15px;color:#2A211C;outline:none"></label>' +
+                '<p style="margin:6px 0 18px;font-size:11.5px;color:#8A8179;line-height:1.6">At least 8 characters. ' +
+                    'You will sign in with your name and this password from now on.</p>' +
+                '<button id="zk-pg-go" type="button" style="width:100%;border:0;border-radius:14px;padding:15px 16px;' +
+                    'font:inherit;font-size:14px;font-weight:700;background:' + ACCENT + ';color:#fff;cursor:pointer">' +
+                    'Save and open our vault</button>' +
+                '<p id="zk-pg-msg" style="margin:12px 0 0;font-size:13px;line-height:1.7;color:#4A423D"></p>' +
+            '</div>';
+        document.body.appendChild(overlay);
+        var go = overlay.querySelector('#zk-pg-go');
+        var p1 = overlay.querySelector('#zk-pg-1');
+        var p2 = overlay.querySelector('#zk-pg-2');
+        if (p1) setTimeout(function () { try { p1.focus(); } catch (e) { } }, 120);
+        if (go) go.addEventListener('click', submit);
+        [p1, p2].forEach(function (el) {
+            if (!el) return;
+            el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+        });
+        return overlay;
+    }
+
+    var state = null;
+
+    function say(text) {
+        var m = overlay && overlay.querySelector('#zk-pg-msg');
+        if (m) m.textContent = text || '';
+    }
+
+    function submit() {
+        if (!state || state.busy) return;
+        var p1 = overlay.querySelector('#zk-pg-1');
+        var p2 = overlay.querySelector('#zk-pg-2');
+        var a = p1 ? p1.value : '';
+        var b = p2 ? p2.value : '';
+        if (a.length < 8) return say('Use at least 8 characters.');
+        if (a !== b) return say('The two do not match.');
+        var user = null;
+        try { user = firebase.auth().currentUser; } catch (e) { user = null; }
+        if (!user) return say('Sign in again, then choose your password.');
+
+        state.busy = true;
+        say('Saving...');
+        user.updatePassword(a).then(function () {
+            var pv = null;
+            return (window.SanctuaryEngine && SanctuaryEngine.hashSecret)
+                ? SanctuaryEngine.hashSecret(a).then(function (v) { pv = v; })
+                : null;
+        }).then(function () {
+            var db = firebase.database();
+            var updates = {};
+            if (pv) updates['users/' + state.vault + '/settings/dualAuth/' + state.key + '_pv'] = pv;
+            updates['users/' + state.vault + '/settings/mustChangePassword/' + state.key] = null;
+            return db.ref().update(updates);
+        }).then(function () {
+            if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            overlay = null;
+            state = null;
+        }).catch(function (err) {
+            state.busy = false;
+            var code = (err && err.code) || '';
+            if (code === 'auth/requires-recent-login') {
+                return say('Firebase wants a fresh sign-in first. Sign out, sign in with the password you were given, then choose a new one here.');
+            }
+            if (code === 'auth/weak-password') return say('That password is too short for Firebase. Use at least 8 characters.');
+            say('That did not save: ' + ((err && (err.message || err.code)) || 'unknown error'));
+        });
+    }
+
+    function check() {
+        var s = null;
+        try { s = (window.SanctuaryEngine && SanctuaryEngine.getCurrentUser) ? SanctuaryEngine.getCurrentUser() : null; } catch (e) { s = null; }
+        if (!s || !s.id) return false;
+        if (s.role === 'master') return false;
+        var side = (s.side === 'B') ? 'B' : 'A';
+        var key = (side === 'B') ? 'b' : 'a';
+        try {
+            firebase.database().ref('users/' + s.id + '/settings/mustChangePassword/' + key).once('value').then(function (snap) {
+                if (!snap || !snap.val()) return;
+                state = { vault: s.id, key: key, side: side, busy: false };
+                box();
+            }).catch(function () { });
+        } catch (e) { }
+        return true;
+    }
+
+    function start() {
+        if (!(window.firebase && firebase.auth && firebase.database && window.SanctuaryEngine)) {
+            if (++start.tries < 120) setTimeout(start, 250);
+            return;
+        }
+        if (check()) return;
+        /* the session can land a moment after the scripts: look again */
+        var n = 0;
+        var again = setInterval(function () {
+            if (check() || ++n > 20) clearInterval(again);
+        }, 400);
+    }
+    start.tries = 0;
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();

@@ -8432,6 +8432,50 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                next data echo, so picking a font looked like it did nothing.
                The device's own pick wins on this device; the vault is told on
                the next save that succeeds. */
+            /* A room this session cannot write to (a master looking at someone
+               else's vault, a card preview) echoes its stored fonts back over
+               the pick a second or two after the choice is made, so a few
+               one-off repaints are not enough - the echo always wins the last
+               word. This keeps the device's own pick on the elements while the
+               room is open, so the choice holds on screen and after a reload. */
+            window.zkHoldFonts = function () {
+                if (window.__zkHoldOn) return;
+                window.__zkHoldOn = true;
+                var started = Date.now();
+                var tick = function () {
+                    if (Date.now() - started > 180000) { try { clearInterval(window.__zkHoldT); } catch (e) { } return; }
+                    var nf = '', mf = '';
+                    try {
+                        nf = localStorage.getItem('zk_font_userNameFont') || '';
+                        mf = localStorage.getItem('zk_font_bigFont') || '';
+                    } catch (e) { }
+                    if (nf) {
+                        var n = document.getElementById('ui-n');
+                        if (n) n.style.setProperty('font-family', nf, 'important');
+                        var pl = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name');
+                        for (var i = 0; i < pl.length; i++) {
+                            pl[i].setAttribute('data-zk-choice-font', '');
+                            pl[i].style.setProperty('--zk-choice-font', nf);
+                            pl[i].style.setProperty('font-family', nf, 'important');
+                        }
+                    }
+                    if (mf) {
+                        var m = document.getElementById('ui-msg');
+                        if (m) {
+                            m.style.setProperty('font-family', mf, 'important');
+                            m.setAttribute('data-zk-choice-font', '');
+                            m.style.setProperty('--zk-choice-font', mf);
+                        }
+                    }
+                };
+                window.__zkHoldT = setInterval(tick, 800);
+                tick();
+            };
+
+            window.addEventListener('load', function () {
+                try { if (window.zkHoldFonts) window.zkHoldFonts(); } catch (e) { }
+            });
+
             window.zkFontChoice = function (vaultKey, fallback) {
                 var d = '';
                 try { d = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { d = ''; }
@@ -8557,6 +8601,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     };
                     requestAnimationFrame(zkRepaintFont);
                     [300, 700, 1500, 3000, 5000].forEach(function (ms) { setTimeout(zkRepaintFont, ms); });
+                    if (window.zkHoldFonts) window.zkHoldFonts();
                 } catch (e) { }
                 pushToCloud();
             };
