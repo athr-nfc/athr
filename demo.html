@@ -10,6 +10,17 @@
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Athr | My Vault</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Athr">
+<meta property="og:title" content="Athr | My Vault">
+<meta property="og:description" content="Your photos, moments, notes, song, plans and day counter in one place: the vault behind your Athr medallion.">
+<meta property="og:url" content="https://athr-nfc.github.io/athr/vault.html">
+<meta property="og:image" content="https://athr-nfc.github.io/athr/assets/athar-share-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="أثر — ميدالية بتحكي حكايتكم">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://athr-nfc.github.io/athr/assets/athar-share-1200x630.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Athr">
@@ -8493,6 +8504,28 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 // 4. Save and sync
                 svDB();
+                /* A render that runs just after this one - a cloud echo, a sync
+                   tick, the room repainting itself - can put the old face back
+                   on the element, and the pick then looks like it did nothing.
+                   Repaint the choice once more after those have had their turn. */
+                try {
+                    var zkRepaintFont = function () {
+                        if (vaultKey === 'userNameFont') {
+                            var n = document.getElementById('ui-n');
+                            if (n) n.style.fontFamily = vaultState.userNameFont || "'Nunito'";
+                            ['nf-a-name', 'nf-b-name'].forEach(function (id) {
+                                var e = document.getElementById(id);
+                                if (e) { e.style.fontFamily = vaultState.userNameFont || ''; e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', vaultState.userNameFont || ''); }
+                            });
+                            if (window.zkPaintNameFont) window.zkPaintNameFont();
+                        } else if (vaultKey === 'bigFont') {
+                            var m = document.getElementById('ui-msg');
+                            if (m) { m.style.fontFamily = vaultState.bigFont || "'Poppins'"; m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', vaultState.bigFont || ''); }
+                        }
+                    };
+                    requestAnimationFrame(zkRepaintFont);
+                    setTimeout(zkRepaintFont, 700);
+                } catch (e) { }
                 pushToCloud();
             };
 
@@ -9129,6 +9162,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!m) return t;
                 var a = m[1].trim(), b = m[2].trim();
                 if (!a || !b) return t;
+                /* one person cannot stand on both sides, but a vault built before
+                   the invitation refused that carries the same name twice: show
+                   the name once rather than the same name on both sides of the
+                   plant */
+                if (a.toLowerCase() === b.toLowerCase()) return a;
                 return a + ' & ' + b;
             };
             function _buildUICore() {

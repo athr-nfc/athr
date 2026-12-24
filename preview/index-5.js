@@ -1450,7 +1450,7 @@
                 }
                 setTimeout(() => {
                     initCanvas();
-                    initInteract();
+                    if (typeof interact === 'function') initInteract();
                     // Start on Boyfriend (Blue) if this is a fresh session
                     if (!versionStates.bf && typeof switchVersion === 'function') {
                         switchVersion('bf');
@@ -1800,7 +1800,9 @@
                 const session = SanctuaryEngine.checkSession(false);
             }
             
-            initInteract();
+            /* interactjs now arrives with the studio, so the landing has
+               nothing to set up here until the studio opens */
+            if (typeof interact === 'function') initInteract();
             
             // TASK 3: Action Logic (URL Parameters)
             const urlParams = new URLSearchParams(window.location.search);

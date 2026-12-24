@@ -12,6 +12,27 @@
         function lang() { return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'; }
         function label(id) { var l = LABELS[id] || LABELS.card; return l[lang()]; }
         window.ZKFormChoice = function () { return { id: chosen, label: label(chosen) }; };
+        /* the customer's own number, as an Egyptian mobile: 01 followed by nine
+           digits. +20 / 0020 / a bare 20 prefix are folded back to the 0 form so
+           the number he gets in WhatsApp is one he can dial straight away. */
+        function phoneDigits() {
+            var el = document.getElementById('zk-order-phone');
+            var raw = el && el.value ? el.value : '';
+            var d = String(raw).replace(/[^0-9+]/g, '');
+            if (d.indexOf('+20') === 0) d = '0' + d.slice(3);
+            else if (d.indexOf('0020') === 0) d = '0' + d.slice(4);
+            else if (d.length === 12 && d.indexOf('20') === 0) d = '0' + d.slice(2);
+            d = d.replace(/[^0-9]/g, '');
+            /* people drop the leading zero: 1090672847 is the same mobile, and a
+               number he cannot dial straight away is a number he has to fix */
+            if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+            /* no silent truncation: a number that is too long is a wrong number,
+               not one to cut down to size */
+            return d;
+        }
+        /* an Egyptian mobile is 11 digits and starts with 01. Anything else is a
+           number he cannot dial, so the order does not leave the page. */
+        function phoneOk() { return /^01[0-9]{9}$/.test(phoneDigits()); }
         function paint() {
             var tiles = document.querySelectorAll('.zr-form');
             for (var i = 0; i < tiles.length; i++) {
@@ -29,6 +50,8 @@
                 ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '.'
                 : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '.';
             if (who) msg += lang() === 'en' ? ' My name: ' + who + '.' : ' اسمي: ' + who + '.';
+            var phone = phoneDigits();
+            if (phone) msg += lang() === 'en' ? ' My phone: ' + phone + '.' : ' رقم موبايلي: ' + phone + '.';
             var url = 'https://wa.me/201090672847?text=' + encodeURIComponent(msg);
             var links = document.querySelectorAll('[data-wa-order]');
             for (var j = 0; j < links.length; j++) links[j].setAttribute('href', url);
@@ -41,7 +64,37 @@
             paint();
         });
         document.addEventListener('input', function (e) {
-            if (e.target && e.target.id === 'zk-order-name') paint();
+            if (!e.target) return;
+            if (e.target.id === 'zk-order-name' || e.target.id === 'zk-order-phone') {
+                if (e.target.id === 'zk-order-phone') {
+                    var hint = document.getElementById('zk-phone-hint');
+                    var bad = document.getElementById('zk-phone-bad');
+                    var d = phoneDigits();
+                    /* the empty line is for an empty field; the wrong-number line
+                       stays up until the number is right or the field is cleared */
+                    if (hint && d) hint.hidden = true;
+                    if (bad && (phoneOk() || !d)) bad.hidden = true;
+                }
+                paint();
+            }
+        });
+        /* an order without a number is an order he cannot call back, so the
+           ticket waits: it points at the field and says why. */
+        document.addEventListener('click', function (e) {
+            var a = e.target && e.target.closest ? e.target.closest('[data-wa-order]') : null;
+            if (!a) return;
+            var hint = document.getElementById('zk-phone-hint');
+            var bad = document.getElementById('zk-phone-bad');
+            if (phoneOk()) { if (hint) hint.hidden = true; if (bad) bad.hidden = true; return; }
+            e.preventDefault();
+            var el = document.getElementById('zk-order-phone');
+            var empty = !phoneDigits();
+            if (hint) hint.hidden = !empty;
+            if (bad) bad.hidden = empty;
+            if (el) {
+                try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { }
+                try { el.focus({ preventScroll: true }); } catch (err2) { }
+            }
         });
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
         else paint();

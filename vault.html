@@ -8498,6 +8498,28 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 // 4. Save and sync
                 svDB();
+                /* A render that runs just after this one - a cloud echo, a sync
+                   tick, the room repainting itself - can put the old face back
+                   on the element, and the pick then looks like it did nothing.
+                   Repaint the choice once more after those have had their turn. */
+                try {
+                    var zkRepaintFont = function () {
+                        if (vaultKey === 'userNameFont') {
+                            var n = document.getElementById('ui-n');
+                            if (n) n.style.fontFamily = vaultState.userNameFont || "'Nunito'";
+                            ['nf-a-name', 'nf-b-name'].forEach(function (id) {
+                                var e = document.getElementById(id);
+                                if (e) { e.style.fontFamily = vaultState.userNameFont || ''; e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', vaultState.userNameFont || ''); }
+                            });
+                            if (window.zkPaintNameFont) window.zkPaintNameFont();
+                        } else if (vaultKey === 'bigFont') {
+                            var m = document.getElementById('ui-msg');
+                            if (m) { m.style.fontFamily = vaultState.bigFont || "'Poppins'"; m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', vaultState.bigFont || ''); }
+                        }
+                    };
+                    requestAnimationFrame(zkRepaintFont);
+                    setTimeout(zkRepaintFont, 700);
+                } catch (e) { }
                 pushToCloud();
             };
 

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arabic.css?v=d3a149f">
+<link rel="stylesheet" href="arabic.css?v=92d30d7">
 
 <style>
 :root{--paper:#FDFCF0;--card:#FFFFFF;--ink:#2A211C;--ink2:#4A423D;--ink3:#8A8179;--line:#E9ECF1;--acc:#B4552D;--acc-dk:#8F3F1C}
@@ -39,12 +39,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=d3a149f" defer></script>
+    <script src="arabic-runs.js?v=92d30d7" defer></script>
     <!-- Loaded here, without defer, so its error listener is installed before
          the page's own inline script runs. With defer it landed after that
          script, and anything thrown on this page was invisible to the console
          he reads. -->
-    <script src="error-collector.js?v=d3a149f"></script>
+    <script src="error-collector.js?v=92d30d7"></script>
 </head>
 <body>
 <div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · main · this is a branch, not the live room</div>
@@ -104,7 +104,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" crossorigin="anonymous"></script>
-<script src="firebase-config.js?v=d3a149f"></script>
+<script src="firebase-config.js?v=92d30d7"></script>
 <script>
 (function () {
   var COPY = {
@@ -143,6 +143,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       rules: 'The database refused this. The invite rules have not been deployed to the project yet, and that has to happen first.',
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name is already taken. Try another.',
+      sameName: 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.',
+      samePerson: 'This invitation already has your name on the first link, and one person cannot fill both sides. Send this link to the other person, and let them choose their own name.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
     },
     /* The Arabic this page already carried, restored, with the three lines that
@@ -181,6 +183,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
       weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
       taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
+      sameName: 'الاسم ده موجود بالفعل في الدعوة. اللينك ده للشخص التاني: ابعتهوله وخليه يختار اسمه هو.',
+      samePerson: 'الدعوة دي فيها اسمك انت من اللينك الأول، وشخص واحد ماينفعش ياخد الناحيتين. ابعت اللينك ده للشخص التاني وخليه يختار اسمه هو.',
       failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
     }
   };
@@ -346,6 +350,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
      see ("Omar and Sara") is only a label. */
   /* the id the master typed when he made the invite, or the generated one */
   var typedVaultId = '';
+  /* the other link's claim, as it was when this page opened: the guard below
+     needs it before a name or an account is made */
+  var otherClaim = null;
   function vaultId() { return typedVaultId || ('v' + token); }
   function sideOf(x) { return x === 'B' ? 'B' : 'A'; }
   var mySide = sideOf(new URLSearchParams(location.search).get('s'));
@@ -402,6 +409,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var claims = inv.claims || {};
     if (claims[mySide]) return bad(T.usedTitle, T.usedLine);
     var other = claims[otherSide] || null;
+    otherClaim = other;
 
     var line = document.getElementById('c-line');
     if (line) {
@@ -425,6 +433,17 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var pass = String(pw.value || '');
     if (name.length < 2) return fail(T.needName);
     if (pass.length < 8) return fail(T.weak);
+
+    /* One person, one side. The other link's name is already on this
+       invitation: taking this side with the same name is how a vault ends up
+       called "Yassen and Yassen" - the partner who has not joined yet never
+       gets a name of their own, and the room shows one person twice. The
+       database refuses this write too; say why here, before an account is
+       made, instead of letting it fail with a shrug. */
+    if (otherClaim && otherClaim.him && mailOf(name) === mailOf(otherClaim.him)) {
+      return fail(T.sameName || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
+    }
+
     btn.disabled = true;
     btn.textContent = T.working || '...';
     fail('');
@@ -436,6 +455,15 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 
     signIn(email, pass).then(function (cred) {
       myUid = cred.user.uid;
+      /* The name check above covers the usual case. This covers the rest: the
+         account that just signed in already holds the other side, so this is
+         one person standing on both sides. Leave the session clean and stop. */
+      if (otherClaim && otherClaim.uid && otherClaim.uid === myUid) {
+        try { firebase.auth().signOut(); } catch (e) { }
+        var same = new Error('sameperson');
+        same.code = 'sameperson';
+        throw same;
+      }
       return verifier(pass);
     }).then(function (pv) {
       myPv = pv;
@@ -465,6 +493,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     }).then(function (cs) {
       var claims = cs.val() || {};
       var a = claims.A, b = claims.B;
+      /* two claims that carry one account are one person twice, never a
+         couple: no vault is built from that */
+      if (a && b && a.uid && b.uid && a.uid === b.uid) throw new Error('sameperson');
       if (!a || !b) {                                  // the second one builds it
         set('c-wait-line', T.waitLine);
         return 'wait';
@@ -552,6 +583,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       btn.disabled = false;
       btn.textContent = T.join || 'Join';
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
+      if (err && err.message === 'sameperson') return fail(T.samePerson || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
       if (err && err.message === 'weak') return fail(T.weak);
 
       if (err && (err.code === 'taken' || /email-already-in-use/.test(err.code || ''))) return fail(T.taken || 'That name is taken. Try another.');
@@ -585,6 +617,6 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   })();
 })();
 </script>
-<script src="apple-emoji.js?v=d3a149f" defer></script>
+<script src="apple-emoji.js?v=92d30d7" defer></script>
 </body>
 </html>
