@@ -10,12 +10,18 @@
    when a side is opened on someone's behalf and cleared here, once they have
    chosen a password of their own. Nothing about the ordinary path changes:
    with no flag, this file does nothing at all.
+
+   Which side someone is on is read from the account that is actually signed
+   in, not from the session stored on the device: a session can carry the wrong
+   side (a person who finished the other partner's invite link is the usual
+   case), and gating the wrong person would change their password by mistake.
    ========================================================================== */
 (function () {
     'use strict';
 
     var ACCENT = '#B4552D';
     var overlay = null;
+    var state = null;
 
     function box() {
         if (overlay) return overlay;
@@ -63,8 +69,6 @@
         return overlay;
     }
 
-    var state = null;
-
     function say(text) {
         var m = overlay && overlay.querySelector('#zk-pg-msg');
         if (m) m.textContent = text || '';
@@ -90,11 +94,10 @@
                 ? SanctuaryEngine.hashSecret(a).then(function (v) { pv = v; })
                 : null;
         }).then(function () {
-            var db = firebase.database();
             var updates = {};
             if (pv) updates['users/' + state.vault + '/settings/dualAuth/' + state.key + '_pv'] = pv;
             updates['users/' + state.vault + '/settings/mustChangePassword/' + state.key] = null;
-            return db.ref().update(updates);
+            return firebase.database().ref().update(updates);
         }).then(function () {
             if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
             overlay = null;
@@ -115,15 +118,26 @@
         try { s = (window.SanctuaryEngine && SanctuaryEngine.getCurrentUser) ? SanctuaryEngine.getCurrentUser() : null; } catch (e) { s = null; }
         if (!s || !s.id) return false;
         if (s.role === 'master') return false;
-        var side = (s.side === 'B') ? 'B' : 'A';
-        var key = (side === 'B') ? 'b' : 'a';
-        try {
-            firebase.database().ref('users/' + s.id + '/settings/mustChangePassword/' + key).once('value').then(function (snap) {
-                if (!snap || !snap.val()) return;
-                state = { vault: s.id, key: key, side: side, busy: false };
-                box();
-            }).catch(function () { });
-        } catch (e) { }
+        var me = '';
+        try { me = String((firebase.auth().currentUser || {}).email || '').toLowerCase(); } catch (e) { me = ''; }
+        var vault = s.id;
+        var done = false;
+        firebase.database().ref('users/' + vault + '/settings').once('value').then(function (snap) {
+            done = true;
+            var st = (snap && snap.val()) || {};
+            var mails = st.authEmails || {};
+            var sides = st.sideEmails || {};
+            var isA = !!me && (String(mails.a || '').toLowerCase() === me || String(sides.A || '').toLowerCase() === me);
+            var isB = !!me && (String(mails.b || '').toLowerCase() === me || String(sides.B || '').toLowerCase() === me);
+            /* the account decides the side; the stored session only when the
+               address is in neither slot (an older vault with one address) */
+            var side = isB ? 'B' : (isA ? 'A' : ((s.side === 'B') ? 'B' : 'A'));
+            var key = (side === 'B') ? 'b' : 'a';
+            var flags = st.mustChangePassword || {};
+            if (!flags[key]) return;
+            state = { vault: vault, key: key, side: side, busy: false };
+            box();
+        }).catch(function () { });
         return true;
     }
 
@@ -133,7 +147,6 @@
             return;
         }
         if (check()) return;
-        /* the session can land a moment after the scripts: look again */
         var n = 0;
         var again = setInterval(function () {
             if (check() || ++n > 20) clearInterval(again);
