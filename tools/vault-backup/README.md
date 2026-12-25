@@ -79,3 +79,19 @@ holds `backups/`.
 - It does not keep a copy longer than 90 days by itself. For longer, add a
   second destination (a private repository or a bucket) - see the note in the
   pull request.
+
+## Tests
+
+Both tools that can delete or overwrite something have a test, and the backup
+workflow runs them before it takes a snapshot:
+
+```
+node --test tools/vault-backup/prune.test.mjs tools/vault-backup/restore.test.mjs
+```
+
+`prune.test.mjs` pins the retention rule (which audit days may be deleted).
+`restore.test.mjs` runs the restore for real against a local database: it
+decrypts a snapshot, restores what was lost, leaves alone a field that changed
+since, proves another vault is untouched, checks the audit entry, and runs a
+second time to prove there is nothing left to do. Nothing in either test
+touches the live database.

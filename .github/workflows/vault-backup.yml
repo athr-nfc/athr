@@ -26,8 +26,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Test the retention rule (it deletes audit days, so it gets a test)
-        run: node --test tools/vault-backup/prune.test.mjs
+      - name: Test the retention rule and the restore (both can delete or overwrite)
+        run: node --test tools/vault-backup/prune.test.mjs tools/vault-backup/restore.test.mjs
 
       - name: Snapshot every vault (encrypted, off the database)
         env:
