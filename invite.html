@@ -127,6 +127,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       done: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       badTitle: 'This link is not valid', badLine: 'The invitation was not found. Ask for a fresh one.', noVault: 'This link does not name a vault. Ask for a fresh one.',
       usedTitle: 'This link has been used', usedLine: 'The vault is already open. Sign in the usual way.',
+      joinedTitle: 'You have already joined',
+      joinedLine: 'This link is yours and it is already used. The vault opens by itself when the other person finishes - nothing to do here.',
       claimedLine: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       revokedTitle: 'This link was cancelled',
       revokedLine: 'It does not work any more. Ask the card owner for a new one.',
@@ -167,6 +169,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
       badTitle: 'اللينك مش صحيح', badLine: 'الدعوة مش موجودة. اطلب لينك جديد.',
       usedTitle: 'اللينك ده اتستخدم', usedLine: 'الخزنة مفتوحة خلاص. ادخلوا بالطريقة العادية.',
+      joinedTitle: 'انت مسجل خلاص',
+      joinedLine: 'اللينك ده بتاعك واتستخدم. الخزنة بتتفتح لوحدها لما التاني يخلص - مش محتاج تعمل حاجة هنا.',
       claimedLine: 'وصلنا أسماءكم. بنفتح الخزنة، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
       revokedTitle: 'اللينك اتلغى',
       revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
@@ -404,7 +408,18 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 
 
     var claims = inv.claims || {};
-    if (claims[mySide]) return bad(T.usedTitle, T.usedLine);
+    if (claims[mySide]) {
+      /* "the vault is already open" is only true once the vault is really there.
+         One side in and the other still to come, there is no vault yet, and that
+         line sends the person to sign in and find nothing. Read the folder the
+         invite names and say which of the two it is. A refused read means the
+         folder is not there: a vault is readable once its settings name you. */
+      var sayUsed = function () { bad(T.usedTitle, T.usedLine); };
+      var sayJoined = function () { bad(T.joinedTitle || T.usedTitle, T.joinedLine || T.usedLine); };
+      return firebase.database().ref('users/' + vaultId()).once('value').then(function (vs) {
+        if (vs && vs.exists()) sayUsed(); else sayJoined();
+      }, function () { sayJoined(); });
+    }
     var other = claims[otherSide] || null;
     otherClaim = other;
 

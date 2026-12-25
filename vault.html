@@ -14572,7 +14572,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        second vault over the first */
                     await Promise.all(rows.slice(0, 20).map(function (r) {
                         if (!r.claims || (!r.claims.A && !r.claims.B)) return null;
-                        return firebase.database().ref('users/v' + r.token).once('value')
+                        /* The vault is filed under the id the master typed when he
+                           made the invite, and under v<token> only when he typed
+                           none. Reading v<token> every time is why a finished invite
+                           with a typed id still said "open" and offered its links
+                           again, while the vault sat there working. */
+                        r.folder = r.vaultId || ('v' + r.token);
+                        return firebase.database().ref('users/' + r.folder).once('value')
                             .then(function (snap) { r.vaultExists = snap.exists(); })
                             .catch(function () { r.vaultExists = false; });
                     }));
@@ -14602,8 +14608,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         else if (nameA) names = clean(nameA) + ' is in - waiting for the second link';
                         else if (nameB) names = clean(nameB) + ' is in - waiting for the first link';
                         else names = 'Waiting for a friend to open it';
-                        if (r.vaultExists) names += ' - vault v' + clean(r.token);
-                        const wasClaimed = (r.state === 'claimed' || r.state === 'done' || r.vaultExists);
+                        if (r.vaultExists) names += ' - vault ' + clean(r.folder || r.vaultId || ('v' + r.token));
+                        /* the join flow writes no state any more (the rules refused
+                           that write), so this chip said "open" for every invite
+                           ever made, finished ones included. Say what is really
+                           there: who has claimed, and whether the vault exists. */
+                        const cA = (r.claims && r.claims.A) || null;
+                        const cB = (r.claims && r.claims.B) || null;
+                        const claimAIn = !!(cA && (cA.him || cA.uid));
+                        const claimBIn = !!(cB && (cB.him || cB.uid));
+                        let stateLabel;
+                        if (r.state === 'revoked') stateLabel = 'revoked';
+                        else if (r.vaultExists || r.state === 'done') stateLabel = 'vault open';
+                        else if (r.expiresAt && Date.now() > r.expiresAt) stateLabel = 'expired';
+                        else if (claimAIn && claimBIn) stateLabel = 'both in';
+                        else if (claimAIn || claimBIn) stateLabel = 'half in';
+                        else stateLabel = 'open';
+                        const wasClaimed = (r.state === 'claimed' || r.state === 'done' || r.vaultExists || claimAIn || claimBIn);
                         const openedLine = r.openedAt
                             ? '<p class="text-[10px] font-black uppercase tracking-widest text-blue-300 mt-1">opened ' + clean(invWhen(r.openedAt)) + (r.openedOn ? ' on ' + clean(r.openedOn) : '') + '</p>'
                             : (wasClaimed
@@ -14670,7 +14691,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             '<p class="text-[9px] font-black uppercase tracking-widest text-white/30 mb-1">id ' +
                             '<span dir="ltr" style="font-family:ui-monospace,monospace;text-transform:none;letter-spacing:0">' + clean(r.vaultId || r.token) + '</span></p>' +
                             '<div class="flex items-center justify-between gap-3 mb-1">' +
-                            '<span class="text-[10px] font-black uppercase tracking-widest text-white/50">' + clean(r.state) + '</span>' +
+                            '<span class="text-[10px] font-black uppercase tracking-widest text-white/50">' + clean(stateLabel) + '</span>' +
                             '<span class="text-[10px] font-black uppercase tracking-widest text-gray-600">' + (r.at ? new Date(r.at).toLocaleDateString() : '') + '</span>' +
                             '</div>' +
                             '<p class="text-white/90 text-[13px] break-words" dir="auto">' + names + '</p>' + openedLine + expLine + action +
@@ -15174,8 +15195,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     });
                 } catch (e) { if (unreadable.indexOf('users') === -1) unreadable.push('users'); }
 
-                const invitesOpen = await count('invites', function (v) { return (v.state || 'open') === 'open'; });
-                const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
+                /* The state field stopped being written when the join flow dropped
+                   its claim write, so both numbers read from what is really there:
+                   the claims, and whether the invite can still be used. */
+                const invClaims = function (v) {
+                    const c = (v && v.claims) || {};
+                    const a = !!(c.A && (c.A.him || c.A.uid));
+                    const b = !!(c.B && (c.B.him || c.B.uid));
+                    return { any: a || b, both: a && b };
+                };
+                const invitesOpen = await count('invites', function (v) {
+                    const st = (v && v.state) || 'open';
+                    if (st === 'revoked' || st === 'done') return false;
+                    if (v && v.expiresAt && Date.now() > v.expiresAt) return false;
+                    return !invClaims(v).both;
+                });
+                const invitesClaimed = await count('invites', function (v) {
+                    const st = (v && v.state) || 'open';
+                    if (st === 'claimed' || st === 'done') return true;
+                    return invClaims(v).any;
+                });
                 const feedback = await count('feedback');
 
                 window.hqFillBox(grid,
