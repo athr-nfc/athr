@@ -489,9 +489,12 @@ window.addEventListener('load',function(){
     }
     var t=new URLSearchParams(window.location.search).get('t');
     if(t){
-        /* An older card carries a bare token with no vault in the link, and no
-           readable table maps a token to a vault any more. Say what to do
-           instead of failing at the password with nothing on screen. */
+        /* An older card carries a bare token with no vault in the link. The
+           token is the credential now - the same code that opens the room when
+           the card is scanned - so it opens the room instead of asking for a
+           name and a password. */
+        var _legacy=String(t).replace(/[^A-Za-z0-9]/g,'');
+        if(/^[0-9a-f]{32}$/i.test(_legacy)){ window.location.replace('card.html?c='+_legacy.toLowerCase()); return; }
         s.textContent='Card read. Type the name you chose, and your password.';
         s.style.color='';
         var pEl2=document.getElementById('p');
@@ -671,6 +674,60 @@ window.addEventListener('load',function(){
     });
 })();
 
+/* --- THE CARD CODE IS A SIGN-IN ------------------------------------------
+   A printed card or medallion carries one long code, and that code is the
+   credential: the same code opens the room when the card is scanned, so it is
+   accepted here too, typed in the name box or pasted as a link. It signs in as
+   the card's own account, which the vault lists in settings/cardEmails for its
+   side - the same rights as the name and password, editing included.
+
+   A name is never mistaken for a code: a code is exactly 32 hex characters, so
+   nothing anybody types as a name today can land here. */
+function zkCardCodeFrom(v){
+    var raw=String(v==null?'':v).trim();
+    if(!raw) return '';
+    var m=raw.match(/[?&][ct]=([0-9a-fA-F]{32})/);
+    if(m) return m[1].toLowerCase();
+    var only=raw.replace(/[^A-Za-z0-9]/g,'');
+    return /^[0-9a-f]{32}$/i.test(only)?only.toLowerCase():'';
+}
+function zkCardSignIn(code){
+    var email=code+'@cards.athar.app';
+    return (async function(){
+        if(!window.firebase||!firebase.auth||!firebase.database) throw new Error('Sign-in did not load. Check the connection and try again.');
+        var auth=firebase.auth();
+        /* typed here, on this device, like the name and password beside it */
+        try{ await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){}
+        var cur=auth.currentUser;
+        if(cur&&String(cur.email||'').toLowerCase()!==email){ try{ await auth.signOut(); }catch(e){} }
+        await auth.signInWithEmailAndPassword(email,'k'+code);
+        var snap=await firebase.database().ref('cards/'+code).once('value');
+        var card=snap&&snap.val();
+        if(!card||card.on===false||!card.v){
+            try{ await auth.signOut(); }catch(e){}
+            var dead=new Error('That card is not active any more.'); dead.cardDead=true; throw dead;
+        }
+        var vault=String(card.v), side=(card.s==='B')?'B':'A';
+        var name=String(card.n||'');
+        if(!name){
+            try{
+                var stSnap=await firebase.database().ref('users/'+vault+'/settings').once('value');
+                var st=(stSnap&&stSnap.val())||{};
+                name=String((side==='B'?(st.partnerB||st.b||''):(st.partnerA||st.a||''))||'');
+            }catch(e){}
+        }
+        localStorage.setItem('zekra_session_id',JSON.stringify({
+            id:vault,uid:vault,role:'user',card:true,cardToken:code,
+            side:side,displayName:name,lastLogin:Date.now()
+        }));
+        localStorage.setItem('zekra_partner_side',side);
+        localStorage.setItem('zekra_user_gender',side==='B'?'female':'male');
+        if(name) localStorage.setItem('zekra_partner_name',name);
+        localStorage.setItem('userRole','user');
+        return vault;
+    })();
+}
+
 f.addEventListener('submit',function(e){
     e.preventDefault();
     if(busy)return;
@@ -690,6 +747,20 @@ f.addEventListener('submit',function(e){
         s.textContent='Still signing in…';
         showError('This is slower than usual. Hold on a moment - do not tap again.');
     },12000);
+    /* A card code typed in the name box is a sign-in: the code on the medallion
+       and the code that opens the room are the same code. */
+    var _cardCode=zkCardCodeFrom(u);
+    if(_cardCode){
+        zkCardSignIn(_cardCode).then(function(){
+            done();
+            s.textContent='Welcome back'; s.style.color='#4caf50';
+            setTimeout(function(){ window.location.replace('vault.html'); },300);
+        }).catch(function(err){
+            done();
+            showError((err&&err.cardDead)?'That card is not active any more.':friendlyError(err));
+        });
+        return;
+    }
     /* The card link and ?v= already name the vault, and an account made by an
        older build was filed under name+folder. Handing the vault id to the
        sign-in is what lets one typed name reach that account. */
