@@ -103,6 +103,7 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 <script src="firebase-config.js"></script>
+<script src="name-guard.js"></script>
 <!-- The gate every write to a vault goes through. Loaded before the room's own
      scripts so no database reference is captured ahead of it. -->
 <script src="vault-safety.js?v=1"></script>
@@ -17156,6 +17157,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 try {
                     const combinedName = (pa && pb) ? `${pa} & ${pb}` : (pa || pb || superAdminTarget);
+                    /* the room shows one name per person: the first word of what
+                       was typed here. The whole name stays the identity below. */
+                    const N2 = window.AthrNames;
+                    const paFirst = N2 ? N2.first(pa) : pa;
+                    const pbFirst = N2 ? N2.first(pb) : pb;
                     const userUpdates = {};
 
                     if (newRole) userUpdates['role'] = newRole;
@@ -17166,8 +17172,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     userUpdates['settings/dualAuth/b_u'] = pb;
                     userUpdates['settings/dualAuth/b_pv'] = passB ? await SanctuaryEngine.hashSecret(passB) : null;
                     userUpdates['settings/dualAuth/b_p'] = null;
-                    if (pa) userUpdates['settings/partnerA'] = pa;
-                    if (pb) userUpdates['settings/partnerB'] = pb;
+                    if (pa) userUpdates['settings/partnerA'] = paFirst;
+                    if (pb) userUpdates['settings/partnerB'] = pbFirst;
                     userUpdates['p'] = null;
 
                     // Update Data Object
@@ -17177,13 +17183,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (bg !== '') userUpdates['data/bg'] = bg;
                     if (bud !== '') userUpdates['data/bud'] = bud;
                     userUpdates['data/n'] = combinedName;
-                    userUpdates['data/parentA_name'] = pa;
-                    userUpdates['data/parentB_name'] = pb;
+                    userUpdates['data/parentA_name'] = paFirst;
+                    userUpdates['data/parentB_name'] = pbFirst;
 
                     // Identity & Config
                     userUpdates['config/mainTitle'] = combinedName;
-                    userUpdates['identity/parentA'] = pa;
-                    userUpdates['identity/parentB'] = pb;
+                    userUpdates['identity/parentA'] = paFirst;
+                    userUpdates['identity/parentB'] = pbFirst;
                     userUpdates['identity/mainTitle'] = combinedName;
 
                     // Write directly to user folder
@@ -17406,20 +17412,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const updates = {};
                     const newPv = await SanctuaryEngine.hashSecret(newPass);
                     if (!newPv) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                    /* The whole name is the identity that signs in; the room keeps
+                       showing one name per person, the first one. Renaming used to
+                       write the same string into both, so typing "يوسف رضوان" here
+                       put the whole line back on the cover. */
+                    const shownName = window.AthrNames ? window.AthrNames.first(newName) : newName;
                     if (side === 'A') {
                         updates[`users/${cardId}/settings/dualAuth/a_u`] = newName;
                         updates[`users/${cardId}/settings/dualAuth/a_pv`] = newPv;
                         updates[`users/${cardId}/settings/dualAuth/a_p`] = null;
-                        updates[`users/${cardId}/settings/partnerA`] = newName;
-                        updates[`users/${cardId}/identity/parentA`] = newName;
-                        updates[`users/${cardId}/data/parentA_name`] = newName;
+                        updates[`users/${cardId}/settings/partnerA`] = shownName;
+                        updates[`users/${cardId}/identity/parentA`] = shownName;
+                        updates[`users/${cardId}/data/parentA_name`] = shownName;
                     } else {
                         updates[`users/${cardId}/settings/dualAuth/b_u`] = newName;
                         updates[`users/${cardId}/settings/dualAuth/b_pv`] = newPv;
                         updates[`users/${cardId}/settings/dualAuth/b_p`] = null;
-                        updates[`users/${cardId}/settings/partnerB`] = newName;
-                        updates[`users/${cardId}/identity/parentB`] = newName;
-                        updates[`users/${cardId}/data/parentB_name`] = newName;
+                        updates[`users/${cardId}/settings/partnerB`] = shownName;
+                        updates[`users/${cardId}/identity/parentB`] = shownName;
+                        updates[`users/${cardId}/data/parentB_name`] = shownName;
                     }
 
                     const newEmail = SanctuaryEngine.toSafeAuthEmail(newName + '_' + cardId);

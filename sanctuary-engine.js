@@ -325,9 +325,27 @@
            sign-in page and this engine all use this, so the address an account
            is made with is the address the vault expects. Spaces, dots,
            underscores and Arabic letters all land somewhere valid and the same
-           every time. Do not write a second copy of this rule anywhere. */
+           every time. Do not write a second copy of this rule anywhere.
+
+           The name is cleaned before the address is derived, through the same
+           rule name-guard.js holds: NFC, Arabic diacritics and tatweel out,
+           single spaces. Without that, "نور" and "نُور" were two addresses,
+           so one person could make two accounts and two vaults and never see
+           why. Every name already in the database has no diacritics, so every
+           address already in the database is unchanged by this. */
+        static cleanName(value) {
+            const s0 = String(value == null ? '' : value);
+            if (window.AthrNames && typeof window.AthrNames.clean === 'function') return window.AthrNames.clean(s0);
+            /* the same rule, for a page that has not loaded name-guard.js */
+            let s = s0;
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            s = s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                 .replace(/[\u200B-\u200D\uFEFF]/g, '');
+            return s.replace(/\s+/g, ' ').trim();
+        }
+
         static authEmailFor(name) {
-            const raw = String(name == null ? '' : name);
+            const raw = Engine.cleanName(name);
             let slug = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!slug) {
                 let hex = '';
@@ -343,6 +361,18 @@
             const out = [];
             const add = function (v) { if (v && out.indexOf(v) === -1) out.push(v); };
             add(Engine.authEmailFor(name));
+            /* the address the same name produced before names were cleaned:
+               an account made with a diacritic in its name still signs in */
+            const rawName = String(name == null ? '' : name);
+            if (rawName !== Engine.cleanName(rawName)) {
+                let legacySlug = rawName.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!legacySlug) {
+                    let hex = '';
+                    for (let i = 0; i < rawName.length && hex.length < 16; i++) hex += rawName.charCodeAt(i).toString(16);
+                    legacySlug = 'u_' + (hex || 'user');
+                }
+                add(legacySlug.slice(0, 32) + '@zekra.app');
+            }
             const raw = String(name == null ? '' : name).trim().toLowerCase();
             let clean = raw.replace(/[^a-z0-9]/g, '_');
             if (clean.replace(/_/g, '')) add('zekra_' + clean.slice(0, 32) + '@zekra.app');
@@ -501,17 +531,64 @@
             const lowerFolder = (folderName || "").toLowerCase();
             const snap = await firebase.database().ref('users').once('value');
             const users = snap.val() || {};
+            /* The comparison the console makes before it writes a vault. It used
+               to compare lowercased strings only, which let two vaults exist for
+               one person spelled a little differently ("Jana" / "Jana W"), and
+               never looked at the sign-in address at all, so a vault could be
+               written onto an address another vault already owns. */
+            const N = (window.AthrNames && typeof window.AthrNames.key === 'function') ? window.AthrNames : null;
+            const k = function (v) { return N ? N.key(v) : String(v || '').trim().toLowerCase(); };
+            const near = function (a, b) { return N ? N.near(a, b) : false; };
+            const addressesOf = function (name) {
+                return Engine.authEmailCandidates(name).map(function (v) { return String(v).toLowerCase(); });
+            };
+            const typed = [userA, userB].filter(Boolean);
+            const typedAddresses = [];
+            typed.forEach(function (n) {
+                addressesOf(n).forEach(function (a) { if (typedAddresses.indexOf(a) === -1) typedAddresses.push(a); });
+            });
+            let nearMatch = null;
             for (const [f, data] of Object.entries(users)) {
                 if (f.toLowerCase() === lowerFolder) return "folder";
-                const auth = data?.settings?.dualAuth || {};
-                const existingA = (auth.a_u || "").toLowerCase();
-                const existingB = (auth.b_u || "").toLowerCase();
-                const ua = (userA || "").toLowerCase();
-                const ub = (userB || "").toLowerCase();
-                if (ua && (existingA === ua || existingB === ua)) return "username";
-                if (ub && (existingA === ub || existingB === ub)) return "username";
+                const st = (data && data.settings) || {};
+                const auth = st.dualAuth || {};
+                const existing = [auth.a_u, auth.b_u, st.partnerA, st.partnerB, st.partnerAFull, st.partnerBFull].filter(Boolean);
+                for (const typedName of typed) {
+                    const tk = k(typedName);
+                    for (const name of existing) {
+                        if (tk && k(name) === tk) return "username";
+                        if (!nearMatch && near(typedName, name)) nearMatch = { typed: typedName, existing: name, folder: f };
+                    }
+                }
+                /* the address this vault already signs in with */
+                const mails = Object.values(st.authEmails || {}).map(function (v) { return String(v || '').toLowerCase(); });
+                for (const addr of typedAddresses) {
+                    if (addr && mails.indexOf(addr) !== -1) return "address";
+                }
+            }
+            if (nearMatch) {
+                const err = new Error('near');
+                err.near = nearMatch;
+                Engine._lastIdentityConflict = nearMatch;
+                return "near";
             }
             return false;
+        }
+
+        /* One place for what the console says when it refuses to write a second
+           vault for a name it can already see. */
+        static identityTakenMessage(taken, typedName) {
+            const who = String(typedName || '').trim();
+            if (taken === 'folder') return 'A vault with that id already exists. Choose another id.';
+            if (taken === 'username') return 'There is already a vault with the name "' + who + '". If that is the same person, they should sign in with it instead of making a second vault. If it is someone else, give them a name of their own.';
+            if (taken === 'address') return 'That name already belongs to a vault: its sign-in address is in use. Sign in with it instead of writing a second vault onto it.';
+            if (taken === 'near') {
+                const c = Engine._lastIdentityConflict || {};
+                const existing = String(c.existing || '').trim();
+                const typedNow = String(c.typed || who).trim();
+                return 'There is already a vault with a partner called "' + existing + '". "' + typedNow + '" is too close to it to be a different person: if it is the same person, sign in as them instead; if it is someone else, add a second name so the two can be told apart.';
+            }
+            return '';
         }
 
         /**
@@ -1530,15 +1607,20 @@
             const d = v.data || {};
             const cfg = v.config || {};
 
+            /* The room shows one name per person. settings.partnerA/B is that
+               name; dualAuth.a_u/b_u is the full name the person typed, which
+               is their identity and what signs them in. Vaults made before the
+               two were split stored the same string in both, so preferring the
+               display field changes nothing for them. */
             let p1 = Engine._cleanPartnerName(idn.parentA)
-                || Engine._cleanPartnerName(auth.a_u)
                 || Engine._cleanPartnerName(s.partnerA)
+                || Engine._cleanPartnerName(auth.a_u)
                 || Engine._cleanPartnerName(d.parentA_name)
                 || Engine._cleanPartnerName(d.y_n);
 
             let p2 = Engine._cleanPartnerName(idn.parentB)
-                || Engine._cleanPartnerName(auth.b_u)
                 || Engine._cleanPartnerName(s.partnerB)
+                || Engine._cleanPartnerName(auth.b_u)
                 || Engine._cleanPartnerName(d.parentB_name)
                 || Engine._cleanPartnerName(d.m_n);
 
@@ -1827,8 +1909,7 @@
         static async provisionPair(u1, p1, u2, p2, linkAuth, startDate) {
             if (!Engine.isMaster()) throw new Error("Denied");
             const taken = await Engine.isIdentityTaken(u1, u1, u2);
-            if (taken === "folder") throw new Error(`Folder "${u1}" already exists. Choose a different folder name.`);
-            if (taken === "username") throw new Error(`Username "${u2 || u1}" is already taken. Use a unique username.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, u1 + ' / ' + u2));
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary");
             try {
                 const email = u1.toLowerCase() + "@zekra.app";
@@ -1914,13 +1995,20 @@
             if (!a.pv || !b.pv) throw new Error('One of the two has not chosen a password yet.');
 
             const folder = 'v' + key;
-            const vaultName = nameA + ' and ' + nameB;
-            const mailOf = function (n) {
-                return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '').slice(0, 40) + '@zekra.app';
-            };
+            /* The room shows one name per person, the first name; the full name
+               stays the identity in dualAuth. Same rule as the invite page, so a
+               vault built by the console and a vault built by the two of them
+               look the same in the room. */
+            const firstA = Engine.cleanName(nameA).split(' ')[0] || nameA;
+            const firstB = Engine.cleanName(nameB).split(' ')[0] || nameB;
+            const vaultName = firstA + ' and ' + firstB;
+            /* the address rule every other page uses; the local copy here used
+               to keep Arabic letters, which is not an address Firebase accepts */
+            const mailOf = function (n) { return Engine.authEmailFor(n); };
 
             const taken = await Engine.isIdentityTaken(folder, nameA, nameB);
             if (taken === 'folder') throw new Error('That vault already exists (' + folder + ').');
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, nameA + ' / ' + nameB));
 
             /* Both people already made their own Firebase Auth account and left
                only a verifier behind, so no password is written here or anywhere
@@ -1939,8 +2027,10 @@
                 settings: {
                     ownerUid: b.uid || a.uid,
                     vaultName: vaultName,
-                    partnerA: nameA,
-                    partnerB: nameB,
+                    partnerA: firstA,
+                    partnerB: firstB,
+                    partnerAFull: nameA,
+                    partnerBFull: nameB,
                     locked: false,
                     sd: '',
                     dualAuth: { a_u: nameA, b_u: nameB },
@@ -1963,8 +2053,7 @@
         static async createNewUser(username, password) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const taken = await Engine.isIdentityTaken(username, username, "");
-            if (taken === "folder") throw new Error(`User "${username}" already exists.`);
-            if (taken === "username") throw new Error(`Username "${username}" is already taken.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, username));
             const lowerUser = username.toLowerCase();
             const email = lowerUser.includes('@') ? lowerUser : `${lowerUser}@zekra.app`;
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
@@ -2021,8 +2110,7 @@
         static async createNewFolderAccount(folderName, userA, passA, userB, passB) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const taken = await Engine.isIdentityTaken(folderName, userA, userB);
-            if (taken === "folder") throw new Error(`Folder "${folderName}" already exists. Choose a different folder name.`);
-            if (taken === "username") throw new Error(`One of the usernames "${userA}" or "${userB}" is already taken. Use unique usernames.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, userA + ' / ' + userB));
             const lowerFolder = folderName.toLowerCase();
             const email = Engine.toSafeAuthEmail(folderName);
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
