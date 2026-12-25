@@ -4798,8 +4798,10 @@
     #admin-panel #zk-room-theme-pick button.on,
     #zk-theme-pick button.on,
     #zk-room-theme-pick button.on {
-        background: #C45173 !important;
-        border-color: #C45173 !important;
+        /* the selected card's own label was 4.4:1 on this pink - a shade
+           deeper keeps the same colour and lets the white read */
+        background: #B04263 !important;
+        border-color: #B04263 !important;
         color: #fff !important;
         box-shadow: 0 6px 16px rgba(196, 81, 115, 0.28) !important;
     }
@@ -4807,7 +4809,7 @@
     #admin-panel #zk-room-theme-pick button.on small,
     #zk-theme-pick button.on small,
     #zk-room-theme-pick button.on small {
-        color: rgba(255, 255, 255, 0.88) !important;
+        color: #ffffff !important;
         opacity: 1 !important;
     }
     #admin-panel #zk-theme-pick button.on::after,
@@ -14715,6 +14717,89 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const done = function () { alert('Card link copied:\n\n' + link + '\n\nIt opens this vault with no sign-in. Whoever holds it can open the vault, so treat the card like a key.'); };
                 try { navigator.clipboard.writeText(link).then(done, function () { alert(link); }); }
                 catch (e) { alert(link); }
+            };
+
+            /* --- Copy the link that actually opens the vault ------------------
+               A printed card, a QR and a partner's first message all carry one
+               link. It used to be the vault link, which opens by itself only on
+               a phone already signed in to that vault: on anyone else's phone it
+               lands on a sign-in page. The card link is the one that opens the
+               room with no name and no password, so that is what this button
+               copies. A vault with no card gets one made here first, because a
+               vault with no card has no link that works on a new phone. */
+            window.zkCardEnsureAndCopy = async function (folder, side, btn) {
+                if (!folder) return;
+                const s = side === 'B' ? 'B' : 'A';
+                const slot = s === 'B' ? 'b' : 'a';
+                const say = function (msg, bad) {
+                    if (btn) {
+                        const was = btn.getAttribute('data-was') || btn.textContent;
+                        btn.setAttribute('data-was', was);
+                        btn.textContent = msg;
+                        setTimeout(function () { btn.textContent = was; }, 2600);
+                    }
+                    if (bad) alert(msg);
+                };
+                try {
+                    let token = '';
+                    try {
+                        const snap = await firebase.database().ref('users/' + folder + '/settings/cards/' + slot).once('value');
+                        const row = snap.val() || {};
+                        if (row.token) token = String(row.token);
+                    } catch (e) { /* no card row yet */ }
+                    if (!token) {
+                        const bytes = new Uint8Array(16);
+                        (window.crypto || window.msCrypto).getRandomValues(bytes);
+                        for (let i = 0; i < bytes.length; i++) token += ('0' + bytes[i].toString(16)).slice(-2);
+                        const email = token + '@cards.athar.app';
+                        let secondary = null;
+                        try {
+                            secondary = firebase.initializeApp(firebaseConfig, 'ConsoleCard' + Date.now().toString(36));
+                            await secondary.auth().createUserWithEmailAndPassword(email, 'k' + token);
+                        } catch (e) {
+                            if (secondary) { try { await secondary.delete(); } catch (x) { } }
+                            return say('Could not make the card: ' + ((e && e.message) || 'refused'), true);
+                        }
+                        try { if (secondary) await secondary.delete(); } catch (x) { }
+                        const patch = {};
+                        patch['cards/' + token] = { v: folder, s: s, e: email, on: true, at: Date.now() };
+                        patch['users/' + folder + '/settings/cardEmails/' + slot] = email;
+                        patch['users/' + folder + '/settings/cards/' + slot] = { token: token, e: email, at: Date.now() };
+                        try {
+                            await firebase.database().ref().update(patch);
+                        } catch (e) {
+                            return say('The card was made but could not be saved: ' + ((e && e.message) || 'refused'), true);
+                        }
+                    }
+                    const link = window.zkCardLink(token);
+                    /* keep the link printed on the card in step with what was
+                       copied, so the console never shows one thing and copies
+                       another */
+                    try {
+                        if (btn) {
+                            const row = btn.parentNode;
+                            const code = row ? row.querySelector('code') : null;
+                            if (code) { code.textContent = link; code.title = link; }
+                        }
+                    } catch (e) { }
+                    const done = function () { say('Copied ✓'); };
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(link);
+                            return done();
+                        }
+                    } catch (e) { }
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return done();
+                    } catch (e) { }
+                    window.prompt('Card link (opens the vault with no sign-in):', link);
+                } catch (e) {
+                    say('Could not copy: ' + ((e && e.message) || 'refused'), true);
+                }
             };
 
             window.zkCardMake = async function (folder, side) {

@@ -35,13 +35,13 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=4ad9c2a">
+<link rel="stylesheet" href="theme-lab.css?v=e61ca44">
 
-<link rel="stylesheet" href="plant-streak.css?v=4ad9c2a">
-<link rel="stylesheet" href="together.css?v=4ad9c2a">
-<link rel="stylesheet" href="know-me.css?v=4ad9c2a">
-<link rel="stylesheet" href="arabic.css?v=4ad9c2a">
-<script src="theme-lab.js?v=4ad9c2a"></script>
+<link rel="stylesheet" href="plant-streak.css?v=e61ca44">
+<link rel="stylesheet" href="together.css?v=e61ca44">
+<link rel="stylesheet" href="know-me.css?v=e61ca44">
+<link rel="stylesheet" href="arabic.css?v=e61ca44">
+<script src="theme-lab.js?v=e61ca44"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -103,8 +103,8 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 
-<script src="demo/demo-data.js?v=4ad9c2a"></script>
-<script src="sanctuary-engine.js?v=4ad9c2a"></script>
+<script src="demo/demo-data.js?v=e61ca44"></script>
+<script src="sanctuary-engine.js?v=e61ca44"></script>
 
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
@@ -4798,8 +4798,10 @@
     #admin-panel #zk-room-theme-pick button.on,
     #zk-theme-pick button.on,
     #zk-room-theme-pick button.on {
-        background: #C45173 !important;
-        border-color: #C45173 !important;
+        /* the selected card's own label was 4.4:1 on this pink - a shade
+           deeper keeps the same colour and lets the white read */
+        background: #B04263 !important;
+        border-color: #B04263 !important;
         color: #fff !important;
         box-shadow: 0 6px 16px rgba(196, 81, 115, 0.28) !important;
     }
@@ -4807,7 +4809,7 @@
     #admin-panel #zk-room-theme-pick button.on small,
     #zk-theme-pick button.on small,
     #zk-room-theme-pick button.on small {
-        color: rgba(255, 255, 255, 0.88) !important;
+        color: #ffffff !important;
         opacity: 1 !important;
     }
     #admin-panel #zk-theme-pick button.on::after,
@@ -5559,7 +5561,7 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=4ad9c2a">
+<link rel="stylesheet" href="admin-surface.css?v=e61ca44">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 
 <style>
@@ -5750,7 +5752,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=4ad9c2a" defer></script>
+    <script src="arabic-runs.js?v=e61ca44" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5766,7 +5768,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=4ad9c2a">
+<link rel="stylesheet" href="tw.css?v=e61ca44">
 <style id="glass-surfaces">
     /* Glass surfaces. Additions only: background, ring and blur. Nothing about
        layout, spacing, size or order changes.
@@ -14719,6 +14721,89 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 catch (e) { alert(link); }
             };
 
+            /* --- Copy the link that actually opens the vault ------------------
+               A printed card, a QR and a partner's first message all carry one
+               link. It used to be the vault link, which opens by itself only on
+               a phone already signed in to that vault: on anyone else's phone it
+               lands on a sign-in page. The card link is the one that opens the
+               room with no name and no password, so that is what this button
+               copies. A vault with no card gets one made here first, because a
+               vault with no card has no link that works on a new phone. */
+            window.zkCardEnsureAndCopy = async function (folder, side, btn) {
+                if (!folder) return;
+                const s = side === 'B' ? 'B' : 'A';
+                const slot = s === 'B' ? 'b' : 'a';
+                const say = function (msg, bad) {
+                    if (btn) {
+                        const was = btn.getAttribute('data-was') || btn.textContent;
+                        btn.setAttribute('data-was', was);
+                        btn.textContent = msg;
+                        setTimeout(function () { btn.textContent = was; }, 2600);
+                    }
+                    if (bad) alert(msg);
+                };
+                try {
+                    let token = '';
+                    try {
+                        const snap = await firebase.database().ref('users/' + folder + '/settings/cards/' + slot).once('value');
+                        const row = snap.val() || {};
+                        if (row.token) token = String(row.token);
+                    } catch (e) { /* no card row yet */ }
+                    if (!token) {
+                        const bytes = new Uint8Array(16);
+                        (window.crypto || window.msCrypto).getRandomValues(bytes);
+                        for (let i = 0; i < bytes.length; i++) token += ('0' + bytes[i].toString(16)).slice(-2);
+                        const email = token + '@cards.athar.app';
+                        let secondary = null;
+                        try {
+                            secondary = firebase.initializeApp(firebaseConfig, 'ConsoleCard' + Date.now().toString(36));
+                            await secondary.auth().createUserWithEmailAndPassword(email, 'k' + token);
+                        } catch (e) {
+                            if (secondary) { try { await secondary.delete(); } catch (x) { } }
+                            return say('Could not make the card: ' + ((e && e.message) || 'refused'), true);
+                        }
+                        try { if (secondary) await secondary.delete(); } catch (x) { }
+                        const patch = {};
+                        patch['cards/' + token] = { v: folder, s: s, e: email, on: true, at: Date.now() };
+                        patch['users/' + folder + '/settings/cardEmails/' + slot] = email;
+                        patch['users/' + folder + '/settings/cards/' + slot] = { token: token, e: email, at: Date.now() };
+                        try {
+                            await firebase.database().ref().update(patch);
+                        } catch (e) {
+                            return say('The card was made but could not be saved: ' + ((e && e.message) || 'refused'), true);
+                        }
+                    }
+                    const link = window.zkCardLink(token);
+                    /* keep the link printed on the card in step with what was
+                       copied, so the console never shows one thing and copies
+                       another */
+                    try {
+                        if (btn) {
+                            const row = btn.parentNode;
+                            const code = row ? row.querySelector('code') : null;
+                            if (code) { code.textContent = link; code.title = link; }
+                        }
+                    } catch (e) { }
+                    const done = function () { say('Copied ✓'); };
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(link);
+                            return done();
+                        }
+                    } catch (e) { }
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return done();
+                    } catch (e) { }
+                    window.prompt('Card link (opens the vault with no sign-in):', link);
+                } catch (e) {
+                    say('Could not copy: ' + ((e && e.message) || 'refused'), true);
+                }
+            };
+
             window.zkCardMake = async function (folder, side) {
                 const s = side === 'B' ? 'B' : 'A';
                 const slotName = s === 'B' ? 'b' : 'a';
@@ -19092,7 +19177,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=4ad9c2a"></script>
+    <script src="zekra-companion.js?v=e61ca44"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -19135,17 +19220,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=4ad9c2a"></script>
-    <script src="plant-streak.js?v=4ad9c2a"></script>
-    <script src="together-bank.js?v=4ad9c2a"></script>
-    <script src="together.js?v=4ad9c2a"></script>
-    <script src="know-me-bank.js?v=4ad9c2a"></script>
-    <script src="know-me.js?v=4ad9c2a"></script>
-    <script src="plant-bank.js?v=4ad9c2a"></script>
-    <script src="plant.js?v=4ad9c2a"></script>
-    <script src="cover-names.js?v=4ad9c2a"></script>
-    <script src="guest-voice.js?v=4ad9c2a"></script>
-<script src="badges.js?v=4ad9c2a"></script>
+    <script src="zk-notes.js?v=e61ca44"></script>
+    <script src="plant-streak.js?v=e61ca44"></script>
+    <script src="together-bank.js?v=e61ca44"></script>
+    <script src="together.js?v=e61ca44"></script>
+    <script src="know-me-bank.js?v=e61ca44"></script>
+    <script src="know-me.js?v=e61ca44"></script>
+    <script src="plant-bank.js?v=e61ca44"></script>
+    <script src="plant.js?v=e61ca44"></script>
+    <script src="cover-names.js?v=e61ca44"></script>
+    <script src="guest-voice.js?v=e61ca44"></script>
+<script src="badges.js?v=e61ca44"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -20522,7 +20607,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=4ad9c2a" defer></script>
+    <script src="error-collector.js?v=e61ca44" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -20621,7 +20706,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=4ad9c2a" defer></script>
+<script src="error-collector.js?v=e61ca44" defer></script>
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -21181,9 +21266,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=4ad9c2a" defer></script>
-<script src="preview-lock.js?v=4ad9c2a" defer></script>
-<script src="password-gate.js?v=4ad9c2a" defer></script>
+<script src="apple-emoji.js?v=e61ca44" defer></script>
+<script src="preview-lock.js?v=e61ca44" defer></script>
+<script src="password-gate.js?v=e61ca44" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
