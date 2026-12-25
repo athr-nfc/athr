@@ -6830,6 +6830,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <p id="note-display-text" class="text-[15px] font-semibold text-gray-600 leading-relaxed f-qs">
                             No letters yet. Leave a quiet note here.
                         </p>
+                        <!-- The empty box said "no letters" and left the rest of
+                             the card flat, which reads as a broken box. When there
+                             is nothing to show, this takes its place: the same
+                             space, and pressing it writes the first letter. -->
+                        <button type="button" id="note-empty-slot" data-zk="toggleNewNoteModal" data-arg="true"
+                            class="hidden w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-rose-200 bg-white/45 px-3 py-4 transition-all active:scale-[0.99] cursor-pointer">
+                            <i class="ri-quill-pen-line text-rose-400" style="font-size:18px"></i>
+                            <span id="note-empty-title" class="text-[13px] font-bold text-rose-500 f-qs">No letters yet</span>
+                            <span id="note-empty-hint" class="text-[11px] font-semibold text-gray-500 f-qs">Press here to write the first one</span>
+                        </button>
                         <!-- The tasks that belong to this letter. Ticking one
                              saves it for both of them, not just for whoever
                              pressed it. -->
@@ -19365,10 +19375,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const delBtn = document.getElementById('btn-delete-note');
             const list = currentFilteredNotes();
 
+            const emptySlot = document.getElementById('note-empty-slot');
             if (!list.length) {
-                if (textEl) textEl.innerText = loveNotesList.length
-                    ? "No letters in this view yet."
-                    : "No letters yet. Leave a quiet note here.";
+                const noneYet = !loveNotesList.length;
+                if (textEl) {
+                    textEl.innerText = noneYet ? "No letters yet. Leave a quiet note here." : "No letters in this view yet.";
+                    textEl.classList.add('hidden');
+                }
+                if (emptySlot) {
+                    const t = document.getElementById('note-empty-title');
+                    const h = document.getElementById('note-empty-hint');
+                    if (t) t.innerText = noneYet ? 'No letters yet' : 'No letters in this view';
+                    if (h) h.innerText = noneYet ? 'Press here to write the first one' : 'Press here to write one';
+                    emptySlot.classList.remove('hidden');
+                    emptySlot.style.display = 'flex';
+                }
                 if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>Our Memories</span>`;
                 if (dateBadge) dateBadge.innerText = "Today";
                 if (counterEl) counterEl.innerText = "0 / 0";
@@ -19379,7 +19400,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             if (currentNoteIndex >= list.length || currentNoteIndex < 0) currentNoteIndex = 0;
             const note = list[currentNoteIndex];
-            if (textEl) textEl.innerText = note.text || '';
+            if (emptySlot) { emptySlot.style.display = 'none'; emptySlot.classList.add('hidden'); }
+            if (textEl) { textEl.classList.remove('hidden'); textEl.innerText = note.text || ''; }
             renderNoteItems(note);
             /* the name as written: an uppercase transform turned QaA into QAA */
             /* a letter kept the whole typed name ("Jana W"); the room shows one
