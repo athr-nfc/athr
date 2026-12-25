@@ -99,6 +99,7 @@ async function main() {
         try { days = await read(AUDIT_ROOT + '/' + folder); } catch (e) { days = null; }
         for (const day of dayKeysOlderThan(days, auditCutoff)) {
             await remove(AUDIT_ROOT + '/' + folder + '/' + day);
+            log('pruned audit day', day, 'for', folder);
             pruned++;
         }
     }
