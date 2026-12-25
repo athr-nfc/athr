@@ -646,6 +646,14 @@ window.addEventListener('load',function(){
                    vault without one is an ordinary vault everywhere. Writing it was
                    what made every sign-up fail with permission_denied. */
                 u: firstA+' and '+firstB, uid: uid, created: Date.now(),
+                /* The room opens on this node. A vault written without it reads
+                   as "nothing is stored yet", which is the card the first of the
+                   two sees while they wait for the other - so a person who made
+                   their vault here landed on "Your vault is still being
+                   prepared" and stayed there, with no second person coming.
+                   Same four fields the invite flow writes when it builds a
+                   vault, so both doors produce the same room. */
+                data: { n: firstA+' and '+firstB, w: 'Our story starts here.', bg: '#FCE4EC', coins: 0 },
                 settings: {
                     partnerA: firstA, partnerB: firstB,
                     partnerAFull: him, partnerBFull: partner,
