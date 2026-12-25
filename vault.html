@@ -34,6 +34,7 @@
 <link
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
 
@@ -6616,6 +6617,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
 /* two typefaces only */
 .f-ser{font-family:'Amiri','Playfair Display',serif;}
+/* The letters heading and the small word above it. Both were painted in the
+   interface sans: the clay theme sets every .f-ser to Quicksand with
+   !important, so the heading ignored its own serif class and the section read
+   like an app rather than a page in a book. This is the one place the type is
+   set on purpose, and it has to out-rank that theme rule. One variable sets
+   both, so the face is one line. Aref Ruqaa is calligraphic and covers Arabic
+   and Latin; Reem Kufi (geometric kufi) is the other one that covers both. */
+:root{--zk-letters-font:'Aref Ruqaa','Playfair Display',serif;}
+#app-v #zk-letters-head > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
+#app-v #zk-letters-head > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;}
+
+/* The heading block has a place of its own: it is the top of the letters
+   card, set to the left, with the three filters as one segmented control and a
+   hairline dividing the header from the card body. */
+#zk-letters-head{
+    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.92);
+    border-bottom:1px solid rgba(212,106,140,.18);
+    border-radius:28px 28px 0 0;padding:15px 16px 11px;text-align:left;
+}
+#zk-letters-head > span.f-nun{display:block;text-align:left;margin:0 0 2px;letter-spacing:0.16em;font-size:12px;}
+#zk-letters-head > span.f-ser{display:block;text-align:left;margin:0 0 11px;font-size:21px;line-height:1.2;}
+#zk-letters-head #note-filter-row{
+    justify-content:flex-start;gap:2px;width:fit-content;margin:0;padding:3px;
+    background:rgba(255,255,255,.62);border:1px solid rgba(212,106,140,.16);border-radius:999px;
+}
+#zk-letters-head #note-filter-row .nf-btn{
+    border:0 !important;background:transparent !important;border-radius:999px !important;
+    padding:6px 13px !important;box-shadow:none !important;opacity:1 !important;letter-spacing:0.08em;
+}
+/* the raised segment is whichever side is on, not a fixed one */
+#zk-letters-head #note-filter-row .nf-btn.is-on{
+    background:rgba(255,255,255,.98) !important;color:#c2507a !important;
+    box-shadow:0 1px 5px rgba(180,75,110,.14) !important;
+}
+#sec-love-notes .g-card{
+    border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;padding-top:16px !important;
+}
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
 .f-cur{font-family:'Amiri',serif;font-style:italic;}
 .f-pix{font-family:'Cairo',monospace;}
@@ -6790,6 +6829,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 7b. SHARED LOVE NOTES -->
             <section class="s-box w-full text-center mt-4 relative z-[15]" data-k="notes" id="sec-love-notes">
+                <!-- The eyebrow, the title and the filter chips are one block
+                     with a place of its own: they used to sit straight on the
+                     wallpaper above the card, which read as loose text rather
+                     than a heading. The block is the top of the card now. -->
+                <div id="zk-letters-head">
                 <span class="f-nun text-[10px] font-extrabold text-[#d46a8c] uppercase tracking-[0.16em] block mb-1">Our Memories</span>
                 <span class="text-[22px] text-[#2b2427] f-ser block mb-4 font-bold">Our Love Letters</span>
 
@@ -6800,7 +6844,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
-                        class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
+                        class="nf-btn is-on cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
                         <span id="nf-all-name" class="max-w-[70px] truncate">All</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
@@ -6808,6 +6852,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
+                </div><!-- /#zk-letters-head -->
 
                 <div class="g-card p-6 w-full relative z-10 flex flex-col justify-between min-h-[210px]">
                     <!-- Note Meta Header -->
@@ -19161,6 +19206,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const el = document.getElementById(map[k]);
                 if (!el) return;
                 const on = (noteFilter === k);
+                /* the segmented control in the letters header reads this */
+                el.classList.toggle('is-on', on);
                 el.classList.toggle('bg-pink-100/70', on);
                 el.classList.toggle('text-pink-600', on);
                 el.classList.toggle('border-pink-200/70', on);
