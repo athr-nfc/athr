@@ -405,7 +405,7 @@ function expectedAuthOutcome(err){
     if(err.noAccount || err.masterAuthFailed) return true;
     var code=String(err.code||'');
     var m=String(err.message||'');
-    if(/auth\/(invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|weak-password|email-already-in-use|too-many-requests|network-request-failed)/i.test(code)) return true;
+    if(/auth\/(invalid-credential|wrong-password|user-not-found|invalid-email|missing-password|weak-password|email-already-in-use|too-many-requests|network-request-failed|popup-closed-by-user|cancelled-popup-request)/i.test(code)) return true;
     if(/invalid password|invalid-credential|invalid-login-credentials|no user record|that name does not have a vault/i.test(code+' '+m)) return true;
     return false;
 }
@@ -565,6 +565,25 @@ window.addEventListener('load',function(){
             madePrimary=false;
         };
         try{
+            /* A name that already belongs to another vault is refused here, before
+               an account is made for it. The name table is closed to anyone without
+               an account, so this read can itself be refused; a refusal is not a
+               "taken" answer, and the write further down stays the real check. What
+               this catches is every case the read can answer. */
+            var lkPre=function(x){ return SanctuaryEngine.toLookupKey(x); };
+            var nameTakenCheck=async function(key,label){
+                try{
+                    var s=await firebase.database().ref('admin_recovery/partner_lookup/'+key).once('value');
+                    var v=s.val();
+                    if(v && String(v.folder||'').toLowerCase()!==folder.toLowerCase()){
+                        var e=new Error('name taken'); e.nameTaken=true; e.takenName=label; throw e;
+                    }
+                }catch(e){
+                    if(e && e.nameTaken) throw e;
+                }
+            };
+            await nameTakenCheck(lkPre(him), him);
+            await nameTakenCheck(lkPre(partner), partner);
             try{ await SanctuaryEngine.useDeviceSession(); }catch(e){}
             var cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
             madePrimary=true;
@@ -661,8 +680,25 @@ window.addEventListener('load',function(){
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
+            var nameTaken=!!(err && (err.nameTaken || /permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||''))));
+            /* A refused write means one of the names belongs to another vault. The
+               vault is written before the names are claimed, so a refusal there used
+               to leave a folder nobody could reach: take it back before the accounts
+               go, and the collision leaves nothing behind. */
+            if(nameTaken && vaultWritten){
+                try{ await firebase.database().ref('users/'+folder).remove(); }catch(e5){}
+                vaultWritten=false;
+            }
             /* no half-made accounts, no name held by a vault that does not exist */
             try{ await dropCreatedAccounts(); }catch(e2){}
+            if(nameTaken){
+                /* A name collision is the customer's answer, not a bug in the room:
+                   say the sentence a person can act on, and keep it out of the
+                   critical lane so a real critical is still worth interrupting for. */
+                try{ if(window.zkError) zkError.capture('auth', new Error('create vault refused: a name already belongs to another vault'), {component:'create vault: name taken', severity:'warning'}); }catch(e){}
+                btn.disabled=false; btn.textContent='Create our vault';
+                return say('One of those names already belongs to another vault. Pick a different name, or sign in with it if it is yours.',true);
+            }
             /* a buyer who cannot create a vault is the loudest failure there is */
             if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){} }
             btn.disabled=false; btn.textContent='Create our vault';
