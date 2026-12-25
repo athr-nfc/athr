@@ -8064,6 +8064,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 </button>
 <div id="profile-overlay">
         <div class="soul-card">
+            <div class="zk-room-plant" aria-hidden="true"></div>
             <!-- Messenger Header -->
             <div class="msg-header">
                 <div class="flex items-center gap-3">
@@ -22058,15 +22059,18 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 }
 /* the room's ground, and the plant bled into it behind the words */
 #profile-overlay .soul-card{background:var(--zk-pink)!important;color:var(--zk-ink)}
-#profile-overlay .soul-card::before{
-  /* The bleed is a transform, not a negative offset. An offset of -56px made
-     the card's scroll area 56px wider than the card, and in a right-to-left
-     room that 56px pulled the settings pane off the left edge and cut its
-     labels ("hared space"). A transform draws the plant in exactly the same
-     place and adds nothing to the scroll area. */
-  content:"";position:absolute;right:0;transform:translateX(56px);bottom:110px;width:232px;height:310px;
+/* The plant behind the chat bleeds 56px past the right edge, and that bleed
+   used to widen the card's scroll area to 446 against a 390 card. In a
+   right-to-left room the scroll origin sits on the right, so those 56px pulled
+   the settings pane to left:-56 and cut the label column ("hared space").
+   A transform did not help - a transform counts towards the scrollable
+   overflow. The plant has its own layer that clips it, so the card never sees
+   the extra 56px, and it is drawn in exactly the same place. */
+#profile-overlay .zk-room-plant{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#profile-overlay .zk-room-plant::after{
+  content:"";position:absolute;right:-56px;bottom:110px;width:232px;height:310px;
   background:url(plant/7-full.webp) center bottom/contain no-repeat;
-  opacity:.05;pointer-events:none;z-index:0;
+  opacity:.05;
 }
 /* the head of the room: his mark, the name, the hand-written line under it */
 #profile-overlay .msg-header{background:transparent!important;border-bottom:0!important;padding:16px 18px 12px;gap:13px;position:relative;z-index:3}
