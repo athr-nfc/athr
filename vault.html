@@ -34,6 +34,7 @@
 <link
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
 
@@ -6616,6 +6617,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
 /* two typefaces only */
 .f-ser{font-family:'Amiri','Playfair Display',serif;}
+/* The letters heading and the small word above it. Both were painted in the
+   interface sans: the clay theme sets every .f-ser to Quicksand with
+   !important, so the heading ignored its own serif class and the section read
+   like an app rather than a page in a book. This is the one place the type is
+   set on purpose, and it has to out-rank that theme rule. One variable sets
+   both, so the choice is one line: 'Aref Ruqaa' (calligraphic, Arabic +
+   Latin), 'Reem Kufi' (geometric kufi, Arabic + Latin) or 'Dancing Script'
+   (handwritten, Latin only - an Arabic room falls back to Cairo, so it needs a
+   companion face there). */
+:root{--zk-letters-font:'Aref Ruqaa','Playfair Display',serif;}
+#app-v #sec-love-notes > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
+#app-v #sec-love-notes > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;letter-spacing:0.05em;font-size:12px;}
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
 .f-cur{font-family:'Amiri',serif;font-style:italic;}
 .f-pix{font-family:'Cairo',monospace;}
