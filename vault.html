@@ -1447,6 +1447,39 @@
         box-shadow: 0 8px 15px rgba(236, 72, 153, 0.2);
     }
 
+    /* --- readability: colour only -------------------------------------------
+       He could not read parts of his own settings. Nothing here moves, resizes
+       or rewords anything: each rule lifts a label that sat too close to its
+       own background, keeping the same palette.
+       - the memory upload tile printed white at 40% on a white card, so the
+         tile looked empty and there was nothing to say it was the upload;
+       - the wallet's "Card background" labels and their upload buttons were
+         pale grey on cream;
+       - the blur badge was white on a pale pink;
+       - the section-order numbers were mid pink on pale pink. */
+    #admin-panel #gal-file-name {
+        color: #6b5a52 !important;
+    }
+    #admin-panel #c1-file-name,
+    #admin-panel #c2-file-name,
+    #admin-panel label[for="c1-file"],
+    #admin-panel label[for="c2-file"] {
+        color: #6b5a52 !important;
+    }
+    #admin-panel #vaultState-wallblur-val {
+        background: #a84361 !important;
+        color: #ffffff !important;
+    }
+    #admin-panel .bg-pink-100.text-pink-600 {
+        color: #9d174d !important;
+    }
+    #admin-panel #tp-3 ul.text-gray-500 {
+        color: #5b6270 !important;
+    }
+    #admin-panel #tp-3 p.text-gray-400 {
+        color: #6b5a52 !important;
+    }
+
     .adm-content {
         flex: 1;
         overflow-y: auto;
