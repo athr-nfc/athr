@@ -6627,8 +6627,73 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
    (handwritten, Latin only - an Arabic room falls back to Cairo, so it needs a
    companion face there). */
 :root{--zk-letters-font:'Aref Ruqaa','Playfair Display',serif;}
-#app-v #sec-love-notes > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
-#app-v #sec-love-notes > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;letter-spacing:0.05em;font-size:12px;}
+#app-v #zk-letters-head > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
+#app-v #zk-letters-head > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;}
+
+/* Where the heading block lives. Base = "band": the block is the card's own
+   header, so the title, the eyebrow and the chips are part of the card instead
+   of floating over the wallpaper. Two other arrangements, one attribute on the
+   section: data-zk-letters-layout="plate" and "editorial". */
+#zk-letters-head{
+    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.92);border-bottom:0;
+    border-radius:28px 28px 0 0;padding:16px 14px 12px;
+}
+#zk-letters-head > span.f-nun{display:block;margin:0 0 3px;letter-spacing:0.05em;font-size:12px;}
+#zk-letters-head > span.f-ser{display:block;margin:0 0 12px;font-size:23px;line-height:1.15;}
+#zk-letters-head #note-filter-row{margin:0;justify-content:center;}
+#sec-love-notes:not([data-zk-letters-layout="plate"]) .g-card{
+    border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;
+}
+
+/* plate: a framed title plate above the card, eyebrow between two hairlines */
+#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head{
+    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.95);border-radius:24px;
+    padding:15px 16px 13px;margin:0 0 10px;
+    box-shadow:0 6px 18px rgba(180,75,110,.08);
+}
+#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun{
+    display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:0.18em;
+}
+#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun::before,
+#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun::after{
+    content:"";display:block;height:1px;width:26px;background:rgba(212,106,140,.32);
+}
+#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-ser{
+    margin:0 0 10px;padding-bottom:9px;font-size:23px;line-height:1.15;
+    border-bottom:1px solid rgba(212,106,140,.22);
+}
+#sec-love-notes[data-zk-letters-layout="plate"] #note-filter-row{margin:0;justify-content:center;}
+
+/* editorial: the title sits left inside the card top, the chips are one
+   segmented control under it, and a hairline divides the header from the card */
+#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head{
+    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.92);
+    border-bottom:1px solid rgba(212,106,140,.18);
+    border-radius:28px 28px 0 0;padding:15px 16px 11px;text-align:left;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head > span.f-nun{
+    display:block;text-align:left;margin:0 0 2px;letter-spacing:0.16em;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head > span.f-ser{
+    display:block;text-align:left;margin:0 0 11px;font-size:21px;line-height:1.2;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row{
+    justify-content:flex-start;gap:2px;width:fit-content;margin:0;padding:3px;
+    background:rgba(255,255,255,.62);border:1px solid rgba(212,106,140,.16);border-radius:999px;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row .nf-btn{
+    border:0 !important;background:transparent !important;border-radius:999px !important;
+    padding:6px 13px !important;box-shadow:none !important;opacity:1 !important;letter-spacing:0.08em;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row #nf-all{
+    background:rgba(255,255,255,.98) !important;box-shadow:0 1px 5px rgba(180,75,110,.14) !important;
+}
+#sec-love-notes[data-zk-letters-layout="editorial"] .g-card{
+    border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;padding-top:16px !important;
+}
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
 .f-cur{font-family:'Amiri',serif;font-style:italic;}
 .f-pix{font-family:'Cairo',monospace;}
@@ -6803,6 +6868,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 7b. SHARED LOVE NOTES -->
             <section class="s-box w-full text-center mt-4 relative z-[15]" data-k="notes" id="sec-love-notes">
+                <!-- The eyebrow, the title and the filter chips are one block
+                     with a place of its own. They used to sit straight on the
+                     wallpaper above the card, which read as loose text rather
+                     than a heading; the three arrangements below give the block
+                     a home (see the CSS: data-zk-letters-layout). -->
+                <div id="zk-letters-head">
                 <span class="f-nun text-[10px] font-extrabold text-[#d46a8c] uppercase tracking-[0.16em] block mb-1">Our Memories</span>
                 <span class="text-[22px] text-[#2b2427] f-ser block mb-4 font-bold">Our Love Letters</span>
 
@@ -6821,6 +6892,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
+                </div><!-- /#zk-letters-head -->
 
                 <div class="g-card p-6 w-full relative z-10 flex flex-col justify-between min-h-[210px]">
                     <!-- Note Meta Header -->
