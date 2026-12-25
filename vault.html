@@ -13290,6 +13290,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (sPane) {
                         updateSoulUI();
                         sPane.classList.toggle('open');
+                        /* The card block is painted by a function defined in a
+                           later script block, so the call made when the room
+                           first opens runs before it exists and leaves the box
+                           on its "..." placeholder - an empty box with no card
+                           and no way to make one. Ask again now that the pane
+                           is open and everything is defined. */
+                        if (sPane.classList.contains('open')) {
+                            try { if (window.zkRenderCardBlock) window.zkRenderCardBlock(); } catch (e) { }
+                        }
                     }
                 };
             }
