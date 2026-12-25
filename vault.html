@@ -14089,6 +14089,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             SanctuaryEngine.syncAllVaultsToLookup().catch(() => {});
                         }
 
+                        /* A card is the link that opens a vault with no sign-in.
+                           The console shows that link next to each side, because
+                           the other link on this card - the signed-in one - does
+                           nothing on a phone that has never signed in, and that is
+                           the phone a customer's partner is holding. */
+                        let treeCards = {};
+                        try {
+                            const cSnap = await window.firebaseData.ref('cards').once('value');
+                            cSnap.forEach(function (c) {
+                                const v = c.val() || {};
+                                if (!v || !v.v) return;
+                                const key = String(v.v);
+                                (treeCards[key] = treeCards[key] || []).push({ token: String(c.key || ''), s: v.s === 'B' ? 'B' : 'A', on: v.on !== false });
+                            });
+                        } catch (e) { treeCards = {}; }
+                        const cardTokenFor = function (folder, s) {
+                            const list = treeCards[folder] || [];
+                            for (let i = 0; i < list.length; i++) {
+                                if (list[i].on && list[i].s === s && list[i].token) return list[i].token;
+                            }
+                            return '';
+                        };
+
                         // Build the tree HTML
                         const allUsernames = Object.keys(users);
                         const sortedUsernames = allUsernames.sort((a, b) => {
@@ -14110,6 +14133,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const baseURL = window.location.origin + window.location.pathname;
                             const nfcA = `${baseURL}?v=${username}&side=A&n=${encodeURIComponent(nameA)}`;
                             const nfcB = `${baseURL}?v=${username}&side=B&n=${encodeURIComponent(nameB)}`;
+                            /* the card link: the one that works on a phone that
+                               has never signed in, and the one that goes on a
+                               printed card */
+                            const cardBase = window.location.origin + window.location.pathname.replace(/[^\/]*$/, '') + 'card.html?c=';
+                            const cardTokenA = cardTokenFor(username, 'A');
+                            const cardTokenB = cardTokenFor(username, 'B');
+                            const cardLinkA = cardTokenA ? cardBase + cardTokenA : '';
+                            const cardLinkB = cardTokenB ? cardBase + cardTokenB : '';
                             const isSoulmate = username.toLowerCase().includes('soulmate');
 
                             const vaultName = (user.settings && user.settings.vaultName)
@@ -14157,10 +14188,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.a_pv || auth.a_p) ? 'set' : 'N/A'}</div>
                                                     <div class="mt-2">
                                                         <div class="flex items-center gap-2">
-                                                            <code class="text-blue-400 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcA}">${nfcA}</code>
-                                                            <button data-action="copyNfc" data-val="${nfcA}" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy vault link. It opens only on a device that is already signed in to this vault." aria-label="Copy vault link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                            <code class="text-blue-300 font-mono text-[10px] truncate max-w-[150px] block" title="${cardLinkA || 'no card yet'}">${cardLinkA || 'no card yet'}</code>
+                                                            <button data-action="copyCard" data-user="${username}" data-side="A" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
                                                         </div>
-                                                        <div class="text-[8px] text-gray-500 font-bold mt-1 leading-snug">Opens only on a device already signed in to this vault. </div>
+                                                        <div class="text-[8px] text-gray-300 font-bold mt-1 leading-snug">Card link: opens the vault on any phone, no sign-in.</div>
+                                                        <div class="flex items-center gap-2 mt-2">
+                                                            <code class="text-blue-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcA}">${nfcA}</code>
+                                                            <button data-action="copyNfc" data-val="${nfcA}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                        </div>
+                                                        <div class="text-[8px] text-gray-600 font-bold mt-1 leading-snug">Signed-in link: opens by itself only on a device already signed in to this vault.</div>
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
@@ -14175,10 +14211,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.b_pv || auth.b_p) ? 'set' : 'N/A'}</div>
                                                     <div class="mt-2">
                                                         <div class="flex items-center gap-2">
-                                                            <code class="text-pink-400 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcB}">${nfcB}</code>
-                                                            <button data-action="copyNfc" data-val="${nfcB}" class="bg-pink-500/20 hover:bg-pink-500/40 text-pink-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy vault link. It opens only on a device that is already signed in to this vault." aria-label="Copy vault link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                            <code class="text-pink-300 font-mono text-[10px] truncate max-w-[150px] block" title="${cardLinkB || 'no card yet'}">${cardLinkB || 'no card yet'}</code>
+                                                            <button data-action="copyCard" data-user="${username}" data-side="B" class="bg-pink-500/20 hover:bg-pink-500/40 text-pink-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
                                                         </div>
-                                                        <div class="text-[8px] text-gray-500 font-bold mt-1 leading-snug">Opens only on a device already signed in to this vault. </div>
+                                                        <div class="text-[8px] text-gray-300 font-bold mt-1 leading-snug">Card link: opens the vault on any phone, no sign-in.</div>
+                                                        <div class="flex items-center gap-2 mt-2">
+                                                            <code class="text-pink-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcB}">${nfcB}</code>
+                                                            <button data-action="copyNfc" data-val="${nfcB}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                        </div>
+                                                        <div class="text-[8px] text-gray-600 font-bold mt-1 leading-snug">Signed-in link: opens by itself only on a device already signed in to this vault.</div>
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
@@ -14210,6 +14251,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (action === 'manageUser') { e.stopPropagation(); openSuperAdminPanel(user); }
                             if (action === 'deleteUser') { e.stopPropagation(); deleteUserAccount(user); }
                             if (action === 'copyNfc') copyToClipboard(val, btn);
+                            if (action === 'copyCard') { e.stopPropagation(); window.zkCardEnsureAndCopy(user, side, btn); }
                             if (action === 'viewUser') viewUserSide(user, side);
                             if (action === 'editUser') editUserSide(user, side);
                         };
@@ -15395,6 +15437,89 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const done = function () { alert('Card link copied:\n\n' + link + '\n\nIt opens this vault with no sign-in. Whoever holds it can open the vault, so treat the card like a key.'); };
                 try { navigator.clipboard.writeText(link).then(done, function () { alert(link); }); }
                 catch (e) { alert(link); }
+            };
+
+            /* --- Copy the link that actually opens the vault ------------------
+               A printed card, a QR and a partner's first message all carry one
+               link. It used to be the vault link, which opens by itself only on
+               a phone already signed in to that vault: on anyone else's phone it
+               lands on a sign-in page. The card link is the one that opens the
+               room with no name and no password, so that is what this button
+               copies. A vault with no card gets one made here first, because a
+               vault with no card has no link that works on a new phone. */
+            window.zkCardEnsureAndCopy = async function (folder, side, btn) {
+                if (!folder) return;
+                const s = side === 'B' ? 'B' : 'A';
+                const slot = s === 'B' ? 'b' : 'a';
+                const say = function (msg, bad) {
+                    if (btn) {
+                        const was = btn.getAttribute('data-was') || btn.textContent;
+                        btn.setAttribute('data-was', was);
+                        btn.textContent = msg;
+                        setTimeout(function () { btn.textContent = was; }, 2600);
+                    }
+                    if (bad) alert(msg);
+                };
+                try {
+                    let token = '';
+                    try {
+                        const snap = await firebase.database().ref('users/' + folder + '/settings/cards/' + slot).once('value');
+                        const row = snap.val() || {};
+                        if (row.token) token = String(row.token);
+                    } catch (e) { /* no card row yet */ }
+                    if (!token) {
+                        const bytes = new Uint8Array(16);
+                        (window.crypto || window.msCrypto).getRandomValues(bytes);
+                        for (let i = 0; i < bytes.length; i++) token += ('0' + bytes[i].toString(16)).slice(-2);
+                        const email = token + '@cards.athar.app';
+                        let secondary = null;
+                        try {
+                            secondary = firebase.initializeApp(firebaseConfig, 'ConsoleCard' + Date.now().toString(36));
+                            await secondary.auth().createUserWithEmailAndPassword(email, 'k' + token);
+                        } catch (e) {
+                            if (secondary) { try { await secondary.delete(); } catch (x) { } }
+                            return say('Could not make the card: ' + ((e && e.message) || 'refused'), true);
+                        }
+                        try { if (secondary) await secondary.delete(); } catch (x) { }
+                        const patch = {};
+                        patch['cards/' + token] = { v: folder, s: s, e: email, on: true, at: Date.now() };
+                        patch['users/' + folder + '/settings/cardEmails/' + slot] = email;
+                        patch['users/' + folder + '/settings/cards/' + slot] = { token: token, e: email, at: Date.now() };
+                        try {
+                            await firebase.database().ref().update(patch);
+                        } catch (e) {
+                            return say('The card was made but could not be saved: ' + ((e && e.message) || 'refused'), true);
+                        }
+                    }
+                    const link = window.zkCardLink(token);
+                    /* keep the link printed on the card in step with what was
+                       copied, so the console never shows one thing and copies
+                       another */
+                    try {
+                        if (btn) {
+                            const row = btn.parentNode;
+                            const code = row ? row.querySelector('code') : null;
+                            if (code) { code.textContent = link; code.title = link; }
+                        }
+                    } catch (e) { }
+                    const done = function () { say('Copied ✓'); };
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(link);
+                            return done();
+                        }
+                    } catch (e) { }
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return done();
+                    } catch (e) { }
+                    window.prompt('Card link (opens the vault with no sign-in):', link);
+                } catch (e) {
+                    say('Could not copy: ' + ((e && e.message) || 'refused'), true);
+                }
             };
 
             window.zkCardMake = async function (folder, side) {
