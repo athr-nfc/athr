@@ -33,6 +33,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="firebase-config.js"></script>
+    <script src="name-guard.js"></script>
     <script src="sanctuary-engine.js"></script>
     <script src="account.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -512,6 +513,10 @@ window.addEventListener('load',function(){
         var partner=document.getElementById('su-partner').value.trim();
         var vault=document.getElementById('su-vault').value.trim();
         var alias=(document.getElementById('su-alias')||{}).value?document.getElementById('su-alias').value.trim():'';
+        /* The name as a person meant it, and the two uses of it: the full name
+           signs in, the first name is what the room shows. Same rule as the
+           invite page, through the same file. */
+        if(window.AthrNames){ him=window.AthrNames.clean(him); partner=window.AthrNames.clean(partner); }
         var pass=document.getElementById('su-pass').value;
         var msg=document.getElementById('su-msg');
         var btn=document.getElementById('su-b');
@@ -584,7 +589,7 @@ window.addEventListener('load',function(){
                 await dropCreatedAccounts();
                 if(err2&&err2.code==='auth/email-already-in-use'){
                     btn.disabled=false; btn.textContent='Create our vault';
-                    return say('That name is taken. Pick another name, or sign in if it is yours.',true);
+                    return say('That name already opens a vault. If it is yours, sign in with it instead of making a second one. If it is not, use a name that is yours alone.',true);
                 }
                 throw err2;
             }
@@ -607,20 +612,26 @@ window.addEventListener('load',function(){
                         try{ if(aliasApp){ await aliasApp.delete(); } }catch(e){}
                         await dropCreatedAccounts();
                         btn.disabled=false; btn.textContent='Create our vault';
-                        if(err3&&err3.code==='auth/email-already-in-use') return say('That name is taken. Pick another one, or sign in with it if it is yours.',true);
+                        if(err3&&err3.code==='auth/email-already-in-use') return say('That name already opens a vault. If it is yours, sign in with it instead of making a second one.',true);
                         throw err3;
                     }
                     try{ await aliasApp.delete(); }catch(e){}
                 }
             }
             var pv=await SanctuaryEngine.hashSecret(pass);
+            /* one name per person in the room, the full name as the identity */
+            var firstA=window.AthrNames?window.AthrNames.first(him):him;
+            var firstB=window.AthrNames?window.AthrNames.first(partner):partner;
             await firebase.database().ref('users/'+folder).set({
                 /* no role here: the rules only let the master write a role, and a
                    vault without one is an ordinary vault everywhere. Writing it was
                    what made every sign-up fail with permission_denied. */
-                u: him, uid: uid, created: Date.now(),
+                u: firstA+' and '+firstB, uid: uid, created: Date.now(),
                 settings: {
-                    partnerA: him, partnerB: partner, locked: false, sd: '',
+                    partnerA: firstA, partnerB: firstB,
+                    partnerAFull: him, partnerBFull: partner,
+                    vaultName: firstA+' and '+firstB,
+                    locked: false, sd: '',
                     ownerUid: uid,
                     /* the account names its own address as the owner, which is what
                        the create rule checks; 'a' is the slot the rules read, 'google'
