@@ -132,3 +132,18 @@ export function today(offsetDays = 0) {
     const d = new Date(Date.now() + offsetDays * 86400000);
     return d.toISOString().slice(0, 10);
 }
+
+/* Which audit day nodes may be deleted. root is { yyyymmdd: {...} } and the
+   cutoff is an ISO day, so both sides are compared in the same shape - the
+   first version of this compared '2026-12-25' with '20260628', and because
+   '-' sorts below '0' every day of the current year looked expired. It also
+   refuses to touch today or any later day: this deletes data, so it errs on
+   the side of keeping it. */
+export function dayKeysOlderThan(root, cutoffIso) {
+    const nowIso = today();
+    return Object.keys(root || {}).filter((day) => {
+        if (!/^\d{8}$/.test(day)) return false;
+        const iso = day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8);
+        return iso < cutoffIso && iso < nowIso;
+    });
+}
