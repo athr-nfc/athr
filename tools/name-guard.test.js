@@ -33,17 +33,30 @@ eq(N.first('يوسف رضوان'), 'يوسف', 'the room shows the first name');
 eq(N.first('Nour Adel'), 'Nour', 'the room shows the first name');
 eq(N.first('Jana W'), 'Jana', 'a surname is not shown');
 eq(N.first(' Madonna '), 'Madonna', 'a single name is kept');
+/* Arabic first names are two words often enough that cutting at the first
+   space turns عبد الرحمن into عبد */
+eq(N.first('عبد الرحمن محمد'), 'عبد الرحمن', 'a particle keeps the word after it');
+eq(N.first('عبد الله'), 'عبد الله', 'عبد الله is one first name');
+eq(N.first('أبو بكر سالم'), 'أبو بكر', 'أبو بكر is one first name');
+eq(N.first('أم كلثوم'), 'أم كلثوم', 'أم كلثوم is one first name');
+eq(N.first('نور الدين محمود'), 'نور الدين', 'الدين belongs to the name before it');
+eq(N.first('محمد-أمين'), 'محمد-أمين', 'a hyphen is never a place to cut');
+eq(N.first('Jean-Pierre Dupont'), 'Jean-Pierre', 'a hyphen is never a place to cut');
+eq(N.first('نور عادل'), 'نور', 'a plain name still cuts at the space');
 
 /* who is the same person */
 eq(N.same('جنى', 'جني'), true, 'alef maqsura and ya are one letter in a name');
 eq(N.same('Nour', 'nour '), true, 'case and spacing');
-eq(N.near('Jana', 'Jana W'), true, 'a name with a word added is the same person');
-eq(N.near('Mohamed', 'Mohamed Elbadry'), true, 'same first name is too close to tell apart');
-eq(N.near('Nour', 'Adel'), false, 'two different people');
+/* Two Mohameds are two people. The old rule refused the second one. */
+eq(N.near('Mohamed', 'Mohamed Elbadry'), false, 'a shared first name is not the same person');
+eq(N.near('Mohamed Ali', 'Mohamed Hassan'), false, 'two men called Mohamed');
+eq(N.near('Jana', 'Jana W'), false, 'a different spelling is a different address, decided there');
+eq(N.near('نور', 'نُور'), true, 'the same name with a diacritic is one person');
 
 /* what the console refuses on */
-eq(N.conflict('Jana W', [{ name: 'Jana', vault: 'Radwan' }]), { kind: 'near', name: 'Jana', vault: 'Radwan' }, 'the console sees the near name');
-eq(N.conflict('Nour', [{ name: 'Adel', vault: 'x' }]), null, 'and leaves different names alone');
+eq(N.conflict('Mohamed Hassan', [{ name: 'Mohamed Ali', vault: 'x' }]), null, 'a second Mohamed is a customer, not a duplicate');
+eq(N.conflict('نُور', [{ name: 'نور', vault: 'y' }]), { kind: 'same', name: 'نور', vault: 'y' }, 'the same name spelled with a mark is a duplicate');
+eq(N.conflict('Nour', [{ name: 'Adel', vault: 'x' }]), null, 'and different names are left alone');
 
 console.log(failed ? failed + ' failed of ' + ran : 'all ' + ran + ' passed');
 process.exit(failed ? 1 : 0);

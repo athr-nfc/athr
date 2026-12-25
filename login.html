@@ -346,7 +346,8 @@
         <div class="w"><label class="lbl" for="su-partner">YOUR PARTNER'S NAME</label><input type="text" id="su-partner" name="partner" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-vault">THE NAME OF YOUR VAULT</label><input type="text" id="su-vault" name="vault" class="i" dir="auto" autocapitalize="words" maxlength="40"></div>
         <div class="w"><label class="lbl" for="su-alias">THE NAME YOU SIGN IN WITH <span style="font-weight:400;text-transform:none;letter-spacing:.02em">(optional)</span></label><input type="text" id="su-alias" name="alias" class="i" dir="ltr" autocapitalize="none" autocomplete="off" maxlength="40" placeholder="your name in Latin letters"><span class="fieldmsg" style="color:#8a7b70;font-size:11px;line-height:1.5;display:block;margin-top:6px">Leave it empty and you sign in with the name above. Fill it in and both spellings open this vault.</span></div>
-        <div class="w"><label class="lbl" for="su-pass">PASSWORD</label><input type="password" id="su-pass" name="new-password" class="i" autocomplete="new-password" maxlength="72"></div>
+        <div class="w"><label class="lbl" for="su-pass">YOUR PASSWORD</label><input type="password" id="su-pass" name="new-password" class="i" autocomplete="new-password" maxlength="72"></div>
+        <div class="w"><label class="lbl" for="su-pass2">YOUR PARTNER'S PASSWORD</label><input type="password" id="su-pass2" name="partner-password" class="i" autocomplete="off" maxlength="72"><span class="fieldmsg" style="color:#8a7b70;font-size:11px;line-height:1.5;display:block;margin-top:6px">Not the same as yours. They choose their own the first time they come in, so this one only gets them to the door.</span></div>
         <button type="submit" id="su-b" class="btn">Create our vault</button>
         <p class="fieldmsg" id="su-msg" role="status" aria-live="polite"></p>
     </form>
@@ -518,12 +519,17 @@ window.addEventListener('load',function(){
            invite page, through the same file. */
         if(window.AthrNames){ him=window.AthrNames.clean(him); partner=window.AthrNames.clean(partner); }
         var pass=document.getElementById('su-pass').value;
+        var pass2=(document.getElementById('su-pass2')||{}).value||'';
         var msg=document.getElementById('su-msg');
         var btn=document.getElementById('su-b');
         var say=function(t,bad){ msg.textContent=t; msg.style.color= bad ? 'var(--color-accent)' : '#4caf50'; };
         if(!him||!partner||!vault||!pass) return say('All four are needed.',true);
         if(him.toLowerCase()===partner.toLowerCase()) return say('Those are the same name. Two different people, please.',true);
         if(pass.length<8) return say('Use at least 8 characters.',true);
+        /* Two people, two passwords. One password for both sides means whoever
+           made the room keeps working access to the other person's side. */
+        if(pass2.length<8) return say('Your partner needs a password too, at least 8 characters, and it cannot be yours.',true);
+        if(pass2===pass) return say('Those are the same password. Give your partner one of their own - they will change it the first time they come in.',true);
         /* The other spelling of a name, so a vault made in Arabic can also be
            opened by typing the name in Latin. It is a routing row and nothing
            else: the address still comes from the name the vault was made with,
@@ -603,7 +609,7 @@ window.addEventListener('load',function(){
             if(partnerEmail===email){ throw new Error('Those are the same name. Two different people, please.'); }
             secondary=firebase.initializeApp(firebaseConfig,'Partner_'+Date.now());
             try{
-                partnerCred=await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass);
+                partnerCred=await secondary.auth().createUserWithEmailAndPassword(partnerEmail,pass2);
             }catch(err2){
                 await dropCreatedAccounts();
                 if(err2&&err2.code==='auth/email-already-in-use'){
@@ -638,6 +644,7 @@ window.addEventListener('load',function(){
                 }
             }
             var pv=await SanctuaryEngine.hashSecret(pass);
+            var pv2=await SanctuaryEngine.hashSecret(pass2);
             /* one name per person in the room, the full name as the identity */
             var firstA=window.AthrNames?window.AthrNames.first(him):him;
             var firstB=window.AthrNames?window.AthrNames.first(partner):partner;
@@ -664,7 +671,11 @@ window.addEventListener('load',function(){
                        the create rule checks; 'a' is the slot the rules read, 'google'
                        keeps the older deployed rule working too */
                     authEmails: (aliasEmail ? { a: email, b: partnerEmail, c: aliasEmail, google: email, googleB: partnerEmail } : { a: email, b: partnerEmail, google: email, googleB: partnerEmail }),
-                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv }
+                    dualAuth: { a_u: him, a_pv: pv, b_u: partner, b_pv: pv2 },
+                    /* the partner's first password was chosen by the person who
+                       made the room, so the room asks them for their own before
+                       it opens their side (password-gate.js) */
+                    mustChangePassword: { b: true }
                 }
             });
             vaultWritten=true;
