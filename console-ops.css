@@ -213,3 +213,18 @@
     border-top: 1px solid #F0EAE2;
 }
 #master-hq-admin .ops-probe .ops-row-s { margin-top: 5px; }
+
+/* A row whose action button is wider than the space left for it used to push
+   past the right edge of a 390-wide console. On a narrow screen the action
+   drops under the text instead of overflowing. */
+@media (max-width: 520px) {
+    #master-hq-admin .ops-row { flex-wrap: wrap; }
+    #master-hq-admin .ops-row-side {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+    #master-hq-admin .ops-row-side .hq-mini { white-space: nowrap; }
+}
