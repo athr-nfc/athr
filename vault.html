@@ -3454,6 +3454,27 @@
         #btn-story-switch.zk-turn i { transform: none; }
     }
 
+    /* An empty spot in the room says what to do in a button, not only in faint
+       words: the same dark pill the song's empty card uses, so it reads as the
+       same kind of thing in both places. */
+    .zk-empty-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font: 800 11px/1 Inter, system-ui, sans-serif;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        background: #121820;
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 16px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .zk-empty-cta:active { transform: scale(.96); }
+    #zk-story-write-cta { margin: 14px auto 0; }
+
     /* Calm refined shadows instead of heavy blurred shadows */
     #app-v .g-card,
     #app-v .g-pink,
@@ -6477,6 +6498,10 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
             <p id="ui-msg" class="f-pop text-[15px] font-medium leading-[1.8] text-[#8F8F8F] master-editable">
                 Write your first big message here... ✨
             </p>
+            <!-- an empty story offers the way to write it, in a button, not only
+                 in faint grey words -->
+            <button type="button" id="zk-story-write-cta" class="zk-empty-cta" style="display:none"
+                onclick="if(window.zkOpenStoryWriter) window.zkOpenStoryWriter()">Write your story</button>
         </section>
 
         <!-- Dynamic Sequence Flow -->
@@ -9719,7 +9744,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 const placeholder = document.createElement('div');
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
                                 placeholder.style.height = '300px'; placeholder.style.maxHeight = '320px';
-                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
+                                /* the whole box was tappable and said nothing
+                                   about it: the same dark pill as the song's
+                                   empty card now says where photos go. The box
+                                   keeps its own tap, so either one works. */
+                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`
+                                    + (window.ATHAR_PREVIEW ? '' : `<button type="button" class="zk-empty-cta" style="margin-top:16px">Add photos</button>`);
                                 placeholder.onclick = () => {
                                     // openAdmin('gal') was the old call; the function is
                                     // openAdminSheet and the gallery is pane 4, so the tap
@@ -18543,6 +18573,51 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
                 }
+                if (typeof window.zkSyncStoryCta === 'function') window.zkSyncStoryCta(shownText);
+            }
+        };
+
+        /* The empty story used to be faint grey words and nothing to press, so
+           nobody could tell it was a place to write. This keeps its button in
+           step with the card on screen: it shows only when the card on screen
+           is your own and has no words in it yet. Your partner's empty card
+           keeps its plain hint, because you cannot write that one. */
+        window.zkSyncStoryCta = function(shownText) {
+            const cta = document.getElementById('zk-story-write-cta');
+            if (!cta) return;
+            const text = (shownText == null) ? window.getStoryTextForSide(activeStorySide) : shownText;
+            const empty = !String(text || '').trim();
+            const mine = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A';
+            const show = empty && activeStorySide === mine && !window.ATHAR_PREVIEW;
+            cta.style.display = show ? 'inline-flex' : 'none';
+        };
+
+        /* It opens the same story field the settings panel uses, for your own
+           side. If the card on screen is your partner's, the room turns to
+           yours first, so what you write lands on the card you were reading. */
+        window.zkOpenStoryWriter = function() {
+            if (window.ATHAR_PREVIEW) return;
+            const openEditor = function() {
+                if (typeof window.openAdminSheet !== 'function') return;
+                const focusField = function() {
+                    if (typeof window.selectStoryEditSide === 'function') window.selectStoryEditSide();
+                    const field = document.getElementById('welcome-msg-input');
+                    if (!field) return;
+                    if (field.offsetParent === null) {
+                        const tab = [].slice.call(document.querySelectorAll('.t-btn')).filter(function(b) { return b.dataset.t === '1'; })[0];
+                        if (tab) tab.click();
+                    }
+                    try { field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); } catch (e) { }
+                };
+                const p = openAdminSheet();
+                if (p && p.then) { p.then(focusField); } else { setTimeout(focusField, 60); }
+            };
+            const mine = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A';
+            if (activeStorySide !== mine && typeof window.toggleStorySide === 'function') {
+                window.toggleStorySide();
+                setTimeout(openEditor, 220);
+            } else {
+                openEditor();
             }
         };
 
