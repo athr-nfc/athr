@@ -24,8 +24,11 @@ const AUDIT_ROOT = 'safety_audit';
 function log(...args) { console.log('[vault-backup]', ...args); }
 
 function dayKeysOlderThan(root, cutoff) {
-    /* root is { day: {id: {...}} } - the days are yyyymmdd */
+    /* root is { day: {id: {...}} } and the days are yyyymmdd. Only a key that
+       is exactly a day is ever pruned: anything else under a vault's audit
+       node is not ours to delete. */
     return Object.keys(root || {}).filter((day) => {
+        if (!/^\d{8}$/.test(day)) return false;
         const iso = day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8);
         return iso < cutoff;
     });
@@ -96,6 +99,7 @@ async function main() {
         try { days = await read(AUDIT_ROOT + '/' + folder); } catch (e) { days = null; }
         for (const day of dayKeysOlderThan(days, auditCutoff)) {
             await remove(AUDIT_ROOT + '/' + folder + '/' + day);
+            log('pruned audit day', day, 'for', folder);
             pruned++;
         }
     }
