@@ -1479,6 +1479,22 @@
     #admin-panel #tp-3 p.text-gray-400 {
         color: #6b5a52 !important;
     }
+    /* placeholders and the profile button: same palette, readable.
+       The hint text inside every settings field printed at #9ca3af on cream
+       (2.5:1), and the profile button printed its own label in the room's ink
+       on indigo (1.27:1), so the words were lost against the button. */
+    #admin-panel input::placeholder,
+    #admin-panel textarea::placeholder {
+        color: #6b5a52 !important;
+        opacity: 1 !important;
+    }
+    #admin-panel label.text-gray-400 {
+        color: #6b5a52 !important;
+    }
+    #admin-panel button.bg-indigo-600,
+    #admin-panel .bg-indigo-600 {
+        color: #ffffff !important;
+    }
 
     .adm-content {
         flex: 1;
