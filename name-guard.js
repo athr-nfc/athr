@@ -72,15 +72,26 @@
         return slug.slice(0, 32) + '@zekra.app';
     }
 
-    /* The name the room shows: the first word of what was typed. A person who
-       types "يوسف رضوان" signs in with that and appears in the room as "يوسف";
-       the full name is never lost, it stays the identity in dualAuth.a_u. */
+    /* The name the room shows: the first name, not the first word.
+       Arabic first names are often two words - عبد الرحمن, أبو بكر, ابن سينا,
+       أم كلثوم, نور الدين - and cutting at the first space turned every one of
+       them into عبد, أبو, ابن, أم, نور. A particle keeps the word after it; a
+       name whose second word is الدين keeps it too. A hyphen is part of the
+       name (Jean-Pierre, محمد-أمين) and is never a place to cut. */
+    var PARTICLES = ['عبد', 'ابو', 'ابن', 'ام', 'بنت', 'بو'];
     function first(value) {
         var s = clean(value);
         if (!s) return '';
-        var word = s.split(' ')[0].replace(/[.,;:!?]+$/, '');
-        if (!word) word = s;
-        return word.slice(0, 24);
+        var words = s.split(' ');
+        var take = 1;
+        var w0 = key(words[0].replace(/[.,;:!?]+$/, ''));
+        for (var i = 0; i < PARTICLES.length; i++) {
+            if (w0 === key(PARTICLES[i])) { take = 2; break; }
+        }
+        if (take === 1 && words.length > 1 && key(words[1].replace(/[.,;:!?]+$/, '')) === key('الدين')) take = 2;
+        if (take > 1 && words.length < 2) take = 1;
+        var out = words.slice(0, take).join(' ').replace(/[.,;:!?]+$/, '');
+        return out.slice(0, 24);
     }
 
     function same(a, b) {
@@ -88,20 +99,14 @@
         return !!ka && ka === kb;
     }
 
-    /* The same person, spelled a little differently: one name is the other
-       with a word added or dropped ("Jana" / "Jana W"), or the first word is
-       the same and the rest is not ("Mohamed Ali" / "Mohamed Hassan"). This is
-       what the console refuses on: a second vault for a name it can already
-       see, whichever way it was typed. */
+    /* Two names are the same person only when they are the same name. They are
+       NOT the same person because the first word matches: Mohamed Ali and
+       Mohamed Hassan are two men, and refusing the second one at the door is
+       worse than the duplicate this was meant to stop. A name with a word
+       added (Jana / Jana W) is not decided here either - the address decides,
+       and two different spellings are two different addresses. */
     function near(a, b) {
-        if (same(a, b)) return true;
-        var wa = clean(a).toLowerCase().split(' ').filter(Boolean);
-        var wb = clean(b).toLowerCase().split(' ').filter(Boolean);
-        if (!wa.length || !wb.length) return false;
-        if (wa[0] === wb[0]) return true;
-        var ka = key(a), kb = key(b);
-        if (!ka || !kb) return false;
-        return ka.indexOf(kb) === 0 || kb.indexOf(ka) === 0;
+        return same(a, b);
     }
 
     /* Given a typed name and the names already in use, which one (if any) it
