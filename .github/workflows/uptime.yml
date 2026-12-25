@@ -1,0 +1,109 @@
+name: uptime
+
+# Is the site answering, and is the database answering?
+#
+# Every fifteen minutes: the live page must return 200, and the database root
+# must return 200, 401 or 403. 401/403 is the rules refusing a signed-out read,
+# which is the healthy answer; a timeout, a 5xx or a connection failure is the
+# outage. Each check is tried three times, ten seconds apart, so a blip does not
+# raise an alarm.
+#
+# An outage opens ONE issue and every later check comments on that same issue;
+# when the site answers again the issue is closed with a recovery note. That
+# keeps a long outage to a single thread and one notification per change of
+# state, and it is visible by email without opening GitHub.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Page to check (default: the live site)
+        required: false
+      db_url:
+        description: Database root to check (default: the project database)
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the page and the database
+        id: probe
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://athr-nfc.github.io/athr/' }}
+          DB_URL: ${{ inputs.db_url || 'https://zekra-9454-default-rtdb.europe-west1.firebasedatabase.app/.json' }}
+        run: |
+          set -u
+
+          # try <url> <accepted codes>; three attempts, ten seconds apart
+          try_url() {
+            url="$1"; accepted="$2"; code=""
+            i=1
+            while [ "$i" -le 3 ]; do
+              code=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "$url" 2>/dev/null || echo 000)
+              case " $accepted " in
+                *" $code "*) return 0 ;;
+              esac
+              echo "attempt $i: $url -> $code"
+              i=$((i + 1))
+              [ "$i" -le 3 ] && sleep 10
+            done
+            return 1
+          }
+
+          fail=0
+          if try_url "$SITE_URL" "200"; then site=up; else site=down; fail=1; fi
+          if try_url "$DB_URL" "200 401 403"; then db=up; else db=down; fail=1; fi
+
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          if [ "$fail" -eq 0 ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          echo "site=$site database=$db"
+
+      - name: Tell him, in one thread
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ steps.probe.outputs.ok }}
+          SITE_STATE: ${{ steps.probe.outputs.site }}
+          DB_STATE: ${{ steps.probe.outputs.db }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SITE_URL: ${{ inputs.site_url || 'https://athr-nfc.github.io/athr/' }}
+          DB_URL: ${{ inputs.db_url || 'https://zekra-9454-default-rtdb.europe-west1.firebasedatabase.app/.json' }}
+        run: |
+          set -u
+          gh label create uptime --repo "$GITHUB_REPOSITORY" --color B3261E \
+            --description "opened by the uptime check" >/dev/null 2>&1 || true
+
+          open_issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open \
+            --json number --jq '.[0].number // empty')
+
+          now=$(date -u '+%Y-%m-%d %H:%M UTC')
+
+          if [ "${OK:-false}" != "true" ]; then
+            body=$(printf 'The uptime check could not reach everything at %s.\n\n| check | result |\n|---|---|\n| %s | %s |\n| %s | %s |\n\nRun: %s\n\nEvery later check comments here while it is down, and this issue closes itself when everything answers again.\n' \
+              "$now" "$SITE_URL" "$SITE_STATE" "$DB_URL" "$DB_STATE" "$RUN_URL")
+            if [ -n "$open_issue" ]; then
+              gh issue comment "$open_issue" --repo "$GITHUB_REPOSITORY" --body "$body"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --label uptime \
+                --title "Uptime: Athr is not answering" --body "$body"
+            fi
+          else
+            if [ -n "$open_issue" ]; then
+              gh issue comment "$open_issue" --repo "$GITHUB_REPOSITORY" \
+                --body "Everything answers again at $now (page $SITE_STATE, database $DB_STATE). Closing. Run: $RUN_URL"
+              gh issue close "$open_issue" --repo "$GITHUB_REPOSITORY"
+            fi
+          fi
