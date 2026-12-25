@@ -14,7 +14,7 @@
    --------------------------------------------------------------------------- */
 import fs from 'node:fs';
 import path from 'node:path';
-import { read, remove, encrypt, keyFromEnv, digest, today } from './lib.mjs';
+import { read, remove, encrypt, keyFromEnv, digest, today, dayKeysOlderThan } from './lib.mjs';
 
 const OUT_DIR = process.env.BACKUP_OUT || 'backups';
 const KEEP_DAYS = Number(process.env.BACKUP_KEEP_DAYS || 90);
@@ -22,17 +22,6 @@ const AUDIT_DAYS = Number(process.env.BACKUP_AUDIT_DAYS || 180);
 const AUDIT_ROOT = 'safety_audit';
 
 function log(...args) { console.log('[vault-backup]', ...args); }
-
-function dayKeysOlderThan(root, cutoff) {
-    /* root is { day: {id: {...}} } and the days are yyyymmdd. Only a key that
-       is exactly a day is ever pruned: anything else under a vault's audit
-       node is not ours to delete. */
-    return Object.keys(root || {}).filter((day) => {
-        if (!/^\d{8}$/.test(day)) return false;
-        const iso = day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8);
-        return iso < cutoff;
-    });
-}
 
 async function main() {
     const date = today();
@@ -92,14 +81,16 @@ async function main() {
 
     /* The audit trail is kept for a useful window and then let go. Days are
        whole nodes, so a prune never leaves half a day behind. */
-    const auditCutoff = today(-AUDIT_DAYS).replace(/-/g, '');
+    const auditCutoff = today(-AUDIT_DAYS);
     let pruned = 0;
     for (const folder of folders) {
         let days = null;
         try { days = await read(AUDIT_ROOT + '/' + folder); } catch (e) { days = null; }
         for (const day of dayKeysOlderThan(days, auditCutoff)) {
             await remove(AUDIT_ROOT + '/' + folder + '/' + day);
-            log('pruned audit day', day, 'for', folder);
+            /* the folder name is the vault's name; the log is public, so
+               print the same hash the manifest uses */
+            log('pruned audit day', day, 'for', digest('vault:' + folder).slice(0, 16));
             pruned++;
         }
     }

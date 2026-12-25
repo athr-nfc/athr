@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Test the retention rule (it deletes audit days, so it gets a test)
+        run: node --test tools/vault-backup/prune.test.mjs
+
       - name: Snapshot every vault (encrypted, off the database)
         env:
           FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}
