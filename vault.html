@@ -6751,7 +6751,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </div>
                         <button type="button" id="btn-gender-toggle" data-zk="toggleGenderRole"
                             class="relative z-20 cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 active:scale-95 f-qs">
-                            <span id="gender-role-label">👦 Me (Him)</span>
+                            <span id="gender-role-label">Me (Him)</span>
                             <i class="ri-refresh-line text-[11px]"></i>
                         </button>
                     </div>
@@ -6797,7 +6797,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="relative z-20 flex items-center justify-center gap-1.5 mb-3 w-full flex-wrap" id="note-filter-row">
                     <button type="button" data-zk="setNoteFilter" data-arg="A" id="nf-a" title="Partner A's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👦</span><span id="nf-a-name" class="max-w-[64px] truncate">A</span>
+                        <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
@@ -6805,7 +6805,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👧</span><span id="nf-b-name" class="max-w-[64px] truncate">B</span>
+                        <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
 
@@ -9363,7 +9363,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.zkCoupleTitle = function (raw) {
                 var t = String(raw == null ? '' : raw).trim();
                 if (!t) return '';
-                if (t.indexOf('&') !== -1) return t.replace(/\s*&\s*/g, ' & ');
+                /* the room title is painted early, so this must not depend on a
+                   later script block having run yet */
+                var one = function (v) { return (typeof window.zkShownName === 'function') ? window.zkShownName(v) : v; };
+                if (t.indexOf('&') !== -1) {
+                    const sides = t.split(/\s*&\s*/).filter(Boolean);
+                    if (sides.length === 2) return one(sides[0]) + ' & ' + one(sides[1]);
+                    return t.replace(/\s*&\s*/g, ' & ');
+                }
                 var m = t.match(/^(.*?)\s+and\s+(.*)$/i);
                 if (!m) m = t.match(/^(.*?)\s+و\s+(.*)$/);
                 if (!m) return t;
@@ -9373,8 +9380,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    the invitation refused that carries the same name twice: show
                    the name once rather than the same name on both sides of the
                    plant */
-                if (a.toLowerCase() === b.toLowerCase()) return a;
-                return a + ' & ' + b;
+                if (a.toLowerCase() === b.toLowerCase()) return one(a);
+                return one(a) + ' & ' + one(b);
             };
             function _buildUICore() {
                 try {
@@ -18439,7 +18446,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const cur = storyCache.A || {};
             if (!legacy || String(cur.text || '').trim()) return;
             const at = storyMirrorStamp(vs) || Date.now();
-            const payload = { text: String(legacy), side: 'A', by: getStoryPartnerNames().a, updatedAt: at };
+            const payload = { text: String(legacy), side: 'A', by: (getStoryPartnerNames().aFull || getStoryPartnerNames().a), updatedAt: at };
             storyCache.A = payload;
             saveLocalStories();
             if (window.__zkStoryMigrated) return;
@@ -18447,6 +18454,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set');
         }
         window.migrateMirrorStory = migrateMirrorStory;
+
+        /* The name the room shows. A room made before today kept the whole
+           typed name, so a partner read "Jana W" beside "Yahya". name-guard.js
+           already holds the rule for one name (it keeps عبد الرحمن and
+           أم كلثوم whole and never cuts at a hyphen); this is where the room
+           asks it. Display only - the sign-in identity is never touched. */
+        function zkShownName(raw) {
+            const s = String(raw == null ? '' : raw).trim();
+            if (!s) return s;
+            try {
+                if (window.AthrNames && typeof window.AthrNames.first === 'function') {
+                    const one = window.AthrNames.first(s);
+                    if (one) return one;
+                }
+            } catch (e) { }
+            return s;
+        }
+        window.zkShownName = zkShownName;
 
         function cleanStoryName(val) {
             if (!val) return '';
@@ -18486,7 +18511,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!a) a = cleanStoryName(window.__zkPartnerNames && window.__zkPartnerNames.a) || cleanStoryName(vs.parentA_name) || cleanStoryName(vs.y_n) || 'My Love';
             if (!b) b = cleanStoryName(window.__zkPartnerNames && window.__zkPartnerNames.b) || cleanStoryName(vs.parentB_name) || cleanStoryName(vs.m_n) || 'Beloved';
 
-            return { a, b };
+            /* a and b are what the room prints; aFull and bFull are what the
+               person actually typed, for anything that compares identities */
+            return { a: zkShownName(a), b: zkShownName(b), aFull: a, bFull: b };
         }
 
             window.applySmartPartnerNames = function(vaultData) {
@@ -18532,7 +18559,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const sSide = session && session.side ? String(session.side).trim().toUpperCase() : '';
             if (sSide === 'A' || sSide === 'B') return sSide;
             const myName = cleanStoryName(window.currentPartnerName || (session && (session.displayName || session.username)));
-            const { a, b } = getStoryPartnerNames();
+            const pn = getStoryPartnerNames();
+            const a = pn.aFull || pn.a, b = pn.bFull || pn.b;
             if (myName) {
                 if (b && myName.toLowerCase() === b.toLowerCase()) return 'B';
                 if (a && myName.toLowerCase() === a.toLowerCase()) return 'A';
@@ -18849,7 +18877,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const lbl = document.getElementById('gender-role-label');
             if (lbl) {
                 const { a, b } = getStoryPartnerNames();
-                lbl.innerText = currentGender === 'male' ? `👦 ${a}` : `👧 ${b}`;
+                /* the name alone: the little boy/girl face next to it was
+                   wrong as often as it was right - a couple's sides are not
+                   their genders - and the customer circled it. */
+                lbl.innerText = currentGender === 'male' ? a : b;
             }
         }
 
@@ -19102,8 +19133,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (note && note.author) {
                 const author = String(note.author).trim().toLowerCase();
                 const names = window.__zkPartnerNames || {};
-                if (names.a && author.indexOf(String(names.a).toLowerCase()) > -1) return 'A';
-                if (names.b && author.indexOf(String(names.b).toLowerCase()) > -1) return 'B';
+                const hit = function (v) { return v && author.indexOf(String(v).toLowerCase()) > -1; };
+                /* a letter can carry the name as typed ("Jana W") or the one
+                   the room shows ("Jana"); both are the same person */
+                if (hit(names.a) || hit(names.aFull)) return 'A';
+                if (hit(names.b) || hit(names.bFull)) return 'B';
             }
             return null;
         }
@@ -19147,11 +19181,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const prev = resolveSmartPartnerNames(window.__latestVaultMeta);
             const aName = cleanStoryName(rawA) || prev.a;
             const bName = cleanStoryName(rawB) || prev.b;
-            window.__zkPartnerNames = { a: aName, b: bName };
+            /* the chips and the letter badges show one name per person, the
+               same one the title shows; the name as typed stays alongside it so
+               a letter written under the old name still finds its own side */
+            const aShown = zkShownName(aName);
+            const bShown = zkShownName(bName);
+            window.__zkPartnerNames = { a: aShown, b: bShown, aFull: aName, bFull: bName };
             const elA = document.getElementById('nf-a-name');
             const elB = document.getElementById('nf-b-name');
-            if (elA && aName) elA.innerText = String(aName).substring(0, 12);
-            if (elB && bName) elB.innerText = String(bName).substring(0, 12);
+            if (elA && aShown) elA.innerText = String(aShown).substring(0, 12);
+            if (elB && bShown) elB.innerText = String(bShown).substring(0, 12);
             updateGenderLabel();
             if (typeof window.renderDualStory === 'function') window.renderDualStory();
             if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
@@ -19343,7 +19382,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (textEl) textEl.innerText = note.text || '';
             renderNoteItems(note);
             /* the name as written: an uppercase transform turned QaA into QAA */
-            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${note.author || 'Sweetheart'}</span>`;
+            /* a letter kept the whole typed name ("Jana W"); the room shows one
+               name per person, here as everywhere else */
+            const shownAuthor = (typeof window.zkShownName === 'function') ? window.zkShownName(note.author) : note.author;
+            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${noteEsc(shownAuthor || 'Sweetheart')}</span>`;
             if (dateBadge) dateBadge.innerText = note.date || '';
             if (counterEl) counterEl.innerText = `${currentNoteIndex + 1} / ${list.length}`;
             if (delBtn) { delBtn.classList.remove('hidden'); delBtn.style.display = 'flex'; }
