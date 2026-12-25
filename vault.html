@@ -2,10 +2,110 @@
 <html lang="en">
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
+<!-- Content Security Policy.
+     script-src keeps 'unsafe-inline' on purpose: this page is one file with
+     inline handlers, so a nonce would mean rewriting every one of them. That
+     means the policy cannot by itself stop an injected inline handler - the
+     escaping below is what stops the injection. What it does stop: object and
+     embed loaders, a base tag rewriting every relative address, a form posting
+     the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self' https: 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
+
+<!-- One escape helper, used everywhere a name, a note, a letter, a mood, a
+     plan or any other partner-typed string is put into the page as HTML.
+     zkEsc is the only implementation; the older per-screen helpers further
+     down call it, so there is one place to fix and one place to check.
+     zkSanitizeHtml is for the one place where markup is kept on purpose: the
+     story, which the couple writes in a rich editor. It keeps the few tags
+     that editor makes and drops everything else, so a pasted image tag with
+     an onerror handler, or a script tag written straight into the database,
+     is shown as nothing instead of running. -->
+<script>
+(function () {
+    var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function zkEsc(value) {
+        if (value === null || value === undefined) return '';
+        return String(value).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; });
+    }
+    window.zkEsc = zkEsc;
+    /* The same call is safe inside an attribute: quotes are escaped, so a
+       value cannot close the attribute it was put in. */
+    window.zkEscAttr = zkEsc;
+
+    var KEEP_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, BR: 1, DIV: 1, P: 1, SPAN: 1, UL: 1, OL: 1, LI: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, SMALL: 1, BLOCKQUOTE: 1, HR: 1 };
+    var DROP_TAGS = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, IMG: 1, SVG: 1, MATH: 1, LINK: 1, META: 1, BASE: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1, VIDEO: 1, AUDIO: 1, SOURCE: 1, TRACK: 1, CANVAS: 1, TEMPLATE: 1, NOSCRIPT: 1 };
+    var KEEP_ATTR = { class: 1, style: 1, dir: 1, lang: 1 };
+
+    window.zkSanitizeHtml = function (html) {
+        var raw = String(html === null || html === undefined ? '' : html);
+        if (!raw) return '';
+        var doc;
+        try { doc = new DOMParser().parseFromString('<div id="zk-sanitize-root">' + raw + '</div>', 'text/html'); }
+        catch (e) { return zkEsc(raw); }
+        var root = doc.getElementById('zk-sanitize-root');
+        if (!root) return zkEsc(raw);
+        var walk = function (node) {
+            var kids = Array.prototype.slice.call(node.childNodes);
+            kids.forEach(function (child) {
+                if (child.nodeType === 3) return;
+                if (child.nodeType !== 1) { node.removeChild(child); return; }
+                var tag = child.tagName;
+                if (DROP_TAGS[tag]) { node.removeChild(child); return; }
+                if (!KEEP_TAGS[tag]) {
+                    node.replaceChild(doc.createTextNode(child.textContent || ''), child);
+                    return;
+                }
+                Array.prototype.slice.call(child.attributes).forEach(function (attr) {
+                    var name = String(attr.name || '').toLowerCase();
+                    var value = String(attr.value || '');
+                    if (name.indexOf('on') === 0 || !KEEP_ATTR[name]) { child.removeAttribute(attr.name); return; }
+                    if (name === 'style' && /expression|javascript:|url\s*\(|@import/i.test(value)) child.removeAttribute(attr.name);
+                    if (name === 'class' && /[<>"']/.test(value)) child.removeAttribute(attr.name);
+                });
+                walk(child);
+            });
+        };
+        walk(root);
+        return root.innerHTML;
+    };
+
+    /* The save state, said out loud. A write that is refused used to look
+       exactly like one that landed. */
+    var banner = null;
+    function paint(text, colour) {
+        try {
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'zk-save-banner';
+                banner.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2147483000;max-width:92vw;padding:10px 16px;border-radius:999px;font:700 12px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);display:none';
+                document.body.appendChild(banner);
+            }
+            banner.textContent = text;
+            banner.style.background = colour === 'ok' ? '#0f9d58' : '#c0392b';
+            banner.style.color = '#fff';
+            banner.style.display = text ? 'block' : 'none';
+        } catch (e) { }
+    }
+    window.zkSaveState = {
+        pending: false,
+        fail: function (msg) { this.pending = true; paint(msg || 'Not saved yet. Your last change is still on this device.', 'fail'); },
+        ok: function (msg) { this.pending = false; if (msg) { paint(msg, 'ok'); setTimeout(function () { paint('', 'ok'); }, 2500); } else { paint('', 'ok'); } }
+    };
+
+    /* What could not be written, kept on this device so the next open does not
+       quietly replace it with the older cloud copy. */
+    window.zkUnsaved = {
+        key: function (vaultId) { return 'zk_unsaved_' + String(vaultId || ''); },
+        save: function (vaultId, payload) { try { localStorage.setItem(this.key(vaultId), JSON.stringify(payload || {})); } catch (e) { } },
+        read: function (vaultId) { try { var raw = localStorage.getItem(this.key(vaultId)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+        clear: function (vaultId) { try { localStorage.removeItem(this.key(vaultId)); } catch (e) { } }
+    };
+})();
+</script>
+
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -7094,6 +7194,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <i class="ri-send-plane-2-fill"></i>
                     </button>
                 </div>
+                <p id="recon-status" class="text-[10px] font-bold text-rose-500 mt-2 px-4" style="display:none"></p>
             </div>
         </div>
     </div>
@@ -8357,7 +8458,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     html = html.replace(/\r?\n/g, '<br>');
                 }
 
-                return html;
+                /* The editor's own markup is kept, everything else is not.
+                   Before this, any tag already in the stored text went through
+                   untouched, so a story written straight into the database - or
+                   pasted into the editor - ran as code on the partner's page and
+                   in the console. */
+                return (typeof window.zkSanitizeHtml === 'function') ? window.zkSanitizeHtml(html) : html;
             };
 
             const ordersRef = (typeof firebase !== 'undefined' && firebase.apps.length) ? firebase.database().ref('orders') : null;
@@ -8806,22 +8912,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // ✅ CLOUD PUSH: used after intentional edits (Save/Sync)
             const pushToCloud = async () => {
-                if (window._syncingFromCloud) return;
-                
+                if (window._syncingFromCloud) return { ok: false, reason: 'syncing' };
+
                 const vaultId = SanctuaryEngine.getActiveUID();
                 if (!vaultId || vaultId === 'undefined' || vaultId === 'null') {
                     console.warn('ZEKRA: Cloud push skipped — no valid UID.');
-                    return;
+                    return { ok: false, reason: 'no-vault' };
                 }
-                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return;
+                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return { ok: false, reason: 'no-auth' };
                 /* A room that has not read its vault yet has nothing true to
                    save. This is the check that stops a default room being
                    written over a real one. */
                 if (!window.__zkVaultLoaded) {
                     console.warn('ZEKRA: Cloud push skipped - this page has not read the vault yet.');
-                    return;
+                    return { ok: false, reason: 'not-loaded' };
                 }
 
+                let updates = null;
                 try {
                     if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.ensureAuth) {
                         await SanctuaryEngine.ensureAuth(vaultId);
@@ -8856,7 +8963,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        Now only the keys that changed on this device are written,
                        so two people editing different things both keep their work.
                        A key neither of us touched is never sent at all. */
-                    const updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
+                    updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
                     const changed = Object.keys(updates).length;
                     if (changed) {
                         await firebase.database().ref(`users/${vaultId}/data`).update(updates);
@@ -8887,13 +8994,32 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         console.log('ZEKRA: nothing changed, nothing written');
                     }
                     window.__zkLastSent = JSON.parse(JSON.stringify(payload));
-                    await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
+                    /* the stamp is a courtesy: a refused stamp must not turn a
+                       write that landed into "not saved" on the screen */
+                    try { await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP); } catch (stampErr) { }
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
+                    /* the vault took it: nothing is waiting any more */
+                    try { if (window.zkUnsaved) window.zkUnsaved.clear(vaultId); } catch (e2) { }
+                    if (window.zkSaveState) window.zkSaveState.ok('');
+                    return { ok: true, changed: changed };
                 } catch (e) {
                     console.warn('Firebase cloud push failed:', e?.message || e);
+                    /* keep what could not be written, and say so out loud */
+                    try { if (window.zkUnsaved && updates && Object.keys(updates).length) window.zkUnsaved.save(vaultId, updates); } catch (e2) { }
+                    if (window.zkSaveState) window.zkSaveState.fail('Not saved yet: ' + ((e && e.message) || 'the vault did not answer') + '. Your last change is still on this device and will be sent again.');
+                    return { ok: false, reason: 'error', error: e };
                 }
             };
             window.pushToCloud = pushToCloud;
+
+            /* A write that failed is tried again: when the browser comes back
+               online, and every 20 seconds while something is still waiting. */
+            window.addEventListener('online', function () {
+                try { if (window.zkSaveState && window.zkSaveState.pending) window.pushToCloud(); } catch (e) { }
+            });
+            setInterval(function () {
+                try { if (window.zkSaveState && window.zkSaveState.pending) window.pushToCloud(); } catch (e) { }
+            }, 20000);
 
             /* The difference between what this device last knew and what it holds
                now: the exact set of fields to write. A field that did not change
@@ -9061,6 +9187,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     Object.assign(target, merged);
                                     vaultState = target;
                                     window.vaultState = target;
+                                    /* A save that failed is still this person's work.
+                                       Before this, the next open replaced it with the
+                                       older cloud copy and the edit was gone with
+                                       nothing said. The unsaved fields are kept on
+                                       this device, put back on top of the copy that
+                                       just arrived, and sent again. */
+                                    try {
+                                        const _pending = window.zkUnsaved && window.zkUnsaved.read(vaultId);
+                                        if (_pending && typeof _pending === 'object' && Object.keys(_pending).length) {
+                                            Object.keys(_pending).forEach(function (k) { if (k !== 'undefined') target[k] = _pending[k]; });
+                                            if (window.zkSaveState) window.zkSaveState.fail('Not saved yet. This device still has your last change and will send it again.');
+                                            setTimeout(function () { try { window.pushToCloud(); } catch (e) { } }, 1500);
+                                        }
+                                    } catch (e) { }
                                     /* the couple's own face outlives a reload: this
                                        device remembers the pick, so a room record
                                        that never stored it cannot reset the names */
@@ -9629,7 +9769,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const tMsg = moodModal.querySelector('h2');
                         if (tMsg) tMsg.style.fontFamily = vaultState.moodFont || "'Indie Flower'";
                         if (rz && vaultState.moodReasons) {
-                            rz.innerHTML = vaultState.moodReasons.split(/\||\r?\n/).filter(r => r.trim()).map(r => `<div class="bg-blue-50 rounded-[45px] p-4 text-center text-lg font-bold text-blue-600 f-cur" style="font-family:${vaultState.moodFont || "'Indie Flower'"}">${r.trim()}</div>`).join('');
+                            rz.innerHTML = vaultState.moodReasons.split(/\||\r?\n/).filter(r => r.trim()).map(r => `<div class="bg-blue-50 rounded-[45px] p-4 text-center text-lg font-bold text-blue-600 f-cur" style="font-family:${zkEscAttr(vaultState.moodFont || "'Indie Flower'")}">${zkEsc(r.trim())}</div>`).join('');
                         }
                     }
 
@@ -10121,8 +10261,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                     const mediaTag = isVideo
-                        ? `<video src="${url}" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
-                        : `<img src="${url}" loading="lazy" class="w-12 h-12 rounded-xl object-cover shadow-sm" crossorigin="anonymous">`;
+                        ? `<video src="${zkEscAttr(url)}" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
+                        : `<img src="${zkEscAttr(url)}" loading="lazy" class="w-12 h-12 rounded-xl object-cover shadow-sm" crossorigin="anonymous">`;
 
                     list.innerHTML += `
                     <div class="bg-[#1C1821] rounded-2xl p-3 flex items-center gap-4 border border-white/5 group hover:border-[#FF7096]/30 transition-all">
@@ -10130,8 +10270,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             ${mediaTag}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-[11px] font-bold text-white truncate">${p.cap || "Saved Memory"}</p>
-                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${[p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · ')}</p>
+                            <p class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
+                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
                         </div>
                         <button onclick="delPhoto(${i})" class="text-red-400 p-2 hover:bg-red-400/10 rounded-xl transition-all"><i class="ri-delete-bin-line"></i></button>
                     </div>`;
@@ -10956,7 +11096,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <div class="text-[80px] mb-6 animate-bounce">💌</div>
                                         <span class='text-pink-600 font-black f-cur text-2xl block mb-6 md:animate-pulse'>A Secret for You...</span>
                                         <div class='bg-pink-50/90 backdrop-blur-sm md:backdrop-blur-md p-8 rounded-[40px] text-gray-800 italic font-bold border-2 border-white shadow-xl max-w-sm'>
-                                            "${data.text}"
+                                            "${zkEsc(data.text)}"
                                         </div>
                                         <div class="text-[10px] text-gray-400 font-bold tracking-widest mt-6 uppercase text-center md:animate-pulse">💣 Self-destructs in 10s</div>
                                         <button onclick="markCapsuleOpened('${pendingId}')" class="mt-4 w-full bg-gradient-to-r from-red-400 to-red-600 text-white py-5 rounded-[30px] font-black text-sm uppercase tracking-widest shadow-2xl active:scale-95 transition-all">Close & Burn 🔥</button>
@@ -11656,11 +11796,40 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // RECONCILIATION MESSAGE BOARD
+            /* The master's own board had no path. It wrote to a root node called
+               reconciliation_board, database.rules.json has no rule for that root,
+               and the root is .write false, so every message the master typed came
+               back refused and nothing said so. The board belongs to a vault, and
+               the master is looking at one vault when this board is on screen, so
+               the master writes where the partners write: inside that vault's
+               folder, which the rules already cover for the master. */
+            function zkReconFolder() {
+                var f = '';
+                try { f = sessionStorage.getItem('zekra_master_view_uid') || ''; } catch (e) { f = ''; }
+                f = String(f || '');
+                if (!f || f === 'undefined' || f === 'null') return '';
+                return f;
+            }
+            function zkReconPath() {
+                if (currentRole !== 'master') return `users/${currentUser}/reconciliation_board`;
+                var folder = zkReconFolder();
+                return folder ? `users/${folder}/reconciliation_board` : '';
+            }
+            window.zkReconSay = function (msg) {
+                var el = document.getElementById('recon-status');
+                if (!el) return;
+                el.textContent = msg || '';
+                el.style.display = msg ? 'block' : 'none';
+            };
             function listenReconciliation() {
                 if (!window.firebaseData || (currentUser === 'guest' && currentRole !== 'master')) return;
-                const path = currentRole === 'master' ? 'reconciliation_board' : `users/${currentUser}/reconciliation_board`;
+                const path = zkReconPath();
                 const reconList = document.getElementById('recon-msg-list');
                 if (!reconList) return;
+                if (!path) {
+                    reconList.innerHTML = '<p class="text-[11px] opacity-60">Open a vault first: the board belongs to that vault.</p>';
+                    return;
+                }
 
                 onValue(ref(window.firebaseData, path), snap => {
                     const data = snap.val();
@@ -11670,7 +11839,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const isMine = m.side === currentSide || m.u === currentSide;
                             const div = document.createElement('div');
                             div.className = `p-3 rounded-2xl mb-2 text-sm font-bold ${isMine ? 'bg-blue-50 text-blue-600 self-end ml-10' : 'bg-pink-50 text-pink-600 self-start mr-10'}`;
-                            div.innerHTML = `<span class="text-[9px] uppercase block opacity-50 mb-1">${m.displayName || m.u}</span>${m.t}`;
+                            div.innerHTML = `<span class="text-[9px] uppercase block opacity-50 mb-1">${zkEsc(m.displayName || m.u)}</span>${zkEsc(m.t)}`;
                             reconList.appendChild(div);
                         });
                         reconList.scrollTop = reconList.scrollHeight;
@@ -11678,20 +11847,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 });
             }
 
+            /* A message that could not be saved used to vanish: the box was
+               cleared at once and the refusal never reached the screen. The words
+               now stay in the box until the write says it landed. */
             window.sendReconMsg = function () {
                 const input = document.getElementById('recon-input');
                 const text = input.value.trim();
                 if (!text || !window.firebaseData || (currentUser === 'guest' && currentRole !== 'master')) return;
-                const path = currentRole === 'master' ? 'reconciliation_board' : `users/${currentUser}/reconciliation_board`;
+                const path = zkReconPath();
+                if (!path) {
+                    window.zkReconSay('Open a vault first: the board belongs to that vault.');
+                    return;
+                }
 
-                push(ref(window.firebaseData, path), {
+                input.value = '';
+                window.zkReconSay('');
+                Promise.resolve(push(ref(window.firebaseData, path), {
                     t: text,
                     u: currentUser || 'guest',
                     side: currentSide,
                     displayName: currentDisplayName,
                     ts: Date.now()
+                })).catch(function (e) {
+                    input.value = text;
+                    window.zkReconSay('Not saved: ' + ((e && e.message) || 'the vault refused the write') + '. Your words are still in the box.');
                 });
-                input.value = '';
             };
 
             // ✅ FIX 1: CANVAS - Fixed internal resolution prevents GPU memory leak / black screen
@@ -12072,8 +12252,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (inp2) inp2.value = newDate;
 
                     const days = window.updateDaysTogetherCounter(newDate);
-                    svDB();
-                    await pushToCloud();
+                    svDB(true);
+                    const savedStartDate = await pushToCloud();
 
                     const vaultId = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getActiveUID)
                         ? SanctuaryEngine.getActiveUID()
@@ -12084,8 +12264,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         } catch (e) {}
                     }
 
-                    if (btn) btn.innerHTML = '✅ Saved!';
-                    alert(`✅ Start date saved and the counter updated (${days} days). 💕`);
+                    if (savedStartDate && savedStartDate.ok) {
+                        if (btn) btn.innerHTML = '✅ Saved!';
+                        alert(`✅ Start date saved and the counter updated (${days} days). 💕`);
+                    } else {
+                        if (btn) btn.innerHTML = '⚠️ Not saved';
+                        alert('The date is on this device but the vault did not take it yet: '
+                            + ((savedStartDate && savedStartDate.reason === 'not-loaded') ? 'this page has not read the vault.' : ((savedStartDate && savedStartDate.error && savedStartDate.error.message) || 'the vault did not answer'))
+                            + '\n\nIt is kept here and will be sent again when the vault answers.');
+                    }
                 } catch (e) {
                     alert('Save Date Failed: ' + (e.message || e));
                 } finally {
@@ -12317,13 +12504,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 try {
                     // ✅ Offline-first: save local then push to cloud explicitly
-                    svDB();
-                    pushToCloud();
+                    svDB(true);
+                    const savedSync = await pushToCloud();
 
-                    if (btn) btn.innerHTML = '✅ Synced & Saved!';
-                    alert("✨ Design Secured! Your changes are now live on the Cloud.");
-                    setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
-                    if (typeof window.closeAdminPanel === 'function') window.closeAdminPanel();
+                    if (savedSync && savedSync.ok) {
+                        if (btn) btn.innerHTML = '✅ Synced & Saved!';
+                        alert("✨ Design Secured! Your changes are now live on the Cloud.");
+                        setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
+                        if (typeof window.closeAdminPanel === 'function') window.closeAdminPanel();
+                    } else {
+                        if (btn) btn.innerHTML = '❌ Not saved';
+                        alert("❌ Not saved yet: " + ((savedSync && savedSync.error && savedSync.error.message) || (savedSync && savedSync.reason) || 'the vault did not answer')
+                            + "\n\nYour change is still on this device and will be sent again.");
+                        setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
+                    }
 
                 } catch (e) { 
                     btn.innerHTML = '❌ Failed';
@@ -12628,12 +12822,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             function escapeChatHtml(str) {
-                return String(str || '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
+                /* one implementation, in the head: window.zkEsc */
+                return window.zkEsc(str);
             }
 
             function getChatSides() {
@@ -13816,7 +14006,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="p-icon">${p.icon}</div>
                             <div class="p-info">
                                 <span class="p-tag">${p.category || p.cat || 'Special'}</span>
-                                <h4 class="p-title">${p.name}</h4>
+                                <h4 class="p-title">${zkEsc(p.name)}</h4>
                                 <div class="p-price-wrap">
                                     <span class="p-price">${finalPrice || 'Free'} ${finalPrice ? '🪙' : ''}</span>
                                     ${discount > 0 ? `<span class="p-old-price">${p.cost}</span>` : ''}
@@ -14037,10 +14227,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 list.innerHTML = shopProducts().map(p => `
                 <div class= "bg-[#1C1821] p-4 rounded-3xl border border-white/5 flex items-center justify-between" >
                         <div class="flex items-center gap-3">
-                            <span class="text-xl">${p.icon}</span>
+                            <span class="text-xl">${zkEsc(p.icon)}</span>
                             <div>
-                                <h5 class="text-xs font-black text-white">${p.name}</h5>
-                                <p class="text-[9px] text-[#6E6B74] uppercase font-bold">${p.cost} 🪙 • ${p.cat}</p>
+                                <h5 class="text-xs font-black text-white">${zkEsc(p.name)}</h5>
+                                <p class="text-[9px] text-[#6E6B74] uppercase font-bold">${zkEsc(p.cost)} 🪙 • ${zkEsc(p.cat)}</p>
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -14061,8 +14251,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const isOwned = vaultState.ownedItems && vaultState.ownedItems[p.id];
                     return `
                     <div class= "bg-[#1C1821] p-3 rounded-2xl border border-white/5 flex flex-col gap-2 items-center text-center" >
-                            <span class="text-xl">${p.icon}</span>
-                            <span class="text-[9px] font-black text-white uppercase truncate w-full">${p.name}</span>
+                            <span class="text-xl">${zkEsc(p.icon)}</span>
+                            <span class="text-[9px] font-black text-white uppercase truncate w-full">${zkEsc(p.name)}</span>
                             <button onclick="grantOverride('${p.id}', ${isOwned ? 'true' : 'false'})" 
                                     class="w-full text-[8px] font-black p-2 rounded-xl ${isOwned ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}">
                                 ${isOwned ? 'REVOKE' : 'GRANT'}
@@ -14151,8 +14341,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!list || !vaultState.orderLogs) return;
                 list.innerHTML = vaultState.orderLogs.map(l => `
                 <div class= "order-log-item" >
-                        <span>[${l.at}] <b>${l.user}</b></span>
-                        <span class="text-[#FF7096]">${l.action}</span>
+                        <span>[${zkEsc(l.at)}] <b>${zkEsc(l.user)}</b></span>
+                        <span class="text-[#FF7096]">${zkEsc(l.action)}</span>
                     </div>
                     `).join('');
             }
@@ -14468,83 +14658,83 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 : ((nameA && nameB) ? (nameA + ' and ' + nameB) : ('vault ' + username));
                             const searchKey = (vaultName + ' ' + username).toLowerCase();
                             return `
-                                <div data-vault-row="${username}" data-vault-name="${searchKey.replace(/"/g, '')}" class="bg-[#1C1821] rounded-[32px] border ${isSoulmate ? 'border-purple-500/20' : 'border-white/5'} overflow-hidden shadow-2xl transition-all mb-4 relative z-10">
-                                    <div data-action="toggleTree" data-user="${username}" class="p-5 sm:p-6 flex flex-wrap justify-between items-center gap-3 cursor-pointer hover:bg-white/5 transition-all">
+                                <div data-vault-row="${zkEscAttr(username)}" data-vault-name="${zkEscAttr(searchKey)}" class="bg-[#1C1821] rounded-[32px] border ${isSoulmate ? 'border-purple-500/20' : 'border-white/5'} overflow-hidden shadow-2xl transition-all mb-4 relative z-10">
+                                    <div data-action="toggleTree" data-user="${zkEscAttr(username)}" class="p-5 sm:p-6 flex flex-wrap justify-between items-center gap-3 cursor-pointer hover:bg-white/5 transition-all">
                                         <div class="flex items-center gap-4 pointer-events-none">
                                             <div class="w-12 h-12 ${isSoulmate ? 'bg-purple-500/10 text-purple-400' : 'bg-white/5 text-gray-500'} rounded-2xl flex items-center justify-center relative">
                                                 <i class="${isSoulmate ? 'ri-heart-3-line' : 'ri-shield-keyhole-line'} text-2xl"></i>
                                             </div>
                                             <div>
-                                                <h4 class="text-white font-black text-xs tracking-widest flex items-center gap-2" dir="auto">${vaultName}</h4>
+                                                <h4 class="text-white font-black text-xs tracking-widest flex items-center gap-2" dir="auto">${zkEsc(vaultName)}</h4>
                                                 <p class="text-[9px] text-gray-500 font-bold tracking-widest flex items-center gap-1.5 mt-0.5">
                                                     <span class="text-gray-600 uppercase">ID</span>
-                                                    <span class="font-mono normal-case text-purple-300/80 zk-id" dir="ltr" style="letter-spacing:0;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-block">${username}</span>
+                                                    <span class="font-mono normal-case text-purple-300/80 zk-id" dir="ltr" style="letter-spacing:0;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-block">${zkEsc(username)}</span>
                                                 </p>
                                                 <div class="flex items-center gap-3 mt-1.5 text-[8px] font-black uppercase tracking-widest">
-                                                    <span id="presence-${username}" class="flex items-center gap-1">
+                                                    <span id="presence-${zkEscAttr(username)}" class="flex items-center gap-1">
                                                         <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span> OFFLINE
                                                     </span>
-                                                    <span id="devices-${username}" class="text-gray-500">📱 --</span>
-                                                    <span id="lastseen-${username}" class="text-gray-600">🕒 --</span>
+                                                    <span id="devices-${zkEscAttr(username)}" class="text-gray-500">📱 --</span>
+                                                    <span id="lastseen-${zkEscAttr(username)}" class="text-gray-600">🕒 --</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
-                                            <button data-action="deleteUser" data-user="${username}" class="bg-red-500/10 text-red-400 p-2 rounded-xl hover:bg-red-500/20 transition-all border border-red-500/20 relative z-20">
+                                            <button data-action="deleteUser" data-user="${zkEscAttr(username)}" class="bg-red-500/10 text-red-400 p-2 rounded-xl hover:bg-red-500/20 transition-all border border-red-500/20 relative z-20">
                                                 <i class="ri-delete-bin-line pointer-events-none"></i>
                                             </button>
-                                            <button data-action="viewUser" data-user="${username}" data-side="sideA" title="Open this vault's page with their content hidden" class="hq-mini" style="padding:8px 12px;position:relative;z-index:20">View</button>
-                                            <button data-action="manageUser" data-user="${username}" class="bg-white/5 text-white/40 text-[9px] font-black uppercase px-4 py-2 rounded-xl hover:bg-white/10 transition-all border border-white/5 relative z-20">Manage</button>
-                                            <i id="tree-icon-${username}" class="ri-arrow-down-s-line text-gray-500 tree-icon-${username} transition-transform duration-300 pointer-events-none"></i>
+                                            <button data-action="viewUser" data-user="${zkEscAttr(username)}" data-side="sideA" title="Open this vault's page with their content hidden" class="hq-mini" style="padding:8px 12px;position:relative;z-index:20">View</button>
+                                            <button data-action="manageUser" data-user="${zkEscAttr(username)}" class="bg-white/5 text-white/40 text-[9px] font-black uppercase px-4 py-2 rounded-xl hover:bg-white/10 transition-all border border-white/5 relative z-20">Manage</button>
+                                            <i id="tree-icon-${zkEscAttr(username)}" class="ri-arrow-down-s-line text-gray-500 tree-icon-${zkEscAttr(username)} transition-transform duration-300 pointer-events-none"></i>
                                         </div>
                                     </div>
                                     
-                                    <div id="tree-content-${username}" class="hidden border-t border-white/5 bg-black/20 p-6">
+                                    <div id="tree-content-${zkEscAttr(username)}" class="hidden border-t border-white/5 bg-black/20 p-6">
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div class="bg-white/5 p-4 rounded-2xl border border-blue-500/10 flex justify-between items-center">
                                                 <div>
                                                     <span class="text-[8px] font-black text-blue-500 uppercase block mb-1">Parent A</span>
-                                                    <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${nameA}</div>
+                                                    <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${zkEsc(nameA)}</div>
                                                     <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.a_pv || auth.a_p) ? 'set' : 'N/A'}</div>
                                                     <div class="mt-2">
                                                         <div class="flex items-center gap-2">
-                                                            <code class="text-blue-300 font-mono text-[10px] truncate max-w-[150px] block" title="${cardLinkA || 'no card yet'}">${cardLinkA || 'no card yet'}</code>
-                                                            <button data-action="copyCard" data-user="${username}" data-side="A" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
+                                                            <code class="text-blue-300 font-mono text-[10px] truncate max-w-[150px] block" title="${zkEscAttr(cardLinkA || 'no card yet')}">${zkEsc(cardLinkA || 'no card yet')}</code>
+                                                            <button data-action="copyCard" data-user="${zkEscAttr(username)}" data-side="A" class="bg-blue-500/20 hover:bg-blue-500/40 text-blue-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
                                                         </div>
                                                         <div class="text-[8px] text-gray-300 font-bold mt-1 leading-snug">Card link: opens the vault on any phone, no sign-in.</div>
                                                         <div class="flex items-center gap-2 mt-2">
-                                                            <code class="text-blue-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcA}">${nfcA}</code>
-                                                            <button data-action="copyNfc" data-val="${nfcA}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                            <code class="text-blue-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${zkEscAttr(nfcA)}">${zkEsc(nfcA)}</code>
+                                                            <button data-action="copyNfc" data-val="${zkEscAttr(nfcA)}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
                                                         </div>
                                                         <div class="text-[8px] text-gray-600 font-bold mt-1 leading-snug">Signed-in link: opens by itself only on a device already signed in to this vault.</div>
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideA" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
-                                                    <button data-action="editUser" data-user="${username}" data-side="sideA" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${zkEscAttr(username)}" data-side="sideA" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="editUser" data-user="${zkEscAttr(username)}" data-side="sideA" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
                                             <div class="bg-white/5 p-4 rounded-2xl border border-pink-500/10 flex justify-between items-center">
                                                 <div>
                                                     <span class="text-[8px] font-black text-pink-500 uppercase block mb-1">Parent B</span>
-                                                    <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${nameB}</div>
+                                                    <div class="text-[9px] text-gray-300 font-bold mt-2">👤 USER: ${zkEsc(nameB)}</div>
                                                     <div class="text-[9px] text-gray-300 font-bold mt-1">🔑 PASS: ${(auth.b_pv || auth.b_p) ? 'set' : 'N/A'}</div>
                                                     <div class="mt-2">
                                                         <div class="flex items-center gap-2">
-                                                            <code class="text-pink-300 font-mono text-[10px] truncate max-w-[150px] block" title="${cardLinkB || 'no card yet'}">${cardLinkB || 'no card yet'}</code>
-                                                            <button data-action="copyCard" data-user="${username}" data-side="B" class="bg-pink-500/20 hover:bg-pink-500/40 text-pink-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
+                                                            <code class="text-pink-300 font-mono text-[10px] truncate max-w-[150px] block" title="${zkEscAttr(cardLinkB || 'no card yet')}">${zkEsc(cardLinkB || 'no card yet')}</code>
+                                                            <button data-action="copyCard" data-user="${zkEscAttr(username)}" data-side="B" class="bg-pink-500/20 hover:bg-pink-500/40 text-pink-300 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Copy the card link: it opens this vault on any phone, with no sign-in." aria-label="Copy the card link: it opens this vault on any phone, with no sign-in.">📋</button>
                                                         </div>
                                                         <div class="text-[8px] text-gray-300 font-bold mt-1 leading-snug">Card link: opens the vault on any phone, no sign-in.</div>
                                                         <div class="flex items-center gap-2 mt-2">
-                                                            <code class="text-pink-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${nfcB}">${nfcB}</code>
-                                                            <button data-action="copyNfc" data-val="${nfcB}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
+                                                            <code class="text-pink-400/60 font-mono text-[10px] truncate max-w-[150px] block" title="${zkEscAttr(nfcB)}">${zkEsc(nfcB)}</code>
+                                                            <button data-action="copyNfc" data-val="${zkEscAttr(nfcB)}" class="bg-white/5 hover:bg-white/10 text-white/40 p-1 rounded transition-colors text-[10px] relative z-20 shrink-0" title="Signed-in link. It opens only on a device that is already signed in to this vault." aria-label="Signed-in link. It opens only on a device that is already signed in to this vault.">📋</button>
                                                         </div>
                                                         <div class="text-[8px] text-gray-600 font-bold mt-1 leading-snug">Signed-in link: opens by itself only on a device already signed in to this vault.</div>
                                                     </div>
                                                 </div>
                                                 <div class="flex gap-1">
-                                                    <button data-action="viewUser" data-user="${username}" data-side="sideB" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
-                                                    <button data-action="editUser" data-user="${username}" data-side="sideB" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
+                                                    <button data-action="viewUser" data-user="${zkEscAttr(username)}" data-side="sideB" title="Open this page with their content hidden" aria-label="Open this page with their content hidden" class="p-2 bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 rounded-lg transition-all relative z-20"><i class="ri-eye-line pointer-events-none"></i></button>
+                                                    <button data-action="editUser" data-user="${zkEscAttr(username)}" data-side="sideB" class="p-2 bg-white/5 hover:bg-white/10 text-white/50 rounded-lg transition-all relative z-20"><i class="ri-edit-line pointer-events-none"></i></button>
                                                 </div>
                                             </div>
                                         </div>
@@ -15773,7 +15963,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch (e) {
                     fail(window.zkCardSay('حصل خطأ: ', 'Something failed: ') + esc2((e && e.message) || 'unknown'));
                 }
-                function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+                function esc2(v) { return window.zkEsc(v); }
             };
 
             window.zkCardRoomKill = async function (slot) {
@@ -16224,11 +16414,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            function auEsc(v) {
-                return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-                });
-            }
+            function auEsc(v) { return window.zkEsc(v); }
             function auWhen(ms) {
                 const n = Number(ms) || 0;
                 if (!n) return 'never';
@@ -16448,8 +16634,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     <div class="absolute -right-4 -bottom-4 opacity-5 text-[60px] pointer-events-none">🛍️</div>
                                     <div class="flex justify-between items-center z-10">
                                         <div>
-                                            <h4 class="text-white font-black text-[10px] uppercase tracking-widest">${r.customerName}</h4>
-                                            <p class="text-blue-400 text-[11px] font-bold">${r.action}</p>
+                                            <h4 class="text-white font-black text-[10px] uppercase tracking-widest">${zkEsc(r.customerName)}</h4>
+                                            <p class="text-blue-400 text-[11px] font-bold">${zkEsc(r.action)}</p>
                                             ${vaultLine(r)}
                                         </div>
                                         <button onclick="rejectOrder('${r.id}')" class="text-gray-500 hover:text-red-500 transition-colors"><i class="ri-delete-bin-line"></i></button>
@@ -16462,10 +16648,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="bg-[#1C1821] p-5 rounded-2xl border border-white/5 flex flex-col gap-3 relative overflow-hidden shadow-lg mb-4">
                                 <div class="absolute -right-4 -bottom-4 opacity-5 text-[80px] pointer-events-none">📦</div>
                                 <div class="w-full">
-                                    <h4 class="text-white font-black text-sm mb-1">${r.customerName}</h4>
+                                    <h4 class="text-white font-black text-sm mb-1">${zkEsc(r.customerName)}</h4>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-green-400 text-[9px] font-black bg-green-400/10 border border-green-400/20 px-2 py-1 rounded-lg">${r.customerPhone || 'N/A'}</span>
-                                        <span class="text-blue-400 text-[8px] font-bold uppercase tracking-widest bg-blue-400/10 px-2 py-1 rounded-lg">${r.channel || 'web'}</span>
+                                        <span class="text-green-400 text-[9px] font-black bg-green-400/10 border border-green-400/20 px-2 py-1 rounded-lg">${zkEsc(r.customerPhone || 'N/A')}</span>
+                                        <span class="text-blue-400 text-[8px] font-bold uppercase tracking-widest bg-blue-400/10 px-2 py-1 rounded-lg">${zkEsc(r.channel || 'web')}</span>
                                     </div>
                                     ${vaultLine(r)}
                                     <div class="grid grid-cols-2 gap-2 mt-4">
@@ -16958,7 +17144,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 document.getElementById('m-top-msg').value = data.w || "";
                 document.getElementById('m-big-story').value = data.longMessage || data.dm_large || "";
                 const wMsg = document.getElementById('welcome-msg-input');
-                if (wMsg) wMsg.innerHTML = data.longMessage || data.dm_large || "";
+                if (wMsg) wMsg.innerHTML = (typeof window.zkSanitizeHtml === 'function') ? window.zkSanitizeHtml(data.longMessage || data.dm_large || "") : "";
                 document.getElementById('m-date').value = data.sd || "";
 
                 document.getElementById('m-bg-url').value = data.bg || "";
@@ -17330,8 +17516,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="flex items-center gap-4">
                                 <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-lg">${l.role === 'master' ? '👑' : '👤'}</div>
                                 <div>
-                                    <h5 class="text-white font-black text-[11px] uppercase tracking-widest">${l.u}</h5>
-                                    <p class="text-[9px] text-gray-500 font-bold">${date} • ${l.ip || 'Remote-Port'}</p>
+                                    <h5 class="text-white font-black text-[11px] uppercase tracking-widest">${zkEsc(l.u)}</h5>
+                                    <p class="text-[9px] text-gray-500 font-bold">${zkEsc(date)} • ${zkEsc(l.ip || 'Remote-Port')}</p>
                                 </div>
                             </div>
                             <div class="text-right">
@@ -18395,24 +18581,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         async function safeFbWrite(cardId, subPath, payload, method = 'set') {
             if (!window.firebaseData) return null;
+            let anyOk = false;
+            let lastError = null;
+            const write = async (path, data) => {
+                try { await window.firebaseData.ref(path).set(data); anyOk = true; }
+                catch (e) { lastError = e; console.warn(`Firebase ${path} write note:`, e?.message || e); }
+            };
+            let sharedKey = null;
             if (method === 'push') {
-                const sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
+                sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
                 const itemPayload = (payload && typeof payload === 'object') ? { ...payload, id: sharedKey } : payload;
-                try {
-                    await window.firebaseData.ref(`users/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
-                } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-                try {
-                    await window.firebaseData.ref(`cards/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
-                } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
-                return sharedKey;
+                await write(`users/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+                await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+            } else {
+                await write(`users/${cardId}/${subPath}`, payload);
+                await write(`cards/${cardId}/${subPath}`, payload);
             }
-            try {
-                await window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload);
-            } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-            try {
-                await window.firebaseData.ref(`cards/${cardId}/${subPath}`).set(payload);
-            } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
-            return null;
+            /* A refused write used to come back looking like a good one, so the
+               screen said "saved" over words that were never stored. */
+            if (!anyOk) {
+                if (window.zkSaveState) window.zkSaveState.fail('Not saved yet: the vault refused the write. Your words are still on this device.');
+                window.zkLastWrite = { ok: false, path: subPath, error: lastError };
+                return null;
+            }
+            window.zkLastWrite = { ok: true, path: subPath };
+            return method === 'push' ? sharedKey : null;
         }
 
         async function safeFbDeleteItem(cardId, subPath, item) {
@@ -18778,7 +18971,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        where the sentence expects it, in either page direction. */
                     const isoName = '\u2068' + activeAuthorName + '\u2069';
                     const emptyHint = `${isoName} hasn't written a story yet ✨`;
-                    msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
+                    msgEl.innerHTML = `<span class="opacity-60 italic">${zkEsc(emptyHint)}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
                 }
@@ -18962,7 +19155,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 btn.type = 'button';
                 btn.className = `vibe-btn relative z-20 hover:bg-pink-50 border rounded-[20px] p-2.5 text-xs font-bold font-quicksand shadow-2xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer ${m._isCustom ? 'pr-6' : ''} ${isSel ? 'bg-pink-100 border-pink-400 text-pink-600' : 'bg-white border-pink-100 hover:border-pink-300 text-gray-700'}`;
                 btn.setAttribute('data-text', m.text);
-                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${m.emoji}</span> <span class="whitespace-nowrap pointer-events-none">${m.text}</span>`;
+                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${zkEsc(m.emoji)}</span> <span class="whitespace-nowrap pointer-events-none">${zkEsc(m.text)}</span>`;
                 btn.onclick = () => window.selectMyVibe(m.emoji, m.text);
 
                 if (m._isCustom) {
@@ -19268,11 +19461,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         let draftNoteTasks = [];
 
-        function noteEsc(t) {
-            return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
-                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
-            });
-        }
+        function noteEsc(t) { return window.zkEsc(t); }
 
         function renderDraftNoteTasks() {
             const box = document.getElementById('new-note-task-list');
@@ -20023,7 +20212,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <span class="text-sm w-6 h-6 rounded-full flex items-center justify-center ${p.completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}">
                         ${p.completed ? '✔️' : '○'}
                     </span>
-                    <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded-full font-bold font-quicksand">${p.icon || '🚗'} ${p.category || 'Plan'}</span>
+                    <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded-full font-bold font-quicksand">${zkEsc(p.icon || '🚗')} ${zkEsc(p.category || 'Plan')}</span>
                 `;
 
                 const right = document.createElement('div');
@@ -20676,7 +20865,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     var shape = "situation";
     function side() { return (window.currentSide === "B") ? "B" : "A"; }
     function bag() { if (!window.vaultState) return null; if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = []; return window.vaultState.ow; }
-    function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]; }); }
+    function esc(t) { return window.zkEsc(t); }
     function shapes() {
         var box = document.getElementById("zk-ow-shapes");
         if (!box) return;
