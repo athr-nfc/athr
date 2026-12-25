@@ -15519,7 +15519,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var box = document.getElementById('zk-card-body');
                 var vault = window.zkCardRoomVault();
                 if (!box || !vault) return;
-                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold">' + window.zkCardSay('بنجهز الكارت...', 'Making the card...') + '</p>';
+                /* Two lines, not one. Making a card registers a new key with the
+                   sign-in service, which on a slow connection takes long enough
+                   that a single static line reads as a dead button - the first
+                   one on a real vault took twelve seconds. Say what it is doing
+                   and that it is working, not just that it is "making". */
+                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold leading-relaxed">' +
+                        window.zkCardSay('بنجهز الكارت…', 'Making the card…') + '</p>' +
+                    '<p class="mt-1 text-[10px] text-slate-400 font-bold leading-relaxed">' +
+                        window.zkCardSay('بنعمل مفتاح جديد ونحفظ اللينك. ده بياخد كام ثانية، سيب الصفحة مفتوحة.',
+                            'Creating a new key and saving the link. This takes a few seconds - keep this page open.') + '</p>';
                 var fail = function (msg) {
                     box.innerHTML = '<p class="text-[11px] text-red-600 font-bold leading-relaxed">' + msg + '</p>' +
                         '<button type="button" onclick="window.zkRenderCardBlock()" class="mt-3 bg-slate-900 text-white rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-widest">' + window.zkCardSay('حاول تاني', 'Try again') + '</button>';
