@@ -118,6 +118,16 @@
         try { s = (window.SanctuaryEngine && SanctuaryEngine.getCurrentUser) ? SanctuaryEngine.getCurrentUser() : null; } catch (e) { s = null; }
         if (!s || !s.id) return false;
         if (s.role === 'master') return false;
+        /* A card is a key, not a person: its account is the card's own
+           (…@cards.athar.app) and it is not either partner's side. Gating it
+           would ask the person holding a printed card to choose a password for
+           an account that has no name, and the change would land on the card
+           itself. A guest session reads the room and writes nothing. */
+        if (s.role === 'guest') return false;
+        try {
+            var _em = String(((firebase.auth().currentUser || {}).email) || '').toLowerCase();
+            if (_em.indexOf('@cards.athar.app') !== -1) return false;
+        } catch (e) { }
         if (state || overlay) return true;
         var vault = s.id;
         /* the account can arrive a moment after the scripts: wait for it, so
