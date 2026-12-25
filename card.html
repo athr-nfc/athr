@@ -127,14 +127,22 @@
    The card is the key.
 
    A printed card carries one long random token. That token is the only thing
-   the visitor has, so it is the credential: it is the local part of a Firebase
-   Auth identity that exists for that card alone, and the rules give that
-   identity read access to its own vault and nothing else. Nothing here asks
-   the visitor for a name or a password, and nothing here can create a card:
-   only the console issues one, so a made-up token maps to nothing.
+   the holder has, so it is the credential: it is the local part of a Firebase
+   Auth identity that exists for that card alone. Nothing here asks for a name
+   or a password, and nothing here can create a card: only the console issues
+   one, so a made-up token maps to nothing.
+
+   The card IS the sign-in. The identity behind it is filed in the vault's
+   settings/cardEmails/<side>, and the database rules treat that slot exactly
+   like the partner of that side: the room opens with the same rights as
+   typing the name and the password, editing included. The one thing a card
+   cannot do is change who the owners are (see users/$folder in
+   database.rules.json). That is also why killing a card is enough to stop it:
+   its address leaves cardEmails, and every rule for that vault stops matching
+   it at once.
 
    What this page does, in order: sign in as the card, read cards/<token> to
-   learn which vault the card belongs to, write the read-only session, open the
+   learn which vault and which side it belongs to, write the session, open the
    vault. If the card node is gone the card is revoked and this stops here.
    ========================================================================== */
 (function () {
@@ -184,14 +192,22 @@
     var email = token + CARD_DOMAIN;
     var password = 'k' + token;          /* derived from the token: the token is the secret */
     var vault = '';
+    var ownerName = '';
 
     function go() {
         try {
+            /* role "user", not "guest": a card is that side of the couple, not
+               a viewer. guest-mode.js keys on the role, so nothing in the room
+               hides the editing controls from this session any more. */
             localStorage.setItem('zekra_session_id', JSON.stringify({
-                id: vault, uid: vault, role: 'guest', side: side(), lastLogin: Date.now()
+                id: vault, uid: vault, role: 'user',
+                card: true, cardToken: token,
+                side: side(), displayName: ownerName, lastLogin: Date.now()
             }));
             localStorage.setItem('zekra_partner_side', side());
             localStorage.setItem('zekra_user_gender', side() === 'B' ? 'female' : 'male');
+            if (ownerName) localStorage.setItem('zekra_partner_name', ownerName);
+            localStorage.setItem('userRole', 'user');
         } catch (e) { }
         location.replace('vault.html');
     }
@@ -243,6 +259,19 @@
 
             vault = String(card.v);
             window.__zkCardSide = (card.s === 'B') ? 'B' : 'A';
+            /* the card may carry the name printed with it; when it does not,
+               the room's own name for that side is used, so the person lands
+               on their side under their own name */
+            ownerName = String(card.n || '');
+            if (!ownerName) {
+                try {
+                    var stSnap = await db.ref('users/' + vault + '/settings').once('value');
+                    var st = (stSnap && stSnap.val()) || {};
+                    ownerName = String((side() === 'B'
+                        ? (st.partnerB || st.b || '')
+                        : (st.partnerA || st.a || '')) || '');
+                } catch (e) { }
+            }
 
             /* the console can see a card being used; a failure here never
                stands between the visitor and the vault */
