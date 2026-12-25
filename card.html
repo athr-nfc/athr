@@ -141,7 +141,20 @@
     'use strict';
 
     var CARD_DOMAIN = '@cards.athar.app';
-    var LANG = (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+    /* The language the person already picked on the site wins; the phone's own
+       language is only the fallback. A phone set to English used to turn a dead
+       card into an English page for a customer who reads Arabic. */
+    var LANG = (function () {
+        try {
+            var s = localStorage.getItem('zk_lang');
+            if (s) {
+                s = String(s).replace(/"/g, '').toLowerCase();
+                if (s.indexOf('en') === 0) return 'en';
+                if (s.indexOf('ar') === 0) return 'ar';
+            }
+        } catch (e) { }
+        return (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+    })();
     var COPY = {
         ar: {
             opening: 'بنفتح صفحتكم...',

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Maftah · Public card</title>
+<title>مفتاح · Miftah card</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ body{
 <div class="wrap">
   <div class="card" id="card">
     <div class="av" id="av">M</div>
-    <h1 class="nm" id="nm">Maftah card</h1>
+    <h1 class="nm" id="nm">مفتاح</h1>
     <p class="hd" id="hd"></p>
     <p class="bio" id="bio"></p>
     <a class="lnk" id="lk" hidden>
@@ -87,10 +87,10 @@ body{
       <span id="lkt"></span>
     </a>
     <div class="accs" id="accs" hidden></div>
-    <p class="sec">This card is made from the fields its owner chose to publish. Their vault and passwords are encrypted on their own device and never reach this page.</p>
+    <p class="sec" id="sec">This card is made from the fields its owner chose to publish. Their vault and passwords are encrypted on their own device and never reach this page.</p>
     <div class="brand">
       <span class="k"><svg viewBox="0 0 24 24"><circle cx="7.6" cy="12" r="4.1"/><path d="M11.7 12h9.1"/><path d="M17.4 12v4.6"/></svg></span>
-      <span>Athr · <b dir="ltr">MUFTAH</b></span>
+      <span>Athr · <b dir="ltr" id="brandb">MIFTAH</b></span>
     </div>
   </div>
 </div>
@@ -98,6 +98,34 @@ body{
 <script>
 (function(){
   var $=function(id){ return document.getElementById(id); };
+  /* The language the person already picked on the site wins; the phone's own
+     language is only the fallback, so a phone set to English does not turn an
+     Arabic customer's card English. */
+  var LANG=(function(){
+    try{
+      var s=localStorage.getItem('zk_lang');
+      if(s){ s=String(s).replace(/"/g,'').toLowerCase();
+        if(s.indexOf('en')===0) return 'en';
+        if(s.indexOf('ar')===0) return 'ar'; }
+    }catch(e){}
+    return (String(navigator.language||'ar').toLowerCase().indexOf('en')===0)?'en':'ar';
+  })();
+  var COPY={
+    ar:{ card:'كارت مفتاح',
+         miss:'الكارت ده ناقص. صاحبه لازم يبعت اللينك الكامل من صفحة الهوية في مفتاح.',
+         sec:'الكارت ده معمول من الحقول اللي صاحبه اختار ينشرها. الخزنة وكلمات السر متشفّرة على جهازه ومبتوصلش الصفحة دي.',
+         brand:'مفتاح', suffix:'مفتاح' },
+    en:{ card:'Miftah card',
+         miss:'This card is incomplete. Its owner needs to send the full link from the identity page in Miftah.',
+         sec:'This card is made from the fields its owner chose to publish. Their vault and passwords are encrypted on their own device and never reach this page.',
+         brand:'MIFTAH', suffix:'Miftah' }
+  };
+  var T=COPY[LANG];
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=(LANG==='ar')?'rtl':'ltr';
+  if($('nm')) $('nm').textContent=T.card;
+  if($('sec')) $('sec').textContent=T.sec;
+  if($('brandb')) $('brandb').textContent=T.brand;
   var q=new URLSearchParams((location.hash||'').replace(/^#/,''));
   var name=(q.get('n')||'').trim().slice(0,60);
   var handle=(q.get('h')||'').trim().replace(/^@/,'').slice(0,40);
@@ -119,7 +147,7 @@ body{
   }catch(e){ accounts=[]; }
 
   if(!name && !handle && !accounts.length){
-    $('card').innerHTML='<p class="miss">This card is incomplete. Its owner needs to send the full link from the identity page in Maftah.</p>';
+    $('card').innerHTML='<p class="miss">'+T.miss+'</p>';
     return;
   }
   if(name){ $('nm').textContent=name; $('nm').setAttribute('dir','auto'); }
@@ -170,7 +198,7 @@ body{
     box.hidden=false;
   }
 
-  document.title=(name||('@'+handle)||'Maftah')+' · Maftah';
+  document.title=(name||('@'+handle)||T.card)+' · '+T.suffix;
 })();
 </script>
 <script src="error-collector.js" defer></script>
