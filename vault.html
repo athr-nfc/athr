@@ -9805,6 +9805,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // Reads the FX block the control panel writes and paints it.
             // Blur: 0 means the calmer theme's no-glass look stays exactly as
             // it is; anything above 0 frosts the cards over the wallpaper.
+            /* How strong the slider's number really is. The old mapping was a
+               straight 0.24px per point, so 14 - a middle setting - already
+               softened the photo heavily and anything past 20 was a smear.
+               This curve starts soft and eases off towards the top: 5 and 10
+               read as a light veil, 14 as a pleasant background blur, and 100
+               still leaves the photo readable instead of washing it out. The
+               slider, its 0-100 range and every saved wallBlur value stay
+               exactly as they are; only this number-to-pixels step changed. */
+            function zkWallBlurPx(pct) {
+                const p = Math.max(0, Math.min(100, Number(pct) || 0));
+                return Math.round(10 * Math.pow(p / 100, 0.8) * 10) / 10;
+            }
+
             function applyRoomFx() {
                 const fx = (vaultState && vaultState.globalControls && vaultState.globalControls.fx)
                     || (vaultState && vaultState.settings && vaultState.settings.globalControls && vaultState.settings.globalControls.fx)
@@ -9831,7 +9844,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* nothing to blur unless the wallpaper is a photo */
                 let hasWall = '';
                 try { hasWall = String(getComputedStyle(document.documentElement).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { hasWall = ''; }
-                document.documentElement.style.setProperty('--zk-wall-blur', (Math.round(pct * 0.24 * 10) / 10) + 'px');
+                document.documentElement.style.setProperty('--zk-wall-blur', zkWallBlurPx(pct) + 'px');
                 document.documentElement.classList.toggle('zk-wall-blur', !!(wants && pct > 0 && hasWall));
                 /* the frosted box is its own switch; on unless it was turned off */
                 document.body.classList.toggle('zk-text-surface', !(vaultState && vaultState.textSurface === false));
