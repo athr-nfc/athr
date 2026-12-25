@@ -12616,11 +12616,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 const { mySide } = getChatSides();
                 const msgRef = ref(window.firebaseData, `users/${uid}/messages`);
-                push(msgRef, {
+                var zkSent = push(msgRef, {
                     user: currentUserSession.side || mySide || currentUser,
                     at: now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0'),
                     ...data
                 });
+                /* The bubble is already on screen from the phone's own copy, so a
+                   send the server refuses would otherwise look sent: the partner
+                   never gets it and it is gone on the next open. Say so instead. */
+                if (zkSent && typeof zkSent.catch === 'function') {
+                    zkSent.catch(function () {
+                        try { alert('الرسالة ماوصلتش. اتأكد من النت وجرّب تبعت تاني.'); } catch (e) { }
+                    });
+                }
                 try {
                     window.firebaseData.ref(`users/${uid}/chat_status/${mySide}`).update({
                         typing: false,
@@ -12661,7 +12669,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                     } catch (err) {
                         console.error("Chat Upload Failed:", err);
-                        alert("Media Sync Failed. Please check connection.");
+                        alert("الملف ما اترفعش. اتأكد من النت وجرّب تاني.");
                     }
                     finally { triggerGlobalLoading(false); fileIn.value = ''; }
                 };
