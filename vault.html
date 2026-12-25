@@ -6622,76 +6622,37 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
    !important, so the heading ignored its own serif class and the section read
    like an app rather than a page in a book. This is the one place the type is
    set on purpose, and it has to out-rank that theme rule. One variable sets
-   both, so the choice is one line: 'Aref Ruqaa' (calligraphic, Arabic +
-   Latin), 'Reem Kufi' (geometric kufi, Arabic + Latin) or 'Dancing Script'
-   (handwritten, Latin only - an Arabic room falls back to Cairo, so it needs a
-   companion face there). */
+   both, so the face is one line. Aref Ruqaa is calligraphic and covers Arabic
+   and Latin; Reem Kufi (geometric kufi) is the other one that covers both. */
 :root{--zk-letters-font:'Aref Ruqaa','Playfair Display',serif;}
 #app-v #zk-letters-head > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
 #app-v #zk-letters-head > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;}
 
-/* Where the heading block lives. Base = "band": the block is the card's own
-   header, so the title, the eyebrow and the chips are part of the card instead
-   of floating over the wallpaper. Two other arrangements, one attribute on the
-   section: data-zk-letters-layout="plate" and "editorial". */
+/* The heading block has a place of its own: it is the top of the letters
+   card, set to the left, with the three filters as one segmented control and a
+   hairline dividing the header from the card body. */
 #zk-letters-head{
-    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
-    border:1px solid rgba(255,255,255,.92);border-bottom:0;
-    border-radius:28px 28px 0 0;padding:16px 14px 12px;
-}
-#zk-letters-head > span.f-nun{display:block;margin:0 0 3px;letter-spacing:0.05em;font-size:12px;}
-#zk-letters-head > span.f-ser{display:block;margin:0 0 12px;font-size:23px;line-height:1.15;}
-#zk-letters-head #note-filter-row{margin:0;justify-content:center;}
-#sec-love-notes:not([data-zk-letters-layout="plate"]) .g-card{
-    border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;
-}
-
-/* plate: a framed title plate above the card, eyebrow between two hairlines */
-#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head{
-    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
-    border:1px solid rgba(255,255,255,.95);border-radius:24px;
-    padding:15px 16px 13px;margin:0 0 10px;
-    box-shadow:0 6px 18px rgba(180,75,110,.08);
-}
-#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun{
-    display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:0.18em;
-}
-#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun::before,
-#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-nun::after{
-    content:"";display:block;height:1px;width:26px;background:rgba(212,106,140,.32);
-}
-#sec-love-notes[data-zk-letters-layout="plate"] #zk-letters-head > span.f-ser{
-    margin:0 0 10px;padding-bottom:9px;font-size:23px;line-height:1.15;
-    border-bottom:1px solid rgba(212,106,140,.22);
-}
-#sec-love-notes[data-zk-letters-layout="plate"] #note-filter-row{margin:0;justify-content:center;}
-
-/* editorial: the title sits left inside the card top, the chips are one
-   segmented control under it, and a hairline divides the header from the card */
-#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head{
     background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
     border:1px solid rgba(255,255,255,.92);
     border-bottom:1px solid rgba(212,106,140,.18);
     border-radius:28px 28px 0 0;padding:15px 16px 11px;text-align:left;
 }
-#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head > span.f-nun{
-    display:block;text-align:left;margin:0 0 2px;letter-spacing:0.16em;
-}
-#sec-love-notes[data-zk-letters-layout="editorial"] #zk-letters-head > span.f-ser{
-    display:block;text-align:left;margin:0 0 11px;font-size:21px;line-height:1.2;
-}
-#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row{
+#zk-letters-head > span.f-nun{display:block;text-align:left;margin:0 0 2px;letter-spacing:0.16em;font-size:12px;}
+#zk-letters-head > span.f-ser{display:block;text-align:left;margin:0 0 11px;font-size:21px;line-height:1.2;}
+#zk-letters-head #note-filter-row{
     justify-content:flex-start;gap:2px;width:fit-content;margin:0;padding:3px;
     background:rgba(255,255,255,.62);border:1px solid rgba(212,106,140,.16);border-radius:999px;
 }
-#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row .nf-btn{
+#zk-letters-head #note-filter-row .nf-btn{
     border:0 !important;background:transparent !important;border-radius:999px !important;
     padding:6px 13px !important;box-shadow:none !important;opacity:1 !important;letter-spacing:0.08em;
 }
-#sec-love-notes[data-zk-letters-layout="editorial"] #note-filter-row #nf-all{
-    background:rgba(255,255,255,.98) !important;box-shadow:0 1px 5px rgba(180,75,110,.14) !important;
+/* the raised segment is whichever side is on, not a fixed one */
+#zk-letters-head #note-filter-row .nf-btn.is-on{
+    background:rgba(255,255,255,.98) !important;color:#c2507a !important;
+    box-shadow:0 1px 5px rgba(180,75,110,.14) !important;
 }
-#sec-love-notes[data-zk-letters-layout="editorial"] .g-card{
+#sec-love-notes .g-card{
     border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;padding-top:16px !important;
 }
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
@@ -6869,10 +6830,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <!-- 7b. SHARED LOVE NOTES -->
             <section class="s-box w-full text-center mt-4 relative z-[15]" data-k="notes" id="sec-love-notes">
                 <!-- The eyebrow, the title and the filter chips are one block
-                     with a place of its own. They used to sit straight on the
+                     with a place of its own: they used to sit straight on the
                      wallpaper above the card, which read as loose text rather
-                     than a heading; the three arrangements below give the block
-                     a home (see the CSS: data-zk-letters-layout). -->
+                     than a heading. The block is the top of the card now. -->
                 <div id="zk-letters-head">
                 <span class="f-nun text-[10px] font-extrabold text-[#d46a8c] uppercase tracking-[0.16em] block mb-1">Our Memories</span>
                 <span class="text-[22px] text-[#2b2427] f-ser block mb-4 font-bold">Our Love Letters</span>
@@ -6884,7 +6844,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
-                        class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
+                        class="nf-btn is-on cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
                         <span id="nf-all-name" class="max-w-[70px] truncate">All</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
@@ -19246,6 +19206,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const el = document.getElementById(map[k]);
                 if (!el) return;
                 const on = (noteFilter === k);
+                /* the segmented control in the letters header reads this */
+                el.classList.toggle('is-on', on);
                 el.classList.toggle('bg-pink-100/70', on);
                 el.classList.toggle('text-pink-600', on);
                 el.classList.toggle('border-pink-200/70', on);
