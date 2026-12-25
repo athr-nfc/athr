@@ -6755,6 +6755,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 #sec-love-notes .g-card{
     border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;padding-top:16px !important;
 }
+/* Where the heading block meets the card body the body kept the clay theme's
+   14px radius on its top corners: that theme rule out-ranks the one above, so
+   the heading's square bottom corners sat over a rounded body and read as two
+   points at the join. Squaring just the body's two top corners lets the sides
+   run straight through the join, and the hairline is the heading's own
+   border-bottom. Nothing else on the card moves. */
+#app-v #sec-love-notes .g-card{border-top-left-radius:0 !important;border-top-right-radius:0 !important;}
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
 .f-cur{font-family:'Amiri',serif;font-style:italic;}
 .f-pix{font-family:'Cairo',monospace;}
