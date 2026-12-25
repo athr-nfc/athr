@@ -1901,6 +1901,10 @@
 
     .msg-input-wrap {
         flex: 1;
+        /* a flex item will not shrink below its content unless told to, so the
+           pill took the full width from a 66px start: the voice button sat past
+           the right edge, invisible, and the card's scroll area grew again */
+        min-width: 0;
         background: #f4f0f6;
         border-radius: 9999px;
         display: flex;
@@ -1911,6 +1915,7 @@
 
     .msg-input {
         flex: 1;
+        min-width: 0;
         background: transparent;
         border: none;
         outline: none;
@@ -22054,7 +22059,12 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 /* the room's ground, and the plant bled into it behind the words */
 #profile-overlay .soul-card{background:var(--zk-pink)!important;color:var(--zk-ink)}
 #profile-overlay .soul-card::before{
-  content:"";position:absolute;right:-56px;bottom:110px;width:232px;height:310px;
+  /* The bleed is a transform, not a negative offset. An offset of -56px made
+     the card's scroll area 56px wider than the card, and in a right-to-left
+     room that 56px pulled the settings pane off the left edge and cut its
+     labels ("hared space"). A transform draws the plant in exactly the same
+     place and adds nothing to the scroll area. */
+  content:"";position:absolute;right:0;transform:translateX(56px);bottom:110px;width:232px;height:310px;
   background:url(plant/7-full.webp) center bottom/contain no-repeat;
   opacity:.05;pointer-events:none;z-index:0;
 }
