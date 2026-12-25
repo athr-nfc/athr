@@ -276,9 +276,46 @@
 }
 #admin-panel .adm-tool:active { background: var(--adm-accent-soft) !important; }
 
-/* The story field opens as two lines, not a wall of text. It grows while he
-   writes and folds back when he leaves it; the control beside the text tools
-   opens it on demand. Only this field changes height. */
+/* --- the strip that comes up on a selected word -------------------------
+   It lives outside the panel, over the page, so it is not scoped to
+   #admin-panel: one row, bold and five colours, nothing else. */
+#zk-story-strip {
+    position: fixed;
+    z-index: 100200;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 999px;
+    background: rgba(255, 253, 250, .97);
+    border: 1px solid rgba(42, 33, 28, .12);
+    box-shadow: 0 10px 26px rgba(42, 33, 28, .18);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+#zk-story-strip button {
+    width: 30px;
+    height: 30px;
+    min-width: 0;
+    min-height: 0;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    line-height: 1;
+    color: #2A211C;
+    background: transparent;
+}
+#zk-story-strip button.zk-strip-b { background: #F2EDE7; font-weight: 800; }
+#zk-story-strip button.zk-strip-b.on { background: #2A211C; color: #fff; }
+#zk-story-strip .zk-strip-sep { width: 1px; height: 18px; background: rgba(42, 33, 28, .14); }
+#zk-story-strip button.zk-strip-c { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .10); }
+
 #admin-panel .adm-write #welcome-msg-input {
     min-height: calc(2 * 1.65em + 32px) !important;
     max-height: calc(2 * 1.65em + 32px) !important;

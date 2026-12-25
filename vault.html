@@ -7368,9 +7368,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <button type="button" class="adm-tool" aria-label="Bold" title="Bold" onclick="execRich('bold', null, 'welcome-msg-input')"><i class="ri-bold"></i></button>
                         <button type="button" class="adm-tool" aria-label="Italic" title="Italic" onclick="execRich('italic', null, 'welcome-msg-input')"><i class="ri-italic"></i></button>
                         <button type="button" class="adm-tool" aria-label="Underline" title="Underline" onclick="execRich('underline', null, 'welcome-msg-input')"><i class="ri-underline"></i></button>
-                        <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
+                                                <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
                     </div>
-                    <div id="welcome-msg-input" contenteditable="true" role="textbox" aria-multiline="true"
+                                        <div id="welcome-msg-input" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
                     <p class="adm-note" id="adm-partner-note"></p>
                 </div>
@@ -10190,6 +10190,109 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     input.dispatchEvent(new Event('input'));
                 }
             };
+            /* ---- one strip for a selected word ----
+               Select a word or a phrase in the story and one small strip comes
+               up beside it: bold, and five colours. Nothing to open first, no
+               panel, no menu inside a menu. The selection is kept while the
+               strip is used, because touching anything else takes the focus out
+               of the field and the browser forgets what was selected. */
+            (function () {
+                var FIELD = 'welcome-msg-input';
+                var INK = '#46362F';
+                var COLORS = [INK, '#D2698F', '#C0392B', '#B7791F', '#2F6FB5'];
+                var strip = null, savedRange = null, showTimer = null;
+
+                function field() { return document.getElementById(FIELD); }
+                function inside(node) {
+                    var f = field();
+                    return !!(f && node && (node === f || f.contains(node)));
+                }
+                /* the field's own Bold/Italic row steps back while the strip is
+                   up: two sets of buttons for the same word read as clutter,
+                   and the strip is the one that is about this selection */
+                function setToolsBack(back) {
+                    var tb = document.querySelector('#admin-panel .adm-tools');
+                    if (tb) tb.style.visibility = back ? 'hidden' : '';
+                }
+                function hide() {
+                    if (strip) strip.style.display = 'none';
+                    setToolsBack(false);
+                }
+
+                function build() {
+                    if (strip) return strip;
+                    strip = document.createElement('div');
+                    strip.id = 'zk-story-strip';
+                    strip.setAttribute('role', 'toolbar');
+                    strip.setAttribute('aria-label', 'Selected words');
+                    var html = '<button type="button" class="zk-strip-b" data-cmd="bold" aria-label="Bold" title="Bold"><b>B</b></button><span class="zk-strip-sep"></span>';
+                    COLORS.forEach(function (c, i) {
+                        html += '<button type="button" class="zk-strip-c" data-color="' + c + '" aria-label="' + (i === 0 ? 'Ink' : 'Colour') + '" title="' + (i === 0 ? 'Ink' : '') + '" style="background:' + c + '"></button>';
+                    });
+                    strip.innerHTML = html;
+                    document.body.appendChild(strip);
+                    strip.addEventListener('pointerdown', function (e) {
+                        var b = e.target.closest('button');
+                        if (!b) return;
+                        e.preventDefault();
+                        apply(b);
+                    }, true);
+                    return strip;
+                }
+
+                function show() {
+                    var f = field();
+                    if (!f) return;
+                    var sel = window.getSelection();
+                    if (!sel || !sel.rangeCount || sel.isCollapsed || !inside(sel.anchorNode)) return hide();
+                    savedRange = sel.getRangeAt(0).cloneRange();
+                    /* the strip stands just outside the field, above it when
+                       there is room and below it when there is not: over the
+                       words it would cover the line being worked on */
+                    var r = f.getBoundingClientRect();
+                    if (!r || !r.height) return;
+                    var s = build();
+                    s.style.display = 'flex';
+                    var w = s.offsetWidth || 250, h = s.offsetHeight || 44;
+                    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+                    var y = r.top - h - 8;
+                    if (y < 8) y = Math.min(r.bottom + 8, window.innerHeight - h - 8);
+                    s.style.left = Math.round(x) + 'px';
+                    s.style.top = Math.round(y) + 'px';
+                    setToolsBack(true);
+                    var bb = s.querySelector('[data-cmd="bold"]');
+                    if (bb) { try { bb.classList.toggle('on', document.queryCommandState('bold')); } catch (e) { } }
+                }
+
+                function apply(btn) {
+                    var f = field();
+                    if (!f || !savedRange) return;
+                    try { f.focus(); } catch (e) { }
+                    try {
+                        var sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(savedRange);
+                    } catch (e) { return; }
+                    try {
+                        if (btn.getAttribute('data-cmd') === 'bold') document.execCommand('bold', false, null);
+                        else document.execCommand('foreColor', false, btn.getAttribute('data-color') || INK);
+                    } catch (e) { }
+                    f.dispatchEvent(new Event('input', { bubbles: true }));
+                    try { savedRange = window.getSelection().getRangeAt(0).cloneRange(); } catch (e) { }
+                    show();
+                }
+
+                document.addEventListener('selectionchange', function () {
+                    clearTimeout(showTimer);
+                    showTimer = setTimeout(show, 120);
+                });
+                document.addEventListener('pointerdown', function (e) {
+                    if (strip && strip.contains(e.target)) return;
+                    hide();
+                }, true);
+                document.addEventListener('scroll', function () { hide(); }, true);
+            })();
+
             window.promptRichColor = function(targetId = 'welcome-msg-input') {
                 const inp = document.createElement('input');
                 inp.type = 'color';
@@ -20893,8 +20996,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         text-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 30px rgba(255, 255, 255, 0.85);
     }
 
-    #ui-msg.zk-msg-long { font-size: 14px; line-height: 1.75; }
-    #ui-msg.zk-msg-xlong { font-size: 13px; line-height: 1.7; }
+    #ui-msg.zk-msg-long { font-size: 15px; line-height: 1.85; }
+    #ui-msg.zk-msg-xlong { font-size: 14px; line-height: 1.8; }
+
+    /* ---- the story reads like the couple's own words ----
+       It sat in a pale grey (#8F8F8F, and a thin brown under a theme) at 15px,
+       so the words came out faint, and the lines sat closer together than the
+       letters like. The section also carried 96px of empty padding under the
+       last line, which read as a hole between the story and the song. Same
+       panel, same shape, same place: the words take the room's ink, a little
+       more air between the lines, and no empty band underneath.
+       The ink is set on the page's own ground only: over a wallpaper the room
+       already paints its own dark ink with a halo, and that stays as it is. */
+    #app-v #sec-story #ui-msg {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+    #app-v #sec-story #ui-msg[data-zk-ar-major] {
+        line-height: 1.95 !important;
+    }
+    body:not(.zk-has-wall):not(.zk-glass):not(.zk-photo-bg) #app-v #sec-story #ui-msg {
+        color: #46362F !important;
+    }
+    #app-v #sec-story { padding-bottom: 16px; }
 
     /* a long story in Arabic or in Franco: the lines get room, the words wrap */
     #ui-story-text, #ui-msg, #ui-n { overflow-wrap: anywhere; word-break: break-word; }
