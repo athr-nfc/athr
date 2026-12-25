@@ -1641,9 +1641,17 @@
             const attach = () => {
                 const ref = firebase.database().ref(`users/${uid}`);
                 ref.on('value', snap => {
-                    callback(snap.val() || {});
+                    /* an empty snapshot and a failed read are two different
+                       things, and the room has to tell them apart: it passes
+                       what it saw and whether the read itself went through */
+                    callback(snap.val(), { exists: snap.exists(), error: null });
                 }, err => {
                     console.warn("listenToVault error:", err && err.message);
+                    /* A refused or failed read used to stop at this line, and
+                       the page went on to draw a default room over a vault it
+                       had never seen. The caller hears about it now and shows
+                       a calm retry instead. */
+                    callback(null, { exists: false, error: (err && err.code) || 'read-failed' });
                 });
             };
             Engine.ensureAuth(uid).then(attach).catch(attach);

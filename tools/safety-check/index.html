@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault safety check · Athr</title>
+<style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 28px 60px; background: #FBF9F4; color: #2A211C;
+           font: 400 14px/1.55 -apple-system, "Segoe UI", Roboto, "IBM Plex Sans Arabic", sans-serif; }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
+    .sub { margin: 0 0 22px; color: #6B5B52; font-size: 13.5px; max-width: 780px; }
+    .bar { display: flex; align-items: baseline; gap: 14px; padding: 14px 18px; margin-bottom: 22px;
+           border: 1px solid #E7E0D5; border-radius: 14px; background: #fff; }
+    .bar b { font-size: 15px; }
+    .ok { color: #2F7D4F; }
+    .bad { color: #B3261E; }
+    .card { border: 1px solid #E7E0D5; border-radius: 16px; background: #fff; padding: 18px 20px 16px; margin-bottom: 16px; }
+    .head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .badge { font: 700 10.5px/1 inherit; letter-spacing: .08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; }
+    .badge.pass { background: #E4F3E9; color: #1F6B41; }
+    .badge.fail { background: #FBE6E4; color: #A3231B; }
+    .title { font-weight: 650; font-size: 14.5px; }
+    .detail { color: #6B5B52; font-size: 12.5px; margin: 2px 0 14px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .col h4 { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: #9A8B82; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font: 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+    td { padding: 3px 6px; border-bottom: 1px solid #F1ECE3; vertical-align: top; }
+    td.k { color: #7A6A60; width: 70px; }
+    td.v { color: #2A211C; word-break: break-word; }
+    .same { color: #2F7D4F; }
+    .changed { color: #B3261E; }
+    .held { margin-top: 12px; font-size: 12px; color: #6B5B52; }
+    .held b { color: #2A211C; }
+    code { background: #F4F0E8; padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
+    .foot { margin-top: 26px; color: #9A8B82; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Vault safety check</h1>
+<p class="sub">Each card runs the shipped <code>vault-safety.js</code> and the shipped save path from
+   <code>vault.html</code> against an in-memory copy of a vault. No real database, no real couple's data.
+   The two columns are the stored vault before the sequence and after it.</p>
+<div class="bar"><b id="summary">running…</b><span id="summary-note" class="sub" style="margin:0"></span></div>
+<div id="cards"></div>
+<p class="foot">Athr · data safety · every write that is allowed or held is also written to <code>safety_audit/&lt;vault&gt;/&lt;day&gt;</code>.</p>
+
+<script src="mock-firebase.js"></script>
+<script>/* the database object exists before the gate loads: it patches the
+   reference prototype as it starts, exactly as it does on the real page */
+ZKMock.create({}, 'ok');</script>
+<script src="../../vault-safety.js"></script>
+<script src="scenarios.js"></script>
+<script>
+(async function () {
+    var cards = document.getElementById('cards');
+
+    try {
+        var html = await (await fetch('../../vault.html')).text();
+        (0, eval)(window.ZKScenarios.extractDiff(html));
+    } catch (e) {
+        document.getElementById('summary').textContent = 'could not load vault.html: ' + e.message;
+        return;
+    }
+
+    function show(v) {
+        if (v === undefined || v === null) return '—';
+        if (Array.isArray(v)) {
+            if (!v.length) return '[] empty';
+            return v.length + ' item' + (v.length === 1 ? '' : 's') + ': ' + v.map(function (x) {
+                return (x && x.url ? x.url.split('/').pop() : JSON.stringify(x));
+            }).join(', ');
+        }
+        if (typeof v === 'object') return JSON.stringify(v);
+        var s = String(v);
+        return s.length > 58 ? s.slice(0, 55) + '…' : s;
+    }
+
+    function dataOf(store, id) {
+        var v = ((store || {}).users || {})[id];
+        return (v && v.data) || null;
+    }
+
+    function auditCount(store) {
+        var root = (store || {}).safety_audit || {}, n = 0;
+        Object.keys(root).forEach(function (v) {
+            Object.keys(root[v] || {}).forEach(function (d) { n += Object.keys(root[v][d] || {}).length; });
+        });
+        return n;
+    }
+
+    function table(data, other, side) {
+        var keys = Object.keys(data);
+        if (!keys.length) return '<table><tbody><tr><td class="v">nothing stored</td></tr></tbody></table>';
+        var rows = keys.map(function (k) {
+            var mine = show(data[k]);
+            var theirs = other && Object.prototype.hasOwnProperty.call(other, k) ? show(other[k]) : null;
+            var cls = (side === 'after' && theirs !== null && theirs !== mine) ? 'changed' : 'same';
+            return '<tr><td class="k">' + k + '</td><td class="v ' + cls + '">' + mine + '</td></tr>';
+        });
+        return '<table><tbody>' + rows.join('') + '</tbody></table>';
+    }
+
+    function render(out, held) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        var vaultId = out.vaultId || out.name;
+        var before = dataOf(out.before, vaultId) || {};
+        var after = dataOf(out.after, vaultId) || {};
+        card.innerHTML =
+            '<div class="head"><span class="badge ' + (out.pass ? 'pass">PASS' : 'fail">FAIL') + '</span>' +
+            '<span class="title">' + out.title + '</span></div>' +
+            '<div class="detail">' + out.detail + '</div>' +
+            '<div class="cols">' +
+            '<div class="col"><h4>Stored before</h4>' + table(before, after, 'before') + '</div>' +
+            '<div class="col"><h4>Stored after</h4>' + table(after, before, 'after') + '</div>' +
+            '</div>' +
+            '<div class="held">writes held by the gate: <b>' + held + '</b> · audit entries written: <b>' + auditCount(out.after) + '</b></div>';
+        cards.appendChild(card);
+    }
+
+    var names = window.ZKScenarios.all();
+    /* ?from=4&count=4 shows a slice, so a long page can be read in one screen */
+    var q = new URLSearchParams(location.search);
+    var from = Math.max(0, parseInt(q.get('from') || '0', 10) || 0);
+    var count = parseInt(q.get('count') || String(names.length), 10) || names.length;
+    var slice = names.slice(from, from + count);
+    var passed = 0;
+    for (var i = 0; i < slice.length; i++) {
+        var beforeCount = (window.ZKSafety ? ZKSafety.recent().length : 0);
+        var out = await window.ZKScenarios.run(slice[i].name);
+        var afterRecent = (window.ZKSafety ? ZKSafety.recent().slice(beforeCount) : []);
+        var held = afterRecent.reduce(function (n, r) { return n + (r.held || (r.reason ? 1 : 0)); }, 0);
+        if (out.pass) passed++;
+        render(out, held);
+    }
+    var s = document.getElementById('summary');
+    s.textContent = (slice.length === names.length
+        ? passed + ' of ' + names.length + ' scenarios passed'
+        : 'cards ' + (from + 1) + '–' + (from + slice.length) + ' of ' + names.length + ' · ' + passed + ' passed');
+    s.className = passed === slice.length ? 'ok' : 'bad';
+    document.getElementById('summary-note').textContent = passed === slice.length
+        ? 'A refused read, an empty read, a stale copy and a whole-node write all leave the stored vault exactly as it was.'
+        : 'something changed the stored vault that should not have';
+})();
+</script>
+</body>
+</html>

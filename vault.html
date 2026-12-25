@@ -103,6 +103,9 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 <script src="firebase-config.js"></script>
+<!-- The gate every write to a vault goes through. Loaded before the room's own
+     scripts so no database reference is captured ahead of it. -->
+<script src="vault-safety.js?v=1"></script>
 <script src="sanctuary-engine.js"></script>
 <script src="offline.js?v=1"></script>
 <!-- The master console's View button opens the room in here: their content
@@ -8734,6 +8737,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     return;
                 }
                 if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return;
+                /* A room that has not read its vault yet has nothing true to
+                   save. This is the check that stops a default room being
+                   written over a real one. */
+                if (!window.__zkVaultLoaded) {
+                    console.warn('ZEKRA: Cloud push skipped - this page has not read the vault yet.');
+                    return;
+                }
 
                 try {
                     if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.ensureAuth) {
@@ -8773,6 +8783,28 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const changed = Object.keys(updates).length;
                     if (changed) {
                         await firebase.database().ref(`users/${vaultId}/data`).update(updates);
+                        /* A field the guard held back is a field this device had
+                           not read. Take the vault's own value for it, so the
+                           screen never keeps showing something that was not
+                           saved. */
+                        try {
+                            const decided = window.ZKSafety && ZKSafety.lastDecision && ZKSafety.lastDecision(`users/${vaultId}/data`);
+                            if (decided && decided.held && decided.held.length) {
+                                const srvData = (ZKSafety.value(vaultId) || {}).data || {};
+                                let healed = 0;
+                                decided.held.forEach(function (h) {
+                                    if (Object.prototype.hasOwnProperty.call(srvData, h.k)) {
+                                        vaultState[h.k] = srvData[h.k];
+                                        payload[h.k] = srvData[h.k];
+                                        healed++;
+                                    }
+                                });
+                                if (healed) {
+                                    try { buildUI(true); } catch (e) { }
+                                    console.log('ZEKRA: kept the vault own value for ' + healed + ' field(s) this device had not read');
+                                }
+                            }
+                        } catch (e) { }
                         console.log('✅ ZEKRA: ' + changed + ' field(s) written for vault:', vaultId);
                     } else {
                         console.log('ZEKRA: nothing changed, nothing written');
@@ -8811,22 +8843,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const fbApp = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app();
                 window.firebaseData = fbApp.database();
                 window.firebaseData.goOnline();
+                /* Set only when this page has actually read its vault. */
+                if (typeof window.__zkVaultLoaded === 'undefined') window.__zkVaultLoaded = false;
 
                 /* A room whose vault does not exist yet is not a finished room.
                    Before this, the first of the two saw a complete-looking page
                    with a default name and no way to tell it was waiting. */
                 const showVaultWaiting = () => {
+                    /* One calm card, one way forward. The safety layer owns it
+                       so a vault that is not ready and a vault that could not
+                       be read look and behave the same: nothing is written,
+                       and there is a button to try again. */
                     try {
+                        if (window.ZKSafety && ZKSafety.showRetry) {
+                            ZKSafety.showRetry({ reason: 'not-ready' });
+                            return;
+                        }
                         if (document.getElementById('zk-vault-waiting')) return;
                         const app = document.getElementById('app-v');
                         if (app) app.style.display = 'none';
-                        const box = document.createElement('div');
-                        box.id = 'zk-vault-waiting';
-                        box.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0;text-align:center';
-                        box.innerHTML = '<p style="max-width:320px;margin:0;font:600 15px/1.6 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
-                            'Your vault is not finished yet. It opens by itself when the second person joins with their link.' +
-                            '</p>';
-                        document.body.appendChild(box);
                     } catch (e) { }
                 };
 
@@ -8903,13 +8938,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             SanctuaryEngine.markActivated(vaultId);
                         }
 
-                        SanctuaryEngine.listenToVault(vaultId, vaultData => {
-                            if (!vaultData) {
-                                /* nothing is stored for this account yet: say it is
-                                   waiting instead of drawing a finished room */
+                        SanctuaryEngine.listenToVault(vaultId, (vaultData, meta) => {
+                            /* A read that failed, or came back with no vault in
+                               it, is not an empty vault. The room says so calmly
+                               and writes nothing at all. */
+                            if (meta && meta.error) {
+                                window.__zkVaultLoaded = false;
+                                if (currentRole !== 'master' && window.ZKSafety) ZKSafety.showRetry({ reason: 'unreadable' });
+                                return;
+                            }
+                            if (!vaultData || !vaultData.data) {
+                                /* nothing is stored for this account yet: say it
+                                   is waiting instead of drawing a finished room */
+                                window.__zkVaultLoaded = false;
                                 if (currentRole !== 'master') showVaultWaiting();
                                 return;
                             }
+                            window.__zkVaultLoaded = true;
+                            if (window.ZKSafety) ZKSafety.hideRetry();
                             window.__latestVaultMeta = vaultData;
                             /* the vault keeps the language per person; it decides the
                                page and the settings panel, both ways */
@@ -15258,6 +15304,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!folder) return;
                 if (!window.confirm('Delete the vault ' + folder + '? This removes its data and cannot be undone.')) return;
                 try {
+                    if (window.ZKSafety) ZKSafety.allowDestroy('users/' + folder);
                     await firebase.database().ref('users/' + folder).remove();
                     try { await firebase.database().ref('admin_recovery/partner_lookup').once('value').then(function (sn) {
                         const all = sn.val() || {}, kill = [];
@@ -16818,6 +16865,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!superAdminTarget) return;
                 if (!confirm("⚠️ DANGER: This will delete ALL content (Gallery, Cards, Journal) for this user. Continue?")) return;
                 try {
+                    if (window.ZKSafety) {
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/data`);
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/cards`);
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/messages`);
+                    }
                     await window.firebaseData.ref(`users/${superAdminTarget}/data`).set(DEF); // Reset to defaults
                     await window.firebaseData.ref(`users/${superAdminTarget}/cards`).remove();
                     await window.firebaseData.ref(`users/${superAdminTarget}/messages`).remove();
@@ -16854,6 +16906,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!superAdminTarget) return;
                 if (confirm("DANGER: Are you absolutely sure you want to PERMANENTLY DELETE " + superAdminTarget + "'s Vault? This cannot be undone.")) {
                     try {
+                        if (window.ZKSafety) ZKSafety.allowDestroy('users/' + superAdminTarget);
                         await window.firebaseData.ref(`users/${superAdminTarget}`).remove();
                         alert("Vault deleted.");
                         closeSuperPanel();
