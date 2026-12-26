@@ -17071,7 +17071,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!window.firebaseData) return alert("Firebase connection not active.");
                 if (confirm("Reject this top-up request?")) {
                     await window.firebaseData.ref(`zekra_orders/${reqId}`).remove();
-                    if (userId) { try { await window.firebaseData.ref(`users/${userId}/shop_orders/${reqId}`).remove(); } catch (mirrorErr) {} }
+                    if (userId) { try { await zkAdminDestroy(window.firebaseData, `users/${userId}/shop_orders/${reqId}`); } catch (mirrorErr) {} }
                 }
             };
 
@@ -17303,6 +17303,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                resetNoteData is the separate one he asked for: the room's own
                writing, cleared so he can start it from scratch. It touches
                notes only, and it asks first. */
+            /* Every path below is a deliberate destruction, and a remove is a
+               set(null): without the intent the safety layer holds the write,
+               resolves anyway, and the alert claims a wipe that never happened.
+               One intent per path, immediately before the remove that uses it -
+               the same thing deleteVaultNode already does for a whole vault. */
+            function zkAdminDestroy(db, path) {
+                try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
+                return db.ref(path).remove();
+            }
+
             window.wipeVault = async function () {
                 if (!superAdminTarget) return alert('Pick a vault first.');
                 const label = superAdminTarget;
@@ -17310,9 +17320,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const db = window.firebaseData;
                 if (!db) return alert('Not connected.');
                 const results = await Promise.allSettled([
-                    db.ref(`users/${label}/data/g`).remove(),
-                    db.ref(`users/${label}/gallery`).remove(),
-                    db.ref(`cards/${label}/gallery`).remove()
+                    zkAdminDestroy(db, `users/${label}/data/g`),
+                    zkAdminDestroy(db, `users/${label}/gallery`),
+                    zkAdminDestroy(db, `cards/${label}/gallery`)
                 ]);
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
@@ -17338,7 +17348,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const db = window.firebaseData;
                 if (!db) return alert('Not connected.');
                 await Promise.allSettled([
-                    db.ref(`users/${label}/companions/lightLedger`).remove(),
+                    zkAdminDestroy(db, `users/${label}/companions/lightLedger`),
                     db.ref(`users/${label}/companions/lightPoints`).set(0),
                     db.ref(`users/${label}/companions/bestScore`).set(0)
                 ]);
@@ -17369,7 +17379,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     `cards/${label}/journal`,
                     `dq/${label}`
                 ];
-                const results = await Promise.allSettled(paths.map(p => db.ref(p).remove()));
+                const results = await Promise.allSettled(paths.map(p => zkAdminDestroy(db, p)));
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed
                     ? `Notes cleared, ${failed} path(s) refused by the database rules.`
