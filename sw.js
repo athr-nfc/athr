@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v9';
+var VERSION = 'zk-offline-v10';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -112,7 +112,9 @@ function never(url) {
 }
 
 function isAsset(url) {
-    return /\.(css|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
+    /* html belongs here too: a page fetched by a script, not by a navigation,
+       was answered from the copy first and could be a build behind. */
+    return /\.(html?|css|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
 }
 
 /* a page: the network answers, the copy is the fallback */
