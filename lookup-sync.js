@@ -1,0 +1,139 @@
+/* ==========================================================================
+   ATHAR · who owns a name in the sign-in index
+
+   `admin_recovery/partner_lookup` is the map that turns a typed name into the
+   room it opens. `SanctuaryEngine.syncAllVaultsToLookup()` rebuilds it from
+   every room each time the master opens the console, and it used to write each
+   name key unconditionally: with two rooms claiming one name, whichever room
+   came last in the walk won. Firebase hands keys back sorted, so the winner
+   was decided by the alphabet.
+
+   That is how a real couple's name came to open an empty room: "Youssef" is
+   the A name of Radwan (7 devices, a gallery, a story) and the B name of
+   janjona (no devices, no data), `Radwan` sorts before `janjona`, so janjona
+   took the key on every sync. Repointing the row by hand would have been
+   undone the next time the console opened.
+
+   This planner is the rule instead of the alphabet, and it only ever *keeps*
+   a claim; it never moves one:
+
+   - a name nobody claims is written;
+   - a name already claimed by the same room is refreshed;
+   - a name claimed by a room that no longer exists is free again;
+   - a name claimed by another room that still exists is left exactly as it is,
+     and reported, because moving a name from one room to another is a decision
+     for a person - it changes which room somebody's password opens.
+
+   Pure: no database, no DOM. Tested in tools/lookup-sync.test.mjs.
+   ========================================================================== */
+(function (root, factory) {
+    var api = factory();
+    if (typeof module === 'object' && module.exports) {
+        module.exports = api;
+        return;
+    }
+    root.ZKLookupSync = api;
+})(typeof window !== 'undefined' ? window : this, function () {
+    'use strict';
+
+    function str(v) { return v == null ? '' : String(v); }
+
+    /* The same key the sign-in page builds: normalise, then encode. */
+    function keyOf(name) {
+        var s = str(name).trim();
+        if (!s) return '';
+        if (/%[0-9A-Fa-f]{2}/.test(s)) {
+            try { var dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+        }
+        try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+        try {
+            return encodeURIComponent(s.toLowerCase())
+                .replace(/\./g, '%2E')
+                .replace(/\$/g, '%24')
+                .replace(/\[/g, '%5B')
+                .replace(/\]/g, '%5D')
+                .replace(/#/g, '%23')
+                .replace(/\//g, '%2F');
+        } catch (e) {
+            return s.toLowerCase();
+        }
+    }
+
+    function devicesOf(room) {
+        try { return Object.keys((room && room.sessions) || {}).length; } catch (e) { return 0; }
+    }
+
+    /* Every name a room claims, in the shape the index stores. */
+    function claimsOf(folder, room) {
+        var settings = (room && room.settings) || {};
+        var identity = (room && room.identity) || {};
+        var data = (room && room.data) || {};
+        var auth = settings.dualAuth || {};
+        var a = str(identity.parentA || auth.a_u || data.parentA_name || '').trim();
+        var b = str(identity.parentB || auth.b_u || data.parentB_name || '').trim();
+        var out = [];
+        if (a) out.push({ key: keyOf(a), folder: folder, side: 'A', name: a, aname: str(auth.a_u || a) });
+        if (b) out.push({ key: keyOf(b), folder: folder, side: 'B', name: b, aname: str(auth.b_u || b) });
+        /* the folder name is a name too: an older build filed rows under it */
+        if (folder) out.push({ key: keyOf(folder), folder: folder, side: 'A', name: folder, aname: str(auth.a_u || a) });
+        return out.filter(function (c) { return !!c.key; });
+    }
+
+    /* rooms: the `users` node. existing: the `partner_lookup` node as it is. */
+    function plan(users, existing) {
+        users = users || {};
+        existing = existing || {};
+        var write = {};
+        var conflicts = [];
+        var order = Object.keys(users).sort();
+
+        order.forEach(function (folder) {
+            var room = users[folder];
+            if (!room || folder === 'master') return;
+            claimsOf(folder, room).forEach(function (c) {
+                if (write[c.key]) {
+                    var held = write[c.key];
+                    if (held.folder !== c.folder) {
+                        conflicts.push({
+                            kind: 'same-sync',
+                            key: c.key,
+                            name: c.name,
+                            kept: held.folder,
+                            rooms: [held.folder, c.folder],
+                            devices: [devicesOf(users[held.folder]), devicesOf(users[folder])]
+                        });
+                    }
+                    return;
+                }
+                var row = existing[c.key];
+                if (row && row.folder && row.folder !== c.folder && users[row.folder]) {
+                    /* another living room owns this name: keep it, and say so */
+                    conflicts.push({
+                        kind: 'cross-room',
+                        key: c.key,
+                        name: c.name,
+                        kept: str(row.folder),
+                        rooms: [str(row.folder), c.folder],
+                        devices: [devicesOf(users[row.folder]), devicesOf(users[folder])]
+                    });
+                    return;
+                }
+                /* free, ours, or claimed by a room that is gone */
+                write[c.key] = c;
+            });
+        });
+
+        return { write: write, conflicts: conflicts };
+    }
+
+    /* One line per conflict, for the console log and the repair history. */
+    function describe(c) {
+        var parts = (c.rooms || []).map(function (folder, i) {
+            var n = (c.devices || [])[i];
+            return folder + ' (' + (n === undefined ? '?' : n + (n === 1 ? ' device' : ' devices')) + ')';
+        });
+        return c.key + ': kept ' + c.kept + ' - ' + parts.join(' vs ');
+    }
+
+    return { plan: plan, keyOf: keyOf, describe: describe, claimsOf: claimsOf };
+});

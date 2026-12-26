@@ -1362,6 +1362,18 @@
                 if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
                 const u = firebase.auth().currentUser;
                 if (!u) return Promise.resolve(false);
+                /* A row here says "one of the couple's own devices opened this
+                   room", and the couple reads it on their Account page - device,
+                   side, and the address signed in. A master session reading a
+                   customer's room is not that, and it left
+                   admin_zekra_9454@zekra.com sitting in a customer's device list,
+                   where they can see it. The console does not need a row to read
+                   a room: the rules decide that, not this node. The fallback
+                   address is checked too, because MASTER_EMAIL is read from the
+                   database and may not have arrived yet when this runs. */
+                if (u.email && (u.email === Engine.MASTER_EMAIL || u.email === Engine.MASTER_EMAIL_FALLBACK)) {
+                    return Promise.resolve(false);
+                }
                 const ua = navigator.userAgent || '';
                 const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
                     : (/Android/.test(ua) ? 'Android'
@@ -2225,6 +2237,19 @@
                     existingLookup = lookupSnap.val() || {};
                 } catch (lookupErr) { /* index not readable: build fresh */ }
 
+                /* Who owns a name. This used to be decided by the walk order:
+                   every room wrote its own names unconditionally, so with two
+                   rooms claiming one name the last one won, and Firebase hands
+                   keys back sorted. A real couple's name opened an empty second
+                   signup because of the alphabet. lookup-sync.js is the rule
+                   now - it writes only names nobody else holds, and reports a
+                   clash instead of settling it. Without that file the walk
+                   behaves exactly as it did before, so a missing script cannot
+                   stop a master's console from loading. */
+                const lookupGuard = (typeof window !== 'undefined' && window.ZKLookupSync && window.ZKLookupSync.plan)
+                    ? window.ZKLookupSync.plan(users, existingLookup)
+                    : null;
+
                 const updates = {};
                 const emailUpdates = {};
                 const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
@@ -2251,13 +2276,23 @@
 
                     /* the name each side's Firebase Auth account was made under:
                        dualAuth carries it even when the room shows another one */
-                    if (keyA) {
+                    /* The guard names the room that owns each key, not just the
+                       key: asking "may this key be written?" let the second room
+                       that claims a name overwrite the first one's record inside
+                       the same update. A room writes a key only when the guard
+                       says that key is this room's. */
+                    const ownsKey = function (key) {
+                        if (!lookupGuard) return true;
+                        const owner = lookupGuard.write[key];
+                        return !!(owner && owner.folder === folderName);
+                    };
+                    if (keyA && ownsKey(keyA)) {
                         updates[keyA] = await buildRecord(keyA, { folder: folderName, side: 'A', name: userA, aname: auth.a_u || userA });
                     }
-                    if (keyB) {
+                    if (keyB && ownsKey(keyB)) {
                         updates[keyB] = await buildRecord(keyB, { folder: folderName, side: 'B', name: userB, aname: auth.b_u || userB });
                     }
-                    if (keyFolder) {
+                    if (keyFolder && ownsKey(keyFolder)) {
                         updates[keyFolder] = await buildRecord(keyFolder, { folder: folderName, side: 'A', name: folderName, aname: auth.a_u || userA });
                     }
 
@@ -2381,6 +2416,29 @@
                 if (Object.keys(updates).length > 0) {
                     await firebase.database().ref('admin_recovery/partner_lookup').update(updates);
                     console.log('🔁 Partner lookup synced:', Object.keys(updates).length, 'keys', purged ? '(' + purged + ' plaintext records purged)' : '');
+                }
+
+                /* A clash is a person's decision, not the alphabet's: two rooms
+                   claim one name and one of them has to be chosen. It is logged
+                   here and written to the repair history, which is master-only
+                   and create-only, so it stays reviewable. If that node's rules
+                   are not published yet the write is refused and nothing else is
+                   affected. */
+                if (lookupGuard && lookupGuard.conflicts.length) {
+                    Engine.lookupSync = { at: Date.now(), written: Object.keys(updates).length, conflicts: lookupGuard.conflicts };
+                    lookupGuard.conflicts.forEach(function (c) {
+                        console.warn('lookup clash - left as it is:', window.ZKLookupSync.describe(c));
+                        try {
+                            firebase.database().ref('repairs').push({
+                                at: Date.now(),
+                                kind: 'lookup:conflict',
+                                target: String(c.key).slice(0, 200),
+                                actor: (firebase.auth().currentUser && firebase.auth().currentUser.email) || 'master',
+                                plan: JSON.stringify({ kept: c.kept, rooms: c.rooms, devices: c.devices }).slice(0, 4000),
+                                result: 'conflict'
+                            }).catch(function () { });
+                        } catch (e) { /* the log line above is enough */ }
+                    });
                 }
                 if (Object.keys(emailUpdates).length > 0) {
                     try {
