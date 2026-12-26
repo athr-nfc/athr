@@ -7045,7 +7045,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <button type="button" onclick="selectPlanCat(this, 'Surprise', '🎁')" class="plan-cat-btn px-3 py-1 rounded-full text-xs font-bold border border-gray-200 bg-white text-gray-600 f-qs">🎁 Surprise</button>
                         </div>
                         <div class="flex gap-2">
-                            <input type="text" id="new-plan-input" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
+                            <input type="text" id="new-plan-input" data-zk-draft="plan" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
                             <button type="button" onclick="submitNewPlan()" class="bg-[#e65c87] hover:bg-[#d84b78] text-white font-bold px-4 py-2 rounded-xl text-xs f-qs transition-all cursor-pointer">Save</button>
                         </div>
                     </div>
@@ -7272,7 +7272,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
                 <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
                 <div id="zk-ow-detail" style="margin-bottom:12px"></div>
-                <textarea id="zk-ow-text" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
+                <textarea id="zk-ow-text" data-zk-draft="letter" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
                 <div class="zk-dq-row" style="margin-top:10px">
                     <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
                     <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
@@ -7527,7 +7527,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <button type="button" class="adm-tool" aria-label="Underline" title="Underline" onclick="execRich('underline', null, 'welcome-msg-input')"><i class="ri-underline"></i></button>
                         <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
                     </div>
-                    <div id="welcome-msg-input" contenteditable="true" role="textbox" aria-multiline="true"
+                    <div id="welcome-msg-input" data-zk-draft="story" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
                     <p class="adm-note" id="adm-partner-note"></p>
                 </div>
@@ -17295,7 +17295,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <div class="mb-5">
                 <label for="new-note-content" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Your Message:</label>
-                <textarea id="new-note-content" dir="auto" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
+                <textarea id="new-note-content" data-zk-draft="note" dir="auto" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
             </div>
 
             <div class="mb-5">
@@ -18387,6 +18387,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             document.getElementById('new-note-content').value = '';
+            if (window.ZKDrafts) window.ZKDrafts.clear('note');
             draftNoteTasks = [];
             renderDraftNoteTasks();
             toggleNewNoteModal(false);
@@ -18991,6 +18992,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             if (inp) inp.value = '';
+            if (window.ZKDrafts) window.ZKDrafts.clear('plan');
             togglePlanForm();
         };
 
@@ -19429,6 +19431,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
     </style>
     <script src="zk-notes.js"></script>
+    <script src="drafts.js?v=1"></script>
 <script>
 /* One tap on the letter's trash used to be final: her note, gone from his screen
    because a thumb was in the wrong place, with no undo. The room already has a
@@ -19931,6 +19934,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var all = bag(); if (!all) return;
             all.push(rec);
             var tx = document.getElementById("zk-ow-text"); if (tx) tx.value = "";
+            if (window.ZKDrafts) window.ZKDrafts.clear('letter');
             var s3 = document.getElementById("zk-ow-state"); if (s3) s3.textContent = "Sealed.";
             try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
             render();
