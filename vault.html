@@ -19879,7 +19879,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                vanishes here and returns tomorrow. */
             const gone = await deleteNoteEverywhere(cardId, note);
             if (!gone) {
-                alert('Could not delete this letter. It is still here, for both of you.');
+                if (window.zkSay) window.zkSay('Could not delete this letter. It is still here, for both of you.',
+                    'مقدرناش نمسح الرسالة دي. لسه موجودة عندكم الاتنين.');
                 return;
             }
             loveNotesList = loveNotesList.filter(n => n !== note && n.id !== note.id);
@@ -19888,6 +19889,32 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
             renderCurrentNote();
             if (navigator.vibrate) navigator.vibrate(10);
+        };
+
+        /* A refusal has to be readable by the person who tapped, in the language
+           the room is in, and it must not be a browser dialog: an alert is
+           English-only and covers the room. This is one quiet line at the top,
+           where nothing else sits at 390. */
+        window.zkSay = function (en, ar) {
+            try {
+                var el = document.getElementById('zk-say-line');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'zk-say-line';
+                    el.setAttribute('role', 'status');
+                    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:100080;'
+                        + 'max-width:340px;text-align:center;font:700 12px/1.5 "Quicksand",system-ui,sans-serif;'
+                        + 'color:#6B574E;background:#FFFCF6;border:1px solid #F1DCD2;border-radius:14px;'
+                        + 'padding:8px 12px;box-shadow:0 8px 22px rgba(74,52,60,.14);opacity:0;transition:opacity .18s';
+                    document.body.appendChild(el);
+                }
+                var isAr = false;
+                try { isAr = String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { }
+                el.textContent = isAr ? (ar || en) : en;
+                el.style.opacity = '1';
+                clearTimeout(window.__zkSayTimer);
+                window.__zkSayTimer = setTimeout(function () { try { el.style.opacity = '0'; } catch (e) { } }, 3600);
+            } catch (e) { /* the card staying is what matters */ }
         };
 
         /* Delete a letter from the shared record and prove it is gone before the
