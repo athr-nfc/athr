@@ -361,7 +361,7 @@
     }
     var PATTERNS = [
         { re: /^Stage (\d+) of (\d+) · (.+)$/,
-          make: function (m) { return 'مرحلة ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + ' · ' + stageAr(m[3]); } },
+          make: function (m) { return 'مرحلة ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '، ' + stageAr(m[3]); } },
         /* a light count: the word first, so the number cannot drift */
         { re: /^(\d+) light$/, make: function (m) { return 'الإضاءة: ' + arDigits(m[1]); } },
         { re: /^(\d+) more light to (.+?)([.!]?)$/,
@@ -369,7 +369,7 @@
         { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/,
           make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' كلام حلو وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
         { re: /^Full bloom · (\d+) (light|sweet notes?)([.!]?)$/,
-          make: function (m) { return 'مزهرة خالص · ' + (m[2].indexOf('light') === 0 ? 'الإضاءة: ' : 'كلام حلو: ') + arDigits(m[1]) + (m[3] || '.'); } },
+          make: function (m) { return 'مزهرة خالص، ' + (m[2].indexOf('light') === 0 ? 'الإضاءة: ' : 'كلام حلو: ') + arDigits(m[1]) + (m[3] || '.'); } },
         { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return 'الورق: ' + arDigits(m[1]); } },
         { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return 'الزهر: ' + arDigits(m[1]); } },
         /* no gender agreement to get wrong: the room does not know whether the
@@ -377,7 +377,9 @@
         { re: /^(.+) hasn't written a story yet ✨$/, make: function (m) { return m[1] + ' لسه من غير قصة ✨'; } },
         { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } },
         { re: /^(Started|The plant knows you now) · (\d+) of (\d+)$/,
-          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' · ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
+          /* a middle dot next to a digit reads as a zero at small size, so the
+             separator between a word and a count is a spaced dash, never a dot */
+          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' — ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
         { re: /^Group (\d+) of 5$/, make: function (m) { return 'المجموعة: ' + arDigits(m[1]) + ' من ' + arDigits(5); } },
         { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } }
     ];

@@ -278,7 +278,7 @@ test('the scope is the chrome, and the couple\'s own surfaces are excluded', () 
 test('the strings the room assembles at runtime are built, not matched', () => {
     const f = boot();
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧ · برعم', 'the stage line, from its parts');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧، برعم', 'the stage line, from its parts');
     assert.equal(f.lightLine.textContent, 'الإضاءة: ٩', 'the light count');
     assert.equal(f.hintLine.textContent, 'فاضل ٧ إضاءة وتبقى أوراق.', 'the hint keeps the number and names the stage');
     assert.equal(f.notesHint.textContent, 'فاضل ٥ كلام حلو وتبقى برعم.', 'and the notes hint');
@@ -346,11 +346,11 @@ test('the rule note, as the markup holds it, still finds its Arabic', () => {
 test('a label the room rewrites is translated again, not left English', () => {
     const f = boot();
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧ · برعم');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧، برعم');
     /* the room renders again with a new count: this is what the live page does */
     f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة ٣ من ٧ · أوراق', 'the new English is translated too');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٣ من ٧، أوراق', 'the new English is translated too');
     f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
     f.lightLine.textContent = '16 light';
     f.sandbox.RoomLang.apply('ar');
@@ -374,7 +374,7 @@ test('the Know Me block, and the last stage line', () => {
     f.sandbox.RoomLang.apply('ar');
     assert.equal(f.knowMe.textContent, 'خلّي النبتة تعرفك');
     assert.equal(f.knowMeLine.textContent, 'خمسين سؤال، في خمس مجموعات صغيرة، وأي واحد فيهم ينفع تتخطاه.');
-    assert.equal(f.bloom.textContent, 'مزهرة خالص · الإضاءة: ٣.');
+    assert.equal(f.bloom.textContent, 'مزهرة خالص، الإضاءة: ٣.');
     writes = 0;
     f.sandbox.RoomLang.apply('ar');
     assert.equal(writes, 0);
@@ -393,5 +393,7 @@ test('the house rule: no number starts an Arabic sentence, and no kashida glues 
         assert.ok(!/^[0-9\u0660-\u0669]/.test(out), 'a number never starts the sentence: ' + out);
         assert.ok(!/[0-9]/.test(out), 'no Western digit inside Arabic: ' + out);
         assert.ok(out.indexOf('\u0640') === -1, 'no kashida gluing a word: ' + out);
+        assert.ok(!/[\u0660-\u0669]\s*\u00b7|\u00b7\s*[\u0660-\u0669]/.test(out),
+            'a middle dot never sits next to a digit - at small size it reads as a zero: ' + out);
     });
 });
