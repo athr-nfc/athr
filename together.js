@@ -453,7 +453,11 @@
         rootEl.appendChild(bankCard());
 
         if (state.error) {
-            var err = el('p', 'tg-note tg-error', 'Could not reach the vault: ' + state.error);
+            /* What the person reads is the room's own voice. The error's own
+               text carries a node path and a permission code, which is for us,
+               not for a customer: it goes to the console instead. */
+            try { console.warn('together: the vault did not answer', state.error); } catch (e) {}
+            var err = el('p', 'tg-note tg-error', 'The vault did not answer just now. Nothing is lost - try again in a moment.');
             rootEl.appendChild(err);
         }
     }

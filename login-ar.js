@@ -40,6 +40,14 @@
         'Leave it empty and you sign in with the name above. Fill it in and both spellings open this vault.':
             'سيبه فاضي وهتسجل بالاسم اللي فوق. اكتبه وهتقدر تسجل بالاتنين.',
         'Create our vault': 'اعمل صفحتكم',
+        'YOUR PASSWORD': 'كلمة السر',
+        "YOUR PARTNER'S PASSWORD": 'كلمة سر شريكك',
+        'Not the same as yours. They choose their own the first time they come in, so this one only gets them to the door.':
+            'مش زي بتاعتك. هو هيختار بتاعته أول مرة يدخل، فدي بس بتوصّله للباب.',
+        'That name already opens a vault. If it is yours, sign in with it instead of making a second one. If it is not, use a name that is yours alone.':
+            'الاسم ده بيفتح صفحة بالفعل. لو هي بتاعتك، سجّل بيه بدل ما تعمل صفحة تانية. ولو مش بتاعتك، استخدم اسم بتاعك لوحدك.',
+        'That name already opens a vault. If it is yours, sign in with it instead of making a second one.':
+            'الاسم ده بيفتح صفحة بالفعل. لو هي بتاعتك، سجّل بيه بدل ما تعمل صفحة تانية.',
         "YOUR PARTNER'S VAULT CODE": 'كود صفحة شريكك',
         'Join their vault': 'ادخل صفحتهم',
         'Tell us what happened and we will look at it. If you cannot get into your account, leave the email you signed up with so we can reply.':
