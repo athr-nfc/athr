@@ -6379,6 +6379,16 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                         Everything that belongs to the two of you, in one place.
                     </p>
 
+                    <!-- THE FEEL STATE: what the room can honestly say about the two
+                         of you right now. Painted by feel-state.js from numbers the
+                         cards below already show; nothing here is invented. -->
+                    <div class="of-feel" id="of-feel" data-tone="new">
+                        <span class="of-feel-eyebrow">BETWEEN YOU RIGHT NOW</span>
+                        <span class="of-feel-name" id="of-feel-name">A quiet start</span>
+                        <span class="of-feel-why" id="of-feel-why">Nothing has happened here yet. The first line is yours.</span>
+                        <div class="of-feel-chips" id="of-feel-chips"></div>
+                    </div>
+
                     <div class="of-doors" role="list">
                         <button type="button" class="of-door" role="listitem" data-of-door="state">
                             <span class="of-door-ico is-rose"><i class="ri-heart-3-line"></i></span>
@@ -19394,6 +19404,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant.js?v=2"></script>
     <script src="plant-today.js?v=2"></script>
     <script src="our-feeling.js?v=1"></script>
+<script src="feel-state.js?v=1"></script>
     <script src="plant-name.js?v=1"></script>
     <script src="cover-names.js?v=6"></script>
     <script src="guest-voice.js?v=3"></script>
