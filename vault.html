@@ -21059,14 +21059,42 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 })();
 </script>
     <script src="zk-presence.js?v=1"></script>
+    <!-- The plant's own modules are not on the room's critical path any more:
+         the room was heavy because all of the companion arrived with the page,
+         whether or not anyone opened it. They load on the first touch of the
+         plant or the Together tab, and each one boots itself when it arrives. -->
+    <script>
+    (function () {
+        var started = {};
+        window.__zkLazy = function (url) {
+            if (started[url]) return;
+            started[url] = true;
+            var s = document.createElement('script');
+            s.src = url; s.async = true;
+            s.onerror = function () { started[url] = false; };
+            document.head.appendChild(s);
+        };
+        var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
+        function warm() { PLANT.forEach(window.__zkLazy); }
+        function hit(e) {
+            var t = e.target;
+            while (t && t !== document) {
+                if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
+                    window.__zkLazy('together.js?v=7'); return;
+                }
+                if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
+                t = t.parentNode;
+            }
+        }
+        document.addEventListener('pointerdown', hit, true);
+        document.addEventListener('click', hit, true);
+        document.addEventListener('touchstart', hit, true);
+    })();
+    </script>
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
-    <script src="together.js?v=7"></script>
     <script src="know-me-bank.js?v=1"></script>
-    <script src="know-me.js?v=1"></script>
-    <script src="plant-bank.js?v=1"></script>
     <script src="plant.js?v=2"></script>
-    <script src="plant-today.js?v=2"></script>
     <script src="our-feeling.js?v=1"></script>
 <script src="feel-state.js?v=1"></script>
 <script src="state-sheet.js?v=1"></script>
