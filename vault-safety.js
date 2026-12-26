@@ -492,9 +492,20 @@
         try {
             var app = document.getElementById('app-v');
             if (app) app.style.display = 'none';
-            if (retryEl) { retryEl.style.display = 'flex'; return; }
+            var want = opts.reason || 'unreadable';
+            if (retryEl && retryEl.getAttribute('data-reason') === want) {
+                retryEl.style.display = 'flex';
+                return;
+            }
+            /* A card that said "try again" must not stay on screen when the
+               real answer turned out to be "sign in". */
+            if (retryEl && retryEl.parentNode) {
+                retryEl.parentNode.removeChild(retryEl);
+                retryEl = null;
+            }
             retryEl = document.createElement('div');
             retryEl.id = 'zk-safety-retry';
+            retryEl.setAttribute('data-reason', want);
             retryEl.setAttribute('role', 'status');
             retryEl.style.cssText = 'position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0';
             var waiting = opts.reason === 'not-ready';
