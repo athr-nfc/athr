@@ -24,3 +24,12 @@ These are decisions, not accidents. Please do not "fix" them back.
    activates.
 5. **The master console is never served from the copy.** If the network is
    gone it fails rather than running old admin code.
+
+6. **The copy a phone holds is the room as it last opened online.** Carrying
+   copies across a worker switch does not make them older than they were: the
+   age of the copy is the time since that phone last opened the room with a
+   connection, and the next online open replaces the page and every script,
+   because both are network-first. The thing to watch is a change in the shape
+   of the stored data: an old page reading a new record is the one way a
+   carried copy can be worse than nothing, so keep data changes readable by the
+   previous build.
