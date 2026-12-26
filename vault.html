@@ -7271,7 +7271,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <!-- Note Content Body -->
                     <div class="py-3 px-2 min-h-[82px] flex flex-col items-center justify-center text-center">
                         <p id="note-display-text" class="text-[15px] font-semibold text-gray-600 leading-relaxed f-qs">
-                            No letters yet. Leave a quiet note here.
+                            
                         </p>
                         <!-- The tasks that belong to this letter. Ticking one
                              saves it for both of them, not just for whoever
@@ -7314,7 +7314,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     <!-- Plans List -->
                     <div id="plans-list-container" class="space-y-2 mb-4">
-                        <div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>
+                        <div class="text-center py-4 text-xs text-gray-400 f-qs"></div>
                     </div>
 
                     <!-- Add Plan Form Toggle / Trigger -->
@@ -19941,22 +19941,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch (e) { /* a refused read is not a failed delete yet */ }
                 return keys;
             };
-            for (const root of ['users', 'cards']) {
-                const keys = await keysFor(root);
-                for (const k of keys) {
-                    try { await window.firebaseData.ref(`${root}/${cardId}/notes/${k}`).remove(); }
-                    catch (e) { /* reported below, after the read-back */ }
-                }
+            /* Only the vault's own node. `cards/<id>` is keyed by card token, not
+               by vault id, so a couple's account cannot reach `cards/<vault>` at
+               all: writing there was always refused, and reading it back to prove
+               the delete failed every time - which turned a working delete into a
+               refusal. The vault node is the record; it is the one that is read
+               back. */
+            const root = 'users';
+            const keys = await keysFor(root);
+            for (const k of keys) {
+                try { await window.firebaseData.ref(`${root}/${cardId}/notes/${k}`).remove(); }
+                catch (e) { /* reported by the read-back below */ }
             }
             /* the read-back is the truth: a write can be accepted and refused, and
                a refused write is exactly what made this look done */
-            for (const root of ['users', 'cards']) {
-                try {
-                    const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
-                    const obj = snap.val() || {};
-                    if (Object.keys(obj).some(k => matches(obj[k]))) return false;
-                } catch (e) { /* cannot prove it is gone, so it is not gone */ }
-            }
+            try {
+                const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
+                const obj = snap.val() || {};
+                if (Object.keys(obj).some(k => matches(obj[k]))) return false;
+            } catch (e) { return false; /* cannot prove it is gone, so it is not gone */ }
             return true;
         }
 
