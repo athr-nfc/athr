@@ -1793,7 +1793,11 @@
         if (window.firebaseData) {
             var gone = false;
             try {
-                await window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove();
+                var mPath = `users/${cardId}/moments_log/${id}`;
+                /* a remove is a set(null): say it is deliberate or the safety
+                   layer holds it and it resolves without deleting */
+                if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(mPath);
+                await window.firebaseData.ref(mPath).remove();
                 var snap = await window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).once('value');
                 gone = !snap.exists();
             } catch (e) { gone = false; }

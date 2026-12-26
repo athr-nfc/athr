@@ -28,10 +28,25 @@ test('the delete is proved by a read-back, not by the write returning', () => {
     const html = read('vault.html');
     const at = html.indexOf('async function deleteNoteEverywhere');
     assert.ok(at !== -1, 'the helper exists');
-    const body = html.slice(at, at + 2200);
+    const body = html.slice(at, at + 3600);
     assert.ok(body.indexOf('.remove()') !== -1, 'it removes the keys');
     assert.ok(body.indexOf('.once(\'value\')') !== -1, 'and reads the node back');
     assert.ok(/return false/.test(body), 'and can say the note is still there');
+});
+
+test('a deliberate delete says so first, or the safety layer holds it', () => {
+    const html = read('vault.html');
+    const at = html.indexOf('async function deleteNoteEverywhere');
+    const body = html.slice(at, at + 3600);
+    const intent = body.indexOf('ZKSafety.allowDestroy');
+    const remove = body.indexOf('.remove()');
+    assert.ok(intent !== -1, 'the intent is marked');
+    assert.ok(intent < remove, 'and before the removal, for the exact path');
+    /* a remove is a set(null): the safety layer refuses that as would-erase
+       unless the path is marked, and the promise resolves anyway */
+    const safety = read('vault-safety.js');
+    assert.ok(safety.indexOf("reason: 'would-erase'") !== -1, 'the hold this fixes is the erase guard');
+    assert.ok(safety.indexOf('allowDestroy: function') !== -1, 'and the way to say it is exposed');
 });
 
 test('a moment is deleted the same way, and a refusal keeps it', () => {

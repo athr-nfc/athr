@@ -18935,8 +18935,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {}
                 for (const k of keySet) {
                     if (!k || String(k).startsWith('local_')) continue;
+                    const path = `${root}/${cardId}/${subPath}/${k}`;
+                    /* deliberate, and asked for: without this the safety layer
+                       holds the removal and it resolves while the value stays */
+                    try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
                     try {
-                        await window.firebaseData.ref(`${root}/${cardId}/${subPath}/${k}`).remove();
+                        await window.firebaseData.ref(path).remove();
                     } catch (e) { console.warn(`Firebase delete ${root}/${subPath}/${k} note:`, e?.message || e); }
                 }
             };
@@ -19950,7 +19954,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const root = 'users';
             const keys = await keysFor(root);
             for (const k of keys) {
-                try { await window.firebaseData.ref(`${root}/${cardId}/notes/${k}`).remove(); }
+                const path = `${root}/${cardId}/notes/${k}`;
+                /* A remove is a set(null), and the safety layer holds a write that
+                   would erase a value it can see - which is why the delete resolved
+                   and nothing left the server. A person asked for this one, twice:
+                   the sheet, then Delete. Say so for that exact path, once. */
+                try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
+                try { await window.firebaseData.ref(path).remove(); }
                 catch (e) { /* reported by the read-back below */ }
             }
             /* the read-back is the truth: a write can be accepted and refused, and
