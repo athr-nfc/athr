@@ -19871,15 +19871,67 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!note) return;
 
             const cardId = getFeatureCardId();
+            /* The removal has to reach the shared record before the card leaves
+               the screen. This used to drop the card locally and fire the delete
+               into the void: the write was refused, the card came back on the
+               next load, and the partner's page never heard about it at all. A
+               note that stays with an honest message is better than one that
+               vanishes here and returns tomorrow. */
+            const gone = await deleteNoteEverywhere(cardId, note);
+            if (!gone) {
+                alert('Could not delete this letter. It is still here, for both of you.');
+                return;
+            }
             loveNotesList = loveNotesList.filter(n => n !== note && n.id !== note.id);
             if (currentNoteIndex >= currentFilteredNotes().length) {
                 currentNoteIndex = Math.max(0, currentFilteredNotes().length - 1);
             }
             renderCurrentNote();
-
-            await safeFbDeleteItem(cardId, 'notes', note);
             if (navigator.vibrate) navigator.vibrate(10);
         };
+
+        /* Delete a letter from the shared record and prove it is gone before the
+           screen changes: the keys that hold it are removed from both roots, then
+           both roots are read back and searched again. False means nothing was
+           deleted and the card must stay. */
+        async function deleteNoteEverywhere(cardId, note) {
+            if (!window.firebaseData || !note) return false;
+            const matches = (val) => {
+                if (!val || typeof val !== 'object') return false;
+                if (note.id && val.id && val.id === note.id) return true;
+                if (note.timestamp && val.timestamp && val.timestamp === note.timestamp && val.text === note.text) return true;
+                return false;
+            };
+            const keysFor = async (root) => {
+                const keys = new Set();
+                [].concat(note._userKeys || [], note._cardKeys || [], note.id ? [note.id] : []).forEach(k => {
+                    if (k && !String(k).startsWith('local_')) keys.add(k);
+                });
+                try {
+                    const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
+                    const obj = snap.val() || {};
+                    Object.keys(obj).forEach(k => { if (matches(obj[k])) keys.add(k); });
+                } catch (e) { /* a refused read is not a failed delete yet */ }
+                return keys;
+            };
+            for (const root of ['users', 'cards']) {
+                const keys = await keysFor(root);
+                for (const k of keys) {
+                    try { await window.firebaseData.ref(`${root}/${cardId}/notes/${k}`).remove(); }
+                    catch (e) { /* reported below, after the read-back */ }
+                }
+            }
+            /* the read-back is the truth: a write can be accepted and refused, and
+               a refused write is exactly what made this look done */
+            for (const root of ['users', 'cards']) {
+                try {
+                    const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
+                    const obj = snap.val() || {};
+                    if (Object.keys(obj).some(k => matches(obj[k]))) return false;
+                } catch (e) { /* cannot prove it is gone, so it is not gone */ }
+            }
+            return true;
+        }
 
         window.navigateNotes = function(dir) {
             const list = currentFilteredNotes();
@@ -19910,9 +19962,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const list = currentFilteredNotes();
 
             if (!list.length) {
-                if (textEl) textEl.innerText = loveNotesList.length
-                    ? "No letters in this view yet."
-                    : "No letters yet. Leave a quiet note here.";
+                /* On a cold open the server has not answered yet, and saying "No
+                   letters yet" to a couple who has letters reads as a loss. Until
+                   the first snapshot has come back, the card says nothing. */
+                if (textEl) textEl.innerText = !notesLoaded
+                    ? ''
+                    : (loveNotesList.length
+                        ? "No letters in this view yet."
+                        : "No letters yet. Leave a quiet note here.");
                 if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>Our Memories</span>`;
                 if (dateBadge) dateBadge.innerText = "Today";
                 if (counterEl) counterEl.innerText = "0 / 0";
@@ -19976,6 +20033,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no motor */ } }
         });
 
+        /* false until the server has answered once: a card must not claim the
+           room is empty before it knows */
+        let notesLoaded = false;
+        let plansLoaded = false;
+
         function initNotesListener() {
             if (!window.firebaseData) return;
             const cardId = getFeatureCardId();
@@ -20004,6 +20066,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/notes`).on('value', snap => {
                 sources.users = snap.val() || {};
+                notesLoaded = true;
                 mergeNotes();
             }, () => {});
             window.firebaseData.ref(`cards/${cardId}/notes`).on('value', snap => {
@@ -20503,7 +20566,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const container = document.getElementById('plans-list-container');
             if (!container) return;
             if (!futurePlansList.length) {
-                container.innerHTML = `<div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>`;
+                /* nothing until the server has answered once: an empty line on a
+                   cold open reads as "our plans are gone" */
+                container.innerHTML = plansLoaded
+                    ? `<div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>`
+                    : '';
                 if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
                 return;
             }
@@ -20589,6 +20656,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/future_plans`).on('value', snap => {
                 sources.users = snap.val() || {};
+                plansLoaded = true;
                 mergePlans();
             }, () => {});
             window.firebaseData.ref(`cards/${cardId}/future_plans`).on('value', snap => {

@@ -165,7 +165,14 @@
                 run: function () {
                     var id = t.getAttribute('data-moment-id');
                     if (window.ZekraCompanion && window.ZekraCompanion.deleteMoment) {
-                        window.ZekraCompanion.deleteMoment(id);
+                        /* the sheet has already asked; if the shared record refuses,
+                           say so and leave the card where it is */
+                        var done = window.ZekraCompanion.deleteMoment(id);
+                        if (done && typeof done.then === 'function') {
+                            done.then(function (ok) {
+                                if (!ok) alert('Could not delete this moment. It is still here, for both of you.');
+                            });
+                        }
                     }
                 }
             };
