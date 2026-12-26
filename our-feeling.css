@@ -420,3 +420,77 @@
 }
 .of-feel[data-tone="you-first"] .of-feel-name { color: #3F6B4E; }
 .of-feel[data-tone="you-first"] .of-feel-chip { background: rgba(127, 169, 140, 0.16); color: #3F6B4E; }
+
+/* حالة · what the room knows.
+
+   A list of facts, not a dashboard: label, value, and the source it was read
+   from, on one line each. No pills, no icons, no hearts - the value carries it.
+   A row that has nothing to show always says where to put the thing. */
+.of-knows-block {
+    margin: 18px 0 4px;
+}
+
+.of-knows {
+    padding: 4px 16px;
+}
+
+/* the same relationship the doors use: the English title, and the Arabic
+   directly under it, never inside the same line */
+.of-knows-headtext {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.of-knows-ar {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #B08A96;
+}
+
+.of-knows-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.of-knows-row {
+    display: grid;
+    /* the widest label sets the column, so every value starts on the same line:
+       this is a table, and it has to read as one */
+    grid-template-columns: max-content 1fr;
+    column-gap: 12px;
+    row-gap: 1px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(182, 134, 148, 0.14);
+}
+
+.of-knows-row:last-child {
+    border-bottom: 0;
+}
+
+.of-knows-label {
+    white-space: nowrap;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #B08A96;
+    padding-top: 1px;
+}
+
+.of-knows-value {
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #5C4A44;
+}
+
+.of-knows-src {
+    grid-column: 2;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    color: #B3A29B;
+}
