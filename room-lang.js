@@ -679,8 +679,19 @@
             mo = new MutationObserver(function () { pass(); });
         }
         pass();
-        /* the room repaints its labels as data arrives, so the pass runs again
-           when it does - never on a timer, so a typed word is never touched */
+        /* The observer only sees what changes after it is attached. On a room
+           that has been open before, the modules that own the cards paint once,
+           during their own start-up, and if that start-up runs before this one
+           the page is already finished when the observer arrives: nothing moves,
+           nothing fires, and the cards stay English for the life of the room.
+           That is why a brand-new room reads Arabic and an old one does not.
+           So the pass also runs at a few settled moments - no timer loop, no
+           polling, just the moments a page stops changing. */
+        [250, 1000, 2500].forEach(function (ms) { setTimeout(function () { try { pass(); } catch (e) { } }, ms); });
+        try { window.addEventListener('load', function () { try { pass(); } catch (e) { } }); } catch (e) { }
+        try { document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { pass(); } catch (e) { } } }); } catch (e) { }
+        /* a sheet built on a tap is painted after the handler that built it */
+        try { document.addEventListener('click', function () { setTimeout(function () { try { pass(); } catch (e) { } }, 0); }, true); } catch (e) { }
         document.addEventListener('athar:today', function () { pass(); });
     }
 

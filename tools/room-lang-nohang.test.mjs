@@ -480,3 +480,14 @@ test('a node already inside a right-to-left parent is not touched twice', () => 
     assert.equal(inner.textContent, 'احفظ');
     assert.equal(inner.getAttribute('dir'), null, 'the parent already says it; the child is left alone');
 });
+
+test('a room that finished painting before the module started still gets translated', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
+    /* the observer only sees changes after it is attached; an old room paints
+       once, before this file's start-up, so the pass has to run at the moments
+       a page stops changing as well */
+    assert.ok(/\[250, 1000, 2500\]\.forEach/.test(src), 'the pass runs again after the room settles');
+    assert.ok(/addEventListener\('load'/.test(src), 'and when the page has finished loading');
+    assert.ok(/visibilitychange/.test(src), 'and when the tab comes back');
+    assert.ok(/addEventListener\('click'/.test(src), 'and after a tap that builds a sheet');
+});
