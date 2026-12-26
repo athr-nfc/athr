@@ -1,9 +1,9 @@
-/* OUR FEELING · proved without a browser.
+/* How we feel · proved without a browser.
 
    The restructure is mostly markup, so this test reads the page itself and
    checks the things that would silently break:
 
-   1. the tab bar says what he asked for: Plant · TODAY TASK · OUR FEELING · Together;
+   1. the tab bar says what he asked for: Plant · TODAY TASK · How we feel · Together;
    2. the four doors point at four chapters that exist, and the chapter ids match
       the door keys one for one;
    3. what Little Moments held (composer, tone buttons, filter chips, feed) is
@@ -43,16 +43,16 @@ const TASKS = panel('rituals');
 const PLANT = panel('space');
 const TOGETHER = panel('together');
 
-test('the tab bar reads Plant · TODAY TASK · OUR FEELING · Together', () => {
+test('the tab bar reads Plant · TODAY TASK · How we feel · Together', () => {
     const bar = PAGE.slice(PAGE.indexOf('class="zk-modal-tabs"'), PAGE.indexOf('</nav>', PAGE.indexOf('class="zk-modal-tabs"')));
     const labels = [...bar.matchAll(/<span[^>]*>([^<]+)<\/span>/g)]
         .map((m) => m[1].trim())
         .filter((t) => /^[A-Za-z][A-Za-z ']+$/.test(t));
-    assert.deepEqual(labels, ['Plant', 'TODAY TASK', 'OUR FEELING', 'Together']);
+    assert.deepEqual(labels, ['Plant', 'TODAY TASK', 'How we feel', 'Together']);
     assert.equal((bar.match(/data-zk-tab="/g) || []).length, 4, 'four slots, none added or removed');
     assert.ok(bar.indexOf('data-zk-tab="space"') < bar.indexOf('data-zk-tab="rituals"'), 'Plant first');
     assert.ok(bar.indexOf('data-zk-tab="rituals"') < bar.indexOf('data-zk-tab="moments"'), 'TODAY TASK second');
-    assert.ok(bar.indexOf('data-zk-tab="moments"') < bar.indexOf('data-zk-tab="together"'), 'OUR FEELING third, Together last');
+    assert.ok(bar.indexOf('data-zk-tab="moments"') < bar.indexOf('data-zk-tab="together"'), 'How we feel third, Together last');
 });
 
 test('the four doors point at four chapters, and the ids match one for one', () => {
@@ -73,7 +73,7 @@ test('the Arabic sits under the two hard phrases and nowhere else', () => {
 test('what Little Moments held is still there, with the same ids, in the same panel', () => {
     ['id="zk-moments-form"', 'id="zk-input-moment-text"', 'id="zk-moment-tone-hint"',
         'id="zk-moments-feed"', 'id="zk-filter-forme-name"'].forEach((id) => {
-            assert.ok(FEELING.indexOf(id) !== -1, id + ' is inside OUR FEELING');
+            assert.ok(FEELING.indexOf(id) !== -1, id + ' is inside How we feel');
         });
     assert.equal((FEELING.match(/class="zk-tone-btn/g) || []).length, 2, 'both tone buttons');
     assert.equal((FEELING.match(/class="zk-filter-chip/g) || []).length, 4, 'all four filter chips');

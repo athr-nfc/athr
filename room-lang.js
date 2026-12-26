@@ -1,0 +1,332 @@
+/* The room's language: a switch inside the room, and the Arabic for its chrome.
+
+   Additions only. Nothing in vault.html is restructured and nothing moves: this
+   walks the room's own labels and swaps the exact strings it knows, so a string
+   that is not in the table is left alone rather than half-translated.
+
+   Resolution order, his: the room's own stored choice, then the site's language,
+   then English.
+
+   The standing rule, held by a test and by construction: anything the couple
+   typed is never translated. Only a node whose whole text matches a table entry
+   exactly is touched, and inputs, textareas and anything marked data-zk-keep are
+   skipped outright.
+*/
+(function () {
+    'use strict';
+
+    var AR = {
+        "Our Song 🎵": "أغنيتنا 🎵",
+        "Our Moments 📸": "لحظاتنا 📸",
+        "Daily Msg & Days ⏳": "رسالة اليوم والأيام ⏳",
+        "What We Feel 💬": "اللي بنحسه 💬",
+        "Heartbeats in Sync 💫": "نبضنا سوا 💫",
+        "Our Love Letters 💌": "جوابات حبنا 💌",
+        "Our Next Memory ✨": "ذكرانا الجاية ✨",
+        "Our First Date 💕": "أول يوم 💕",
+        "This is where your song goes - the one that is yours.": "هنا بتبقى أغنيتكم، اللي بتاعتكم انتوا.",
+        "Add our song": "ضيفوا أغنيتكم",
+        "Memory Song": "أغنية الذكرى",
+        "Artist Name": "اسم الفنان",
+        "Save on Spotify": "افتحها على سبوتيفاي",
+        "Our first day": "أول يوم",
+        "Memory Details": "تفاصيل الذكرى",
+        "Tap card to flip back": "دوس على الكارت تقلبه تاني",
+        "Daily Msg": "رسالة اليوم",
+        "Our Words": "كلامنا",
+        "Live Vibe": "إحساس اللحظة",
+        "Waiting for update": "مستنيين تحديث",
+        "Right now I feel": "دلوقتي حاسس إني",
+        "Custom Vibe": "إحساس من عندك",
+        "Our Memories": "ذكرياتنا",
+        "Missing You": "واحشني",
+        "Hungry": "جعان",
+        "Bored": "زهقان",
+        "Busy": "مشغول",
+        "Free": "فاضي",
+        "Tired": "تعبان",
+        "Just now": "دلوقتي",
+        "Our Song": "أغنيتنا",
+        "Our Moments": "لحظاتنا",
+        "Our Love Letters": "جوابات حبنا",
+        "Our Next Memory": "ذكرانا الجاية",
+        "Our First Date": "أول يوم",
+        "Daily Msg & Days": "رسالة اليوم والأيام",
+        "What We Feel": "اللي بنحسه",
+        "Heartbeats in Sync": "نبضنا سوا",
+        "Bucket List": "قائمة الأمنيات",
+        "All": "الكل",
+        "Our Story": "قصتنا",
+        "Shared plans and little moments ahead.": "خطط سوا ولحظات صغيرة جاية.",
+        "No plans added yet.": "لسه مفيش خطط.",
+        "Swipe": "اسحب",
+        "Photos": "صور",
+        "Tap to flip": "دوس تقلب",
+        "Tap to flip.": "دوس تقلب.",
+        "Swipe ⇄ Photos · Tap to flip": "اسحب ⇄ صور · دوس تقلب",
+        "Swipe ⇄ Photos · Tap to flip.": "اسحب ⇄ صور · دوس تقلب.",
+        "Today": "النهاردة",
+        "Main challenge": "التحدي الأساسي",
+        "Quick game": "لعبة سريعة",
+        "Daily question": "سؤال النهاردة",
+        "Surprise": "مفاجأة",
+        "Bonus": "بونس",
+        "One thing to make today": "حاجة تعملها النهاردة",
+        "Who knows who, one round": "مين يعرف مين، دور واحد",
+        "Each of you answers alone": "كل واحد يجاوب لوحده",
+        "One extra, not from the five": "حاجة زيادة، مش من الخمسة",
+        "If you still have a minute": "لو لسه عندك دقيقة",
+        "Surprise me": "فاجئني",
+        "Quick game · one round": "لعبة سريعة · دور واحد",
+        "Who knows who": "مين يعرف مين",
+        "No point this round": "مفيش نقطة الدور ده",
+        "The guess and the answer are not the same, so nobody takes a point today.": "التخمين والإجابة مش زي بعض، فمحدش خد نقطة النهاردة.",
+        "Both answers are sealed. Opening them now.": "الإجابتين اتقفلوا. بنفتحهم دلوقتي.",
+        "Guess sealed": "التخمين اتقفل",
+        "Your true answer": "إجابتك الصح",
+        "Your guess": "تخمينك",
+        "Seal it": "اقفله",
+        "Waiting": "مستني",
+        "Sealed means nobody reads it until both of you have written yours.": "مقفول يعني محدش بيقراه غير لما انتوا الاتنين تكتبوا.",
+        "The bank": "البنك",
+        "Written by hand, not by a model. Each vault gets its own order, and nothing repeats until the bank is empty.": "مكتوب بالإيد، مش من موديل. كل أوضة ليها ترتيبها، ومفيش حاجة بتتكرر غير لما البنك يخلص.",
+        "Photo": "صورة",
+        "Writing": "كتابة",
+        "Guessing": "تخمين",
+        "Memory": "ذكرى",
+        "Song": "أغنية",
+        "Creative": "إبداع",
+        "Question": "سؤال",
+        "Same question in English (optional)": "نفس السؤال بالإنجليزي (اختياري)",
+        "Add to the bank": "ضيفه للبنك",
+        "Rounds so far": "الدوارات اللي فاتت",
+        "Sign in to the vault to open today.": "ادخل الأوضة عشان تفتح النهاردة.",
+        "Between us": "اللي بينا",
+        "Plant": "النبتة",
+        "Little Moments": "لحظات صغيرة",
+        "Together": "سوا",
+        "Our rose": "وردتنا",
+        "Evening": "مسا",
+        "Sweet notes": "كلام حلو",
+        "Letters for a moment": "جوابات للحظة",
+        "Calm Touches": "لمسات هادية",
+        "rose": "وردة",
+        "Done": "تم",
+        "Calm · soaking in warm light": "هادي · بياخد شمس دافية",
+        "Pot Shade": "لون الأصيص",
+        "Blush": "بمبي",
+        "Linen": "كتان",
+        "Sage": "مريمي",
+        "Terracotta": "طيني",
+        "Lavender": "لافندر",
+        "Little Accent": "لمسة صغيرة",
+        "Simple": "بسيط",
+        "Dewdrop": "قطرة ندى",
+        "Butterfly": "فراشة",
+        "Ribbon": "شريطة",
+        "Stardust": "غبار نجوم",
+        "Petal": "ورقة ورد",
+        "Warm Mug": "كوباية دافية",
+        "Atmosphere": "الجو",
+        "Calm": "هادي",
+        "Breezy": "هوا",
+        "Sleepy": "نعسان",
+        "Warm": "دافي",
+        "Five small check-ins that reset softly each morning.": "خمس حاجات صغيرة بتبدأ من جديد كل صباح.",
+        "Question of the day": "سؤال النهاردة",
+        "One question a day. Each of you answers alone.": "سؤال كل يوم. كل واحد يجاوب لوحده.",
+        "Open to both": "مفتوح للاتنين",
+        "Renews daily": "بيتجدد كل يوم",
+        "Save answer": "احفظ الإجابة",
+        "Your answer": "إجابتك",
+        "One quiet snapshot from your day.": "لقطة هادية من يومك.",
+        "Open for a photo": "افتح لصورة",
+        "Add a Photo": "ضيف صورة",
+        "Pin a sweet line on the board.": "علّق سطر حلو على اللوحة.",
+        "Blank corkboard": "لوحة فاضية",
+        "Pin": "علّق",
+        "A tiny heart, mug, or scribble.": "قلب صغير، أو كوباية، أو شخبطة.",
+        "Fresh paper": "ورقة جديدة",
+        "Clear": "امسح",
+        "Save": "احفظ",
+        "A short greeting that refreshes daily.": "سلام قصير بيتجدد كل يوم.",
+        "Quiet so far": "ساكت لحد دلوقتي",
+        "Record": "سجّل",
+        "Try Hello": "اسمع السلام",
+        "Save Clip": "احفظ المقطع",
+        "Earlier days": "أيام فاتت",
+        "Share a sweet moment, or let them know gently if something felt heavy.": "شارك لحظة حلوة، أو قول براحة لو حاجة تقلت.",
+        "Only the two of you can see this.": "انتوا الاتنين بس اللي بتشوفوا ده.",
+        "Send": "ابعت",
+        "For": "لـ",
+        "Nobody has started today. The first one to begin, I will bloom for them.": "لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.",
+        "Moments": "لحظاتنا الحلوة",
+        "Days": "أيام سوا",
+        "Talk": "نتكلم فيه",
+        "Your voice": "سلام بالصوت",
+        "Note": "ورقة لاصقة",
+        "Doodle": "رسمة المكتب",
+        "Start": "افتح الدور",
+        "Say hi": "قول أهلاً",
+        "Today's five": "خمسة للنهاردة",
+        "Look": "شكل الأوضة",
+        "Thoughts": "خواطرنا",
+        "Chat settings": "إعدادات الشات",
+        /* Together still says the older English - it builds its labels in code
+           rather than in markup - so its words stay in the table as aliases. A
+           label only has to match exactly; nothing in that module is touched. */
+        "Five for today": "خمسة",
+        "Open the round": "افتح",
+        "Our Favorite Moments": "لحظاتنا",
+        "SHARED SKETCHBOOK": "دفتر رسمنا",
+        "CLEAR BOARD": "فضّي",
+        "SAVE JOURNAL": "احفظ",
+        "WHAT THE ROOM KNOWS": "الأوضة عارفة إيه",
+
+        "Hide": "غطّيها",
+        "Ask the plant": "اسأل النبتة",
+        "TODAY TASK": "مهامك",
+        "How we feel": "إحساسنا",
+        "What the plant keeps": "النبتة حافظة إيه",
+        "What the room knows": "الأوضة عارفة إيه",
+        "YOU, LAST HERE": "إنت، آخر مرة",
+        "THEM, LAST HERE": "الطرف التاني، آخر مرة",
+        "TODAY": "النهارده",
+        "WAITING": "مستني",
+        "KEPT": "محفوظ",
+        "both of you can see this": "إنتوا الاتنين شايفينه",
+        "only you can see this": "إنت بس اللي شايفه",
+        "Take it back": "شيله",
+        "BETWEEN YOU RIGHT NOW": "بينكم دلوقتي",
+        "A quiet start": "بداية هادية",
+        "Both here today": "إنتوا هنا النهارده",
+        "Waiting on them": "مستني الطرف التاني",
+        "You are first today": "إنت أول واحد",
+        "Nothing kept yet · add the first in Together": "لسه فاضية · ضيف أول حاجة",
+        "Not named yet · set it in the plant settings": "لسه من غير اسم · سمّيها من الإعدادات",
+        "Name me.": "سمّيني",
+        "Keep this name": "خلّي الاسم ده",
+        "A name the two of you use": "اسم بينكم",
+    };
+
+    /* OFF unless asked for. With the flag off this module does nothing at all -
+       it does not even mount the switch - so merging it changes nothing a
+       customer sees. The sweep turns it on to take the proof. */
+    function enabled() {
+        try {
+            if (window.ATHR_ROOM_LANG === true) return true;
+            if (localStorage.getItem('zk_lang_on') === '1') return true;
+            if (/[?&]zk_lang_on=1/.test(location.search)) return true;
+        } catch (e) { /* no storage, no location: stays off */ }
+        return false;
+    }
+
+    var KEEP = '[data-zk-keep], input, textarea, select, option, script, style';
+    var MARK = 'data-zk-ar';          // remembers the English it replaced
+    var CHOICE = 'zk_lang';
+
+    function $(id) { return document.getElementById(id); }
+    function vaultId() {
+        try {
+            if (window.SanctuaryEngine && typeof SanctuaryEngine.getActiveUID === 'function') return String(SanctuaryEngine.getActiveUID() || '');
+        } catch (e) { /* fall through */ }
+        return '';
+    }
+    function side() {
+        try { return localStorage.getItem('zekra_partner_side') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; }
+    }
+
+    function stored() {
+        try {
+            var id = vaultId();
+            return localStorage.getItem(CHOICE + '_' + id + '_' + side()) || localStorage.getItem(CHOICE) || '';
+        } catch (e) { return ''; }
+    }
+    function siteLang() {
+        try {
+            var l = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
+            if (l.indexOf('ar') === 0) return 'ar';
+            var s = localStorage.getItem('zekra_lang');
+            if (s === 'ar' || s === 'en') return s;
+        } catch (e) { /* fall through */ }
+        return 'en';
+    }
+    /* his order: the room's own choice, then the site, then English */
+    function current() { return stored() || siteLang() || 'en'; }
+
+    function apply(lang) {
+        var root = document.documentElement;
+        root.setAttribute('data-zk-lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        var room = $('zk-corner-modal') || document;
+        var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a');
+        Array.prototype.forEach.call(nodes, function (el) {
+            if (el.matches && el.matches(KEEP)) return;
+            if (el.children && el.children.length) return;
+            var now = (el.textContent || '').trim();
+            var original = el.getAttribute(MARK);
+            if (lang === 'ar') {
+                var key = original || now;
+                if (Object.prototype.hasOwnProperty.call(AR, key)) {
+                    if (!original) el.setAttribute(MARK, key);
+                    if (now !== AR[key]) el.textContent = AR[key];
+                }
+            } else if (original) {
+                el.textContent = original;
+                el.removeAttribute(MARK);
+            }
+        });
+        var btn = $('zk-lang-switch');
+        if (btn) {
+            btn.textContent = lang === 'ar' ? 'EN' : 'ع';
+            btn.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربي');
+        }
+    }
+
+    function choose(lang) {
+        var next = lang === 'ar' ? 'ar' : 'en';
+        try {
+            var id = vaultId();
+            localStorage.setItem(CHOICE + '_' + id + '_' + side(), next);
+            localStorage.setItem(CHOICE, next);
+        } catch (e) { /* the page still switches for this visit */ }
+        apply(next);
+        try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: next } })); } catch (e) { /* older browser */ }
+        return next;
+    }
+
+    function mountSwitch() {
+        var host = document.querySelector('#zk-corner-modal .zk-modal-head') || $('zk-corner-modal');
+        if (!host || $('zk-lang-switch')) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'zk-lang-switch';
+        b.className = 'zk-lang-switch';
+        b.addEventListener('click', function () { choose(current() === 'ar' ? 'en' : 'ar'); });
+        host.appendChild(b);
+    }
+
+    function boot() {
+        /* a translation layer must never be able to take the room with it */
+        if (!enabled()) return;
+        try { start(); } catch (e) { /* the room runs exactly as it did before */ }
+    }
+
+    function start() {
+        mountSwitch();
+        apply(current());
+        /* the room repaints its labels as data arrives, so the pass runs again
+           when it does - never on a timer, so a typed word is never touched */
+        document.addEventListener('athar:today', function () { apply(current()); });
+        var room = $('zk-corner-modal');
+        if (room && window.MutationObserver) {
+            var mo = new MutationObserver(function () { apply(current()); });
+            mo.observe(room, { childList: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+
+    window.RoomLang = { table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang, enabled: enabled };
+})();
