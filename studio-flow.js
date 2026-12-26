@@ -60,6 +60,15 @@
     }
     function priced(n) { return n !== null && n !== undefined && isFinite(Number(n)); }
 
+    /* The number still lives in shop-config.js and nowhere else. It is simply
+       not shown on a customer screen: the words say what happens instead.
+       Flip this to true and every amount comes back where it was. */
+    var SHOW_PRICE = false;
+    function priceWords() {
+        var lang = document.documentElement.getAttribute('data-lang') || 'ar';
+        return lang === 'ar' ? 'السعر بنتفق عليه على واتساب' : 'The price is agreed with us on WhatsApp';
+    }
+
     /* ---------------- pricing ---------------- */
 
     function isPairs() {
@@ -264,7 +273,7 @@
         host.appendChild(row(A('Back of card'), back.length ? back.join(' · ') : A('Nothing added yet'), 6));
 
         var total = $('zk-review-total');
-        if (total) total.textContent = money(itemEntry().price);
+        if (total) total.textContent = SHOW_PRICE ? money(itemEntry().price) : priceWords();
 
         var note = $('zk-review-note');
         if (note) {
@@ -411,33 +420,33 @@
     function renderCheckoutSummary() {
         var host = $('co-summary-rows');
         if (!host) return;
-        setDoneCopy(priced(totalNow()));
+        setDoneCopy(SHOW_PRICE && priced(totalNow()));
         host.innerHTML = '';
 
         var item = itemEntry();
         var fee = deliveryFee();
 
         var win = (SHOP.delivery || {}).window || '2-3 days';
-        host.appendChild(summaryRow(A('Card'), A(item.label), money(item.price)));
+        host.appendChild(summaryRow(A('Card'), A(item.label), SHOW_PRICE ? money(item.price) : priceWords()));
         host.appendChild(summaryRow(A('Delivery'),
             (fee === null ? A((SHOP.delivery || {}).pendingNote || 'Cost confirmed before dispatch')
                 : A('Arrives in {w}').replace('{w}', A(win))),
             fee === null ? A(win) : money(fee)));
 
         var total = $('co-total');
-        if (total) total.textContent = money(totalNow());
+        if (total) total.textContent = SHOW_PRICE ? money(totalNow()) : priceWords();
 
         var submit = $('co-submit');
         /* the words are translated, the amount is not: a composed sentence
            like "Place order · 200" is not in the language map and came out
            English on an Arabic button */
-        if (submit) submit.textContent = priced(totalNow()) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order');
+        if (submit) submit.textContent = (SHOW_PRICE && priced(totalNow())) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order');
 
         var sum = $('co-actions-sum');
         if (sum) {
-            sum.textContent = priced(totalNow())
+            sum.textContent = (SHOW_PRICE && priced(totalNow()))
                 ? A('Total') + ' ' + money(totalNow()) + (fee === null ? ' ' + A('+ delivery') : ' ' + A('incl. delivery'))
-                : A('Total —');
+                : priceWords();
         }
 
         var note = $('co-delivery-note');
@@ -622,9 +631,9 @@
             '',
             cardLine,
             L.name + (val('studio-name') || '—'),
-            L.total + (priced(payload.total)
-                ? money(payload.total) + (deliveryFee() === null ? L.plusDel : '')
-                : '—'),
+            SHOW_PRICE && priced(payload.total)
+                ? L.total + money(payload.total) + (deliveryFee() === null ? L.plusDel : '')
+                : '',
             L.cust + payload.customerName,
             L.phone + payload.customerPhone,
             L.addr + (ar ? cityLabel(payload.customerCity) : payload.customerCity) + L.sep + payload.customerArea + L.sep + payload.customerAddress
@@ -662,15 +671,15 @@
 
     function showConfirmed(payload) {
         setView('confirmed');
-        setDoneCopy(priced(payload.total));
+        setDoneCopy(SHOW_PRICE && priced(payload.total));
 
         var num = $('co-done-number');
         if (num) num.textContent = payload.orderNumber;
 
         var total = $('co-done-total');
-        if (total) total.textContent = priced(payload.total)
+        if (total) total.textContent = (SHOW_PRICE && priced(payload.total))
             ? money(payload.total) + (deliveryFee() === null ? ' + delivery' : '')
-            : '—';
+            : priceWords();
 
         var p = SHOP.payment || {};
         var detail = $('co-done-pay');
@@ -680,7 +689,7 @@
             };
             detail.innerHTML = (payload.paymentMethod === 'fawry')
                 ? putDone('Use Fawry code {n}.', p.fawryCode || '')
-                : (priced(payload.total)
+                : (SHOW_PRICE && priced(payload.total)
                     ? putDone('Transfer to Vodafone Cash {n}.', p.vodafoneCash || '')
                     : putDone('We agree the total with you on WhatsApp, then you pay it to Vodafone Cash {n}.', p.vodafoneCash || ''));
         }
@@ -756,7 +765,7 @@
         if (btn) {
             btn.disabled = !!on;
             btn.textContent = on ? A('Placing order…')
-                : (priced(totalNow()) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order'));
+                : ((SHOW_PRICE && priced(totalNow())) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order'));
         }
         var retry = $('co-retry');
         if (retry) {
