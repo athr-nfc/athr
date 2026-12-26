@@ -9363,7 +9363,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 (function () {
                     try {
                         if (navigator.serviceWorker) {
+                            /* The very first install also claims the page, and
+                               that is not an update: only a page that already
+                               had a worker reloads, and only once per session. */
+                            var hadController = !!navigator.serviceWorker.controller;
                             navigator.serviceWorker.addEventListener('controllerchange', function () {
+                                if (!hadController) return;
                                 try {
                                     if (sessionStorage.getItem('zk_sw_reload') === '1') return;
                                     sessionStorage.setItem('zk_sw_reload', '1');
