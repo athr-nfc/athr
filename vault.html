@@ -9353,7 +9353,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* A room whose vault does not exist yet is not a finished room.
                    Before this, the first of the two saw a complete-looking page
                    with a default name and no way to tell it was waiting. */
+                /* A card is a verdict, so the page asks whether it is current
+                   before it says anything. Three mechanical paths, no guessing:
+                   a page restored from the back/forward cache is yesterday's
+                   code in today's browser and is taken again; a new service
+                   worker taking over reloads the page once, which is how a fix
+                   reaches a phone that has not closed the tab; and the update
+                   check runs on load so a deploy is noticed the same day. */
+                (function () {
+                    try {
+                        if (navigator.serviceWorker) {
+                            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                                try {
+                                    if (sessionStorage.getItem('zk_sw_reload') === '1') return;
+                                    sessionStorage.setItem('zk_sw_reload', '1');
+                                } catch (e) { }
+                                location.reload();
+                            });
+                            navigator.serviceWorker.getRegistration().then(function (reg) {
+                                if (reg && reg.update) reg.update().catch(function () { });
+                            }).catch(function () { });
+                        }
+                    } catch (e) { }
+                    window.__zkCheckStalePage = function () {
+                        try {
+                            if (!navigator.serviceWorker) return;
+                            navigator.serviceWorker.getRegistration().then(function (reg) {
+                                if (reg && reg.update) reg.update().catch(function () { });
+                            }).catch(function () { });
+                        } catch (e) { }
+                    };
+                    window.addEventListener('pageshow', function (e) {
+                        if (e.persisted) { try { location.reload(); } catch (err) { } }
+                    });
+                })();
+
                 const showVaultWaiting = () => {
+                    /* ask for a fresh worker before accusing anybody */
+                    try { if (window.__zkCheckStalePage) window.__zkCheckStalePage(); } catch (e) { }
                     /* One calm card, one way forward. The safety layer owns it
                        so a vault that is not ready and a vault that could not
                        be read look and behave the same: nothing is written,
