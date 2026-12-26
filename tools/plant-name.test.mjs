@@ -61,6 +61,15 @@ test('one name per vault, kept where both of them can read and write it', () => 
         SCRIPT.indexOf("NODE + '/' + state.vault + '/name'") !== -1, 'the script reads and writes that node');
 });
 
+test('the markup carries no name at all, not even for a moment', () => {
+    const demo = read('demo.html');
+    assert.ok(PAGE.indexOf('id="zk-room-plant-name">Our Rose') === -1, 'the heading ships empty');
+    assert.ok(demo.indexOf('id="zk-room-plant-name">Our Rose') === -1, 'and so does the demo');
+    assert.ok(PAGE.indexOf('e.g. Our Rose') === -1, 'the settings placeholder names nothing');
+    assert.ok(demo.indexOf('e.g. Our Rose') === -1, 'nor in the demo');
+    assert.ok(PAGE.indexOf('id="zk-room-plant-name"></h3>') !== -1, 'an empty heading is what a nameless room shows');
+});
+
 test('nothing hard-codes a name any more', () => {
     assert.ok(SCRIPT.indexOf('Our Rose') === -1, 'the card never invents one');
     const companion = read('zekra-companion.js');

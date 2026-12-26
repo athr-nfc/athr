@@ -54,6 +54,7 @@ function makeElement(id) {
         },
         setAttribute(k, v) { this._attrs[k] = String(v); },
         getAttribute(k) { return this._attrs[k] === undefined ? null : this._attrs[k]; },
+        removeAttribute(k) { delete this._attrs[k]; },
         addEventListener() { },
         removeEventListener() { },
         insertAdjacentHTML() { },
@@ -287,6 +288,19 @@ test('a tap opens the day, and the card is reachable from the keyboard too', () 
     assert.equal(page.ZKTodayStrip.placement, 'card');
     const bar = plantPage('bar', { value: status(3, THREE) });
     assert.equal(bar.ZKTodayStrip.placement, 'bar');
+});
+
+test('the pot carries the count, and stops once the day is done', () => {
+    const page = plantPage('card', { value: status(2, THREE) });
+    const badge = page.document.getElementById('zk-pet-today-badge');
+    assert.equal(badge.hidden, false, 'something is waiting, so the pot says so');
+    assert.equal(badge.textContent, '3', 'three things left');
+    assert.match(badge.getAttribute('title'), /3 things waiting today/);
+
+    const done = plantPage('card', { value: status(5, FIVE) });
+    const quiet = done.document.getElementById('zk-pet-today-badge');
+    assert.equal(quiet.hidden, true, 'the day is done, so it goes quiet');
+    assert.equal(quiet.textContent, '');
 });
 
 /* -------------------------------------------------------------- the reward */

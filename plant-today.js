@@ -325,11 +325,25 @@
     var shape = PLACEMENT === 'bar' ? BarShape() : CardShape();
     var mounted = false;
 
+    /* the pot is the only thing a customer sees before opening the room, so it
+       carries the count: on while something is waiting, gone when the day is
+       done, and it never says the same thing twice in a row */
+    function paintPot(st) {
+        var badge = document.getElementById('zk-pet-today-badge');
+        if (!badge) return;
+        var left = st ? st.remaining : 0;
+        badge.textContent = left > 0 ? String(left) : '';
+        badge.hidden = !(left > 0);
+        if (left > 0) badge.setAttribute('title', left + (left === 1 ? ' thing waiting today' : ' things waiting today'));
+        else badge.removeAttribute('title');
+    }
+
     function paint(s) {
         if (!mounted) return;
-        if (!s) { shape.hide(); return; }
+        if (!s) { shape.hide(); paintPot(null); return; }
         var st = compute(s);
         shape.render(st);
+        paintPot(st);
 
         /* One short line when something is finished - never on the first paint
            of a page, and never twice for the same count, so a reload cannot

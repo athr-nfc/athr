@@ -340,6 +340,10 @@
         const cardId = getCardId();
         saveLocalCaches(cardId);
         if (!window.firebaseData) return null;
+        /* a finished daily thing moves the plant on the same screen: the ledger
+           is rebuilt from what the database can prove as soon as the row lands,
+           instead of waiting for the next reload */
+        const movesThePlant = /^daily_rituals\//.test(String(subPath || ''));
         if (method === 'push') {
             const key = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
             const item = { ...payload, id: key };
@@ -353,6 +357,7 @@
             window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload)
         ]);
         noteSaveResult(results[0] && results[0].status === 'fulfilled');
+        if (movesThePlant) { try { await syncGrowthFromActivity(); } catch (e) { /* the next render still runs */ } }
         return null;
     }
 
@@ -543,8 +548,35 @@
                 Object.keys(val || {}).forEach(day => {
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
                     const entry = val[day] || {};
-                    const done = ['photo', 'note', 'doodle', 'voice'].some(k => entry[k] && (entry[k].A || entry[k].B));
-                    if (done) days.add(day);
+                    const noon = Date.parse(day + 'T12:00:00') || 0;
+                    /* A finished daily task is a task. It used to count for the
+                       day and for nothing else, which is why the plant never
+                       moved when someone ticked one. One +3 per task per day,
+                       whichever of the two did it. */
+                    ['photo', 'note', 'doodle', 'voice'].forEach(kind => {
+                        const row = entry[kind] || {};
+                        const who = row.A || row.B;
+                        if (!who) return;
+                        const at = Number((row.A && (row.A.updatedAt || row.A.at)) || (row.B && (row.B.updatedAt || row.B.at))) || noon;
+                        tasks.set('task_' + day + '_' + kind, at);
+                        days.add(day);
+                    });
+                });
+            } catch (e) { /* nothing proved from here */ }
+            try {
+                /* the question of the day: answering it is one of the five, and
+                   it was written to dq/ and never to daily_rituals, so it earned
+                   nothing at all - not even the day */
+                const dqSnap = await window.firebaseData.ref(`dq/${cardId}`).once('value');
+                const dq = dqSnap && dqSnap.val ? dqSnap.val() : null;
+                Object.keys(dq || {}).forEach(day => {
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+                    const row = dq[day] || {};
+                    const a = row.A && Number(row.A.at || 0);
+                    const b = row.B && Number(row.B.at || 0);
+                    if (!a && !b) return;
+                    tasks.set('task_' + day + '_question', Math.max(a || 0, b || 0) || (Date.parse(day + 'T12:00:00') || 0));
+                    days.add(day);
                 });
             } catch (e) { /* nothing proved from here */ }
             try {
@@ -623,6 +655,19 @@
             ]);
         }
         return total;
+    }
+
+    /* What every finished daily thing calls. The ledger is rebuilt from what the
+       database can prove right now, so a task moves the plant on the same
+       screen instead of waiting for a reload, and a second device sees the same
+       number because it is rebuilt from the same rows. */
+    async function syncGrowthFromActivity() {
+        provedDays = null;
+        provedTasks = null;
+        try { await loadProvedActivity(); } catch (e) { /* keep the old proof */ }
+        try { await reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor)); } catch (e) { /* the paint still runs */ }
+        renderAll();
+        return getSharedGrowthPoints();
     }
 
     function getSharedGrowthPoints() {
@@ -2936,6 +2981,7 @@
         applyCoupleStyle,
         coupleStyle: coupleStyleNow,
         resetPlant: resetPlantLight,
+        syncGrowth: syncGrowthFromActivity,
         /* the plant's own speech bubble, so a guest can be told why a button
            did nothing instead of hearing silence */
         say: showPetSpeech,

@@ -6051,6 +6051,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
                     <span class="zk-pet-dot hidden" id="zk-pet-activity-dot"></span>
+                    <span class="zk-pet-today-badge" id="zk-pet-today-badge" hidden></span>
                 </div>
                 <span class="zk-pet-name-tag" id="zk-floating-pet-tag">Seed · Lv.1</span>
             </div>
@@ -6119,7 +6120,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                         <div class="min-w-0">
                             <span class="zk-eyebrow" id="zk-room-duo-line">Growing Together</span>
                             <button type="button" id="zk-btn-edit-plant-name" class="zk-shared-name-btn" title="Rename shared plant">
-                                <h3 class="zk-room-heading" id="zk-room-plant-name">Our Rose</h3>
+                                <h3 class="zk-room-heading" id="zk-room-plant-name"></h3>
                                 <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
                             </button>
                         </div>
@@ -6225,7 +6226,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                                 <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col gap-1">
-                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name (e.g. Our Rose)">
+                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name">
                                 <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Shared name syncs for both of you</span>
                             </div>
                         </div>
@@ -19628,6 +19629,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         db.ref(base + "/" + me).set({ t: text, at: Date.now() }).then(function () {
             // Our own answer is in, so the other side is readable now.
             dqWatch(true);
+            // answering the question is one of the five: the plant moves now
+            try { if (window.ZekraCompanion && window.ZekraCompanion.syncGrowth) window.ZekraCompanion.syncGrowth(); } catch (e) { }
         }).catch(function (e) {
             console.warn("ZEKRA: daily answer kept in the shared document:", e && e.message);
             dqLegacySave(text);

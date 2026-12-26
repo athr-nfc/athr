@@ -209,3 +209,29 @@
 .zk-today-bar.is-done .zk-today-bar-fill { background: linear-gradient(90deg, #8FD3AC 0%, #4E9E71 100%); }
 .zk-today-bar.is-done .zk-today-bar-dot { background: #7FC49B; }
 .zk-today-bar.is-saying .zk-today-bar-line { color: #2F7A52; font-weight: 800; }
+
+/* --- the pot says there is something to do today ------------------------- */
+
+/* He asked for the day's tasks to be visible without hunting. This is the one
+   surface a customer sees before opening the room at all: a small count on the
+   pot, gone the moment the day is done, so it never nags. */
+.zk-pet-today-badge {
+    position: absolute;
+    top: -5px;
+    inset-inline-end: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #D96B8A;
+    color: #FFFCF9;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(196, 81, 115, 0.35);
+    pointer-events: none;
+}
+
+.zk-pet-today-badge[hidden] { display: none !important; }
