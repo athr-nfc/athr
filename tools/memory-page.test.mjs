@@ -100,3 +100,33 @@ test('the page says on its face what it shows and what it does not', () => {
         assert.ok(html.indexOf('memory-page.js') !== -1, f + ' loads the module');
     });
 });
+
+test('the rule that keeps a privacy line readable is written down', () => {
+    const css = read('our-feeling.css');
+    assert.ok(/RULE · A LINE THAT SAYS WHO CAN SEE SOMETHING NEVER SITS ON A PHOTOGRAPH/.test(css), 'the rule is in the stylesheet');
+    assert.ok(/Measure it on the rendered page, sampling the pixels/.test(css), 'and says how to check it');
+    const src = css.slice(css.indexOf('.of-knows-src {'), css.indexOf('}', css.indexOf('.of-knows-src {')));
+    assert.ok(src.indexOf('#6B574E') !== -1, 'the sheet caption uses the readable colour');
+    assert.ok(src.indexOf('#857063') === -1, 'and not the faint one');
+});
+
+test('the memory card is opaque, so the privacy line never sits on the photograph', () => {
+    const css = read('our-feeling.css');
+    const card = css.slice(css.indexOf('.zk-mem-card {'), css.indexOf('}', css.indexOf('.zk-mem-card {')));
+    assert.ok(card.indexOf('#FFFDF9') !== -1, 'the card is a solid colour');
+    assert.ok(card.indexOf('rgba(255, 253, 249, 0.95)') === -1, 'not a translucent one');
+    ['vault.html', 'demo.html'].forEach((f) => {
+        const html = read(f);
+        const block = html.slice(html.indexOf('class="zk-mem-card"'), html.indexOf('id="zk-mem-mine"'));
+        assert.ok(block.indexOf('zk-mem-lead') !== -1, f + ': the lead sits inside the opaque card, not over the room');
+    });
+});
+
+/* A guard for the mistake that cost a re-cut: a patch cut against a stale copy
+   of vault.html silently reverted the video-wait work that had just landed. */
+test('the video-wait work is still in the page', () => {
+    const html = read('vault.html');
+    ['zkVideoPoster', 'ZK_VIDEO_BACKOFF', 'zk-video-wait'].forEach((id) => {
+        assert.ok(html.indexOf(id) !== -1, 'vault.html still carries ' + id);
+    });
+});

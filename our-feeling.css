@@ -1,4 +1,19 @@
 /* ==========================================================================
+   RULE · A LINE THAT SAYS WHO CAN SEE SOMETHING NEVER SITS ON A PHOTOGRAPH.
+
+   Any text that answers "who can see this" (the audience lines, a sheet's source
+   lines, the lead sentence of a memory section) must sit on a background that
+   does not depend on the room's wallpaper: an opaque card, or a solid backing
+   behind the text. A translucent card measures fine against the colour it
+   declares and fails against the page it renders on - that is exactly how the
+   memory page shipped at 3.29:1 while the harness read 5.43:1.
+
+   Measure it on the rendered page, sampling the pixels behind the line, not the
+   declared card colour. 4.5:1 minimum. Quiet by size and weight, never by
+   fading.
+   ========================================================================== */
+
+/* ==========================================================================
    OUR FEELING · the tab that holds the four doors
    His palette, his radii, his Quicksand, his soft shadows. Nothing here
    touches the plant, the Today tab or Together.
@@ -487,9 +502,10 @@
 .of-knows-src {
     grid-column: 2;
     padding: 0 0 11px;
+    /* 6.7:1 on the card: this line explains what the value above it counts */
     font-size: 10px;
     letter-spacing: 0.01em;
-    color: #857063;
+    color: #6B574E;
 }
 
 .of-knows-row:first-child > .of-knows-label,
@@ -508,7 +524,7 @@
 }
 
 .zk-mem-lead {
-    margin: 0 0 10px;
+    margin: 2px 0 10px;
     font-size: 12px;
     line-height: 1.5;
     color: #6B574E;
@@ -517,7 +533,9 @@
 .zk-mem-card {
     padding: 12px 16px 6px;
     border-radius: 18px;
-    background: rgba(255, 253, 249, 0.95);
+    /* opaque on purpose: this card carries the answer to "who can see this", and
+       that answer must not depend on which photograph is behind the room */
+    background: #FFFDF9;
     border: 1px solid rgba(182, 134, 148, 0.18);
     box-shadow: 0 4px 14px rgba(196, 81, 115, 0.05);
 }
