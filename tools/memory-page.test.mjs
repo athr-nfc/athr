@@ -130,3 +130,20 @@ test('the video-wait work is still in the page', () => {
         assert.ok(html.indexOf(id) !== -1, 'vault.html still carries ' + id);
     });
 });
+
+test('the room\'s name is read from where it is actually published', () => {
+    const src = read('memory-page.js');
+    assert.ok(src.indexOf('ZKPlantName.get') === -1, 'the string is never asked for a method');
+    assert.ok(/String\(window\.ZKPlantName \|\| ''\)/.test(src), 'the published string is read');
+    assert.ok(src.indexOf("zk-room-plant-name") !== -1, 'with the room\'s heading as the second source');
+});
+
+test('a named room shows its name, an unnamed one says where to set it', () => {
+    const p = load(page());
+    const named = p.MemoryPage.compute({ moments: 0, name: 'نور', knowme: null, dq: null });
+    assert.equal(named.shared[1].value, 'نور');
+    assert.equal(named.shared[1].filled, true);
+    const unnamed = p.MemoryPage.compute({ moments: 0, name: '', knowme: null, dq: null });
+    assert.equal(unnamed.shared[1].value, 'Not named yet · set it in the plant settings');
+    assert.equal(unnamed.shared[1].filled, false);
+});

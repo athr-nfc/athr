@@ -117,7 +117,18 @@
         var sig = { moments: 0, name: '', knowme: null, dq: null };
         var badge = $('zk-moments-count-badge');
         if (badge) { var n = parseInt(String(badge.textContent || '').trim(), 10); if (isFinite(n) && n > 0) sig.moments = n; }
-        try { if (window.ZKPlantName && typeof window.ZKPlantName.get === 'function') sig.name = await window.ZKPlantName.get(); } catch (e) { /* no name yet */ }
+        /* plant-name.js publishes the name as a plain string on window.ZKPlantName
+           and keeps its card API on window.ZKPlantNameCard - asking the string for
+           a .get() is how this row lied for a day. The room's own heading is the
+           second source, for the moment before the string is set. */
+        try {
+            var live = String(window.ZKPlantName || '').trim();
+            if (!live) {
+                var heading = $('zk-room-plant-name');
+                if (heading) live = String(heading.textContent || '').trim();
+            }
+            sig.name = live;
+        } catch (e) { /* no name yet */ }
         if (d && v) {
             try {
                 var mineSide = side();
