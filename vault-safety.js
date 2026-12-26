@@ -492,21 +492,40 @@
         try {
             var app = document.getElementById('app-v');
             if (app) app.style.display = 'none';
+            /* The card's words are a verdict, so a card already on screen must
+               change its words when the verdict changes: a room that was still
+               opening and then failed cannot keep saying "one moment". */
+            var wanted = opts.reason || 'unreadable';
+            if (retryEl && retryEl.__zkReason !== wanted) {
+                try { retryEl.parentNode.removeChild(retryEl); } catch (e) { }
+                retryEl = null;
+            }
             if (retryEl) { retryEl.style.display = 'flex'; return; }
             retryEl = document.createElement('div');
+            retryEl.__zkReason = wanted;
             retryEl.id = 'zk-safety-retry';
             retryEl.setAttribute('role', 'status');
             retryEl.style.cssText = 'position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0';
+            /* A read that has not come back is not a verdict. Telling a couple
+               their partner has not joined while their vault is simply slow on a
+               cheap phone is an accusation, and it was the first thing they saw. */
             var waiting = opts.reason === 'not-ready';
-            var title = waiting ? 'Your vault is still being prepared.' : "We couldn't open your vault just now.";
-            var line = waiting
-                ? 'It opens by itself as soon as the second person joins.'
-                : 'Nothing has been changed. Your memories are safe.';
+            var loading = opts.reason === 'loading';
+            var missing = opts.reason === 'missing';
+            var title = loading ? 'Opening your vault…'
+                : (missing ? 'We could not find your vault on this device.'
+                : (waiting ? 'Your vault is still being prepared.' : "We couldn't open your vault just now."));
+            var line = loading ? 'One moment.'
+                : (missing ? 'Nothing has been changed. Sign in again and it opens.'
+                : (waiting
+                    ? 'It opens by itself as soon as the second person joins.'
+                    : 'Nothing has been changed. Your memories are safe.'));
+            var label = missing ? 'Sign in again' : 'Try again';
             retryEl.innerHTML =
                 '<div style="max-width:340px;text-align:center;font-family:\'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
                 '<p style="margin:0 0 8px;font:600 16px/1.6 inherit">' + title + '</p>' +
                 '<p style="margin:0 0 22px;font:400 13.5px/1.7 inherit;color:#6B5B52">' + line + '</p>' +
-                '<button id="zk-safety-retry-btn" type="button" style="appearance:none;border:0;border-radius:999px;padding:11px 26px;background:#2A211C;color:#FDFCF0;font:600 13px/1 inherit;cursor:pointer">Try again</button>' +
+                (loading ? '' : '<button id="zk-safety-retry-btn" type="button" style="appearance:none;border:0;border-radius:999px;padding:11px 26px;background:#2A211C;color:#FDFCF0;font:600 13px/1 inherit;cursor:pointer">' + label + '</button>') +
                 '<p style="margin:18px 0 0;font:400 11px/1.6 inherit;color:#9A8B82">أثر · Your memories are safe</p>' +
                 '</div>';
             document.body.appendChild(retryEl);
@@ -514,6 +533,18 @@
             if (btn) btn.addEventListener('click', function () {
                 btn.disabled = true;
                 btn.textContent = 'Opening…';
+                if (missing) {
+                    /* A session pointing at a vault that is not there would
+                       send the next load to the same dead room. Drop it and
+                       let the person sign in again. */
+                    try { localStorage.removeItem('zekra_session_id'); } catch (e) { }
+                    try { localStorage.removeItem('userRole'); } catch (e) { }
+                    window.location.replace('login.html');
+                    return;
+                }
+                /* Back to the loading card while the real read runs: the
+                   button must never leave the old verdict on screen. */
+                try { showRetry({ reason: 'loading' }); } catch (e) { }
                 if (typeof window.__zkReloadVault === 'function') {
                     try { window.__zkReloadVault(); return; } catch (e) { }
                 }

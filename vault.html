@@ -9369,6 +9369,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     } catch (e) { }
                 };
 
+                /* A folder that is not there is a routing fault, never a fact
+                   about the couple. The card says the truth and offers the one
+                   action that repairs it: sign in again, which drops the stale
+                   session this device is holding. */
+                const showVaultMissing = () => {
+                    try {
+                        if (window.ZKSafety && ZKSafety.showRetry) {
+                            ZKSafety.showRetry({ reason: 'missing' });
+                            return;
+                        }
+                        const app = document.getElementById('app-v');
+                        if (app) app.style.display = 'none';
+                    } catch (e) { }
+                };
+
                 const startCloudSync = () => {
                     if (window.__zekraCloudListenersStarted) return;
                     window.__zekraCloudListenersStarted = true;
@@ -9378,9 +9393,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (currentRole !== 'master' && currentUser !== 'guest') {
                         try {
                             const vid = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? (SanctuaryEngine.getActiveUID() || currentUser) : currentUser;
+                            /* While this read is in flight the room is neither
+                               missing nor ready: it is opening. A card drawn now
+                               would be a verdict about the customer's partner
+                               based on a request that has not answered yet, and
+                               on a slow phone that verdict was a lie. */
+                            try { if (window.ZKSafety && ZKSafety.showRetry) ZKSafety.showRetry({ reason: 'loading' }); } catch (e) { }
                             window.firebaseData.ref('users/' + vid).once('value').then(function (snap) {
-                                if (!snap || !snap.exists()) showVaultWaiting();
-                            }).catch(function () { /* a refused read is not proof of an empty vault */ });
+                                if (snap && snap.exists()) {
+                                    /* the room is there: back to the room, and let
+                                       the vault read decide the rest */
+                                    try { if (window.ZKSafety && ZKSafety.hideRetry) ZKSafety.hideRetry(); } catch (e) { }
+                                    return;
+                                }
+                                /* The read came back and there is no vault under
+                                   this name. That is not "your partner has not
+                                   joined" - her partner may be sitting in a room
+                                   with 50 memories in it. Say what is true: this
+                                   device is pointing at a vault that is not
+                                   there, and signing in again fixes it. */
+                                showVaultMissing();
+                            }).catch(function () {
+                                /* a refused read is not proof of an empty vault */
+                                try { if (window.ZKSafety && ZKSafety.hideRetry) ZKSafety.hideRetry(); } catch (e) { }
+                            });
                         } catch (e) { }
                     }
 
@@ -9451,9 +9487,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 if (currentRole !== 'master' && window.ZKSafety) ZKSafety.showRetry({ reason: 'unreadable' });
                                 return;
                             }
-                            if (!vaultData || !vaultData.data) {
-                                /* nothing is stored for this account yet: say it
-                                   is waiting instead of drawing a finished room */
+                            if (!vaultData) {
+                                /* a null read is not a vault and not a verdict:
+                                   the record has not landed yet */
+                                window.__zkVaultLoaded = false;
+                                if (currentRole !== 'master' && window.ZKSafety) ZKSafety.showRetry({ reason: 'loading' });
+                                return;
+                            }
+                            if (!vaultData.data) {
+                                /* the record is really there and really has
+                                   nothing in it: this one is honest, and only
+                                   now may the card talk about a second person */
                                 window.__zkVaultLoaded = false;
                                 if (currentRole !== 'master') showVaultWaiting();
                                 return;
