@@ -135,5 +135,15 @@
         return c.key + ': kept ' + c.kept + ' - ' + parts.join(' vs ');
     }
 
-    return { plan: plan, keyOf: keyOf, describe: describe, claimsOf: claimsOf };
+    /* Does this index row belong to somebody else's room? The one question the
+       console, the sign-in page and the invitation all ask before a name is
+       written, so the three cannot drift apart: a row that points at this room,
+       or at nothing, is not in the way. */
+    function nameHeld(row, myFolder) {
+        if (!row || !row.folder) return '';
+        if (String(row.folder).toLowerCase() === String(myFolder || '').toLowerCase()) return '';
+        return String(row.folder);
+    }
+
+    return { plan: plan, keyOf: keyOf, describe: describe, claimsOf: claimsOf, nameHeld: nameHeld };
 });

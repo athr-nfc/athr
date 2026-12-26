@@ -45,6 +45,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
          he reads. -->
     <script src="error-collector.js"></script>
     <script src="name-guard.js"></script>
+<!-- the one rule for "this name belongs to somebody else's room" -->
+<script src="lookup-sync.js?v=1"></script>
 </head>
 <body>
 <main class="card">
@@ -149,6 +151,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       weak: 'That password is short. Use at least 8 characters.',
       taken: 'That name already opens a vault. If it is yours, sign in with it. If it is not, use a name that is yours alone.',
       sameName: 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.',
+      nameTaken: 'That name already opens a vault. Sign in with it if it is yours, or choose a name that is yours alone.',
       samePerson: 'This invitation already has your name on the first link, and one person cannot fill both sides. Send this link to the other person, and let them choose their own name.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
     },
@@ -194,6 +197,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
       taken: 'الاسم ده بيفتح خزنة خلاص. لو هو اسمك، ادخل بيه. لو مش اسمك، اختار اسم يخصك انت لوحدك.',
       sameName: 'الاسم ده موجود بالفعل في الدعوة. اللينك ده للشخص التاني: ابعتهوله وخليه يختار اسمه هو.',
+      nameTaken: 'الاسم ده بيفتح خزنة بالفعل. لو بتاعك، سجّل دخول بيه؛ ولو مش بتاعك، اختار اسم يخصك انت لوحدك.',
       samePerson: 'الدعوة دي فيها اسمك انت من اللينك الأول، وشخص واحد ماينفعش ياخد الناحيتين. ابعت اللينك ده للشخص التاني وخليه يختار اسمه هو.',
       failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
     }
@@ -502,7 +506,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     bad(T.badTitle, T.badLine);
   });
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
 
     if (btn.disabled) return;
@@ -523,6 +527,26 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     if (otherClaim && otherClaim.him && mailOf(name) === mailOf(otherClaim.him)) {
       return fail(T.sameName || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
     }
+
+    /* A name in the index belongs to the room that holds it. This page used to
+       write its own row over whatever was there, which took the name away from
+       a room that still exists: the person who owns it types it, signs in, and
+       is sent to a stranger's room where their password is refused. Ask the
+       index before an account is made, and say the same sentence the sign-in
+       page says. A row pointing at this same invitation is ours, not a
+       stranger's; an index we cannot read is not a taken name. */
+    var heldBy = null;
+    try {
+      var asked = [signInKey(name), lk(name)].filter(function (k, i, all) { return k && all.indexOf(k) === i; });
+      for (var ai = 0; ai < asked.length && !heldBy; ai++) {
+        var rowSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + asked[ai]).once('value');
+        var rowVal = rowSnap && rowSnap.val();
+        heldBy = (window.ZKLookupSync && ZKLookupSync.nameHeld)
+          ? (ZKLookupSync.nameHeld(rowVal, vaultId()) || null)
+          : ((rowVal && rowVal.folder && String(rowVal.folder).toLowerCase() !== vaultId().toLowerCase()) ? String(rowVal.folder) : null);
+      }
+    } catch (askErr) { heldBy = null; }
+    if (heldBy) return fail(T.nameTaken || 'That name already opens a vault. Sign in with it if it is yours, or choose a name that is yours alone.');
 
     btn.disabled = true;
     btn.textContent = T.working || '...';
