@@ -104,8 +104,19 @@ function matchesGroup(el, sel) {
 }
 
 /* ------------------------------------------------------------------ fixture */
-function boot() {
+function makeStorage(initial) {
+    const data = Object.assign({ zk_lang_on: '1' }, initial || {});
+    return {
+        data,
+        getItem: (k) => (Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null),
+        setItem: (k, v) => { data[k] = String(v); },
+        removeItem: (k) => { delete data[k]; }
+    };
+}
+
+function boot(storage) {
     writes = 0;
+    storage = storage || makeStorage();
     const html = new El('html');
     const body = new El('body');
     html.appendChild(body);
@@ -120,7 +131,22 @@ function boot() {
 
     const today = new El('div', 'zk-today-mount');
     const todayLabel = new El('p', '', 'Daily question');
-    today.appendChild(todayLabel);
+    const stageLine = new El('span', '', 'Stage 2 of 7 · Sprout');
+    const lightLine = new El('span', '', '9 light');
+    const hintLine = new El('p', '', '7 more light to Leafy');
+    const notesHint = new El('p', '', '5 more sweet notes to Sprout.');
+    const storyHint = new El('p', '', "Jana hasn't written a story yet ✨");
+    const momentsHint = new El('p', '', 'Add your first memory');
+    const momentsSub = new El('p', '', 'Upload a photo or video from Settings');
+    const momentsBtn = new El('button', '', 'Add photos');
+    const counter = new El('p', '', 'Every day counts');
+    const storyBtn = new El('button', '', 'Write your story');
+    /* the rule note exactly as the markup holds it: newlines and indentation
+       inside the node, which is why the exact key alone would miss it */
+    const ruleNote = new El('p', '', '\n                            Light grows the plant: +3 per task you tick \u00b7 +5 for a day you show up \u00b7 +1 for opening the room \u00b7 nothing for touching it\n                        ');
+    const tuck = new El('button', '', 'Tuck');
+    [todayLabel, stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck]
+        .forEach((el) => today.appendChild(el));
 
     /* what the couple typed: the same words as a table entry, and it must not
        be touched */
@@ -131,6 +157,7 @@ function boot() {
     app.appendChild(modal); app.appendChild(today); app.appendChild(note);
     body.appendChild(app);
 
+    const docListeners = [];
     const byId = (id) => {
         const found = body.querySelectorAll('#' + id);
         return found.length ? found[0] : null;
@@ -143,7 +170,8 @@ function boot() {
         querySelectorAll: (sel) => body.querySelectorAll(sel),
         querySelector: (sel) => body.querySelectorAll(sel)[0] || null,
         createElement: (tag) => new El(tag),
-        addEventListener() { },
+        addEventListener(type, fn) { docListeners.push({ type, fn }); },
+        removeEventListener() { },
         dispatchEvent() { }
     };
     const listeners = [];
@@ -155,7 +183,7 @@ function boot() {
     const sandbox = {
         console: { log() { }, warn() { }, error() { } },
         document,
-        localStorage: { getItem: (k) => (k === 'zk_lang_on' ? '1' : null), setItem() { }, removeItem() { } },
+        localStorage: storage,
         location: { search: '' },
         MutationObserver,
         setTimeout, clearTimeout, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
@@ -165,7 +193,12 @@ function boot() {
     sandbox.globalThis = sandbox;
     const ctx = vm.createContext(sandbox);
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8'), ctx, { filename: 'room-lang.js' });
-    return { sandbox, document, song, save, todayLabel, noteText, head };
+    const click = (el) => {
+        const ev = { target: el, preventDefault() { }, stopPropagation() { } };
+        docListeners.filter((l) => l.type === 'click').forEach((l) => l.fn(ev));
+    };
+    return { sandbox, document, song, save, todayLabel, noteText, head, storage, click,
+        stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck };
 }
 
 test('the first pass translates the room chrome', () => {
@@ -216,7 +249,7 @@ test('back to English restores the original text exactly', () => {
 test('the observer is disconnected while the module writes', () => {
     const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
     assert.ok(/function observe\(on\)/.test(src), 'there is one place that connects and disconnects');
-    assert.ok(/observe\(false\);\s*\n\s*try \{ apply\(current\(\)\); \} finally \{ observe\(true\); \}/.test(src),
+    assert.ok(/observe\(false\);\s*\n\s*try \{ mountSwitch\(\); apply\(current\(\)\); \} finally \{ observe\(true\); \}/.test(src),
         'apply runs with the observer off, and it goes back on afterwards');
     assert.ok(/characterData: true/.test(src), 'text changes inside a node are observed too, not only added children');
 });
@@ -225,4 +258,72 @@ test('the scope is the chrome, and the couple\'s own surfaces are excluded', () 
     const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
     assert.ok(/var SCOPE = \['#zk-corner-modal', '#zk-today-mount', '#app-v'\]/.test(src), 'the containers it walks');
     assert.ok(/data-zk-user/.test(src) && /#new-note-content/.test(src), 'and what it refuses to walk');
+});
+
+
+test('the strings the room assembles at runtime are built, not matched', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.stageLine.textContent, 'مرحلة 2 من 7 · برعم', 'the stage line, from its parts');
+    assert.equal(f.lightLine.textContent, '9 إضاءة', 'the light count');
+    assert.equal(f.hintLine.textContent, 'فاضل 7 إضاءة لـأوراق', 'the hint keeps the number and names the stage');
+    assert.equal(f.notesHint.textContent, 'فاضل 5 كلام حلو لـبرعم.', 'and the notes hint');
+    assert.equal(f.storyHint.textContent, 'Jana لسه من غير قصة ✨', 'the story hint keeps the name, with no gender assumed');
+});
+
+test('the rest of the screen: story, moments, counter, the tuck button', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.momentsHint.textContent, 'ضيفوا أول ذكرى');
+    assert.equal(f.momentsSub.textContent, 'ارفعوا صورة أو فيديو من الإعدادات');
+    assert.equal(f.momentsBtn.textContent, 'ضيفوا صور');
+    assert.equal(f.counter.textContent, 'كل يوم بيتحسب');
+    assert.equal(f.tuck.textContent, 'خبّيها');
+});
+
+test('a runtime line stays put on the next pass, and comes back exactly', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    writes = 0;
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(writes, 0, 'the built Arabic cannot be rebuilt into something else');
+    f.sandbox.RoomLang.apply('en');
+    assert.equal(f.stageLine.textContent, 'Stage 2 of 7 · Sprout');
+    assert.equal(f.hintLine.textContent, '7 more light to Leafy');
+    assert.equal(f.storyHint.textContent, "Jana hasn't written a story yet ✨");
+});
+
+test('the switch works both ways, and survives a reload in each direction', () => {
+    const storage = makeStorage();
+    const first = boot(storage);
+    assert.equal(first.document.documentElement.getAttribute('data-zk-lang'), 'en', 'a fresh room is English');
+    const btn = first.document.getElementById('zk-lang-switch');
+    assert.ok(btn, 'the switch is mounted');
+
+    first.click(btn);
+    assert.equal(first.document.documentElement.getAttribute('data-zk-lang'), 'ar', 'one tap flips to Arabic');
+    assert.equal(storage.data.zk_lang, 'ar', 'and zk_lang reads ar');
+    assert.equal(storage.data['zk_lang__A'], 'ar', 'per room and side too');
+
+    const afterReload = boot(storage);
+    assert.equal(afterReload.document.documentElement.getAttribute('data-zk-lang'), 'ar', 'Arabic survives the reload');
+
+    const btn2 = afterReload.document.getElementById('zk-lang-switch');
+    afterReload.click(btn2);
+    assert.equal(afterReload.document.documentElement.getAttribute('data-zk-lang'), 'en', 'one tap flips back to English');
+    assert.equal(storage.data.zk_lang, 'en', 'and zk_lang reads en');
+
+    const afterReload2 = boot(storage);
+    assert.equal(afterReload2.document.documentElement.getAttribute('data-zk-lang'), 'en', 'English survives the reload');
+});
+
+
+test('the rule note, as the markup holds it, still finds its Arabic', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.ok(/الإضاءة بتكبّر النبتة/.test(f.ruleNote.textContent), 'the paragraph, with its newlines and indentation');
+    assert.equal(f.storyBtn.textContent, 'اكتب قصتكم');
+    writes = 0;
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(writes, 0, 'and it settles');
 });
