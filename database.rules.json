@@ -14,7 +14,7 @@
         },
         "claims": {
           "$side": {
-            ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && !data.exists() && data.parent().parent().child('state').val() !== 'revoked' && ($side === 'A' || $side === 'B')",
+            ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && !data.exists() && data.parent().parent().child('state').val() !== 'revoked' && ($side === 'A' || $side === 'B') && !(($side === 'A' && data.parent().child('B').child('uid').val() === auth.uid) || ($side === 'B' && data.parent().child('A').child('uid').val() === auth.uid)) && (data.parent().parent().child('expiresAt').val() === null || data.parent().parent().child('expiresAt').val() > now)",
             ".validate": "newData.hasChildren(['him','at','uid']) && newData.child('him').isString() && newData.child('him').val().length > 0 && newData.child('him').val().length <= 40 && newData.child('at').isNumber() && newData.child('uid').isString() && newData.child('uid').val().length > 5 && newData.child('uid').val().length <= 128 && !newData.child('pass').exists() && !newData.child('password').exists() && (!newData.child('pv').exists() || (newData.child('pv').isString() && newData.child('pv').val().length > 20 && newData.child('pv').val().length <= 200))"
           }
         },
