@@ -399,6 +399,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   /* the other link's claim, as it was when this page opened: the guard below
      needs it before a name or an account is made */
   var otherClaim = null;
+  /* the lookup row this join would write, held until the room really exists */
+  var pendingLookup = null;
   function vaultId() { return typedVaultId || ('v' + token); }
   function sideOf(x) { return x === 'B' ? 'B' : 'A'; }
   var mySide = sideOf(new URLSearchParams(location.search).get('s'));
@@ -601,11 +603,18 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         owner: email, at: Date.now()
       };
       var primaryKey = signInKey(name), mirrorKey = lk(name);
-      var writes = [db.ref('admin_recovery/partner_lookup/' + primaryKey).set(rec)];
-      if (mirrorKey && mirrorKey !== primaryKey) {
-        writes.push(db.ref('admin_recovery/partner_lookup/' + mirrorKey).set(rec));
-      }
-      return Promise.all(writes).catch(function () { /* lookup is a convenience, never a blocker */ });
+      /* The row is NOT written here any more. It used to be, and the room was
+         built two steps later, so a refused build or a dropped signal in
+         between left a permanent row pointing at a folder that was never
+         created. The person whose name was on that row then signed in, found
+         no room, and was told their partner had not joined - while their
+         partner was sitting in a room full of their memories. Remember the row
+         and write it only once the room is really there. */
+      pendingLookup = {
+        rec: rec,
+        keys: (mirrorKey && mirrorKey !== primaryKey) ? [primaryKey, mirrorKey] : [primaryKey]
+      };
+      return null;
     }).then(function () {
       return ref.child('claims').once('value');
     }).then(function (cs) {
@@ -690,6 +699,27 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
          they join. The console already reads a claim from what is really there
          (claims/A, claims/B and the vault), so nothing is lost by dropping it
          and nothing has to be widened in the rules. */
+    }).then(function (built) {
+      /* The room is there now (either this join built it or the other side
+         already had). Only at this point may a name point at it. The read is
+         the guard: a row is written only for a folder that really exists, so a
+         failed build leaves no row at all rather than a row pointing at
+         nothing. A row is a convenience, so a failure here never blocks the
+         join - but the room is what it names, or it is not written. */
+      if (pendingLookup) {
+        var folderNow = pendingLookup.rec.folder;
+        var writeRows = function () {
+          var writes = pendingLookup.keys.map(function (k) {
+            return db.ref('admin_recovery/partner_lookup/' + k).set(pendingLookup.rec);
+          });
+          return Promise.all(writes).catch(function () { /* lookup is a convenience, never a blocker */ });
+        };
+        return db.ref('users/' + folderNow + '/settings').once('value').then(function (s) {
+          if (!s || !s.exists()) return built;   /* no room, no row */
+          return writeRows().then(function () { return built; });
+        }, function () { return built; });       /* refused is not proof of a room */
+      }
+      return built;
     }).then(function (outcome) {
       /* They proved the password by making the account with it, so the room
          opens for them here instead of sending them back to sign in again.
