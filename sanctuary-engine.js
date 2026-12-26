@@ -747,6 +747,12 @@
             const missing = new Error('No vault with that name yet.');
             missing.noVault = true;
             missing.noAccount = true;
+            /* The folder itself is not there. That is a routing fault, not a fact
+               about the couple: the room may exist under another spelling, and it
+               may be full of their memories. Callers use this flag to look for the
+               real room instead of telling a customer their partner has not
+               joined. */
+            missing.noRoom = true;
             if (!name) throw missing;
             const notMine = new Error('That account is not on this vault.');
             notMine.wrongVault = true;
@@ -1118,7 +1124,41 @@
 
                     /* Nothing opens until the vault is confirmed to exist and
                        to be this account's. See _requireVault. */
-                    targetFolder = await Engine._requireVault(targetFolder);
+                    /* The lookup row can name a folder that does not exist - a
+                       spelling that was typed once against a room made with
+                       another. A missing folder is not the customer's answer, so
+                       before refusing them, find the room that actually holds
+                       this name: first by the vault's own name on the row, then
+                       by this name's own row. */
+                    try {
+                        targetFolder = await Engine._requireVault(targetFolder);
+                    } catch (roomErr) {
+                        if (!roomErr || !roomErr.noRoom) throw roomErr;
+                        const seen = [String(targetFolder)];
+                        const rooms = [];
+                        const consider = function (v) {
+                            const n = String(v == null ? '' : v).trim();
+                            if (n && seen.indexOf(n) === -1) { seen.push(n); rooms.push(n); }
+                        };
+                        const rowFolderFor = async function (name) {
+                            try {
+                                const k = Engine.toLookupKey(name);
+                                if (!k) return;
+                                const snap = await firebase.database().ref(`admin_recovery/partner_lookup/${k}`).once('value');
+                                const r = snap.val();
+                                if (r && r.folder) consider(r.folder);
+                            } catch (e) { /* the row is a hint, never a blocker */ }
+                        };
+                        if (rec && rec.aname) await rowFolderFor(rec.aname);
+                        await rowFolderFor(username);
+                        if (rec && rec.name) await rowFolderFor(rec.name);
+                        for (let ri = 0; ri < rooms.length; ri++) {
+                            try { targetFolder = await Engine._requireVault(rooms[ri]); break; }
+                            catch (nextErr) { if (!nextErr || !nextErr.noRoom) throw nextErr; }
+                        }
+                        if (!rooms.length) throw roomErr;
+                        try { await Engine._requireVault(targetFolder); } catch (finalErr) { throw roomErr; }
+                    }
 
                     /* Two different people live in one vault, and this session used
                        to keep only one name, under the field called partnerName:
