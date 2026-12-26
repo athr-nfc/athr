@@ -1611,7 +1611,9 @@
                 ? renderTenderPanel(items, names, side, arabic)
                 : (items.length
                     ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
+                    : (momentsLoaded
+                        ? `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`
+                        : ''));
         }
     }
 
@@ -1783,18 +1785,26 @@
 
     async function deleteMoment(id) {
         if (!id) return false;
+        var cardId = getCardId();
+        /* The shared record goes first, and the card only leaves the screen once
+           the read-back proves it is gone. This used to drop the card locally and
+           fire the delete into the void: the write was refused, the card came
+           back on the next load, and the partner's page never heard about it. */
+        if (window.firebaseData) {
+            var gone = false;
+            try {
+                await window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove();
+                var snap = await window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).once('value');
+                gone = !snap.exists();
+            } catch (e) { gone = false; }
+            if (!gone) return false;
+        }
         localState.moments = (localState.moments || []).filter(function (m) { return m && m.id !== id; });
         var src = localState.momentSources || { users: {}, cards: {} };
         if (src.users) delete src.users[id];
         if (src.cards) delete src.cards[id];
-        saveLocalCaches(getCardId());
+        saveLocalCaches(cardId);
         renderAll();
-        if (window.firebaseData) {
-            var cardId = getCardId();
-            await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove()
-            ]);
-        }
         return true;
     }
 
@@ -2941,6 +2951,7 @@
 
         window.firebaseData.ref(`users/${cardId}/moments_log`).on('value', s => {
             momentSources.users = s.val() || {};
+            momentsLoaded = true;
             mergeMoments();
         }, () => {});
         window.firebaseData.ref(`cards/${cardId}/moments_log`).on('value', s => {
@@ -2948,6 +2959,10 @@
             mergeMoments();
         }, () => {});
     }
+
+    /* false until the server has answered once: the feed must not say the room
+       is empty before it knows */
+    var momentsLoaded = false;
 
     function init() {
         const cardId = getCardId();
