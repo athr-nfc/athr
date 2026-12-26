@@ -54,6 +54,20 @@
                 '<button id="zk-pg-go" type="button" style="width:100%;border:0;border-radius:14px;padding:15px 16px;' +
                     'font:inherit;font-size:14px;font-weight:700;background:' + ACCENT + ';color:#fff;cursor:pointer">' +
                     'Save and open our vault</button>' +
+                '<div id="zk-pg-reauth" style="display:none;margin:14px 0 0;padding:14px;border:1px solid #F0E4D8;' +
+                    'border-radius:14px;background:#FFFBF5">' +
+                    '<p style="margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#4A423D">' +
+                        'Your sign-in is more than five minutes old, so this one change needs your current password once.</p>' +
+                    '<input id="zk-pg-old" type="password" autocomplete="current-password" maxlength="72" ' +
+                    'placeholder="Current password" style="width:100%;box-sizing:border-box;border:1px solid #E9ECF1;' +
+                    'background:#fff;border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;color:#2A211C;outline:none">' +
+                    '<button id="zk-pg-reauth-go" type="button" style="width:100%;margin-top:10px;border:0;border-radius:12px;' +
+                    'padding:13px 14px;font:inherit;font-size:13.5px;font-weight:700;background:' + ACCENT + ';color:#fff;' +
+                    'cursor:pointer">Confirm and save</button>' +
+                '</div>' +
+                '<p style="margin:14px 0 0;text-align:center"><button id="zk-pg-out" type="button" style="border:0;' +
+                    'background:none;font:inherit;font-size:12.5px;color:#8A8179;text-decoration:underline;cursor:pointer">' +
+                    'Sign out and come back</button></p>' +
                 '<p id="zk-pg-msg" style="margin:12px 0 0;font-size:13px;line-height:1.7;color:#4A423D"></p>' +
             '</div>';
         document.body.appendChild(overlay);
@@ -62,6 +76,10 @@
         var p2 = overlay.querySelector('#zk-pg-2');
         if (p1) setTimeout(function () { try { p1.focus(); } catch (e) { } }, 120);
         if (go) go.addEventListener('click', submit);
+        var reGo = overlay.querySelector('#zk-pg-reauth-go');
+        if (reGo) reGo.addEventListener('click', reauthAndSave);
+        var out = overlay.querySelector('#zk-pg-out');
+        if (out) out.addEventListener('click', signOutAndBack);
         [p1, p2].forEach(function (el) {
             if (!el) return;
             el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
@@ -88,8 +106,38 @@
 
         state.busy = true;
         say('Saving...');
+        state.pending = a;
+        /* A session goes stale under a form: the person pauses to read the
+           rules, comes back six minutes later, and Firebase refuses the write
+           because the sign-in is no longer recent. Refresh before the write so
+           a pause is not a wall - and when the refresh is not enough (Firebase
+           measures the age of the sign-in, not of the token), ask for the one
+           thing that fixes it instead of telling them to go and find a sign-out
+           that is not on the screen. */
+        freshen(user).then(function () { return save(a); }).catch(function (err) {
+            state.busy = false;
+            var code = (err && err.code) || '';
+            if (code === 'auth/requires-recent-login') return askForCurrent();
+            if (code === 'auth/weak-password') return say('That password is too short for Firebase. Use at least 8 characters.');
+            say('That did not save: ' + ((err && (err.message || err.code)) || 'unknown error'));
+        });
+    }
+
+    /* A token refresh is free and sometimes enough; it cannot make a six-minute
+       old sign-in recent, so it is not the whole answer. */
+    function freshen(user) {
+        var chain = Promise.resolve();
+        try { if (user && user.reload) chain = chain.then(function () { return user.reload(); }); } catch (e) { }
+        try { if (user && user.getIdToken) chain = chain.then(function () { return user.getIdToken(true); }); } catch (e) { }
+        return chain.catch(function () { return null; });
+    }
+
+    function save(a) {
+        var user = null;
+        try { user = firebase.auth().currentUser; } catch (e) { user = null; }
+        if (!user) { state.busy = false; return say('You are signed out. Sign in again and choose your password.'); }
         var pv = null;
-        user.updatePassword(a).then(function () {
+        return user.updatePassword(a).then(function () {
             return (window.SanctuaryEngine && SanctuaryEngine.hashSecret)
                 ? SanctuaryEngine.hashSecret(a).then(function (v) { pv = v; })
                 : null;
@@ -102,15 +150,44 @@
             if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
             overlay = null;
             state = null;
+        });
+    }
+
+    function askForCurrent() {
+        var box = overlay && overlay.querySelector('#zk-pg-reauth');
+        if (box) box.style.display = 'block';
+        var old = overlay && overlay.querySelector('#zk-pg-old');
+        if (old) setTimeout(function () { try { old.focus(); } catch (e) { } }, 60);
+        say('One more step: your current password, and this saves.');
+    }
+
+    function reauthAndSave() {
+        if (!state || state.busy) return;
+        var old = overlay && overlay.querySelector('#zk-pg-old');
+        var typed = old ? old.value : '';
+        var user = null;
+        try { user = firebase.auth().currentUser; } catch (e) { user = null; }
+        if (!user) return say('You are signed out. Sign in again and choose your password.');
+        if (!typed) return say('Type your current password to confirm.');
+        state.busy = true;
+        say('Confirming...');
+        var cred = null;
+        try { cred = firebase.auth.EmailAuthProvider.credential(user.email, typed); } catch (e) { cred = null; }
+        if (!cred) { state.busy = false; return say('Could not confirm on this device. Sign out and come back.'); }
+        user.reauthenticateWithCredential(cred).then(function () {
+            return save(state.pending);
         }).catch(function (err) {
             state.busy = false;
             var code = (err && err.code) || '';
-            if (code === 'auth/requires-recent-login') {
-                return say('Firebase wants a fresh sign-in first. Sign out, sign in with the password you were given, then choose a new one here.');
-            }
-            if (code === 'auth/weak-password') return say('That password is too short for Firebase. Use at least 8 characters.');
+            if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return say('That current password is not right.');
+            if (code === 'auth/too-many-requests') return say('Too many tries. Wait a moment, then try again.');
             say('That did not save: ' + ((err && (err.message || err.code)) || 'unknown error'));
         });
+    }
+
+    function signOutAndBack() {
+        var done = function () { try { location.reload(); } catch (e) { } };
+        try { firebase.auth().signOut().then(done, done); } catch (e) { done(); }
     }
 
     function check() {
