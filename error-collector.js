@@ -1,3 +1,4 @@
+window.__zkEC = "ec1";
 /**
  * The error collector.
  *
