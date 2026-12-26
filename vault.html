@@ -22607,26 +22607,81 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
    state exists where the room is ready and the cover is still up. */
 (function () {
     var lifted = false;
-    function lift() {
-        if (lifted) return;
-        var g = document.getElementById('global-loading');
-        if (!g) return;
+    var startedAt = Date.now();
+    /* A cover that never lifts is worse than an ugly page, so there is a cap.
+       It is a backstop, not the usual way out: the cover leaves when the room
+       is painted, and only a hang ever reaches this. */
+    var MAX_WAIT_MS = 9000;
+    /* the shortest time the cover is allowed to be on screen */
+    var MIN_COVER_MS = 900;
+    function fontsPainted() {
+        try { return !document.fonts || document.fonts.status === 'loaded'; } catch (e) { return true; }
+    }
+    /* "Painted" is not "the wrapper exists". It is: the gate is gone, the room
+       has real height, the data for this room has landed, and the fonts that
+       the names are drawn in are ready - the half-painted arrival was the cover
+       leaving on the first child instead of on the first real frame. */
+    function roomPainted() {
         var gate = document.getElementById('vault-load-gate');
         var gateGone = !gate || getComputedStyle(gate).display === 'none' || parseFloat(getComputedStyle(gate).opacity) === 0;
+        if (!gateGone) return false;
         var app = document.getElementById('app-v');
-        var appReady = !!app && app.children.length > 0 && app.getBoundingClientRect().height > 200;
-        if (!gateGone || !appReady) return;
-        lifted = true;
-        g.style.opacity = '0';
-        g.style.pointerEvents = 'none';
-        g.style.display = 'none';
-        try { obs.disconnect(); } catch (e) { }
+        if (!app || !app.children.length) return false;
+        if (app.getBoundingClientRect().height < 200) return false;
+        if (window.currentRole !== 'master' && window.__zkVaultLoaded !== true) return false;
+        if (!fontsPainted()) return false;
+        /* The cover was lifting with pictures still arriving - fourteen of
+           eighteen on a slow phone - which is the half-drawn page he sees. The
+           pictures above the fold have to be there before the cover leaves. */
+        if (!firstScreenPainted()) return false;
+        return true;
     }
-    var obs = new MutationObserver(lift);
+    function firstScreenPainted() {
+        try {
+            var imgs = document.querySelectorAll('#app-v img');
+            for (var i = 0; i < imgs.length; i++) {
+                var im = imgs[i];
+                var r = im.getBoundingClientRect();
+                if (r.top > window.innerHeight * 1.2) continue;   /* below the fold: not waited for */
+                if (r.width === 0 && r.height === 0) continue;     /* not shown: not waited for */
+                if (!im.complete || !im.naturalWidth) return false;
+            }
+            return true;
+        } catch (e) { return true; }
+    }
+    function lift(force) {
+        if (lifted) return;
+        if (!force && !roomPainted()) return;
+        var g = document.getElementById('global-loading');
+        if (!g) return;
+        lifted = true;
+        try { obs.disconnect(); } catch (e) { }
+        try { clearInterval(tick); } catch (e) { }
+        /* A cover that flashes for a quarter of a second reads as a glitch, so
+           it stays a moment longer than the page needs - never longer than the
+           cap above. Then it fades instead of cutting. */
+        var elapsed = Date.now() - startedAt;
+        var wait = force ? 0 : Math.max(0, MIN_COVER_MS - elapsed);
+        setTimeout(function () {
+            g.style.transition = 'opacity .32s ease';
+            g.style.pointerEvents = 'none';
+            requestAnimationFrame(function () {
+                g.style.opacity = '0';
+                setTimeout(function () { g.style.display = 'none'; }, 340);
+            });
+        }, wait);
+    }
+    var obs = new MutationObserver(function () { lift(false); });
     try {
         obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     } catch (e) { }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lift); else lift();
+    /* fonts and the vault data land without a DOM mutation, so the cover also
+       asks on a slow beat instead of waiting for a change that never comes */
+    var tick = setInterval(function () {
+        lift(false);
+        if (!lifted && Date.now() - startedAt > MAX_WAIT_MS) lift(true);
+    }, 120);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { lift(false); }); else lift(false);
 })();
 </script>
 <script>
