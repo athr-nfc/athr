@@ -140,6 +140,7 @@
 
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="plant-today.css?v=1">
+<link rel="stylesheet" href="our-feeling.css?v=1">
 <link rel="stylesheet" href="together.css?v=3">
 <link rel="stylesheet" href="know-me.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
@@ -6215,12 +6216,12 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="rituals" id="zk-tab-btn-rituals">
                     <span>☀️</span>
-                    <span>Today</span>
+                    <span>TODAY TASK</span>
                     <span class="zk-tab-count" id="zk-ritual-progress-badge">0/4</span>
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="moments" id="zk-tab-btn-moments">
                     <span>🤍</span>
-                    <span>Little Moments</span>
+                    <span>OUR FEELING</span>
                     <span class="zk-tab-count" id="zk-moments-count-badge">0</span>
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="together" id="zk-tab-btn-together">
@@ -6368,6 +6369,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 
                 <!-- TAB 2: DAILY RITUALS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="rituals" id="sec-daily-rituals">
+                    <div id="zk-today-mount"></div>
                     <p class="zk-lead mt-0">
                         Five small check-ins that reset softly each morning.
                     </p>
@@ -6493,37 +6495,152 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 <!-- TAB 3: LITTLE MOMENTS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="moments" id="sec-moments-log">
                     <p class="zk-lead mt-0">
-                        Share a sweet moment, or let them know gently if something felt heavy.
+                        Everything that belongs to the two of you, in one place.
                     </p>
 
-                    <form id="zk-moments-form" class="zk-moments-composer">
-                        <div class="zk-composer-top">
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" class="zk-tone-btn active" data-tone="warmth">
-                                    <i class="ri-sun-line"></i>
-                                    <span>Sweet notes</span>
-                                </button>
-                                <button type="button" class="zk-tone-btn" data-tone="tender">
-                                    <i class="ri-chat-3-line"></i>
-                                    <span>To talk about</span>
-                                </button>
-                            </div>
-                        </div>
-                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
-                        <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
-                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
-                            <button type="submit" class="zk-btn-rose">Send</button>
-                        </div>
-                    </form>
-
-                    <div class="flex flex-wrap gap-2 mb-3.5">
-                        <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
-                        <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet notes</button>
-                        <button type="button" class="zk-filter-chip" data-filter="tender">To talk about</button>
-                        <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
+                    <div class="of-doors" role="list">
+                        <button type="button" class="of-door" role="listitem" data-of-door="state">
+                            <span class="of-door-ico is-rose"><i class="ri-heart-3-line"></i></span>
+                            <span class="of-door-title">Is there something between us?</span>
+                            <span class="of-door-ar" dir="rtl">في حاجة بيننا؟</span>
+                            <span class="of-door-state">Nothing said yet</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="repair">
+                            <span class="of-door-ico is-honey"><i class="ri-hand-heart-line"></i></span>
+                            <span class="of-door-title">Repair session</span>
+                            <span class="of-door-ar" dir="rtl">جلسة الصلح</span>
+                            <span class="of-door-state">Not open yet</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="tasks">
+                            <span class="of-door-ico is-sage"><i class="ri-checkbox-circle-line"></i></span>
+                            <span class="of-door-title">Today's tasks</span>
+                            <span class="of-door-state" id="of-door-state-tasks">Five small check-ins</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="memory">
+                            <span class="of-door-ico is-plum"><i class="ri-book-open-line"></i></span>
+                            <span class="of-door-title">Plant memory</span>
+                            <span class="of-door-state" id="of-door-state-memory">Nothing kept yet · start it</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
                     </div>
 
-                    <div id="zk-moments-feed" class="zk-moments-feed"></div>
+                    <!-- 1 · the relationship state. Structure and empty state only:
+                         no storage, no rules, nothing written until the repair agent
+                         is built and tested. -->
+                    <div class="of-chapter" id="of-sec-state">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Is there something between us?</span>
+                            <span class="of-soon">Soon</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">TODAY</span>
+                            <h3 class="of-h">How does it feel between you?</h3>
+                            <p class="of-p">A quiet place to say it before it gets heavy. One line each, kept to yourself until you both choose to open it.</p>
+                            <div class="of-state-row">
+                                <span class="of-pill">No check-in yet</span>
+                                <span class="of-when">Nothing has been said here</span>
+                            </div>
+                            <div class="of-add">
+                                <label class="of-label" for="of-state-line">Your line for today</label>
+                                <div class="of-row">
+                                    <input id="of-state-line" class="of-input" type="text" placeholder="One line, just for you for now" disabled>
+                                    <button type="button" class="zk-btn-rose of-btn" disabled>Keep</button>
+                                </div>
+                                <p class="of-note">Nobody sees this until you both answer. Nothing is ever shared by accident.</p>
+                            </div>
+                            <div class="of-actions">
+                                <button type="button" class="zk-btn-cream" disabled>Ask to talk</button>
+                                <button type="button" class="zk-btn-cream" disabled>Open a repair session</button>
+                            </div>
+                            <p class="of-note">Not open yet. It arrives with the repair agent, after the model is tested.</p>
+                        </div>
+                    </div>
+
+                    <!-- 2 · the repair session. The agent is a separate build; this is
+                         the shape it will fill. -->
+                    <div class="of-chapter" id="of-sec-repair">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Repair session</span>
+                            <span class="of-soon">Soon</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">WHEN IT IS HEAVY</span>
+                            <h3 class="of-h">A few quiet minutes, one step at a time</h3>
+                            <p class="of-p">A guide in the chat, not a page of words: it asks what happened, it listens, and it can say plainly who was in the wrong.</p>
+                            <ol class="of-steps">
+                                <li><b>1</b><span>Say what happened, without the blame.</span></li>
+                                <li><b>2</b><span>Hear it back before you answer.</span></li>
+                                <li><b>3</b><span>One small thing each of you will do.</span></li>
+                            </ol>
+                            <div class="of-row" style="margin-top:12px">
+                                <button type="button" class="zk-btn-rose of-btn" disabled>Start a session</button>
+                                <span class="of-note" style="margin:0">No session open</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 · the day's tasks: the same five the TODAY TASK tab counts -->
+                    <div class="of-chapter" id="of-sec-tasks">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Today's tasks</span>
+                            <span class="of-chapter-note" id="of-tasks-note">0 of 5 done</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">THE FIVE</span>
+                            <h3 class="of-h" id="of-tasks-line">Five small check-ins, waiting for you.</h3>
+                            <div class="of-tasks-row">
+                                <div class="of-dots" id="of-tasks-dots"></div>
+                                <span class="of-note" style="margin:0">photo · note · doodle · voice · the question</span>
+                            </div>
+                            <div class="of-actions">
+                                <button type="button" class="zk-btn-cream" id="of-open-today">Open TODAY TASK</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 · the plant memory: what Little Moments held, unchanged -->
+                    <div class="of-chapter" id="of-sec-memory">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Plant memory</span>
+                        </div>
+                        <div class="of-card of-card-carry">
+                        <p class="zk-lead" style="margin:0 0 10px">
+                            Share a sweet moment, or let them know gently if something felt heavy.
+                        </p>
+                        <form id="zk-moments-form" class="zk-moments-composer">
+                                                    <div class="zk-composer-top">
+                                                        <div class="flex flex-wrap gap-1.5">
+                                                            <button type="button" class="zk-tone-btn active" data-tone="warmth">
+                                                                <i class="ri-sun-line"></i>
+                                                                <span>Sweet notes</span>
+                                                            </button>
+                                                            <button type="button" class="zk-tone-btn" data-tone="tender">
+                                                                <i class="ri-chat-3-line"></i>
+                                                                <span>To talk about</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
+                                                    <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
+                                                        <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
+                                                        <button type="submit" class="zk-btn-rose">Send</button>
+                                                    </div>
+                                                </form>
+                            
+                                                <div class="flex flex-wrap gap-2 mb-3.5">
+                                                    <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet notes</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="tender">To talk about</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
+                                                </div>
+                            
+                                                <div id="zk-moments-feed" class="zk-moments-feed"></div>
+                        </div>
+                    </div>
+
                 </section>
 
                 <!-- TAB 4: TOGETHER (the daily five, one round of Who knows who, the bank) -->
@@ -20620,6 +20737,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant-bank.js?v=1"></script>
     <script src="plant.js?v=2"></script>
     <script src="plant-today.js?v=1"></script>
+    <script src="our-feeling.js?v=1"></script>
     <script src="cover-names.js?v=6"></script>
     <script src="guest-voice.js?v=3"></script>
 <script src="badges.js?v=1"></script>

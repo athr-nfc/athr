@@ -202,8 +202,12 @@
 
         return {
             mount: function () {
+                /* the card belongs to the TODAY TASK tab: it is mounted where the
+                   page says, and only falls back to the growth card if that slot
+                   is not there */
+                var slot = document.getElementById('zk-today-mount');
                 var growth = document.querySelector('.zk-room-growth');
-                if (!growth || !growth.parentNode) return false;
+                if (!slot && (!growth || !growth.parentNode)) return false;
                 host = document.createElement('div');
                 host.className = 'zk-today-card';
                 host.setAttribute('role', 'button');
@@ -220,8 +224,8 @@
                     '<span class="zk-today-card-open"></span>' +
                     '</div>' +
                     '<p class="zk-today-card-reward" hidden></p>';
-                /* right after the growth card, before the buttons */
-                growth.parentNode.insertBefore(host, growth.nextSibling);
+                if (slot) slot.appendChild(host);
+                else growth.parentNode.insertBefore(host, growth.nextSibling);
                 line = host.querySelector('.zk-today-card-line');
                 count = host.querySelector('.zk-today-card-count');
                 fill = host.querySelector('.zk-meter-fill') || host.querySelector('#zk-today-card-fill');

@@ -182,8 +182,10 @@ const FIVE = [{ a: 1, b: 1 }, { a: 1, b: 1 }, { a: 1, b: 0 }, { a: 1, b: 1 }, { 
 const THREE = [{ a: 1, b: 1 }, { a: 1, b: 0 }, { a: 1, b: 0 }, { a: 0, b: 0 }, { a: 0, b: 0 }];
 const NONE = [{}, {}, {}, {}, {}];
 
-function plantPage(placement, currentStatus) {
-    const page = makePage();
+function plantPage(placement, currentStatus, opts) {
+    /* the card belongs to the TODAY TASK tab now; unless a test asks for that
+       slot, the page has none and the card falls back to the growth card */
+    const page = makePage({ missing: (opts && opts.slot) ? [] : ['zk-today-mount'] });
     page.ZK_TODAY_PLACEMENT = placement;
     page.ZekraCompanion = { today: () => currentStatus.value, open() { page.__opened = true; } };
     page.SanctuaryEngine = { getActiveUID: () => 'instinct test' };
@@ -220,6 +222,15 @@ test('the card sits between the growth card and the buttons, and says what is wa
     assert.ok(dots.indexOf('is-both') !== -1 && dots.indexOf('is-mine') !== -1 && dots.indexOf('is-none') !== -1,
         'a dot says whether both did it, one did it, or nobody yet');
     assert.match(host.getAttribute('aria-label'), /Two things are waiting/);
+});
+
+test('the card mounts into the TODAY TASK slot when the page has one', () => {
+    const page = plantPage('card', { value: status(3, THREE) }, { slot: true });
+    const slot = page.document.getElementById('zk-today-mount');
+    const host = slot.querySelector('.zk-today-card');
+    assert.ok(host, 'the card is built inside the TODAY TASK slot');
+    assert.equal(page.__inserted.length, 0, 'and nothing is added beside the growth card');
+    assert.equal(host.querySelector('.zk-today-card-count').textContent, '2');
 });
 
 test('the card reads as finished at five of five', () => {
