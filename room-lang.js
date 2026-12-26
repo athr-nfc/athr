@@ -457,10 +457,35 @@
        we wrote, the mark belongs to a string that is gone, and the node is
        treated as new. */
     var MARKVAL = 'data-zk-ar-val';
+    var MARKDIR = 'data-zk-ar-dir';
+
+    /* A node translated in place is still an LTR node holding RTL text, so every
+       style in the room keyed on [dir="rtl"] - the panel's Cairo, spacing,
+       alignment, punctuation - silently skips exactly the strings this module
+       touches. The direction is set where the text is set, and put back with it.
+       Only where it would otherwise be wrong: a node whose parent already reads
+       right-to-left is left alone. */
+    function setDir(el) {
+        if (el.getAttribute(MARKDIR) !== null) return;
+        var parent = el.parentNode;
+        var inherited = parent && parent.getAttribute ? parent.getAttribute('dir') : null;
+        if (inherited === 'rtl') return;
+        el.setAttribute(MARKDIR, el.getAttribute('dir') || '');
+        el.setAttribute('dir', 'rtl');
+        el.setAttribute('lang', 'ar');
+    }
+    function clearDir(el) {
+        var was = el.getAttribute(MARKDIR);
+        if (was === null) return;
+        if (was) el.setAttribute('dir', was); else el.removeAttribute('dir');
+        el.removeAttribute('lang');
+        el.removeAttribute(MARKDIR);
+    }
 
     function forget(el) {
         el.removeAttribute(MARK);
         el.removeAttribute(MARKVAL);
+        clearDir(el);
     }
 
     function elementPass(el, lang) {
@@ -481,6 +506,7 @@
                 if (now !== hit.value) {
                     el.textContent = hit.value;
                     el.setAttribute(MARKVAL, hit.value);
+                    setDir(el);
                 }
                 return;
             }
@@ -490,6 +516,7 @@
                 el.setAttribute(MARK, now);
                 el.textContent = made;
                 el.setAttribute(MARKVAL, made);
+                setDir(el);
             }
         } else if (marked) {
             el.textContent = marked;
@@ -518,10 +545,12 @@
                 if (value && value !== now) {
                     if (!held) TEXTMARK.set(node, { key: hit ? hit.key : now, value: value });
                     node.nodeValue = raw.replace(now, value);
+                    if (node.parentNode) setDir(node.parentNode);
                 }
             } else if (held) {
                 node.nodeValue = raw.replace(now, held.key);
                 TEXTMARK.delete(node);
+                if (node.parentNode) clearDir(node.parentNode);
             }
         });
     }
