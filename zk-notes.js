@@ -170,7 +170,10 @@
                         var done = window.ZekraCompanion.deleteMoment(id);
                         if (done && typeof done.then === 'function') {
                             done.then(function (ok) {
-                                if (!ok) alert('Could not delete this moment. It is still here, for both of you.');
+                                if (!ok) {
+                                    if (window.zkSay) window.zkSay('Could not delete this moment. It is still here, for both of you.',
+                                        'مقدرناش نمسح اللحظة دي. لسه موجودة عندكم الاتنين.');
+                                }
                             });
                         }
                     }
