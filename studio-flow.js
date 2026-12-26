@@ -428,12 +428,15 @@
         if (total) total.textContent = money(totalNow());
 
         var submit = $('co-submit');
-        if (submit) submit.textContent = A(priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order');
+        /* the words are translated, the amount is not: a composed sentence
+           like "Place order · 200" is not in the language map and came out
+           English on an Arabic button */
+        if (submit) submit.textContent = priced(totalNow()) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order');
 
         var sum = $('co-actions-sum');
         if (sum) {
             sum.textContent = priced(totalNow())
-                ? A('Total') + ' ' + money(totalNow()) + (fee === null ? A(' + delivery') : A(' incl. delivery'))
+                ? A('Total') + ' ' + money(totalNow()) + (fee === null ? ' ' + A('+ delivery') : ' ' + A('incl. delivery'))
                 : A('Total —');
         }
 
@@ -752,7 +755,8 @@
         var btn = $('co-submit');
         if (btn) {
             btn.disabled = !!on;
-            btn.textContent = A(on ? 'Placing order…' : (priced(totalNow()) ? 'Place order · ' + money(totalNow()) : 'Place order'));
+            btn.textContent = on ? A('Placing order…')
+                : (priced(totalNow()) ? (A('Place order') + ' · ' + money(totalNow())) : A('Place order'));
         }
         var retry = $('co-retry');
         if (retry) {
