@@ -1362,40 +1362,58 @@
                 if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
                 const u = firebase.auth().currentUser;
                 if (!u) return Promise.resolve(false);
-                /* A row here says "one of the couple's own devices opened this
-                   room", and the couple reads it on their Account page - device,
-                   side, and the address signed in. A master session reading a
-                   customer's room is not that, and it left
-                   admin_zekra_9454@zekra.com sitting in a customer's device list,
-                   where they can see it. The console does not need a row to read
-                   a room: the rules decide that, not this node. The fallback
-                   address is checked too, because MASTER_EMAIL is read from the
-                   database and may not have arrived yet when this runs. */
+
+                /* One row per device, written by whoever is signed in. */
+                const write = function () {
+                    const ua = navigator.userAgent || '';
+                    const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
+                        : (/Android/.test(ua) ? 'Android'
+                        : (/Macintosh/.test(ua) ? 'Mac'
+                        : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
+                    const platform = /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+                        : (/Android/.test(ua) ? 'Android'
+                        : (/Macintosh|Mac OS X/.test(ua) ? 'macOS'
+                        : (/Windows/.test(ua) ? 'Windows'
+                        : (/Linux/.test(ua) ? 'Linux' : 'unknown'))));
+                    const now = Date.now();
+                    const sideKey = String(side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+                    return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
+                        at: now,
+                        lastSeen: now,
+                        side: sideKey,
+                        device: device,
+                        platform: platform,
+                        ua: ua.slice(0, 120),
+                        email: u.email || ''
+                    }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
+                      .then(function () { return true; }).catch(function () { return false; });
+                };
+
+                /* A master session belongs in a room only if that room lists the
+                   master's address. Reading a customer's room as the master is
+                   not one of the couple's devices, and it left
+                   admin_zekra_9454@zekra.com in their device list, where they
+                   read it on their own Account page - device, side and address.
+                   But the master is also a partner in his own room, and that
+                   room lists his address, so his own phone keeps being recorded
+                   there: a man looking at his own devices must see his own
+                   phone. An unreadable list means no row, because the only way
+                   to be sure it is his room is to read it. The fallback address
+                   is checked too, since MASTER_EMAIL is read from the database
+                   and may not have arrived yet when this runs. */
                 if (u.email && (u.email === Engine.MASTER_EMAIL || u.email === Engine.MASTER_EMAIL_FALLBACK)) {
-                    return Promise.resolve(false);
+                    return firebase.database().ref('users/' + folder + '/settings/authEmails').once('value')
+                        .then(function (snap) {
+                            const em = snap.val() || {};
+                            const me = String(u.email).toLowerCase();
+                            const listed = Object.keys(em).some(function (k) {
+                                return String(em[k] || '').toLowerCase() === me;
+                            });
+                            return listed ? write() : false;
+                        })
+                        .catch(function () { return false; });
                 }
-                const ua = navigator.userAgent || '';
-                const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
-                    : (/Android/.test(ua) ? 'Android'
-                    : (/Macintosh/.test(ua) ? 'Mac'
-                    : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
-                const platform = /iPhone|iPad|iPod/.test(ua) ? 'iOS'
-                    : (/Android/.test(ua) ? 'Android'
-                    : (/Macintosh|Mac OS X/.test(ua) ? 'macOS'
-                    : (/Windows/.test(ua) ? 'Windows'
-                    : (/Linux/.test(ua) ? 'Linux' : 'unknown'))));
-                const now = Date.now();
-                const sideKey = String(side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-                return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
-                    at: now,
-                    lastSeen: now,
-                    side: sideKey,
-                    device: device,
-                    platform: platform,
-                    ua: ua.slice(0, 120),
-                    email: u.email || ''
-                }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
-                  .then(function () { return true; }).catch(function () { return false; });
+                return write();
             } catch (e) { return Promise.resolve(false); }
         }
 
