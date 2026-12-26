@@ -58,11 +58,17 @@ test('the empty state waits for the server, on every card that can say "No … y
     assert.ok(/momentsLoaded = true;/.test(src), 'the moments flag is set by a snapshot');
 });
 
-test('the rules let a member remove their own vault\'s children, never its settings', () => {
+test('the delete writes only the vault node, never the unreachable cards copy', () => {
+    const html = read('vault.html');
+    const at = html.indexOf('async function deleteNoteEverywhere');
+    const body = html.slice(at, at + 2400);
+    assert.equal(body.indexOf("['users', 'cards']"), -1, 'the cards copy is gone from the write and the read-back');
+    assert.ok(body.indexOf("const root = 'users'") !== -1, 'the vault node is the record');
+    assert.ok(body.indexOf('once(\'value\')') !== -1, 'and it is still read back');
+});
+
+test('the rules are unchanged: a member could already delete their own vault\'s notes', () => {
     const rules = JSON.parse(read('database.rules.json'));
     const folder = rules.rules.users['$folder'];
-    assert.ok(folder['$child'] && folder['$child']['.write'], 'a child-level write rule exists');
-    const expr = folder['$child']['.write'];
-    assert.ok(expr.indexOf('$child !== "settings"') !== -1, 'settings is excluded');
-    assert.ok(/auth\.token\.email/.test(expr), 'and it still checks a signed-in member');
+    assert.equal(folder['$child'], undefined, 'no extra child rule was added on a false premise');
 });
