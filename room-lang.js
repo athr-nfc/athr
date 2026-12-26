@@ -207,6 +207,28 @@
         "Name me.": "سمّيني",
         "Keep this name": "خلّي الاسم ده",
         "A name the two of you use": "اسم بينكم",
+
+        /* the room's second screen: story, moments, the counter, the plant */
+        "Write your story": "اكتب قصتكم",
+        "Add your first memory": "ضيفوا أول ذكرى",
+        "Upload a photo or video from Settings": "ارفعوا صورة أو فيديو من الإعدادات",
+        "Add photos": "ضيفوا صور",
+        "Every day counts": "كل يوم بيتحسب",
+        "Days Together": "أيام سوا",
+        "Days together": "أيام سوا",
+        "Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it":
+            "الإضاءة بتكبّر النبتة: +3 لكل مهمة تعلّمها · +5 لليوم اللي تحضر فيه · +1 لفتح الأوضة · ومفيش حاجة للمسها",
+        "Resting softly — never loses growth.": "بترتاح بهدوء — مش بتخسر نموها أبداً.",
+        "Tuck": "خبّيها",
+        "Float": "طلّعها",
+        "Resting softly": "بترتاح بهدوء",
+        "Seed": "بذرة",
+        "Sprout": "برعم",
+        "Leafy": "أوراق",
+        "Budding": "برعمة",
+        "First roses": "أول وردة",
+        "In bloom": "مزهرة",
+        "Full bloom": "مزهرة خالص",
     };
 
     /* OFF unless asked for. With the flag off this module does nothing at all -
@@ -288,6 +310,39 @@
         return null;
     }
 
+    /* Some labels are built while the room renders - a count and a stage name
+       inside a sentence - so they can never be a fixed string in the table.
+       Each pattern is anchored to the English shape and returns Arabic pieces;
+       the Arabic output cannot match the pattern again, which is what keeps a
+       second pass a no-op. */
+    var STAGE_AR = {
+        'seed': 'بذرة', 'sprout': 'برعم', 'leafy': 'أوراق', 'budding': 'برعمة',
+        'first roses': 'أول وردة', 'in bloom': 'مزهرة', 'full bloom': 'مزهرة خالص'
+    };
+    function stageAr(name) {
+        var k = String(name || '').trim().replace(/[.!،,]+$/, '').toLowerCase();
+        return STAGE_AR[k] || String(name || '').trim().replace(/[.!،,]+$/, '');
+    }
+    var PATTERNS = [
+        { re: /^Stage (\d+) of (\d+) · (.+)$/, make: function (m) { return 'مرحلة ' + m[1] + ' من ' + m[2] + ' · ' + stageAr(m[3]); } },
+        { re: /^(\d+) light$/, make: function (m) { return m[1] + ' إضاءة'; } },
+        { re: /^(\d+) more light to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' إضاءة لـ' + stageAr(m[2]) + (m[3] || ''); } },
+        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' كلام حلو لـ' + stageAr(m[2]) + (m[3] || ''); } },
+        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return m[1] + ' ورقة'; } },
+        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return m[1] + ' زهرة'; } },
+        /* no gender agreement to get wrong: the room does not know whether the
+           name it holds is a woman or a man */
+        { re: /^(.+) hasn't written a story yet ✨$/, make: function (m) { return m[1] + ' لسه من غير قصة ✨'; } },
+        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } }
+    ];
+    function patternFor(text) {
+        for (var i = 0; i < PATTERNS.length; i++) {
+            var m = String(text).match(PATTERNS[i].re);
+            if (m) return PATTERNS[i].make(m);
+        }
+        return null;
+    }
+
     /* The room's own chrome. The modal holds the card titles; the today card
        and the tab bar are the rest of what a person reads before they type
        anything. What the couple wrote is excluded outright, not left to the
@@ -332,6 +387,12 @@
                     if (hit) {
                         if (!original) el.setAttribute(MARK, hit.key);
                         if (now !== hit.value) el.textContent = hit.value;
+                    } else if (!original) {
+                        var made = patternFor(now);
+                        if (made && made !== now) {
+                            el.setAttribute(MARK, now);
+                            el.textContent = made;
+                        }
                     }
                 } else if (original) {
                     el.textContent = original;
@@ -363,15 +424,39 @@
         return next;
     }
 
+    /* The direction comes from what the room is showing, not from storage: a
+       stored value and a rendered page can disagree for a moment after a reload,
+       and the switch used to read the stored one, so the first tap after a flip
+       did nothing. One delegated handler on the document also survives the
+       corner sheet being rebuilt, which a listener bound to the button does
+       not. */
+    function toggle() {
+        var shown = document.documentElement.getAttribute('data-zk-lang') || current();
+        return choose(shown === 'ar' ? 'en' : 'ar');
+    }
+
     function mountSwitch() {
+        if ($('zk-lang-switch')) return;
         var host = document.querySelector('#zk-corner-modal .zk-modal-head') || $('zk-corner-modal');
-        if (!host || $('zk-lang-switch')) return;
+        if (!host) return;
         var b = document.createElement('button');
         b.type = 'button';
         b.id = 'zk-lang-switch';
         b.className = 'zk-lang-switch';
-        b.addEventListener('click', function () { choose(current() === 'ar' ? 'en' : 'ar'); });
         host.appendChild(b);
+    }
+
+    function bindSwitch() {
+        if (bindSwitch.done) return;
+        bindSwitch.done = true;
+        document.addEventListener('click', function (e) {
+            var t = e && e.target;
+            var hit = (t && t.closest) ? t.closest('#zk-lang-switch') : null;
+            if (!hit) return;
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            toggle();
+        }, true);
     }
 
     function boot() {
@@ -394,11 +479,12 @@
     }
     function pass() {
         observe(false);
-        try { apply(current()); } finally { observe(true); }
+        try { mountSwitch(); apply(current()); } finally { observe(true); }
     }
 
     function start() {
         mountSwitch();
+        bindSwitch();
         if (window.MutationObserver) {
             mo = new MutationObserver(function () { pass(); });
         }
@@ -411,5 +497,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 
-    window.RoomLang = { table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang, enabled: enabled };
+    window.RoomLang = { table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang, enabled: enabled, toggle: toggle, patternFor: patternFor };
 })();
