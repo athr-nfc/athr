@@ -138,6 +138,7 @@
         'your name': 'اسمك',
         'your password': 'كلمة السر',
         'Latin letters, if your name is written in Arabic': 'حروف لاتينية، لو اسمك مكتوب بالعربي',
+        'your name in Latin letters': 'اسمك بحروف لاتينية',
         'the code they sent you': 'الكود اللي بعتهولك',
         'What happened?': 'حصل إيه؟',
         'Your email (optional)': 'إيميلك (اختياري)'
