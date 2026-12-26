@@ -1,3 +1,4 @@
+window.__zkProbe = "p1";
 // Suppress Tailwind warning
         const originalWarn = console.warn;
         console.warn = (...args) => {
