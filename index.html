@@ -6,6 +6,39 @@
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self' https: 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <style>
+        /* A control whose handler lives in one of the deferred scripts is dimmed
+           and ignores taps until that script is running. */
+        html.zk-waiting .zk-toggle,
+        html.zk-waiting .zk-iconbtn,
+        html.zk-waiting .zk-copy { opacity: .45; pointer-events: none; }
+    </style>
+    <script>
+        /* The page paints before its deferred scripts arrive. A tap in that gap
+           threw "toggleElement is not defined" and did nothing at all, so the
+           person tapped a dead button with no sign of why. Until the room's
+           script is running, those controls are dimmed and taps on anything
+           with an inline handler are swallowed here; the script clears the mark
+           as its first act, and the load event clears it whatever happens.
+           Nothing a button does changes once the page is ready. */
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('zk-waiting');
+            document.addEventListener('click', function (e) {
+                if (!root.classList.contains('zk-waiting')) return;
+                var el = e.target;
+                while (el && el !== root) {
+                    if (el.getAttribute && el.getAttribute('onclick')) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
+                    el = el.parentNode;
+                }
+            }, true);
+            window.addEventListener('load', function () { root.classList.remove('zk-waiting'); });
+        })();
+    </script>
     <title>أثر · كارت حب تفاعلي ليكم انتوا الاتنين</title>
     <meta name="description" content="أثر: كارت حب تفاعلي بضغطة واحدة. صوركم ولحظاتكم ورسايلكم وخططكم وعداد أيامكم في مكان واحد ليكم انتوا الاتنين.">
     <meta name="robots" content="index,follow">

@@ -1,3 +1,6 @@
+/* The room's controls are dimmed until this file is running. */
+document.documentElement.classList.remove('zk-waiting');
+
 // --- [CRITICAL] SESSION GUARD & DATA ISOLATION ---
         (function () {
             if (!sessionStorage.getItem('ZEKRA_SESSION_ID')) {
