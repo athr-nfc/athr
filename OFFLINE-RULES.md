@@ -11,9 +11,13 @@ These are decisions, not accidents. Please do not "fix" them back.
    cannot fall back to the copy: the page would load without that script. A
    stale label on a working page beats a current page that is missing its
    engine.
-3. **The four-minute window is accepted.** A new worker precaches the shell
-   before it activates, so a returning visitor can stay on the previous worker
-   for a few minutes on a slow connection. Their page is still the network's.
+3. **A new worker takes over at once and fills its shell afterwards.** It used
+   to precache before activating, which on a slow connection kept a phone on
+   the previous worker - and its previous scripts - for minutes after a fix had
+   shipped. Now install takes over immediately, activate carries the previous
+   copies across before dropping the old cache, and the shell is filled in the
+   background, skipping anything already held. Measured takeover after this
+   change: about three seconds, with the room page already in the cache.
 4. **The cache name is bumped only when the worker's own code changes.** A
    deploy that changes the page or a script needs no bump; the worker re-checks
    itself on every visit and the old caches are deleted when the new one
