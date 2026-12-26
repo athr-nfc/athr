@@ -175,7 +175,7 @@
         /* Together still says the older English - it builds its labels in code
            rather than in markup - so its words stay in the table as aliases. A
            label only has to match exactly; nothing in that module is touched. */
-        "Five for today": "خمسة",
+        "Five for today": "خمسة النهارده",
         "Open the round": "افتح",
         "Our Favorite Moments": "لحظاتنا",
         "SHARED SKETCHBOOK": "دفتر رسمنا",
@@ -256,6 +256,23 @@
         "Next": "اللي بعده",
         "Skip": "تخطّي",
         "Back": "رجوع",
+
+        /* the room's own cards, filled in after the page has been walked */
+        "Partner's Vibe": "إحساس الشريك",
+        "Random": "عشوائي",
+        "Write a Love Note": "اكتب جواب حب",
+        "Write a Love Note ✨": "اكتب جواب حب ✨",
+        "New Plan": "خطة جديدة",
+        "Our Special Place": "مكاننا",
+        "Add the day it started ♡": "ضيف اليوم اللي بدأ فيه ♡",
+        "Edit First Date": "عدّل أول يوم",
+        "we fight, we fix, we stay": "بنتخانق، بنصلّح، بنفضل",
+        "Athr Official NFC Keepsake": "أثر · تذكار NFC رسمي",
+        "The plant": "النبتة",
+        "They will not see your answers": "مش هيشوفوا إجاباتك",
+        "Your answers sit somewhere the other side has no way into.": "إجاباتك في مكان الطرف التاني مش قادر يوصله.",
+        "Your answers are saved on this device. They still need the database switched on to be kept in their place.":
+            "إجاباتك محفوظة على الجهاز ده. ولسه محتاجة قاعدة البيانات تكون شغالة عشان تتحفظ في مكانها.",
     };
 
     /* OFF unless asked for. With the flag off this module does nothing at all -
@@ -381,7 +398,12 @@
              separator between a word and a count is a spaced dash, never a dot */
           make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' — ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
         { re: /^Group (\d+) of 5$/, make: function (m) { return 'المجموعة: ' + arDigits(m[1]) + ' من ' + arDigits(5); } },
-        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } }
+        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        { re: /^(\d+) of (\d+) done$/, make: function (m) { return 'خلصت ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        { re: /^About (.+)$/, make: function (m) { return 'عن ' + m[1]; } },
+        { re: /^(\d+) questions · (\d+) types$/, make: function (m) { return 'الأسئلة: ' + arDigits(m[1]) + ' — الأنواع: ' + arDigits(m[2]); } },
+        { re: /^You are at (\d+) of (\d+)\. Rest if you want to, there is no hurry\.$/,
+          make: function (m) { return 'إنت عند ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '. ارتاح لو حابب، مفيش استعجال.'; } }
     ];
 
     function patternFor(text) {
@@ -396,7 +418,13 @@
        and the tab bar are the rest of what a person reads before they type
        anything. What the couple wrote is excluded outright, not left to the
        exact-match rule. */
-    var SCOPE = ['#zk-corner-modal', '#zk-today-mount', '#app-v'];
+    /* The room is not one container: cards mount, sheets are built, and the
+       modules that own them (plant, know-me, the moments cards) render after
+       this file has walked the page once. Walking only a few containers left
+       every late label in English, so the walk is the page - and what the
+       couple typed is excluded outright rather than trusted to the exact-match
+       rule alone. */
+    var SCOPE = ['body'];
     var SKIP_SUBTREE = '[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user], ' +
         '#new-note-content, #journal-main, #journal-typearea, #g-msg, [id^="new-note"], [id^="msg-"]';
 
@@ -587,8 +615,10 @@
     function observe(on) {
         if (!mo) return;
         try {
-            if (on) roots().forEach(function (el) { mo.observe(el, { childList: true, subtree: true, characterData: true }); });
-            else mo.disconnect();
+            if (on) {
+                var target = document.body || document.documentElement;
+                if (target) mo.observe(target, { childList: true, subtree: true, characterData: true });
+            } else mo.disconnect();
         } catch (e) { /* an observer that will not settle must not stop the room */ }
     }
     function pass() {
@@ -596,9 +626,26 @@
         try { mountSwitch(); apply(current()); } finally { observe(true); }
     }
 
+    /* The modules that render the plant, the Know Me card and the today strip
+       keep their own tables and rebuild when they are told the language. They
+       were never told on a cold load, so they painted English inside an Arabic
+       room. Told once per change, not once per pass: a listener that re-renders
+       on every pass would keep the observer busy forever. */
+    function announce(lang) {
+        if (announce.last === lang) return;
+        announce.last = lang;
+        try { document.documentElement.setAttribute('lang', lang === 'ar' ? 'ar' : 'en'); } catch (e) { }
+        try {
+            if (!window.ZK_I18N) window.ZK_I18N = { set: function (l) { choose(l); } };
+            window.ZK_I18N.lang = lang;
+        } catch (e) { }
+        try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: lang } })); } catch (e) { }
+    }
+
     function start() {
         mountSwitch();
         bindSwitch();
+        announce(current());
         if (window.MutationObserver) {
             mo = new MutationObserver(function () { pass(); });
         }

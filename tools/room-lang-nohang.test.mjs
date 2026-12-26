@@ -270,7 +270,7 @@ test('the observer is disconnected while the module writes', () => {
 
 test('the scope is the chrome, and the couple\'s own surfaces are excluded', () => {
     const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
-    assert.ok(/var SCOPE = \['#zk-corner-modal', '#zk-today-mount', '#app-v'\]/.test(src), 'the containers it walks');
+    assert.ok(/var SCOPE = \['body'\]/.test(src), 'the walk is the page, so a late card is not missed');
     assert.ok(/data-zk-user/.test(src) && /#new-note-content/.test(src), 'and what it refuses to walk');
 });
 
@@ -396,4 +396,59 @@ test('the house rule: no number starts an Arabic sentence, and no kashida glues 
         assert.ok(!/[\u0660-\u0669]\s*\u00b7|\u00b7\s*[\u0660-\u0669]/.test(out),
             'a middle dot never sits next to a digit - at small size it reads as a zero: ' + out);
     });
+});
+
+
+test('a card rendered after the pass is still translated - the live failure', () => {
+    const f = boot();
+    /* the room paints, then a module fills its card in later */
+    const late = new El('div', 'zk-late-card');
+    const lateLabel = new El('p', '', 'Write a Love Note');
+    const lateCount = new El('p', '', '1 of 5 done');
+    late.appendChild(lateLabel); late.appendChild(lateCount);
+    f.document.getElementById('app-v').appendChild(late);
+
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(lateLabel.textContent, 'اكتب جواب حب', 'a node added after boot is translated on the next pass');
+    assert.equal(lateCount.textContent, 'خلصت ١ من ٥');
+});
+
+test('the observer watches the page, so a late card triggers a pass', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
+    assert.ok(/mo\.observe\(target, \{ childList: true, subtree: true, characterData: true \}\)/.test(src),
+        'the observer is attached to the body, not to containers that can be replaced');
+    assert.ok(/document\.body \|\| document\.documentElement/.test(src), 'and to whatever body is there now');
+});
+
+test('the room is told the language once, so its own modules paint Arabic', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
+    assert.ok(/function announce\(lang\)/.test(src), 'there is one place that tells the room');
+    assert.ok(/announce\(current\(\)\)/.test(src), 'and it runs on a cold load, not only on a switch');
+    assert.ok(/athar:lang/.test(src), 'the modules that listen for it are woken');
+    assert.ok(/announce\.last === lang/.test(src), 'once per change, so a listener cannot start a loop');
+});
+
+test('the cards the sweep found, and the counts inside them', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    const cases = [
+        ["Partner's Vibe", 'إحساس الشريك'],
+        ['Random', 'عشوائي'],
+        ['New Plan', 'خطة جديدة'],
+        ['Our Special Place', 'مكاننا'],
+        ['Add the day it started ♡', 'ضيف اليوم اللي بدأ فيه ♡'],
+        ['Edit First Date', 'عدّل أول يوم'],
+        ['we fight, we fix, we stay', 'بنتخانق، بنصلّح، بنفضل'],
+        ['Athr Official NFC Keepsake', 'أثر · تذكار NFC رسمي'],
+        ['Five for today', 'خمسة النهارده']
+    ];
+    cases.forEach(([en, ar]) => {
+        const el = new El('p', '', en);
+        f.document.getElementById('app-v').appendChild(el);
+        f.sandbox.RoomLang.apply('ar');
+        assert.equal(el.textContent, ar, en);
+    });
+    assert.equal(f.sandbox.RoomLang.patternFor('126 questions · 7 types'), 'الأسئلة: ١٢٦ — الأنواع: ٧');
+    assert.equal(f.sandbox.RoomLang.patternFor('About نورا'), 'عن نورا');
+    assert.equal(f.sandbox.RoomLang.patternFor('2 of 5 done'), 'خلصت ٢ من ٥');
 });
