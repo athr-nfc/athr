@@ -250,11 +250,11 @@
         var n = Math.max(0, Math.round(points || 0));
         var i = stageOf(n);
         var nextAt = i < t.length - 1 ? t[i + 1] : null;
-        var pct = 100;
-        if (nextAt !== null) {
-            var span = Math.max(1, nextAt - t[i]);
-            pct = Math.max(14, Math.min(96, Math.round(((n - t[i]) / span) * 100)));
-        }
+        /* One bar for the whole journey, not one per stage: the old meter showed
+           the stage's own span, so it fell back (17% at 1 light, then 14% at 6
+           light) exactly when the plant grew. This one only ever moves forward. */
+        var ceiling = Math.max(1, t[t.length - 1]);
+        var pct = Math.max(n > 0 ? 3 : 0, Math.min(100, Math.round((n / ceiling) * 100)));
         var hint;
         var unit = growth == null ? 'sweet note' : 'light';
         var unitPlural = growth == null ? 'sweet notes' : 'light';

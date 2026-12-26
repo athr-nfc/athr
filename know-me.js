@@ -903,7 +903,17 @@
             if (seen) return;
             if (answeredCount() > 0) return;
             if (el.wrap && !el.wrap.hidden) return;
-            setTimeout(function () { openSheet('intro'); }, 700);
+            /* The room lands first: the invitation waits until the person has
+               actually seen the place, and it never opens on top of the naming
+               card or over another tab. */
+            setTimeout(function () {
+                var m = $('zk-corner-modal');
+                if (!m || m.hidden) return;
+                if (m.classList.contains('is-naming')) return;
+                var active = m.querySelector('.zk-tab-btn.is-active');
+                if (active && active.getAttribute('data-zk-tab') && active.getAttribute('data-zk-tab') !== 'space') return;
+                openSheet('intro');
+            }, 3200);
         }, 1200);
     }
 
