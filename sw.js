@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v10';
+var VERSION = 'zk-offline-v11';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -172,19 +172,19 @@ function assetFetch(event) {
             });
         });
     };
-    return Promise.race([
-        /* the network's answer, not the browser's ten-minute copy of it: a
-           script fixed on the server was still handed out old to a phone that
-           had loaded it before, so a copy fix looked like it had not shipped */
-        fetch(req, { cache: 'no-store' }).then(function (res) {
-            if (res && res.ok) {
-                var copy = res.clone();
-                caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
-            }
-            return res;
-        }),
-        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 4000); })
-    ]).catch(fallback);
+    /* No race against a clock. The four second timeout that used to guard this
+       was the way a stale script won: on a connection slower than the clock the
+       copy answered, so a page could be the new build while the script it ran
+       was the old one - the price still on screen after the fix had shipped.
+       A connection that is there gets the network's file however long it takes;
+       only a connection that fails falls back to the copy. */
+    return fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+        }
+        return res;
+    }).catch(fallback);
 }
 
 self.addEventListener('fetch', function (event) {
