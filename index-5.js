@@ -1695,7 +1695,9 @@
                 const shopCfg = (window.ZEKRA_SHOP || {});
                 const shopItems = (shopCfg.items || {});
                 const priceVal = isTemplateMode ? (shopItems.pairs || {}).price : (shopItems.custom || {}).price;
-                const price = (priceVal === null || priceVal === undefined) ? "—" : (priceVal + " " + (isAr ? 'جنيه' : (shopCfg.currency || "EGP")));
+                // he asked for the number off every customer screen; the value stays
+                // in shop-config.js and the summary says what happens instead
+                const price = isAr ? 'السعر بنتفق عليه على واتساب' : 'The price is agreed on WhatsApp';
 
                 // 2. Prepare Summary Render
                 document.getElementById('sum-name').innerText = userName;
