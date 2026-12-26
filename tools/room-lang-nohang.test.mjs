@@ -47,7 +47,7 @@ class El {
         writes++;
         this.childNodes = [String(v)];
     }
-    appendChild(el) { el.parent = this; this.childNodes.push(el); return el; }
+    appendChild(el) { el.parent = this; el.parentNode = this; this.childNodes.push(el); return el; }
     addEventListener() { }
     removeEventListener() { }
     set type(v) { this._type = v; }
@@ -451,4 +451,32 @@ test('the cards the sweep found, and the counts inside them', () => {
     assert.equal(f.sandbox.RoomLang.patternFor('126 questions · 7 types'), 'الأسئلة: ١٢٦ — الأنواع: ٧');
     assert.equal(f.sandbox.RoomLang.patternFor('About نورا'), 'عن نورا');
     assert.equal(f.sandbox.RoomLang.patternFor('2 of 5 done'), 'خلصت ٢ من ٥');
+});
+
+test('a translated node carries the direction its text needs, and gives it back', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    /* every node the module wrote is an RTL node now, so the room's own
+       [dir="rtl"] rules (the Cairo font among them) apply to it */
+    assert.equal(f.save.getAttribute('dir'), 'rtl', 'the label that was translated is marked right-to-left');
+    assert.equal(f.save.getAttribute('lang'), 'ar');
+    assert.equal(f.stageLine.getAttribute('dir'), 'rtl', 'and so is a line built from pieces');
+    assert.equal(f.splitHint.getAttribute('dir'), 'rtl', 'and the element holding a translated text node');
+
+    f.sandbox.RoomLang.apply('en');
+    assert.equal(f.save.getAttribute('dir'), null, 'English puts it back');
+    assert.equal(f.save.getAttribute('lang'), null);
+    assert.equal(f.splitHint.getAttribute('dir'), null);
+});
+
+test('a node already inside a right-to-left parent is not touched twice', () => {
+    const f = boot();
+    const holder = new El('div');
+    holder.setAttribute('dir', 'rtl');
+    const inner = new El('p', '', 'Save');
+    holder.appendChild(inner);
+    f.document.getElementById('app-v').appendChild(holder);
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(inner.textContent, 'احفظ');
+    assert.equal(inner.getAttribute('dir'), null, 'the parent already says it; the child is left alone');
 });
