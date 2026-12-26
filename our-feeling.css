@@ -623,3 +623,19 @@
 .zk-mem-remove:focus-visible {
     background: rgba(196, 81, 115, 0.08);
 }
+
+/* the room's language switch: small, in the header, where it can be found */
+.zk-lang-switch {
+    min-width: 30px;
+    height: 26px;
+    padding: 0 8px;
+    margin-inline-start: 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 134, 148, 0.3);
+    background: #FFFCF9;
+    color: #8C3E57;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
