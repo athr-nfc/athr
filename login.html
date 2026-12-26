@@ -34,6 +34,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="firebase-config.js"></script>
     <script src="name-guard.js"></script>
+    <!-- the one rule for "this name belongs to somebody else's room" -->
+    <script src="lookup-sync.js?v=1"></script>
     <script src="sanctuary-engine.js"></script>
     <script src="account.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -586,7 +588,11 @@ window.addEventListener('load',function(){
                 try{
                     var s=await firebase.database().ref('admin_recovery/partner_lookup/'+key).once('value');
                     var v=s.val();
-                    if(v && String(v.folder||'').toLowerCase()!==folder.toLowerCase()){
+                    /* the same rule the console's sync and the invitation use */
+                    var held=(window.ZKLookupSync&&ZKLookupSync.nameHeld)
+                        ? ZKLookupSync.nameHeld(v,folder)
+                        : ((v&&v.folder&&String(v.folder).toLowerCase()!==folder.toLowerCase())?String(v.folder):'');
+                    if(held){
                         var e=new Error('name taken'); e.nameTaken=true; e.takenName=label; throw e;
                     }
                 }catch(e){

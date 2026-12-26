@@ -110,3 +110,13 @@ test('the key is the one the sign-in page builds', () => {
     assert.equal(K('a.b'), 'a%2Eb');
     assert.equal(K(''), '');
 });
+
+test('nameHeld: a row is only in the way when it belongs to another room', () => {
+    const { nameHeld } = require('../lookup-sync.js');
+    assert.equal(nameHeld(null, 'radwan'), '', 'no row, no obstacle');
+    assert.equal(nameHeld({}, 'radwan'), '', 'a row with no folder is not a claim');
+    assert.equal(nameHeld({ folder: 'radwan' }, 'radwan'), '', 'our own row');
+    assert.equal(nameHeld({ folder: 'Radwan' }, 'radwan'), '', 'case is not a different room');
+    assert.equal(nameHeld({ folder: 'janjona' }, 'radwan'), 'janjona', 'another room holds it');
+    assert.equal(nameHeld({ folder: 'janjona' }, ''), 'janjona', 'no room of ours yet: still theirs');
+});
