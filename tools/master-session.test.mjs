@@ -36,7 +36,9 @@ function storeApi(store) {
     function ref(p) {
         const self = {
             key: parts(p).pop() || '',
-            once: () => Promise.resolve({ val: () => clone(get(p)) || null, forEach(fn) { const o = get(p) || {}; Object.keys(o).forEach(k => fn({ key: k, val: () => o[k] })); } }),
+            once: () => (store.__refuse && store.__refuse.indexOf(p) >= 0)
+                ? Promise.reject(Object.assign(new Error('permission denied'), { code: 'PERMISSION_DENIED' }))
+                : Promise.resolve({ val: () => clone(get(p)) || null, forEach(fn) { const o = get(p) || {}; Object.keys(o).forEach(k => fn({ key: k, val: () => o[k] })); } }),
             set: (v) => { writes.push({ path: p, value: clone(v) }); setAt(p, v); return Promise.resolve(); },
             update: (obj) => { writes.push({ path: p, value: clone(obj) }); Object.keys(obj || {}).forEach(k => setAt(p ? p + '/' + k : k, obj[k])); return Promise.resolve(); },
             remove: () => { writes.push({ path: p, value: null }); setAt(p, null); return Promise.resolve(); },
@@ -92,7 +94,7 @@ function room(a, b, devices) {
     return { settings: { dualAuth: { a_u: a, b_u: b, a_pv: 'v', b_pv: 'v' }, authEmails: { a: 'a@zekra.app', b: 'b@zekra.app' } }, sessions };
 }
 
-test('a master session writes no device row into a room', async () => {
+test('a master session writes no device row into a room that is not his', async () => {
     const store = { users: { Radwan: room('Youssef', 'Jana', 1) } };
     const { ctx, db } = boot(store, { email: 'admin_zekra_9454@zekra.com', uid: 'm1' });
     const wrote = await vm.runInContext('SanctuaryEngine.recordSession("Radwan","A")', ctx);
@@ -107,6 +109,29 @@ test('a partner session still writes its device row', async () => {
     const wrote = await vm.runInContext('SanctuaryEngine.recordSession("Radwan","A")', ctx);
     assert.equal(wrote, true);
     assert.equal(Object.keys(db.get('users/Radwan/sessions') || {}).length, 1);
+});
+
+test('a master session DOES write its row in the master own room', async () => {
+    /* his own room lists his address, so his own phone must appear in his own
+       device list - a man looking at his devices and not seeing his phone is a
+       new bug we would have created while fixing an old one */
+    const own = room('Yossif', 'Jody', 0);
+    own.settings.authEmails = { a: 'yossif@zekra.app', b: 'jody@zekra.app', google: 'admin_zekra_9454@zekra.com' };
+    const store = { users: { jojoo: own } };
+    const { ctx, db } = boot(store, { email: 'admin_zekra_9454@zekra.com', uid: 'm1' });
+    const wrote = await vm.runInContext('SanctuaryEngine.recordSession("jojoo","A")', ctx);
+    assert.equal(wrote, true);
+    const rows = db.get('users/jojoo/sessions') || {};
+    assert.equal(Object.keys(rows).length, 1);
+    assert.equal(Object.values(rows)[0].email, 'admin_zekra_9454@zekra.com');
+});
+
+test('a master session writes nothing when the room address list cannot be read', async () => {
+    const store = { users: { Radwan: room('Youssef', 'Jana', 1) }, __refuse: ['users/Radwan/settings/authEmails'] };
+    const { ctx, db } = boot(store, { email: 'admin_zekra_9454@zekra.com', uid: 'm1' });
+    const wrote = await vm.runInContext('SanctuaryEngine.recordSession("Radwan","A")', ctx);
+    assert.equal(wrote, false);
+    assert.equal(Object.keys(db.get('users/Radwan/sessions') || {}).length, 1, 'only the row already there');
 });
 
 test('the console sync cannot take a name from the room that holds it', async () => {
