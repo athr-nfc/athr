@@ -11,6 +11,14 @@
    Measure it on the rendered page, sampling the pixels behind the line, not the
    declared card colour. 4.5:1 minimum. Quiet by size and weight, never by
    fading.
+
+   This covers ANY small text on a sheet, not only the privacy lines: audience
+   lines, source lines, captions under a value, the freshness note in a heading,
+   the lead sentence of a memory section. The حالة sheet shipped its captions at
+   3.32:1 and its freshness note at 3.04:1 for exactly this reason, and the ذاكرة
+   lead passed at 6.35:1 only because that particular photograph happened to be
+   pale - which is the point: a background that does not depend on the wallpaper
+   makes it pass by design instead of by luck.
    ========================================================================== */
 
 /* ==========================================================================
@@ -91,9 +99,11 @@
 
 .of-door-state {
     margin-top: 4px;
-    font-size: 9.5px;
+    /* sits on the room's own surface, not on a card: dark enough to clear 4.5:1
+       over the palest wallpaper rather than relying on the wallpaper being pale */
+    font-size: 10px;
     font-weight: 700;
-    color: #A08D93;
+    color: #5C4A44;
 }
 
 .of-door-caret {
@@ -447,6 +457,8 @@
 
 .of-knows {
     padding: 4px 16px;
+    /* opaque: the sheet's captions must not depend on the wallpaper */
+    background: #FFFDF9;
 }
 
 /* the same relationship the doors use: the English title, and the Arabic
