@@ -485,12 +485,16 @@
         return String(raw || 'item').replace(/[.#$\[\]/\s]+/g, '_').slice(0, 64);
     }
 
+    /* The room has no fixed name any more: the first partner to arrive gives her
+       one, it is kept once for both of them, and this file never invents one. */
     function getSharedPlantName() {
+        const live = String(window.ZKPlantName || '').trim();
+        if (live) return live;
         const direct = (localState.companions.sharedName || '').trim();
         if (direct) return direct;
         const aName = (localState.companions.A && localState.companions.A.name || '').trim();
-        if (aName && aName !== 'Mochi') return aName;
-        return 'Our Rose';
+        if (aName && aName !== 'Mochi' && aName !== 'Our Rose') return aName;
+        return '';
     }
 
     function getLedgerTotal() {
@@ -970,7 +974,10 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${coupleLevel(stage)}`;
+        if (tagEl) {
+            const liveName = getSharedPlantName();
+            tagEl.textContent = (liveName ? `${liveName} · ` : '') + `Lv.${coupleLevel(stage)}`;
+        }
     }
 
     function renderLightMotes(count) {

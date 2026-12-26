@@ -141,6 +141,7 @@
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="plant-today.css?v=1">
 <link rel="stylesheet" href="our-feeling.css?v=1">
+<link rel="stylesheet" href="plant-name.css?v=1">
 <link rel="stylesheet" href="together.css?v=3">
 <link rel="stylesheet" href="know-me.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
@@ -6231,6 +6232,21 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 
             <div class="zk-modal-body" id="zk-modal-body">
                 <div id="zk-modal-whisper" class="zk-modal-whisper hidden" aria-live="polite"></div>
+
+                <div id="zk-naming-gate" class="zk-naming hidden" role="dialog" aria-modal="true" aria-labelledby="zk-naming-title">
+                    <div class="zk-naming-card">
+                        <span class="zk-eyebrow">BETWEEN US</span>
+                        <h3 class="zk-naming-title" id="zk-naming-title">I will stay here with you both. Name me.</h3>
+                        <p class="zk-naming-ar" dir="rtl">أنا هفضل هنا معاكم. سمّوني.</p>
+                        <label class="zk-naming-label" for="zk-naming-input">Her name</label>
+                        <input id="zk-naming-input" class="zk-naming-input" type="text" maxlength="24" autocomplete="off" placeholder="A name only the two of you use">
+                        <p class="zk-naming-note" id="zk-naming-note">One name for the room. Whoever arrives first sets it, and you can change it later from the plant settings.</p>
+                        <button type="button" id="zk-naming-save" class="zk-btn-rose zk-naming-save" disabled>Keep this name</button>
+                        <p id="zk-naming-error" class="zk-naming-error hidden"></p>
+                    </div>
+                </div>
+
+
 
                 <!-- TAB 1: MEMORY PLANT ROOM -->
                 <section class="zk-card zk-tab-panel is-active" role="tabpanel" data-zk-panel="space" id="sec-little-space">
@@ -20738,6 +20754,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant.js?v=2"></script>
     <script src="plant-today.js?v=1"></script>
     <script src="our-feeling.js?v=1"></script>
+    <script src="plant-name.js?v=1"></script>
     <script src="cover-names.js?v=6"></script>
     <script src="guest-voice.js?v=3"></script>
 <script src="badges.js?v=1"></script>
