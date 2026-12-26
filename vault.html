@@ -6594,6 +6594,26 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                         </div>
                     </div>
 
+                    <!-- ذاكرة · what the plant keeps, and who can see each line of it.
+                         memory-page.js reads the shared side and the person's own side
+                         only; it never asks for the other partner's private answers. -->
+                    <div class="zk-mem-block" id="zk-mem">
+                        <div class="of-chapter-head">
+                            <span class="of-knows-headtext">
+                                <span class="of-chapter-title">What the plant keeps</span>
+                                <span class="of-knows-ar" dir="rtl">ذاكرة</span>
+                            </span>
+                            <span class="of-chapter-note" id="zk-mem-count"></span>
+                        </div>
+                        <p class="zk-mem-lead">This is what the plant keeps. Anything you both made is here. Anything that is only yours stays behind your own side and is listed only for you.</p>
+                        <div class="zk-mem-card">
+                            <span class="zk-mem-head">Both of you can see this</span>
+                            <div id="zk-mem-shared"></div>
+                            <span class="zk-mem-head">Only you can see this</span>
+                            <div id="zk-mem-mine"></div>
+                        </div>
+                    </div>
+
                     <!-- 1 · the relationship state. Structure and empty state only:
                          no storage, no rules, nothing written until the repair agent
                          is built and tested. -->
@@ -20815,6 +20835,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="our-feeling.js?v=1"></script>
 <script src="feel-state.js?v=1"></script>
 <script src="state-sheet.js?v=1"></script>
+<script src="memory-page.js?v=1"></script>
     <script src="plant-name.js?v=1"></script>
     <script src="cover-names.js?v=6"></script>
     <script src="guest-voice.js?v=3"></script>
