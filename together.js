@@ -213,11 +213,20 @@
 
     function root() { return db.ref('together/' + state.vault); }
 
+    /* A failure is told to the person in the room's own voice, at the top of the
+       tab, and it says which part did not answer: a line under the bank about a
+       guess that would not seal is a message about nothing. The error's own text
+       - a node path and a permission code - goes to the console. */
+    function failed(sentence, err) {
+        state.error = sentence;
+        try { console.warn('together: ' + sentence, (err && (err.code || err.message)) || err || ''); } catch (e) {}
+        render();
+    }
+
     function watch(path, cb) {
         var ref = root().child(path);
         var fn = ref.on('value', function (snap) { cb(snap.val()); }, function (err) {
-            state.error = String((err && err.message) || err || '');
-            render();
+            failed('Part of today did not answer just now.', err);
         });
         listeners.push(function () { ref.off('value', fn); });
         return ref;
@@ -280,8 +289,7 @@
             }
             render();
         }, function (err) {
-            state.error = String((err && err.message) || err || '');
-            render();
+            failed('The round did not answer just now.', err);
         });
         listeners.push(function () { ref.off('value', fn); });
     }
@@ -321,7 +329,7 @@
         writes.push(root().child('day/' + state.day + '/set').set(set));
         writes.push(root().child('deck/used').update(used));
         Promise.all(writes).catch(function (err) {
-            state.error = String((err && err.message) || err || '');
+            failed('Today\'s five could not be saved just now.', err);
         }).then(function () {
             state.busy = false;
             render();
@@ -366,8 +374,7 @@
         writes.push(mine.child('answers/' + round.id + '/' + guessSide).set({ text: textValue.trim(), at: Date.now() }));
         writes.push(mine.child('rounds/' + round.id + '/flags/' + guessSide).set(true));
         Promise.all(writes).catch(function (err) {
-            state.error = String((err && err.message) || err || '');
-            render();
+            failed('Your guess did not reach the vault just now.', err);
         });
     }
 
@@ -405,8 +412,7 @@
                 });
             })
             .catch(function (err) {
-                state.error = String((err && err.message) || err || '');
-                render();
+                failed('The score did not update just now.', err);
             });
     }
 
@@ -448,18 +454,14 @@
             return;
         }
 
+        if (state.error) {
+            rootEl.appendChild(el('p', 'tg-note tg-error', state.error + ' Nothing is lost - try again in a moment.'));
+        }
+
         rootEl.appendChild(todayCard());
         rootEl.appendChild(roundCard());
         rootEl.appendChild(bankCard());
 
-        if (state.error) {
-            /* What the person reads is the room's own voice. The error's own
-               text carries a node path and a permission code, which is for us,
-               not for a customer: it goes to the console instead. */
-            try { console.warn('together: the vault did not answer', state.error); } catch (e) {}
-            var err = el('p', 'tg-note tg-error', 'The vault did not answer just now. Nothing is lost - try again in a moment.');
-            rootEl.appendChild(err);
-        }
     }
 
     function todayCard() {
@@ -668,7 +670,7 @@
         left.appendChild(el('h3', 'tg-title', allItems().length + ' questions · 7 types'));
         head.appendChild(left);
         card.appendChild(head);
-        card.appendChild(el('p', 'tg-note', 'Written by hand, not by a model. Each vault gets its own order, and nothing repeats until the bank is empty.'));
+        card.appendChild(el('p', 'tg-note', 'Written by hand, in Arabic and English. Each vault gets its own order, and nothing repeats until the bank is empty.'));
 
         var form = el('div', 'tg-form');
         var select = el('select', 'tg-input');

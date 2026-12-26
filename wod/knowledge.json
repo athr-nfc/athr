@@ -988,7 +988,7 @@
     "Start a session is switched off for now."
    ],
    "limits": [
-    "Not open yet. It arrives after the model behind it is tested, and it will ask both of you before anything is shared."
+    "Not open yet. It opens here when it is ready, and it will ask both of you before anything is shared."
    ],
    "checks": [
     {
@@ -2278,7 +2278,7 @@
     "I do not read your room, your moments, your Know Me answers or your partner's side."
    ],
    "limits": [
-    "This version sends nothing to any model. The answers come from a file inside the site."
+    "I read only what this vault already holds. Nothing you ask me is sent to anyone else."
    ],
    "checks": [
     {
