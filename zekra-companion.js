@@ -441,6 +441,46 @@
         return count;
     }
 
+    /* One description of today, for anything outside this file that needs to
+       show the same count the Today tab shows. It is built from the same state
+       the badge is built from, so the two can never disagree: four rituals and
+       the question, each counted once when either of them did it. */
+    function todayStatus() {
+        const items = ['photo', 'note', 'doodle', 'voice'].map((k) => ({
+            key: k,
+            a: Boolean(localState.rituals[k] && localState.rituals[k].A),
+            b: Boolean(localState.rituals[k] && localState.rituals[k].B)
+        }));
+        const questionDone = questionDoneToday();
+        items.push({
+            key: 'question',
+            a: Boolean(window.ZKQuestionMine),
+            /* the other side's answer is only visible once this side has
+               answered, so this is exactly as much as the room can know */
+            b: Boolean(questionDone && !window.ZKQuestionMine)
+        });
+        const done = items.filter((i) => i.a || i.b).length;
+        return {
+            day: getTodayKey(),
+            total: items.length,
+            done,
+            remaining: items.length - done,
+            both: items.filter((i) => i.a && i.b).length,
+            items
+        };
+    }
+
+    /* Said once, to whoever is listening. A screen that shows the count without
+       asking this file is a screen that will drift from it. */
+    function publishTodayStatus() {
+        const s = todayStatus();
+        window.ZKToday = s;
+        try {
+            document.dispatchEvent(new CustomEvent('athar:today', { detail: s }));
+        } catch (e) { /* an old browser: the strip asks on its own clock instead */ }
+        return s;
+    }
+
     function sanitizeLedgerKey(raw) {
         return String(raw || 'item').replace(/[.#$\[\]/\s]+/g, '_').slice(0, 64);
     }
@@ -2047,6 +2087,7 @@
         applyRoomTheme();
         applyCoupleStyle();
         renderSaveNotice();
+        publishTodayStatus();
     }
 
     function resizePhotoToDataUrl(file, callback) {
@@ -2891,6 +2932,7 @@
         /* the plant's own speech bubble, so a guest can be told why a button
            did nothing instead of hearing silence */
         say: showPetSpeech,
+        today: todayStatus,
         lightTable: () => ({ ...LIGHT })
     };
 

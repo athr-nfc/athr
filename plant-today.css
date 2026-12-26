@@ -1,0 +1,211 @@
+/* ==========================================================================
+   ATHAR · today, inside the plant
+
+   Two shapes for the same count, in the room's own language: his pastel
+   palette, his rounded cards, his Quicksand, his soft shadows.
+
+     .zk-today-card   a small designed card between the growth card and the
+                      buttons: the count first, then the line, then the five
+                      dots, then the meter with the way in
+     .zk-today-bar    a band on the growth card's own bottom edge, flush with
+                      its sides and corners: the label and the dots, the count
+                      with the line, then the meter
+
+   Only one is on the page at a time.
+   ========================================================================== */
+
+/* --- shape 1: the card -------------------------------------------------- */
+
+.zk-today-card {
+    margin: 12px 0 0;
+    padding: 11px 13px 10px;
+    border-radius: 18px;
+    background: rgba(255, 253, 249, 0.94);
+    border: 1px solid rgba(182, 134, 148, 0.20);
+    box-shadow: 0 6px 18px rgba(196, 81, 115, 0.08);
+    font-family: 'Quicksand', sans-serif;
+    cursor: pointer;
+    transition: box-shadow 0.25s ease;
+}
+
+.zk-today-card[hidden] { display: none; }
+.zk-today-card:hover { box-shadow: 0 8px 22px rgba(196, 81, 115, 0.13); }
+
+.zk-today-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.zk-today-card-eyebrow {
+    margin-top: 3px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #C9A9B4;
+}
+
+/* the first thing the eye lands on */
+.zk-today-card-count {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    color: #C45173;
+    font-variant-numeric: tabular-nums;
+}
+
+.zk-today-card-line {
+    margin: 5px 0 0;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #3A2D28;
+}
+
+.zk-today-card-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.zk-today-card-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(217, 107, 138, 0.20);
+    transition: background 0.3s ease;
+}
+
+.zk-today-card-dot.is-mine { background: #E89FB4; }
+.zk-today-card-dot.is-theirs { background: #C9B6DA; }
+.zk-today-card-dot.is-both { background: #D96B8A; }
+
+.zk-today-card-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+}
+
+.zk-today-card-track { flex: 1; height: 6px; }
+
+.zk-today-card-open {
+    flex: none;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #B08A96;
+}
+
+.zk-today-card-reward {
+    margin: 8px 0 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #3F8F63;
+}
+
+.zk-today-card-reward[hidden] { display: none; }
+
+.zk-today-card.is-done {
+    background: rgba(238, 249, 242, 0.96);
+    border-color: rgba(63, 143, 99, 0.26);
+}
+
+.zk-today-card.is-done .zk-today-card-count { color: #2F7A52; }
+.zk-today-card.is-done .zk-today-card-line { color: #2F7A52; }
+.zk-today-card.is-done .zk-meter-fill { background: linear-gradient(90deg, #8FD3AC 0%, #4E9E71 100%); }
+.zk-today-card.is-done .zk-today-card-dot { background: #7FC49B; }
+
+/* --- shape 2: the band on the growth card ------------------------------- */
+
+.zk-today-bar {
+    /* flush with the growth card's own edges: the card pads 10px 12px */
+    margin: 10px -12px -10px;
+    padding: 8px 12px 10px;
+    border-radius: 0 0 18px 18px;
+    background: rgba(255, 240, 245, 0.92);
+    border-top: 1px solid rgba(217, 107, 138, 0.10);
+    font-family: 'Quicksand', sans-serif;
+    cursor: pointer;
+}
+
+.zk-today-bar[hidden] { display: none; }
+
+.zk-today-bar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.zk-today-bar-eyebrow {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #C9A9B4;
+}
+
+.zk-today-bar-dots {
+    display: flex;
+    gap: 5px;
+}
+
+.zk-today-bar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(217, 107, 138, 0.20);
+    transition: background 0.3s ease;
+}
+
+.zk-today-bar-dot.is-mine { background: #E89FB4; }
+.zk-today-bar-dot.is-theirs { background: #C9B6DA; }
+.zk-today-bar-dot.is-both { background: #D96B8A; }
+
+.zk-today-bar-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.zk-today-bar-count {
+    flex: none;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #C45173;
+    font-variant-numeric: tabular-nums;
+}
+
+.zk-today-bar-line {
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #8A6E76;
+}
+
+.zk-today-bar-track {
+    height: 3px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: rgba(217, 107, 138, 0.14);
+    overflow: hidden;
+}
+
+.zk-today-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E89FB4 0%, #D96B8A 100%);
+    transition: width 0.35s ease;
+}
+
+.zk-today-bar.is-done { background: rgba(226, 245, 233, 0.95); border-top-color: rgba(63, 143, 99, 0.20); }
+.zk-today-bar.is-done .zk-today-bar-count { color: #2F7A52; }
+.zk-today-bar.is-done .zk-today-bar-line { color: #2F7A52; }
+.zk-today-bar.is-done .zk-today-bar-fill { background: linear-gradient(90deg, #8FD3AC 0%, #4E9E71 100%); }
+.zk-today-bar.is-done .zk-today-bar-dot { background: #7FC49B; }
+.zk-today-bar.is-saying .zk-today-bar-line { color: #2F7A52; font-weight: 800; }
