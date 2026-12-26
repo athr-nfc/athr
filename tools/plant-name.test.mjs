@@ -80,7 +80,7 @@ test('nothing hard-codes a name any more', () => {
 
 test('the second partner finds her already named, and never sees the card', () => {
     /* a name on the node closes the gate before it is painted */
-    assert.ok(/if \(name\) \{[\s\S]{0,120}closeGate\(\);/.test(SCRIPT), 'a stored name closes the gate');
+    assert.ok(/if \(name\) \{[\s\S]{0,260}closeGate\(\);/.test(SCRIPT), 'a stored name closes the gate');
     assert.ok(SCRIPT.indexOf("state.mode = 'first';") !== -1, 'only an empty node asks');
 });
 
@@ -90,30 +90,57 @@ test('a guest, or no database at all, is never locked out of the room', () => {
         'with no database the room simply opens');
 });
 
-test('a refused write lets her in, keeps the name on her phone, and tries again', () => {
-    /* the failure path is the same as the success path: she goes in */
-    const enter = SCRIPT.slice(SCRIPT.indexOf('var enter = function (kept)'), SCRIPT.indexOf('var d = db();', SCRIPT.indexOf('var enter = function (kept)')));
-    assert.ok(/publish\(name\);/.test(enter), 'the name is published even when the write failed');
-    assert.ok(/writeLocal\(name\);/.test(enter), 'and kept on the device');
-    assert.ok(/setPending\(kept \? '' : name\);/.test(enter), 'a name that did not land is queued for a quiet retry');
-    assert.ok(/closeGate\(\);/.test(enter), 'and the card comes down');
-    assert.ok(SCRIPT.indexOf('.catch(function () { enter(false); })') !== -1, 'a refused write goes down that path');
+test('a refused write says so, keeps the name, and does not close as if it saved', () => {
+    const save = SCRIPT.slice(SCRIPT.indexOf('function save()'), SCRIPT.indexOf('/* the name the room should show'));
+    assert.ok(/publish\(name\);/.test(save), 'the name is published even when the write failed');
+    assert.ok(/writeLocal\(name\);/.test(save), 'and kept on the device');
+    assert.ok(/leavePending\(name\);/.test(save), 'a name that did not land is left where the next visit finds it');
+    assert.ok(/setError\('Saved on this phone\. We will try again\.'\)/.test(save), 'the card says it did not save');
+    assert.ok(/textContent = 'Go in'/.test(save), 'and offers the way through');
+    const failure = save.slice(save.indexOf('leavePending(name);'));
+    assert.ok(failure.indexOf('closeGate()') === -1, 'the card does not come down on the failure path');
+    assert.ok(/if \(state\.through\) \{ closeGate\(\); return; \}/.test(save), 'only the second tap goes in');
     assert.ok(/function retryPending\(\)/.test(SCRIPT) && /setInterval\(retryPending/.test(SCRIPT), 'the retry runs quietly on its own');
 });
 
+test('a name that did not land is left where any device can find it', () => {
+    assert.ok(/function pendingNode\(\) \{ return 'users\/' \+ state\.vault \+ '\/plant_name_pending'; \}/.test(SCRIPT),
+        'the pending name lives under the vault node the room already writes');
+    assert.ok(SCRIPT.indexOf("'plant_meta/' + state.vault + '/name'") === -1 && SCRIPT.indexOf("NODE + '/' + state.vault + '/name'") !== -1,
+        'and the name itself stays where it was');
+    const adopt = SCRIPT.slice(SCRIPT.indexOf('function adoptPending('), SCRIPT.indexOf('function wire()'));
+    assert.ok(/d\.ref\(pendingNode\(\)\)\.once\('value'\)/.test(adopt), 'a device reads the pending name');
+    assert.ok(/pushUp\(name\)/.test(adopt), 'and puts it up');
+    assert.ok(/settlePending\(name\);/.test(adopt), 'and settles it once it lands');
+    assert.ok(/readLocal\(pendingKey\(\)\)/.test(adopt), 'the phone that typed it is still a source too');
+});
+
+test('a name the database already holds always wins over a pending one', () => {
+    const load = SCRIPT.slice(SCRIPT.indexOf('function load()'), SCRIPT.indexOf('function adoptPending('));
+    const nameBranch = load.slice(load.indexOf('if (name) {'), load.indexOf('return adoptPending'));
+    assert.ok(/settlePending\(name\);/.test(nameBranch), 'a stored name settles anything pending to itself');
+    assert.ok(nameBranch.indexOf('adoptPending') === -1, 'and never reaches the pending path');
+    const retry = SCRIPT.slice(SCRIPT.indexOf('function retryPending()'), SCRIPT.indexOf('function save()'));
+    assert.ok(/if \(there\) \{ settlePending\(there\); publish\(there\);/.test(retry), 'a retry never overwrites a name that is already there');
+});
+
 test('a refused read never asks a partner who already named her here', () => {
-    const tail = SCRIPT.slice(SCRIPT.indexOf("}).catch(function () {"));
+    const tail = SCRIPT.slice(SCRIPT.indexOf("}).catch(function () {"), SCRIPT.indexOf('function adoptPending('));
     assert.ok(/if \(!local\) publish\(''\);/.test(tail), 'with no device copy the room opens unnamed rather than gating');
     assert.ok(/var local = readLocal\(localKey\(\)\);/.test(SCRIPT), 'the device copy is read first');
-    assert.ok(/if \(local\) \{ setPending\(local\); retryPending\(\); return; \}/.test(SCRIPT),
-        'an empty node with a device copy puts the name back instead of asking again');
+    const adopt = SCRIPT.slice(SCRIPT.indexOf('function adoptPending('), SCRIPT.indexOf('function wire()'));
+    assert.ok(/var name = waiting \|\| local \|\| readLocal\(pendingKey\(\)\);/.test(adopt),
+        'an empty node with a name anywhere puts it back instead of asking again');
 });
 
 test('the card may only stand in the way when the node was read and is empty', () => {
     const load = SCRIPT.slice(SCRIPT.indexOf('function load()'), SCRIPT.indexOf('function wire()'));
     const gates = (load.match(/paintGate\(\)/g) || []).length;
     assert.equal(gates, 1, 'exactly one place raises the card');
-    assert.ok(load.indexOf("state.mode = 'first';") < load.indexOf('paintGate();'), 'and only on the empty-node path');
+    assert.ok(load.indexOf("state.mode = 'first';") < load.indexOf('paintGate();'), 'and only on the empty path');
+    const guard = load.slice(load.indexOf('function adoptPending('), load.indexOf('paintGate();'));
+    assert.ok(/if \(!name\) \{/.test(guard), 'the card waits for every source to come back empty');
+    assert.ok(/if \(isGuest\(\)\) return;/.test(guard), 'a guest is still never asked');
 });
 
 test('the plant rename button opens the same card, not a second path', () => {

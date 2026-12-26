@@ -16,7 +16,7 @@
 
     var NODE = 'plant_meta';
     var MAX = 24;
-    var state = { vault: '', name: '', mode: 'first', busy: false, retry: null };
+    var state = { vault: '', name: '', mode: 'first', busy: false, retry: null, through: false };
 
     function $(id) { return document.getElementById(id); }
 
@@ -103,6 +103,9 @@
             input.value = '';
         }
         save.textContent = state.mode === 'rename' ? 'Save the name' : 'Keep this name';
+        /* a fresh look at the card is a fresh attempt: the second-tap door is
+           only for a write that has just been refused */
+        state.through = false;
         save.disabled = !String(input.value || '').trim();
         m.classList.add('is-naming');
         var gate = $('zk-naming-gate');
@@ -118,45 +121,100 @@
         setError('');
     }
 
-    /* a name that did not land is tried again, quietly, without her seeing it */
-    function retryPending() {
-        var name = readLocal(pendingKey());
-        if (!name) return;
+    /* --- the name that did not land ----------------------------------------
+       A write can be refused: a rule that has not caught up with a vault made a
+       minute ago, a dropped connection. The name then lived on that phone alone,
+       so the second phone asked for a name the couple had already given - and if
+       the first phone never came back, the name was gone.
+
+       So a name that did not land is also left under the vault's own node, which
+       the room already writes and both of them can read. Any device that opens
+       the room finds it there and puts it up. A name already in the database
+       always wins, and a pending one is cleared the moment it lands. */
+    function pendingNode() { return 'users/' + state.vault + '/plant_name_pending'; }
+
+    /* put a name where both of them keep it; says whether it landed */
+    function pushUp(name) {
+        var d = db();
+        if (!d || !state.vault) return Promise.resolve(false);
+        try {
+            return d.ref(NODE + '/' + state.vault + '/name').set(name)
+                .then(function () { return true; })
+                .catch(function () { return false; });
+        } catch (e) { return Promise.resolve(false); }
+    }
+
+    function leavePending(name) {
+        setPending(name);
         var d = db();
         if (!d || !state.vault) return;
         try {
-            d.ref(NODE + '/' + state.vault + '/name').set(name)
-                .then(function () { setPending(''); writeLocal(name); })
-                .catch(function () { /* still not now; the next visit tries again */ });
-        } catch (e) { /* still not now */ }
+            d.ref(pendingNode()).set(name).catch(function () { /* the phone still has it */ });
+        } catch (e) { /* the phone still has it */ }
+    }
+
+    /* The pending name is settled, not deleted: the vault's own write rule wants
+       something to exist, so a delete is refused and an empty string is ignored.
+       Writing the name that won leaves the node holding the truth - never an
+       older name - and a phone stops carrying it. */
+    function settlePending(name) {
+        setPending('');
+        var d = db();
+        if (!d || !state.vault) return;
+        try {
+            d.ref(pendingNode()).set(name).catch(function () { /* the next visit settles it */ });
+        } catch (e) { /* the next visit settles it */ }
+    }
+
+    /* a name that did not land is tried again, quietly, without her seeing it.
+       It never overwrites a name the database already holds: a stale phone must
+       not rename a couple's plant back to something they changed. */
+    function retryPending() {
+        var name = readLocal(pendingKey());
+        if (!name || !state.vault) return;
+        var d = db();
+        if (!d) return;
+        d.ref(NODE + '/' + state.vault + '/name').once('value').then(function (snap) {
+            var there = String((snap && snap.val()) || '').trim();
+            if (there) { settlePending(there); publish(there); writeLocal(there); return; }
+            pushUp(name).then(function (landed) {
+                if (!landed) return;
+                writeLocal(name);
+                settlePending(name);
+            });
+        }).catch(function () { /* still not now; the next visit tries again */ });
     }
 
     function save() {
         var input = $('zk-naming-input');
         var name = String((input && input.value) || '').trim().replace(/\s+/g, ' ').slice(0, MAX);
         if (!name) { setError('She needs a name first.'); return; }
+        /* a second tap goes in with the name kept on this phone. A write that
+           will not land must not keep them out of their own room - but it is
+           never closed as if it had saved. */
+        if (state.through) { closeGate(); return; }
         if (state.busy) return;
         state.busy = true;
         var saveBtn = $('zk-naming-save');
         if (saveBtn) saveBtn.disabled = true;
 
-        /* whatever happens next, she goes in: the name is hers from here */
-        var enter = function (kept) {
+        pushUp(name).then(function (landed) {
             state.busy = false;
             if (saveBtn) saveBtn.disabled = false;
             publish(name);
             writeLocal(name);
-            setPending(kept ? '' : name);
-            closeGate();
-        };
-
-        var d = db();
-        if (!d || !state.vault) { enter(false); return; }
-        try {
-            d.ref(NODE + '/' + state.vault + '/name').set(name)
-                .then(function () { enter(true); })
-                .catch(function () { enter(false); });
-        } catch (e) { enter(false); }
+            if (landed) {
+                settlePending(name);
+                closeGate();
+                return;
+            }
+            /* it did not land: say so, keep it here, and let them through on a
+               second tap instead of pretending it saved */
+            leavePending(name);
+            state.through = true;
+            setError('Saved on this phone. We will try again.');
+            if (saveBtn) saveBtn.textContent = 'Go in';
+        });
     }
 
     /* the name the room should show, read once and kept */
@@ -171,22 +229,44 @@
         d.ref(NODE + '/' + state.vault + '/name').once('value').then(function (snap) {
             var name = String((snap && snap.val()) || '').trim();
             if (name) {
+                /* the database has one: it wins, and anything pending is done */
                 publish(name);
                 writeLocal(name);
+                settlePending(name);
                 closeGate();
-                retryPending();
                 return;
             }
-            /* the node is empty. If this phone already named her, the name goes
-               back up instead of asking her a second time. */
-            if (local) { setPending(local); retryPending(); return; }
-            if (isGuest()) return;
-            state.mode = 'first';
-            paintGate();
+            return adoptPending(d, local);
         }).catch(function () {
             /* a refused read never asks someone who already named her here, and
                never closes the room on someone who has not */
             if (!local) publish('');
+        });
+    }
+
+    /* No name in the database. Did this couple give her one on a phone whose
+       write did not land? Then that name goes up from here - from any device,
+       not only the one that typed it. Only when nothing anywhere holds a name
+       does the card stand in the way. */
+    function adoptPending(d, local) {
+        return d.ref(pendingNode()).once('value').then(function (snap) {
+            return String((snap && snap.val()) || '').trim();
+        }, function () {
+            return ''; /* refused: the phone may still know it */
+        }).then(function (waiting) {
+            var name = waiting || local || readLocal(pendingKey());
+            if (!name) {
+                if (isGuest()) return;
+                state.mode = 'first';
+                paintGate();
+                return;
+            }
+            publish(name);
+            writeLocal(name);
+            return pushUp(name).then(function (landed) {
+                if (landed) settlePending(name);
+                closeGate();
+            });
         });
     }
 
