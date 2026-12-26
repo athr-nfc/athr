@@ -130,7 +130,9 @@ test('nothing here writes: no storage, no database, no rules', () => {
 });
 
 test('the page loads the tab and its script', () => {
-    assert.ok(PAGE.indexOf('href="our-feeling.css?v=1"') !== -1, 'the stylesheet is linked');
+    /* any cache-busting version is fine: what matters is that the tab's own
+       stylesheet is linked, not which ?v= the page happens to carry */
+    assert.ok(/href="our-feeling\.css\?v=\d+"/.test(PAGE), 'the stylesheet is linked');
     assert.ok(PAGE.indexOf('src="our-feeling.js?v=1"') !== -1, 'the script is loaded');
     assert.ok(STYLE.indexOf('.of-doors') !== -1, 'the doors are styled');
     assert.ok(STYLE.indexOf('#zk-today-mount .zk-today-card-open') !== -1,
