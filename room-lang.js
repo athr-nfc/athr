@@ -650,10 +650,27 @@
             } else mo.disconnect();
         } catch (e) { /* an observer that will not settle must not stop the room */ }
     }
-    function pass() {
+    /* A pass is not free: it walks the page. So it runs only when something has
+       happened that could have changed the page - a mutation, a tap that built
+       a sheet, a language change - and it returns before walking when nothing
+       has. "No-op" has to mean it does not walk, not that it walks and finds
+       nothing: on a cheap phone that is the difference between free and a
+       stutter. The duration of the last real pass is kept where anyone can read
+       it, so the cost on a real room is a number rather than an opinion. */
+    var dirty = true;
+    function now() {
+        try { if (window.performance && performance.now) return performance.now(); } catch (e) { }
+        return Date.now();
+    }
+    function pass(force) {
+        if (!force && !dirty) return;
+        dirty = false;
+        var t0 = now();
         observe(false);
         try { mountSwitch(); apply(current()); } finally { observe(true); }
+        lastPassMs = Math.round((now() - t0) * 10) / 10;
     }
+    var lastPassMs = null;
 
     /* The modules that render the plant, the Know Me card and the today strip
        keep their own tables and rebuild when they are told the language. They
@@ -676,16 +693,42 @@
         bindSwitch();
         announce(current());
         if (window.MutationObserver) {
-            mo = new MutationObserver(function () { pass(); });
+            mo = new MutationObserver(function () { dirty = true; pass(); });
         }
         pass();
-        /* the room repaints its labels as data arrives, so the pass runs again
-           when it does - never on a timer, so a typed word is never touched */
+        /* The observer only sees what changes after it is attached. On a room
+           that has been open before, the modules that own the cards paint once,
+           during their own start-up, and if that start-up runs before this one
+           the page is already finished when the observer arrives: nothing moves,
+           nothing fires, and the cards stay English for the life of the room.
+           That is why a brand-new room reads Arabic and an old one does not.
+           So the pass also runs at a few settled moments - no timer loop, no
+           polling, just the moments a page stops changing. */
+        [250, 1000, 2500].forEach(function (ms) { setTimeout(function () { try { pass(); } catch (e) { } }, ms); });
+        try { window.addEventListener('load', function () { try { pass(); } catch (e) { } }); } catch (e) { }
+        try { document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { pass(); } catch (e) { } } }); } catch (e) { }
+        /* a sheet built on a tap is painted after the handler that built it */
+        try {
+            var tapTimer = null;
+            document.addEventListener('click', function () {
+                dirty = true;
+                if (tapTimer) return;
+                tapTimer = setTimeout(function () {
+                    tapTimer = null;
+                    try { pass(); } catch (e) { }
+                }, 120);
+            }, true);
+        } catch (e) { }
         document.addEventListener('athar:today', function () { pass(); });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 
-    window.RoomLang = { table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang, enabled: enabled, toggle: toggle, patternFor: patternFor };
+    window.RoomLang = {
+        table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang,
+        enabled: enabled, toggle: toggle, patternFor: patternFor,
+        lastPassMs: function () { return lastPassMs; },
+        pass: function (force) { pass(force); }
+    };
 })();
