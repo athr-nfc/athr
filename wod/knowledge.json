@@ -1,0 +1,2303 @@
+{
+ "version": 1,
+ "updated": "2026-12-26",
+ "note": "What the site actually does, written from the code. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
+ "areas": {
+  "room": "The room",
+  "plant": "The plant",
+  "tasks": "Today's tasks",
+  "feeling": "Our feeling",
+  "together": "Together",
+  "knowme": "Know me",
+  "letters": "Letters",
+  "card": "The card",
+  "account": "Account and sign-in",
+  "invite": "Inviting a partner",
+  "miftah": "The private vault",
+  "shop": "The shop",
+  "trouble": "When something is wrong",
+  "assistant": "The assistant"
+ },
+ "entries": [
+  {
+   "id": "room-open",
+   "area": "room",
+   "title": "Open your room",
+   "ar": "إزاي أفتح الأوضة",
+   "phrases": [
+    "how do i open the room",
+    "open the room",
+    "open my vault",
+    "where is the room",
+    "الاوضة",
+    "افتح الاوضة",
+    "ادخل الاوضة"
+   ],
+   "where": "vault.html, after you sign in with your own name and password",
+   "steps": [
+    "Go to vault.html and sign in with your own name and password.",
+    "The room opens on the Plant tab.",
+    "On the phone the same address opens the phone's saved copy when the network is down."
+   ],
+   "limits": [
+    "The room belongs to the two of you; a partner who has not finished joining opens it read-only."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-corner-modal",
+      "data-zk-tab=\"space\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-tabs",
+   "area": "room",
+   "title": "What the four tabs are",
+   "ar": "التابات الأربعة",
+   "phrases": [
+    "what are the tabs",
+    "four tabs",
+    "plant tab",
+    "today task tab",
+    "our feeling tab",
+    "together tab",
+    "التابات",
+    "ايه التابات"
+   ],
+   "where": "vault.html, the bar under the room header",
+   "steps": [
+    "Plant: the rose, its light, its menu and Know Me.",
+    "TODAY TASK: the day's five check-ins and the counter.",
+    "OUR FEELING: the four doors and the moments list.",
+    "Together: the daily five, one round of Who knows who, and your own question."
+   ],
+   "limits": [
+    "There is no fifth tab. The assistant opens over the room, not inside the bar."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-zk-tab=\"space\"",
+      "data-zk-tab=\"rituals\"",
+      "data-zk-tab=\"moments\"",
+      "data-zk-tab=\"together\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-rename",
+   "area": "plant",
+   "title": "Rename the shared plant",
+   "ar": "أغيّر اسم النبتة",
+   "phrases": [
+    "rename the plant",
+    "change the plant name",
+    "plant name",
+    "plant settings",
+    "edit plant settings",
+    "اسم النبتة",
+    "اغير اسم النبتة"
+   ],
+   "where": "vault.html, Plant tab, the name above the drawing",
+   "steps": [
+    "Open the Plant tab.",
+    "Tap the plant's name; it has a small pencil beside it.",
+    "Type the new name and confirm."
+   ],
+   "limits": [
+    "The name belongs to the room, so both partners see the same one."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-edit-plant-name\"",
+      "id=\"zk-room-plant-name\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-light",
+   "area": "plant",
+   "title": "How the plant grows, and what light is",
+   "ar": "النور والنمو",
+   "phrases": [
+    "how does the plant grow",
+    "what is light",
+    "plant stages",
+    "seven stages",
+    "light points",
+    "why did my plant shrink",
+    "النور",
+    "بتكبر ازاي",
+    "النبتة مش بتكبر",
+    "النبتة صغيرة ليه",
+    "ازاي النبتة تكبر"
+   ],
+   "where": "vault.html, Plant tab, the growth bar under the drawing",
+   "steps": [
+    "Light comes from real things done in the room: 3 for a task ticked, 5 for a day with something done, 1 for opening the room on a new day.",
+    "The plant has seven stages, from seed to full bloom, at 0, 6, 16, 30, 50, 75 and 110 light.",
+    "Tapping the plant adds nothing. Saying hello is a greeting, not a score."
+   ],
+   "limits": [
+    "Light never falls on its own today: there is no decay, and a quiet week is not punished.",
+    "A master reset sets light to zero and the plant back to its smallest stage."
+   ],
+   "checks": [
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "const LIGHT = {",
+      "task: 3",
+      "day: 5",
+      "visit: 1",
+      "ceiling: 110"
+     ]
+    },
+    {
+     "file": "plant-streak.js",
+     "has": [
+      "GROWTH_AT = [0, 6, 16, 30, 50, 75, 110]"
+     ]
+    }
+   ],
+   "sources": [
+    "zekra-companion.js",
+    "plant-streak.js"
+   ]
+  },
+  {
+   "id": "plant-say-hello",
+   "area": "plant",
+   "title": "Say hello to the plant",
+   "ar": "سلّم على النبتة",
+   "phrases": [
+    "say hello",
+    "hello button",
+    "pocket hug",
+    "tap the plant",
+    "اسلم على النبتة"
+   ],
+   "where": "vault.html, Plant tab, the small button under the pot",
+   "steps": [
+    "Tap the button under the pot.",
+    "The plant answers in its own line."
+   ],
+   "limits": [
+    "Saying hello gives no light and moves no stage."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-pocket-hug\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-menu",
+   "area": "plant",
+   "title": "What is inside the plant's menu",
+   "ar": "قائمة النبتة",
+   "phrases": [
+    "plant menu",
+    "what is in the plant",
+    "know me",
+    "conflict mode",
+    "break the wall",
+    "plant rewards",
+    "قائمة النبتة",
+    "منيو النبتة"
+   ],
+   "where": "vault.html, Plant tab, the menu under the drawing",
+   "steps": [
+    "The menu holds Know Me, something to make them happy, conflict mode, the wall, the plant's memory and what you have earned.",
+    "Each one opens as its own sheet over the room."
+   ],
+   "limits": [
+    "Conflict mode and the wall write only to your own private side. The other partner never sees what you wrote there."
+   ],
+   "checks": [
+    {
+     "file": "plant.js",
+     "has": [
+      "conflictTitle",
+      "wallTitle",
+      "memoryTitle",
+      "rewardsTitle",
+      "suggestTitle"
+     ]
+    }
+   ],
+   "sources": [
+    "plant.js",
+    "plant-bank.js"
+   ]
+  },
+  {
+   "id": "room-light",
+   "area": "room",
+   "title": "Change the room's light",
+   "ar": "غيّر نور الأوضة",
+   "phrases": [
+    "room light",
+    "change the light",
+    "switch room light",
+    "نور الاوضة"
+   ],
+   "where": "vault.html, room header, the light button beside the room's dots",
+   "steps": [
+    "Tap the light button in the room header to cycle the room's light."
+   ],
+   "limits": [
+    "It changes the room's look only. It does not touch the plant's light."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-time-cycle\"",
+      "zk-room-light-dots"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-style",
+   "area": "room",
+   "title": "Style the room",
+   "ar": "ظبط شكل الأوضة",
+   "phrases": [
+    "style room",
+    "change theme",
+    "wallpaper",
+    "change colours",
+    "room fonts",
+    "الوان الاوضة",
+    "غير الشكل"
+   ],
+   "where": "vault.html, room settings, the Style room sheet",
+   "steps": [
+    "Open the room settings and choose Style room.",
+    "Pick the theme, the wallpaper and the fonts.",
+    "Confirm to keep it."
+   ],
+   "limits": [
+    "With a wallpaper set, the panels turn to glass and an opacity slider appears."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-corner-modal",
+      "zk-branch-pill"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-tuck",
+   "area": "room",
+   "title": "Tuck the plant away",
+   "ar": "خبّي النبتة",
+   "phrases": [
+    "tuck",
+    "hide the plant",
+    "put the plant away",
+    "اخبي النبتة"
+   ],
+   "where": "vault.html, Plant tab, the dock button",
+   "steps": [
+    "Tap the dock button to tuck the plant to the corner.",
+    "Tap the dock label to bring it back."
+   ],
+   "limits": [
+    "Nothing is lost; it is the same plant."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-pet-dock\"",
+      "id=\"zk-pet-dock-label\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-offline",
+   "area": "room",
+   "title": "The room without a network",
+   "ar": "من غير نت",
+   "phrases": [
+    "offline",
+    "no internet",
+    "works offline",
+    "without network",
+    "من غير نت",
+    "اوفلاين"
+   ],
+   "where": "vault.html, and offline.js",
+   "steps": [
+    "The site keeps a copy on the phone, so the room opens without a network.",
+    "What you write offline waits on the phone and is saved when the network returns."
+   ],
+   "limits": [
+    "Photos and voice notes wait for the network.",
+    "When a save fails, the room says so instead of pretending it saved."
+   ],
+   "checks": [
+    {
+     "file": "offline.js",
+     "has": [
+      "offline"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "offline.js"
+     ]
+    }
+   ],
+   "sources": [
+    "offline.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-what",
+   "area": "tasks",
+   "title": "What the day's five check-ins are",
+   "ar": "الخمس مهام",
+   "phrases": [
+    "daily tasks",
+    "what are today tasks",
+    "five check-ins",
+    "understand the daily tasks",
+    "المهام اليومية",
+    "خمس مهام",
+    "المهام اليومية بتاعة ايه",
+    "فهمني المهام"
+   ],
+   "where": "vault.html, TODAY TASK tab",
+   "steps": [
+    "The five are Question of the day, Today's Frame (a photo), Sticky Note, Desk Doodle and a voice hello.",
+    "Each one is one small thing for the day. None of them is required."
+   ],
+   "limits": [
+    "They are the same five every day. The question is the one that changes daily."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-ritual-card-question\"",
+      "id=\"zk-ritual-card-photo\"",
+      "id=\"zk-ritual-card-note\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-question",
+   "area": "tasks",
+   "title": "Answer the question of the day",
+   "ar": "سؤال اليوم",
+   "phrases": [
+    "question of the day",
+    "answer the question",
+    "daily question",
+    "سؤال اليوم",
+    "ازاي اجاوب سؤال اليوم"
+   ],
+   "where": "vault.html, TODAY TASK tab, the first card",
+   "steps": [
+    "Read the question in the first card.",
+    "Write your answer and tap Save answer.",
+    "You see the other answer only after you have written yours."
+   ],
+   "limits": [
+    "One question a day, renewed each morning."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-dq-answer\"",
+      "id=\"zk-dq-save\"",
+      "id=\"zk-dq-text\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "plant.js"
+   ]
+  },
+  {
+   "id": "tasks-photo",
+   "area": "tasks",
+   "title": "Add today's photo",
+   "ar": "صورة اليوم",
+   "phrases": [
+    "add a photo",
+    "todays frame",
+    "upload a photo",
+    "photo task",
+    "صورة النهاردة",
+    "ازاي اضيف صورة",
+    "اضيف صورة النهاردة"
+   ],
+   "where": "vault.html, TODAY TASK tab, Today's Frame card",
+   "steps": [
+    "Tap Add a Photo and choose an image.",
+    "It appears in the card for both of you."
+   ],
+   "limits": [
+    "Uploads in the room are capped at 50 MB for video and 20 MB for audio."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-input-ritual-photo\"",
+      "zk-photo-preview-grid"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-note",
+   "area": "tasks",
+   "title": "Leave a sticky note",
+   "ar": "ورقة لاصقة",
+   "phrases": [
+    "sticky note",
+    "leave a note",
+    "note task",
+    "ورقة لاصقة"
+   ],
+   "where": "vault.html, TODAY TASK tab, Sticky Note card",
+   "steps": [
+    "Write one line in the Sticky Note card and save it."
+   ],
+   "limits": [
+    "It is the day's note, not a long letter."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-save-daily-note\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-doodle",
+   "area": "tasks",
+   "title": "Draw a doodle",
+   "ar": "ارسم",
+   "phrases": [
+    "doodle",
+    "draw something",
+    "desk doodle",
+    "ارسم",
+    "رسمة"
+   ],
+   "where": "vault.html, TODAY TASK tab, Desk Doodle card",
+   "steps": [
+    "Draw on the card and tap save.",
+    "Clear starts the page again."
+   ],
+   "limits": [
+    "The doodle is the day's, like the other four."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-save-doodle\"",
+      "id=\"zk-btn-clear-doodle\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-voice",
+   "area": "tasks",
+   "title": "Record a voice hello",
+   "ar": "رسالة صوتية",
+   "phrases": [
+    "voice note",
+    "record voice",
+    "voice hello",
+    "رسالة صوتية"
+   ],
+   "where": "vault.html, TODAY TASK tab, the voice card",
+   "steps": [
+    "Tap record, speak, then stop.",
+    "Listen before sending, then send it."
+   ],
+   "limits": [
+    "The browser has to allow the microphone. If the permission is refused, the recording stops."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-record-voice\"",
+      "id=\"zk-btn-stop-voice\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-counter",
+   "area": "tasks",
+   "title": "Why the badge says 0/4 while there are five tasks",
+   "ar": "العداد",
+   "phrases": [
+    "counter",
+    "0/4",
+    "how many tasks",
+    "task counter",
+    "العداد",
+    "كام مهمة"
+   ],
+   "where": "vault.html, the TODAY TASK tab label",
+   "steps": [
+    "The badge counts the four cards: photo, note, doodle and voice.",
+    "The question of the day is the fifth; the bar inside the plant counts all five."
+   ],
+   "limits": [
+    "Two counters, one truth: four cards plus the question."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-ritual-progress-badge\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-reset",
+   "area": "tasks",
+   "title": "When the tasks reset",
+   "ar": "امتى بتتصفر",
+   "phrases": [
+    "when do tasks reset",
+    "tasks reset",
+    "new day tasks",
+    "امتى بتتصفر المهام"
+   ],
+   "where": "vault.html, TODAY TASK tab",
+   "steps": [
+    "Each morning the five come back empty.",
+    "What you wrote before stays where it was; nothing is deleted."
+   ],
+   "limits": [
+    "The day is the room's day, not each phone's clock."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Renews daily"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "moment-add",
+   "area": "feeling",
+   "title": "Add a memory or a moment",
+   "ar": "إزاي أضيف ذكرى",
+   "phrases": [
+    "how do i create a memory",
+    "how do i edit a memory",
+    "add a memory",
+    "add a moment",
+    "write a memory",
+    "create or edit a memory",
+    "اكتب ذكرى",
+    "ضيف ذكرى",
+    "ازاي اضيف ذكرى",
+    "اضيف ذكرى جديدة",
+    "اكتب حاجة في الذكريات"
+   ],
+   "where": "vault.html, OUR FEELING tab, the Plant memory card",
+   "steps": [
+    "Open the room and tap OUR FEELING.",
+    "In Plant memory choose Sweet notes for something good, or To talk about for something heavy.",
+    "Write one line and tap Send."
+   ],
+   "limits": [
+    "A moment is text, up to 320 characters.",
+    "There is no edit control on a moment, and no delete button on the card yet."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-input-moment-text\"",
+      "id=\"zk-moments-form\"",
+      "id=\"zk-moments-feed\"",
+      "maxlength=\"320\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "moment-filter",
+   "area": "feeling",
+   "title": "Sort the moments list",
+   "ar": "فلتر الذكريات",
+   "phrases": [
+    "filter moments",
+    "see only sweet notes",
+    "sort the list",
+    "فلتر",
+    "اشوف حاجة معينة"
+   ],
+   "where": "vault.html, OUR FEELING tab, the chips above the list",
+   "steps": [
+    "Tap All, Sweet notes, To talk about, or For me to narrow the list."
+   ],
+   "limits": [
+    "The filter is a view only; nothing is deleted."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-filter=\"warmth\"",
+      "data-filter=\"tender\"",
+      "data-filter=\"for-me\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "moment-ack",
+   "area": "feeling",
+   "title": "Answer a moment the other one sent you",
+   "ar": "رد على ذكرى",
+   "phrases": [
+    "reply to a moment",
+    "acknowledge",
+    "answer a sweet note",
+    "رد على الذكرى",
+    "اعمل ايه في الذكرى"
+   ],
+   "where": "vault.html, OUR FEELING tab, on the moment's card",
+   "steps": [
+    "Open the moment that was sent to you.",
+    "Tap Acknowledge to say you saw it, or write a reply.",
+    "On a To talk about topic, your reply is what moves it to discussing."
+   ],
+   "limits": [
+    "The dead branch on the plant stays while a topic is unanswered."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Acknowledge"
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "replyText",
+      "ackText"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "moment-delete",
+   "area": "feeling",
+   "title": "A moment you want taken down",
+   "ar": "ذكرى عايز تمسحها",
+   "phrases": [
+    "delete a moment",
+    "remove a memory",
+    "take down a moment",
+    "امسح ذكرى",
+    "اشيل ذكرى"
+   ],
+   "where": "the support button in the room",
+   "steps": [
+    "There is no delete button on a moment yet, for either of you.",
+    "Tap the support button in the room and say which moment it is and when it was written.",
+    "It comes down from the vault's side, not from the card."
+   ],
+   "limits": [
+    "Neither partner can delete a moment from the list today; the room has the function, the screen has no control for it yet."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay"
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "function deleteMoment"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "topic-add",
+   "area": "feeling",
+   "title": "Open something in To talk about",
+   "ar": "افتح موضوع نتكلم فيه",
+   "phrases": [
+    "to talk about",
+    "open a topic",
+    "add a problem",
+    "dead branch",
+    "موضوع نتكلم فيه",
+    "الغصن"
+   ],
+   "where": "vault.html, OUR FEELING tab, the To talk about tone",
+   "steps": [
+    "In Plant memory choose To talk about and write the thing.",
+    "It lands on the tender branch and counts as an open problem until the other one answers."
+   ],
+   "limits": [
+    "The branch shows how many are open, not who wrote them."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-tone=\"tender\"",
+      "To talk about"
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "tone === 'tender'"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "topic-close",
+   "area": "feeling",
+   "title": "Mark a topic as resolved",
+   "ar": "اقفل الموضوع",
+   "phrases": [
+    "mark resolved",
+    "close a topic",
+    "topic resolved",
+    "اقفل الموضوع",
+    "خلصنا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the topic you wrote",
+   "steps": [
+    "Wait until the other one has replied.",
+    "As the writer, a row of ready sentences appears on the topic; tap one to close it.",
+    "It moves to resolved and stops hanging on the branch."
+   ],
+   "limits": [
+    "Only the person who wrote the topic can close it. The reply alone does not close it."
+   ],
+   "checks": [
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "acceptedAt",
+      "isAuthor"
+     ]
+    }
+   ],
+   "sources": [
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "feeling-doors",
+   "area": "feeling",
+   "title": "What the four doors in OUR FEELING are",
+   "ar": "الأربع أبواب",
+   "phrases": [
+    "four doors",
+    "our feeling doors",
+    "is there something between us",
+    "repair session",
+    "plant memory door",
+    "الاربع ابواب",
+    "في حاجة بيننا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the row at the top",
+   "steps": [
+    "Is there something between us: a private line about today, not open yet.",
+    "Repair session: a guided session, not open yet.",
+    "Today's tasks: opens TODAY TASK.",
+    "Plant memory: the moments list below."
+   ],
+   "limits": [
+    "The first two doors are visible but switched off. They say Soon on the card."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-of-door=\"state\"",
+      "data-of-door=\"repair\"",
+      "data-of-door=\"tasks\"",
+      "data-of-door=\"memory\"",
+      "of-sec-state",
+      "of-sec-repair"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "state-soon",
+   "area": "feeling",
+   "title": "Is there something between us, today",
+   "ar": "في حاجة بيننا النهاردة",
+   "phrases": [
+    "something between us",
+    "say how i feel",
+    "my line for today",
+    "ask to talk",
+    "مضايق",
+    "زعلان",
+    "في حاجة بيننا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the first door",
+   "steps": [
+    "The card shows today's line box and an Ask to talk button.",
+    "Both are switched off for now."
+   ],
+   "limits": [
+    "It is not open yet: the box and the buttons are disabled until it is built and tested. Nothing you type there is saved."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"of-state-line\"",
+      "of-actions"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "repair-soon",
+   "area": "feeling",
+   "title": "The repair session",
+   "ar": "جلسة الصلح",
+   "phrases": [
+    "repair session",
+    "reconciliation",
+    "start a session",
+    "جلسة صلح",
+    "نصلح"
+   ],
+   "where": "vault.html, OUR FEELING tab, the second door",
+   "steps": [
+    "The card shows the three steps a session will follow.",
+    "Start a session is switched off for now."
+   ],
+   "limits": [
+    "Not open yet. It arrives after the model behind it is tested, and it will ask both of you before anything is shared."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-sec-repair",
+      "Start a session"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "memory-soon",
+   "area": "feeling",
+   "title": "The plant memory door",
+   "ar": "ذاكرة النبتة",
+   "phrases": [
+    "plant memory door",
+    "what the plant remembers",
+    "ذاكرة النبتة"
+   ],
+   "where": "vault.html, OUR FEELING tab, the fourth door",
+   "steps": [
+    "The door opens the moments list underneath it.",
+    "What the plant has learned from Know Me lives in the plant's own memory sheet."
+   ],
+   "limits": [
+    "The door counts moments; it does not yet show a separate list of what the plant remembers about each of you."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-sec-memory",
+      "of-door-state-memory"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "plant.js"
+   ]
+  },
+  {
+   "id": "together-what",
+   "area": "together",
+   "title": "What the Together tab holds",
+   "ar": "تاب Together",
+   "phrases": [
+    "together tab",
+    "daily five",
+    "main challenge",
+    "surprise me",
+    "تاب together"
+   ],
+   "where": "vault.html, Together tab",
+   "steps": [
+    "Five slots for the day: main challenge, quick game, daily question, surprise and bonus.",
+    "Each slot takes one thing from the bank or your own question."
+   ],
+   "limits": [
+    "A fresh room starts empty and fills itself from the bank."
+   ],
+   "checks": [
+    {
+     "file": "together.js",
+     "has": [
+      "Main challenge",
+      "Quick game",
+      "Daily question",
+      "Surprise",
+      "Bonus"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js",
+    "together-bank.js"
+   ]
+  },
+  {
+   "id": "together-sealed",
+   "area": "together",
+   "title": "Who knows who, and why answers stay sealed",
+   "ar": "مين يعرف مين",
+   "phrases": [
+    "who knows who",
+    "sealed answers",
+    "guess game",
+    "مين يعرف مين",
+    "اللعبة"
+   ],
+   "where": "vault.html, Together tab, the quick game slot",
+   "steps": [
+    "Each of you answers alone.",
+    "Nothing shows until both answers are in."
+   ],
+   "limits": [
+    "Neither side can peek early; the answers open together."
+   ],
+   "checks": [
+    {
+     "file": "together.js",
+     "has": [
+      "answers",
+      "round"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js"
+   ]
+  },
+  {
+   "id": "together-custom",
+   "area": "together",
+   "title": "Write your own question",
+   "ar": "اكتب سؤالك",
+   "phrases": [
+    "write my own question",
+    "custom question",
+    "add my question",
+    "اكتب سؤالي"
+   ],
+   "where": "vault.html, Together tab, the custom question box",
+   "steps": [
+    "Type your question in the box and keep it.",
+    "It joins the bank for the two of you."
+   ],
+   "limits": [
+    "A custom question is up to 300 characters."
+   ],
+   "checks": [
+    {
+     "file": "database.rules.json",
+     "has": [
+      "custom"
+     ]
+    },
+    {
+     "file": "together.js",
+     "has": [
+      "custom"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js",
+    "database.rules.json"
+   ]
+  },
+  {
+   "id": "knowme-what",
+   "area": "knowme",
+   "title": "What Know Me is",
+   "ar": "اعرفني",
+   "phrases": [
+    "know me",
+    "fifty questions",
+    "know me quiz",
+    "اعرفني",
+    "الاسئلة"
+   ],
+   "where": "vault.html, Plant tab, the Know Me entry",
+   "steps": [
+    "Fifty questions in five groups: you, love, jealousy and fights, memory, and dreams.",
+    "Answer one at a time; every question can be skipped.",
+    "The plant uses your answers to choose small suggestions for you."
+   ],
+   "limits": [
+    "There is no score and no result page. It is not a test."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-knowme-mount\"",
+      "know-me.js"
+     ]
+    },
+    {
+     "file": "know-me-bank.js",
+     "has": [
+      "g: 'self'",
+      "g: 'love'",
+      "g: 'fight'",
+      "g: 'memory'",
+      "g: 'dream'"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "know-me.js",
+    "know-me-bank.js"
+   ]
+  },
+  {
+   "id": "knowme-change",
+   "area": "knowme",
+   "title": "Change an answer later",
+   "ar": "اغير إجابتي",
+   "phrases": [
+    "change my answer",
+    "edit know me",
+    "answer again",
+    "اغير اجابتي"
+   ],
+   "where": "vault.html, Plant tab, Know Me",
+   "steps": [
+    "Open Know Me again and go to the question.",
+    "Pick a different answer; the new one replaces the old."
+   ],
+   "limits": [
+    "Nothing is permanent, and the plant reads the latest answer."
+   ],
+   "checks": [
+    {
+     "file": "know-me.js",
+     "has": [
+      "answers"
+     ]
+    }
+   ],
+   "sources": [
+    "know-me.js"
+   ]
+  },
+  {
+   "id": "knowme-privacy",
+   "area": "knowme",
+   "title": "Who can see your Know Me answers",
+   "ar": "مين يشوف إجاباتي",
+   "phrases": [
+    "can my partner see my answers",
+    "know me privacy",
+    "private answers",
+    "مين يشوف اجاباتي"
+   ],
+   "where": "the database rules, knowme and knowme_meta",
+   "steps": [
+    "Your answers live under your own side of the vault, and the rules let only your sign-in read them.",
+    "The other partner can see that you started and how many you finished, never what you answered."
+   ],
+   "limits": [
+    "Not even after both of you finish."
+   ],
+   "checks": [
+    {
+     "file": "database.rules.json",
+     "has": [
+      "knowme",
+      "knowme_meta"
+     ]
+    },
+    {
+     "file": "know-me.js",
+     "has": [
+      "knowme/"
+     ]
+    }
+   ],
+   "sources": [
+    "database.rules.json",
+    "know-me.js"
+   ]
+  },
+  {
+   "id": "letters-sealed",
+   "area": "letters",
+   "title": "Sealed letters that open when",
+   "ar": "رسالة مختومة",
+   "phrases": [
+    "scheduled letters",
+    "sealed letter",
+    "open when letter",
+    "letter opens later",
+    "رسالة مختومة",
+    "رسايل",
+    "ازاي ابعت رسالة تفتح بعدين"
+   ],
+   "where": "vault.html, the sealed letters shelf, opened from the room's letters button",
+   "steps": [
+    "Open the sealed letters shelf.",
+    "Write the letter and choose when it may open.",
+    "It stays sealed on the shelf until then."
+   ],
+   "limits": [
+    "A sealed letter is a letter, not a reminder: nothing is sent to a phone.",
+    "Deleting a sealed letter removes it for both of you."
+   ],
+   "checks": [
+    {
+     "file": "zk-notes.js",
+     "has": [
+      "sealed",
+      "zk-ow-item"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-ow-btn"
+     ]
+    }
+   ],
+   "sources": [
+    "zk-notes.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "letters-journal",
+   "area": "letters",
+   "title": "The sketchbook pages",
+   "ar": "دفتر الرسم",
+   "phrases": [
+    "sketchbook",
+    "journal page",
+    "drawing book",
+    "دفتر"
+   ],
+   "where": "vault.html, the sketchbook, opened from its page number",
+   "steps": [
+    "Open the sketchbook and draw or type on the page.",
+    "The room saves the page as you go."
+   ],
+   "limits": [
+    "Pages are saved one at a time, by their page number."
+   ],
+   "checks": [
+    {
+     "file": "zk-notes.js",
+     "has": [
+      "journal"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "journal-page-num"
+     ]
+    }
+   ],
+   "sources": [
+    "zk-notes.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "letters-bucket",
+   "area": "letters",
+   "title": "The bucket list",
+   "ar": "قائمة الأمنيات",
+   "phrases": [
+    "bucket list",
+    "wish list",
+    "things to do together",
+    "باكيت ليست",
+    "قائمة الامنيات"
+   ],
+   "where": "vault.html, the bucket list card",
+   "steps": [
+    "Add a thing you want to do together.",
+    "Tick it when it happens."
+   ],
+   "limits": [
+    "It is a list for the two of you, not a plan with dates."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Bucket List"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "card-use",
+   "area": "card",
+   "title": "How the NFC card opens your room",
+   "ar": "الكارت بيشتغل إزاي",
+   "phrases": [
+    "how do i use my nfc card",
+    "use my card",
+    "tap the card",
+    "card opens the room",
+    "الكارت",
+    "الميدالية",
+    "ازاي استخدم الكارت"
+   ],
+   "where": "the physical card or medallion, and card.html",
+   "steps": [
+    "Hold the phone near the card.",
+    "The phone opens the room's own address for your vault.",
+    "If the phone is already signed in, it opens on your side."
+   ],
+   "limits": [
+    "A phone that is not signed in gets the card's own link, which is view-only.",
+    "The card holds a link, not a password."
+   ],
+   "checks": [
+    {
+     "file": "card.html",
+     "has": [
+      "zk-dead-title"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "card link"
+     ]
+    }
+   ],
+   "sources": [
+    "card.html",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "card-link",
+   "area": "card",
+   "title": "Get the card link for a vault",
+   "ar": "لينك الكارت",
+   "phrases": [
+    "card link",
+    "copy the card link",
+    "link that opens without sign in",
+    "لينك الكارت"
+   ],
+   "where": "master-hq.html, the console, per vault row",
+   "steps": [
+    "Open the console and find the vault.",
+    "Copy the card link for the partner you want.",
+    "Write it to the card or send it."
+   ],
+   "limits": [
+    "The card link opens the room on any phone with no sign-in, so treat it like the card itself: whoever has it can look."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "copyCard",
+      "cardLinkA"
+     ]
+    },
+    {
+     "file": "database.rules.json",
+     "has": [
+      "cards"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "database.rules.json"
+   ]
+  },
+  {
+   "id": "card-dead",
+   "area": "card",
+   "title": "The card page says it is not working",
+   "ar": "الكارت مش شغال",
+   "phrases": [
+    "card not working",
+    "card link is dead",
+    "card says try again",
+    "الكارت مش شغال"
+   ],
+   "where": "card.html",
+   "steps": [
+    "The page means the card's link is cancelled or was never valid.",
+    "The owner makes a new card link from the console and writes the card again."
+   ],
+   "limits": [
+    "A lost card is cancelled this way: a new link, and the old one stops opening anything."
+   ],
+   "checks": [
+    {
+     "file": "card.html",
+     "has": [
+      "zk-dead-title",
+      "zk-retry"
+     ]
+    }
+   ],
+   "sources": [
+    "card.html"
+   ]
+  },
+  {
+   "id": "login-names",
+   "area": "account",
+   "title": "Sign in with your own name",
+   "ar": "الدخول باسمي",
+   "phrases": [
+    "how do i sign in",
+    "log in",
+    "my name and password",
+    "which name do i type",
+    "تسجيل الدخول",
+    "باسم ايه"
+   ],
+   "where": "login.html",
+   "steps": [
+    "Type your own name, the one you set when you joined.",
+    "Type your password.",
+    "The room opens on your side."
+   ],
+   "limits": [
+    "The vault name is the room's name, not a login.",
+    "Your partner has their own name and password for the same room."
+   ],
+   "checks": [
+    {
+     "file": "login.html",
+     "has": [
+      "su-alias",
+      "id=\"p\""
+     ]
+    }
+   ],
+   "sources": [
+    "login.html"
+   ]
+  },
+  {
+   "id": "login-google",
+   "area": "account",
+   "title": "Signing in with Google",
+   "ar": "الدخول بجوجل",
+   "phrases": [
+    "google sign in",
+    "sign in with google",
+    "جوجل"
+   ],
+   "where": "login.html, the Google button",
+   "steps": [
+    "Tap the Google button and choose the account you joined with."
+   ],
+   "limits": [
+    "Google only works for an account that was joined with Google. A name-and-password account uses its own password."
+   ],
+   "checks": [
+    {
+     "file": "login.html",
+     "has": [
+      "google-btn"
+     ]
+    }
+   ],
+   "sources": [
+    "login.html"
+   ]
+  },
+  {
+   "id": "password-change",
+   "area": "account",
+   "title": "Change your password",
+   "ar": "أغير الباسورد",
+   "phrases": [
+    "change my password",
+    "new password",
+    "reset password",
+    "اغير الباسورد",
+    "باسورد جديد",
+    "ازاي اغير الباسورد",
+    "اغير كلمة السر"
+   ],
+   "where": "account.html, How you sign in",
+   "steps": [
+    "Open account.html.",
+    "Under How you sign in type your current password, then the new one twice.",
+    "Tap Change my password."
+   ],
+   "limits": [
+    "You need the current password. This is the only place that changes the sign-in password."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "id=\"pw-go\"",
+      "Change my password",
+      "Current password"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "password-forgot",
+   "area": "account",
+   "title": "You forgot your password",
+   "ar": "نسيت الباسورد",
+   "phrases": [
+    "forgot my password",
+    "lost my password",
+    "cant sign in",
+    "no reset link",
+    "نسيت الباسورد",
+    "مش قادر ادخل",
+    "مش فاكر الباسورد"
+   ],
+   "where": "account.html, Not here yet; and the support form",
+   "steps": [
+    "There is no email reset: this project sends no mail, so no reset link exists.",
+    "Use the support form and say what happened, from the phone or the name you use."
+   ],
+   "limits": [
+    "Nobody can read your password back to you, including the site's owner.",
+    "Signing a device out remotely and passkeys are not built yet either."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Email password reset",
+      "Not here yet"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "recovery",
+   "area": "account",
+   "title": "Restore your account",
+   "ar": "أرجّع حسابي",
+   "phrases": [
+    "restore my account",
+    "recover my account",
+    "account recovery",
+    "ارجع حسابي",
+    "استعادة",
+    "ازاي ارجع حسابي"
+   ],
+   "where": "account.html, the Recovery section",
+   "steps": [
+    "Open account.html and read the Recovery section.",
+    "It shows what is on file for your account and what can be done from here."
+   ],
+   "limits": [
+    "There is no self-service restore for a forgotten password; that goes through support."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "id=\"recovery\"",
+      "Recovery"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "profile-who",
+   "area": "account",
+   "title": "Change your profile",
+   "ar": "أغير بروفايلي",
+   "phrases": [
+    "change my profile",
+    "change my name",
+    "change my photo",
+    "profile",
+    "اغير بروفايلي",
+    "اسمي",
+    "ازاي اغير اسمي"
+   ],
+   "where": "account.html, Who you are; and the room's settings",
+   "steps": [
+    "Open account.html for who you are and how you sign in.",
+    "For the name and photo the room shows, use the room settings."
+   ],
+   "limits": [
+    "Changing your display name does not change the name you sign in with."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Who you are"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"adm-display-name\""
+     ]
+    }
+   ],
+   "sources": [
+    "account.html",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "devices",
+   "area": "account",
+   "title": "Which devices are signed in",
+   "ar": "الأجهزة",
+   "phrases": [
+    "devices",
+    "signed in devices",
+    "recent activity",
+    "الاجهزة",
+    "ازاي اشوف الاجهزة",
+    "الاجهزة اللي داخلة"
+   ],
+   "where": "account.html, Devices and Recent activity",
+   "steps": [
+    "Open account.html and read Devices and Recent activity.",
+    "Each device shows the first and last time it was seen."
+   ],
+   "limits": [
+    "Signing a device out from there is not built yet; it needs server rights the project does not have."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Devices",
+      "Recent activity"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "sign-out",
+   "area": "account",
+   "title": "Log out or switch profile",
+   "ar": "أخرج",
+   "phrases": [
+    "log out",
+    "sign out",
+    "switch profile",
+    "اخرج",
+    "تسجيل الخروج"
+   ],
+   "where": "vault.html, room settings, beside the support button",
+   "steps": [
+    "Open the room settings.",
+    "Tap Log out.",
+    "Your name and password bring the room back."
+   ],
+   "limits": [
+    "Logging out on this device does not sign the other partner out."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "SanctuaryEngine.logout()",
+      "Log out"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "invite-how",
+   "area": "invite",
+   "title": "How your partner joins",
+   "ar": "الشريك يدخل إزاي",
+   "phrases": [
+    "how do i invite my partner",
+    "invite my partner",
+    "join the vault",
+    "invite link",
+    "اعزم شريكي",
+    "الدعوة",
+    "my partner cannot join",
+    "partner cannot join",
+    "how does my partner get in",
+    "ازاي اعزم شريفي",
+    "الشريك بيدخل ازاي"
+   ],
+   "where": "master-hq.html creates the two links; invite.html is where they land",
+   "steps": [
+    "The room's owner creates two invite links from the console, one for each partner.",
+    "Send each link to its person.",
+    "They open it, choose their name and a password, and the vault builds itself when both have finished."
+   ],
+   "limits": [
+    "The room cannot invite on its own yet; the links come from the console.",
+    "A link works once, for one person."
+   ],
+   "checks": [
+    {
+     "file": "invite.html",
+     "has": [
+      "id=\"c-title\""
+     ]
+    },
+    {
+     "file": "database.rules.json",
+     "has": [
+      "invites"
+     ]
+    }
+   ],
+   "sources": [
+    "invite.html",
+    "database.rules.json",
+    "master-hq.html"
+   ]
+  },
+  {
+   "id": "invite-expiry",
+   "area": "invite",
+   "title": "An invite link that expired",
+   "ar": "الدعوة انتهت",
+   "phrases": [
+    "invite expired",
+    "link expired",
+    "invite not valid",
+    "الدعوة انتهت",
+    "اللينك مش شغال"
+   ],
+   "where": "invite.html, the not-valid screen",
+   "steps": [
+    "An invite link lasts seven days.",
+    "After that the owner makes a new one from the console."
+   ],
+   "limits": [
+    "An expired link cannot be revived; a new one replaces it."
+   ],
+   "checks": [
+    {
+     "file": "invite.html",
+     "has": [
+      "id=\"b-title\""
+     ]
+    }
+   ],
+   "sources": [
+    "invite.html"
+   ]
+  },
+  {
+   "id": "miftah-what",
+   "area": "miftah",
+   "title": "What the private vault is",
+   "ar": "الخزنة الشخصية",
+   "phrases": [
+    "private vault",
+    "miftah",
+    "my accounts",
+    "password vault",
+    "الخزنة",
+    "مفتاح",
+    "ازاي استخدم الخزنة"
+   ],
+   "where": "miftah.html",
+   "steps": [
+    "Open miftah.html.",
+    "It holds your own accounts: the service, the username, the password.",
+    "It lives on this device only, unlocked by your password."
+   ],
+   "limits": [
+    "There is no account and no server copy. If the device loses the vault and you have no recovery code, it cannot be restored."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Public Identity",
+      "id=\"gHello\""
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "miftah-add",
+   "area": "miftah",
+   "title": "Add an account to the private vault",
+   "ar": "أضيف حساب",
+   "phrases": [
+    "add an account",
+    "add a password",
+    "save a login",
+    "اضيف حساب"
+   ],
+   "where": "miftah.html, Accounts",
+   "steps": [
+    "Open Accounts and choose the service.",
+    "Fill the username and the password.",
+    "Save; it is sealed with your password."
+   ],
+   "limits": [
+    "The catalog has the services it has; a service that is not listed is not in it."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Accounts",
+      "Recently Used"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-recovery",
+   "area": "miftah",
+   "title": "The recovery code for the private vault",
+   "ar": "كود الاستعادة",
+   "phrases": [
+    "recovery code",
+    "vault recovery",
+    "lost my vault password",
+    "كود الاستعادة"
+   ],
+   "where": "miftah.html, Recovery",
+   "steps": [
+    "Keep the recovery code somewhere outside this device.",
+    "It is the only way back in if the password is lost."
+   ],
+   "limits": [
+    "The code opens the vault; it does not bring back a vault that was never saved on this device."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Recovery"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "miftah-public",
+   "area": "miftah",
+   "title": "What a public card shows",
+   "ar": "الكارت العام",
+   "phrases": [
+    "public identity",
+    "public card",
+    "what others see",
+    "الكارت العام"
+   ],
+   "where": "miftah.html, Public Identity",
+   "steps": [
+    "Choose which accounts appear on the card, by username.",
+    "Anyone who scans it sees only those, never a password."
+   ],
+   "limits": [
+    "A password is never on the public card, even for the accounts you chose."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Public Identity",
+      "Digital Footprint"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "shop-what",
+   "area": "shop",
+   "title": "What the shop sells",
+   "ar": "المتجر",
+   "phrases": [
+    "what do you sell",
+    "the products",
+    "the card",
+    "the medallion",
+    "السعر",
+    "بتشتغلوا ايه"
+   ],
+   "where": "index.html",
+   "steps": [
+    "The shop page lists four forms: medallion, card, clear sticker and printed sticker.",
+    "Each form opens the checkout with its own price."
+   ],
+   "limits": [
+    "Prices are the ones shown on the page at the time you open it."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "zr-ticket"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html",
+    "shop-config.js"
+   ]
+  },
+  {
+   "id": "shop-order",
+   "area": "shop",
+   "title": "Place an order",
+   "ar": "أطلب",
+   "phrases": [
+    "how do i order",
+    "place an order",
+    "buy",
+    "order on whatsapp",
+    "اطلب",
+    "اشتري"
+   ],
+   "where": "index.html, the checkout, or the WhatsApp link",
+   "steps": [
+    "Choose the form on the shop page.",
+    "Fill the checkout and send it.",
+    "Or tap the WhatsApp link and order there."
+   ],
+   "limits": [
+    "Orders also go through WhatsApp at the number on the page."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "wa.me/201090672847",
+      "zr-ticket"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "trouble-save",
+   "area": "trouble",
+   "title": "Something did not save",
+   "ar": "حاجة مش بتتحفظ",
+   "phrases": [
+    "why is a feature not working",
+    "did not save",
+    "my changes are gone",
+    "save failed",
+    "مش بتتحفظ",
+    "مش شغال"
+   ],
+   "where": "the room, and the support form",
+   "steps": [
+    "Check the line the room shows under the thing you saved; when a save fails the room says so.",
+    "Try again on the network.",
+    "If it still fails, send a support report from the room."
+   ],
+   "limits": [
+    "Nothing is silently kept: a save that fails stays on the phone and is not in the vault."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "trouble-old-version",
+   "area": "trouble",
+   "title": "The site looks like an old version",
+   "ar": "الموقع شكله قديم",
+   "phrases": [
+    "old version",
+    "stale page",
+    "changes not showing",
+    "hard refresh",
+    "نسخة قديمة"
+   ],
+   "where": "the browser, and offline.js",
+   "steps": [
+    "Close the tab and open the address again.",
+    "If it still looks old, clear the site's data for this address in the browser, then open it once more."
+   ],
+   "limits": [
+    "The phone keeps a copy on purpose so the room opens offline; that copy is what goes stale."
+   ],
+   "checks": [
+    {
+     "file": "offline.js",
+     "has": [
+      "cache"
+     ]
+    }
+   ],
+   "sources": [
+    "offline.js"
+   ]
+  },
+  {
+   "id": "trouble-video",
+   "area": "trouble",
+   "title": "An iPhone video will not play",
+   "ar": "الفيديو مش بيلعب",
+   "phrases": [
+    "video will not play",
+    "iphone video",
+    "hevc",
+    "black video",
+    "الفيديو مش شغال"
+   ],
+   "where": "the room's gallery and moments",
+   "steps": [
+    "The room plays the formats the browser can decode.",
+    "An iPhone video in a format the browser cannot decode is converted before it plays."
+   ],
+   "limits": [
+    "A very large video can still fail; uploads are capped at 50 MB."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "video"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "trouble-support",
+   "area": "trouble",
+   "title": "Report a problem",
+   "ar": "بلّغ عن مشكلة",
+   "phrases": [
+    "report a problem",
+    "support",
+    "contact you",
+    "send a ticket",
+    "ابلغ عن مشكلة",
+    "الدعم",
+    "ازاي ابلغ عن مشكلة",
+    "عايز اكلم حد"
+   ],
+   "where": "vault.html, the support button beside sign-out; or the WhatsApp link on the site",
+   "steps": [
+    "Tap the support button in the room.",
+    "Write what happened and where.",
+    "Send; it arrives as a ticket with the page you were on."
+   ],
+   "limits": [
+    "A ticket is read by the site's owner. Nothing in the room is sent with it unless you attach it."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay",
+      "support-text",
+      "support-where",
+      "support-send"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "trouble-soon",
+   "area": "trouble",
+   "title": "A button says Soon or is switched off",
+   "ar": "الزرار مقفول",
+   "phrases": [
+    "button is disabled",
+    "says soon",
+    "not open yet",
+    "why is this greyed out",
+    "مقفول",
+    "لسه"
+   ],
+   "where": "OUR FEELING, the four doors",
+   "steps": [
+    "Some cards say Soon on purpose: the state card and the repair session.",
+    "They are shown so you know what is coming, and they are switched off until they are built and tested."
+   ],
+   "limits": [
+    "Nothing you type in a Soon card is saved."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-soon",
+      "Soon"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "assistant-what",
+   "area": "assistant",
+   "title": "What I can and cannot do",
+   "ar": "بتعرفي تعملي ايه",
+   "phrases": [
+    "what can you do",
+    "who are you",
+    "what is your name",
+    "are you a chatbot",
+    "بتعرفي تعملي ايه",
+    "اسمك ايه"
+   ],
+   "where": "this sheet, over any page",
+   "steps": [
+    "I answer questions about this site from a written, checked list of how it actually works.",
+    "I can tell you where a thing lives and what to tap.",
+    "I cannot change anything for you, and I cannot see your partner's private side."
+   ],
+   "limits": [
+    "I do not have a name of my own yet. The plant's shared name is the one the room shows, and you can change it.",
+    "When something is not in my list I say I am not sure and offer the support button instead of guessing."
+   ],
+   "checks": [
+    {
+     "file": "wod/wod.js",
+     "has": [
+      "WODEngine",
+      "not sure"
+     ]
+    }
+   ],
+   "sources": [
+    "wod/wod.js",
+    "wod/knowledge.json"
+   ]
+  },
+  {
+   "id": "assistant-privacy",
+   "area": "assistant",
+   "title": "What I can see",
+   "ar": "بتشوفي ايه",
+   "phrases": [
+    "what can you see",
+    "do you read my messages",
+    "privacy of the assistant",
+    "بتشوفي ايه",
+    "الخصوصية"
+   ],
+   "where": "this sheet",
+   "steps": [
+    "I read only the question you type here.",
+    "I do not read your room, your moments, your Know Me answers or your partner's side."
+   ],
+   "limits": [
+    "This version sends nothing to any model. The answers come from a file inside the site."
+   ],
+   "checks": [
+    {
+     "file": "wod/wod.js",
+     "has": [
+      "WODEngine"
+     ]
+    },
+    {
+     "file": "wod/knowledge.json",
+     "has": [
+      "assistant-privacy"
+     ]
+    }
+   ],
+   "sources": [
+    "wod/wod.js",
+    "wod/knowledge.json"
+   ]
+  }
+ ]
+}
