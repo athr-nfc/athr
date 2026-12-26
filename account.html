@@ -321,7 +321,7 @@
                 else if (code === 'auth/weak-password') say('That password is short. Use at least 8 characters.', true);
                 else if (code === 'auth/requires-recent-login') say('Sign out and back in, then change it here.', true);
                 else if (code === 'auth/too-many-requests') say('Too many tries. Wait a few minutes, then try again.', true);
-                else say('Could not change it: ' + ((e && e.message) || 'unknown error'), true);
+                else { try { console.warn('password change failed', e && e.message); } catch (x) {} say('Could not change it just now. Try again in a moment.', true); }
             } finally {
                 go.disabled = false;
             }

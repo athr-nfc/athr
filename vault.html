@@ -14642,7 +14642,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             errEl.textContent = (res && res.message) ? res.message : 'That password was not accepted.';
                         }
                     } catch (e) {
-                        errEl.textContent = (e && e.message) ? e.message : 'Sign-in failed.';
+                        try { console.warn('master sign-in failed', e && e.message); } catch (x) {}
+                        errEl.textContent = 'Sign-in failed. Try again in a moment.';
                     }
                     goEl.disabled = false;
                     goEl.textContent = 'Sign in as master';

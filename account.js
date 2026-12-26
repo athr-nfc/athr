@@ -201,8 +201,10 @@
             'auth/network-request-failed': 'Connection problem. Check your internet and try again. / في مشكلة في النت.'
         };
         if (map[code]) return map[code];
-        var message = (err && err.message) ? String(err.message) : 'Sign-in failed. Please try again.';
-        return message.replace(/^Firebase:\s*/i, '').slice(0, 180);
+        /* anything not mapped above is the provider's own words, which carry
+           codes and node paths a customer should never read */
+        try { console.warn('google sign-in failed', err && err.message); } catch (x) {}
+        return 'Sign-in did not go through. Try again in a moment.';
     }
 
     var account = {
