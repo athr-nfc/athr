@@ -60,7 +60,8 @@ test('the switch is inside the room and remembers', () => {
 test('nothing the couple typed can be translated', () => {
     assert.ok(SRC.indexOf('data-zk-keep') !== -1, 'marked nodes are skipped');
     assert.ok(SRC.indexOf('textarea') !== -1 && SRC.indexOf('input') !== -1, 'inputs are skipped');
-    assert.ok(SRC.indexOf('hasOwnProperty.call(AR, key)') !== -1, 'only an exact match from the table is replaced');
+    assert.ok(SRC.indexOf('hasOwnProperty.call(AR, text)') !== -1, 'only a table string is replaced');
+    assert.ok(SRC.indexOf('data-zk-user') !== -1, 'and a container marked as theirs is skipped outright');
 });
 
 test('the page loads it', () => {

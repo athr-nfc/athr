@@ -254,32 +254,100 @@
     /* his order: the room's own choice, then the site, then English */
     function current() { return stored() || siteLang() || 'en'; }
 
+    /* A key that survives what a browser does to text: a different number of
+       spaces, a trailing space, and the emoji the room sometimes renders inside
+       the node and sometimes beside it. "Our Song 🎵" and "Our Song" are one
+       string here, so a write can actually satisfy the lookup. */
+    var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+    function norm(s) {
+        return String(s == null ? '' : s).replace(EMOJI, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    function tailEmoji(s) {
+        var m = String(s == null ? '' : s).match(EMOJI);
+        return m ? m.join('') : '';
+    }
+    /* exact key first; the normalised one is the fallback, so a node that lost
+       an emoji or gained a space still finds its Arabic - and finds the same
+       Arabic on every pass after that, which is what makes apply() a no-op the
+       second time it runs. */
+    var NORM = {};
+    (function () {
+        Object.keys(AR).forEach(function (k) {
+            var n = norm(k);
+            if (!n) return;
+            if (!Object.prototype.hasOwnProperty.call(NORM, n)) NORM[n] = { key: k, value: AR[k], emoji: tailEmoji(k) };
+        });
+    })();
+    function arabicFor(text) {
+        if (Object.prototype.hasOwnProperty.call(AR, text)) return { key: text, value: AR[text] };
+        var n = norm(text);
+        if (n && Object.prototype.hasOwnProperty.call(NORM, n)) {
+            var hit = NORM[n];
+            return { key: hit.key, value: hit.emoji && tailEmoji(text) ? hit.value : hit.value };
+        }
+        return null;
+    }
+
+    /* The room's own chrome. The modal holds the card titles; the today card
+       and the tab bar are the rest of what a person reads before they type
+       anything. What the couple wrote is excluded outright, not left to the
+       exact-match rule. */
+    var SCOPE = ['#zk-corner-modal', '#zk-today-mount', '#app-v'];
+    var SKIP_SUBTREE = '[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user], ' +
+        '#new-note-content, #journal-main, #journal-typearea, #g-msg, [id^="new-note"], [id^="msg-"]';
+
+    function roots() {
+        var out = [];
+        SCOPE.forEach(function (sel) {
+            var found = document.querySelectorAll(sel);
+            Array.prototype.forEach.call(found, function (el) {
+                if (out.indexOf(el) === -1) out.push(el);
+            });
+        });
+        if (!out.length && document.body) out.push(document.body);
+        return out;
+    }
+    function skipped(el) {
+        try { if (el.closest && el.closest(SKIP_SUBTREE)) return true; } catch (e) { /* older browser */ }
+        return !!(el.matches && el.matches(KEEP));
+    }
+
     function apply(lang) {
         var root = document.documentElement;
         root.setAttribute('data-zk-lang', lang);
         root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-        var room = $('zk-corner-modal') || document;
-        var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a');
-        Array.prototype.forEach.call(nodes, function (el) {
-            if (el.matches && el.matches(KEEP)) return;
-            if (el.children && el.children.length) return;
-            var now = (el.textContent || '').trim();
-            var original = el.getAttribute(MARK);
-            if (lang === 'ar') {
-                var key = original || now;
-                if (Object.prototype.hasOwnProperty.call(AR, key)) {
-                    if (!original) el.setAttribute(MARK, key);
-                    if (now !== AR[key]) el.textContent = AR[key];
+        var scope = roots();
+        var seen = [];
+        scope.forEach(function (room) {
+            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a');
+            Array.prototype.forEach.call(nodes, function (el) {
+                if (seen.indexOf(el) !== -1) return;
+                seen.push(el);
+                if (skipped(el)) return;
+                if (el.children && el.children.length) return;
+                var now = (el.textContent || '').trim();
+                var original = el.getAttribute(MARK);
+                if (lang === 'ar') {
+                    var hit = arabicFor(original || now);
+                    if (hit) {
+                        if (!original) el.setAttribute(MARK, hit.key);
+                        if (now !== hit.value) el.textContent = hit.value;
+                    }
+                } else if (original) {
+                    el.textContent = original;
+                    el.removeAttribute(MARK);
                 }
-            } else if (original) {
-                el.textContent = original;
-                el.removeAttribute(MARK);
-            }
+            });
         });
         var btn = $('zk-lang-switch');
         if (btn) {
-            btn.textContent = lang === 'ar' ? 'EN' : 'ع';
-            btn.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربي');
+            /* written only when it differs: an unconditional write here is a
+               mutation on every pass, and an observer that reacts to its own
+               writes never stops */
+            var want = lang === 'ar' ? 'EN' : 'ع';
+            if ((btn.textContent || '') !== want) btn.textContent = want;
+            var label = lang === 'ar' ? 'Switch to English' : 'التبديل للعربي';
+            if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
         }
     }
 
@@ -312,17 +380,32 @@
         try { start(); } catch (e) { /* the room runs exactly as it did before */ }
     }
 
+    /* One observer for the whole chrome, disconnected while we write. A layer
+       that observes its own writes is a loop: every text change fires the
+       observer, the observer translates, translating is a change. This hung the
+       page the first time it was switched on. */
+    var mo = null;
+    function observe(on) {
+        if (!mo) return;
+        try {
+            if (on) roots().forEach(function (el) { mo.observe(el, { childList: true, subtree: true, characterData: true }); });
+            else mo.disconnect();
+        } catch (e) { /* an observer that will not settle must not stop the room */ }
+    }
+    function pass() {
+        observe(false);
+        try { apply(current()); } finally { observe(true); }
+    }
+
     function start() {
         mountSwitch();
-        apply(current());
+        if (window.MutationObserver) {
+            mo = new MutationObserver(function () { pass(); });
+        }
+        pass();
         /* the room repaints its labels as data arrives, so the pass runs again
            when it does - never on a timer, so a typed word is never touched */
-        document.addEventListener('athar:today', function () { apply(current()); });
-        var room = $('zk-corner-modal');
-        if (room && window.MutationObserver) {
-            var mo = new MutationObserver(function () { apply(current()); });
-            mo.observe(room, { childList: true, subtree: true });
-        }
+        document.addEventListener('athar:today', function () { pass(); });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
