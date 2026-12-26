@@ -491,3 +491,25 @@ test('a room that finished painting before the module started still gets transla
     assert.ok(/visibilitychange/.test(src), 'and when the tab comes back');
     assert.ok(/addEventListener\('click'/.test(src), 'and after a tap that builds a sheet');
 });
+
+test('a pass with nothing to do does not walk the page', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    let walks = 0;
+    const body = f.document.body;
+    const real = body.querySelectorAll.bind(body);
+    body.querySelectorAll = (sel) => { walks++; return real(sel); };
+    f.sandbox.RoomLang.pass(true);      // a forced pass: the page may have changed
+    const afterFirst = walks;
+    assert.ok(afterFirst > 0, 'the first pass walks');
+    f.sandbox.RoomLang.pass();          // nothing changed since
+    assert.equal(walks, afterFirst, 'and a pass with nothing to do does not walk at all');
+});
+
+test('a run of taps is one pass, not one per tap', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'room-lang.js'), 'utf8');
+    assert.ok(/var tapTimer = null/.test(src), 'the tap pass is coalesced');
+    assert.ok(/if \(tapTimer\) return;/.test(src), 'a second tap inside the window does not schedule another');
+    assert.ok(/if \(!force && !dirty\) return;/.test(src), 'and a pass with nothing to do returns before walking');
+    assert.ok(/lastPassMs/.test(src), 'the cost of the last pass is readable, so it can be measured on a real room');
+});
