@@ -196,6 +196,59 @@ test('a long restore is capped and says how much it held back', () => {
     assert.equal(plan.held, 50);
 });
 
+
+test('the lookup key is the one the sign-in page uses, not a lower-cased name', () => {
+    /* SanctuaryEngine.toLookupKey: NFC, lower-case, encodeURIComponent, then a
+       few escapes. A first version of this console used the name itself and
+       reported every Arabic name and every name with a space as a broken door. */
+    assert.equal(Ops.lookupKeyOf('Nour Adel'), 'nour%20adel');
+    assert.equal(Ops.lookupKeyOf('  NOUR   ADEL '), 'nour%20%20%20adel');
+    assert.equal(Ops.lookupKeyOf('نور'), encodeURIComponent('نور'));
+    assert.equal(Ops.lookupKeyOf('a.b'), 'a%2Eb');
+    assert.equal(Ops.lookupKeyOf('x/y'), 'x%2Fy');
+    assert.equal(Ops.lookupKeyOf('Nour%20Adel'), 'nour%20adel', 'an already-encoded name keys the same row');
+    assert.equal(Ops.lookupKeyOf(''), '');
+});
+
+test('a name filed under the sign-in key is not reported as missing', () => {
+    const key = Ops.lookupKeyOf('Layla Hassan');
+    const out = Ops.analyze({
+        now: NOW,
+        users: { omar: room({ settings: { dualAuth: { a_u: 'Omar Ali', b_u: 'Layla Hassan', a_pv: 'v', b_pv: 'v' }, authEmails: { a: 'a@x', b: 'b@x' }, status: 'active' } }) },
+        cards: {},
+        lookup: { [Ops.lookupKeyOf('Omar Ali')]: { folder: 'omar', side: 'A', name: 'Omar Ali' }, [key]: { folder: 'omar', side: 'B', name: 'Layla Hassan' } },
+        invites: {}, errors: {},
+        backups: { omar: { '1': { at: NOW - 1000 } } }
+    });
+    assert.equal(out.findings.filter(f => f.code.indexOf('lookup_missing') === 0).length, 0);
+});
+
+
+test('a row under cards/ with no vault id is pre-card content, not a broken card', () => {
+    const out = Ops.analyze({
+        now: NOW,
+        users: { omar: room() },
+        cards: { omar: { stories: ['x'], moods: {} } },
+        lookup: { [Ops.lookupKeyOf('Omar')]: { folder: 'omar', side: 'A', name: 'Omar' }, [Ops.lookupKeyOf('Layla')]: { folder: 'omar', side: 'B', name: 'Layla' } },
+        invites: {}, errors: {},
+        backups: { omar: { '1': { at: NOW - 1000 } } }
+    });
+    assert.equal(out.findings.filter(f => f.code.indexOf('card') === 0).length, 0);
+});
+
+test('a phone signed in with a Google-linked address the room lists is not an intruder', () => {
+    const r = room();
+    r.settings.authEmails.google = 'someone@gmail.com';
+    r.sessions.d2 = { at: NOW - 9000, lastSeen: NOW - 500, side: 'A', device: 'Mac', platform: 'macOS', email: 'someone@gmail.com' };
+    const out = Ops.analyze({
+        now: NOW,
+        users: { omar: r },
+        cards: {}, lookup: {}, invites: {}, errors: {},
+        backups: { omar: { '1': { at: NOW - 1000 } } }
+    });
+    assert.equal(out.findings.filter(f => f.code === 'room.device_foreign_email').length, 0);
+});
+
 test('the nightly backup is never called fine when the last run failed', () => {
     const runs = [{ created_at: new Date(NOW - 2 * 3600000).toISOString(), conclusion: 'failure', run_number: 9, html_url: 'https://example/9' }];
     const b = Ops.backupStatus(runs, NOW);

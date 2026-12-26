@@ -188,6 +188,12 @@
                 name: roomName(id, room),
                 status: str((room.settings || {}).status || 'active'),
                 sides: sides,
+                /* every address the room lets in, including the Google-linked
+                   keys, so a session check does not call the owner a stranger */
+                emails: (function () {
+                    var em = ((room.settings || {}).authEmails) || {};
+                    return Object.keys(em).map(function (k) { return str(em[k]); }).filter(Boolean);
+                })(),
                 devices: devices,
                 deviceCount: devices.length,
                 lastSeen: devices.length ? devices[0].last : 0,
@@ -302,26 +308,30 @@
                         'cards'));
                 }
             });
-            r.cards.forEach(function (c) {
-                if (c.email && r.sides.some(function (s) { return s.email && s.email !== c.email; })) {
-                    var owner = r.sides.filter(function (s) { return s.email === c.email; })[0];
-                    if (!owner) {
-                        r.findings.push(finding('room.card_foreign_email', 'error', r.id,
-                            'A card carries an address that is not this room\u2019s',
-                            'Card ' + c.token.slice(0, 8) + '\u2026 is signed in as ' + c.email + ', which no side of this room uses.',
-                            'cards'));
-                    }
-                }
-            });
+            /* A card's `e` is the card's own identity - a generated address at
+               cards.athar.app that the rules let read this one room and nothing
+               else. Comparing it with a partner's address reported every
+               working card as a stranger, so it is not compared at all. */
 
-            /* devices: the room is only as private as the phones holding it */
+            /* devices: the room is only as private as the phones holding it.
+               The allowed set is every address the room lists - a, b, c, d, f,
+               g, h, i, google, googleB - because a Google-linked sign-in is
+               stored under its own key. Comparing against a and b alone
+               reported the owner's own phones as intruders. */
+            var allowedAddresses = {};
+            var emailKeys = ((users[r.id] || {}).settings || {}).authEmails || {};
+            Object.keys(emailKeys).forEach(function (k) {
+                var v = str(emailKeys[k]);
+                if (v) allowedAddresses[v] = true;
+            });
+            r.cards.forEach(function (c) { if (c.email) allowedAddresses[c.email] = true; });
             r.devices.forEach(function (d) {
                 if (!d.email) {
                     r.findings.push(finding('room.device_no_email', 'warning', r.id,
                         'A device is recorded with no address',
                         d.device + ' (' + d.id.slice(0, 10) + ') was here ' + ago(d.last, now) + ' and the row names nobody.',
                         'sessions'));
-                } else if (!r.sides.some(function (s) { return s.email && s.email === d.email; })) {
+                } else if (!allowedAddresses[d.email]) {
                     r.findings.push(finding('room.device_foreign_email', 'critical', r.id,
                         'A device signed in with an address this room does not list',
                         d.device + ' is signed in as ' + d.email + '. Either the access list lost the address or somebody else is inside.',
@@ -387,13 +397,12 @@
         Object.keys(cards).forEach(function (token) {
             var c = cards[token] || {};
             var v = str(c.v || '');
-            if (!v) {
-                findings.push(finding('card.no_vault', 'error', token,
-                    'A card is not attached to a room',
-                    'Card ' + token.slice(0, 8) + '\u2026 has no vault id, so it opens nothing.',
-                    ''));
-                return;
-            }
+            /* A row under cards/ with no vault id is not a card. Before cards
+               existed, a vault's editable content lived here, keyed by the
+               vault id, and those rows are still in the database. Reading them
+               as broken cards put six dead keys in front of the master as
+               errors; a card is only a card when it names the room it opens. */
+            if (!v) return;
             if (!seenFolder[v]) {
                 findings.push(finding('card.orphan', 'error', v,
                     'A card points at a room that does not exist',
@@ -427,11 +436,30 @@
         };
     }
 
-    /* The sign-in page turns a name into a lookup key; this has to agree with
-       it or the console reports doors that are not broken. */
+    /* The sign-in page turns a name into a lookup key with
+       SanctuaryEngine.toLookupKey, which normalises the name and then
+       encodeURIComponent()s it. This has to produce the identical string, or
+       the console reports every room as unreachable when it is not: a first
+       version of this function lower-cased and stopped there, and every Arabic
+       name and every name with a space came back as a broken door. */
     function lookupKeyOf(name) {
-        var n = str(name).trim().toLowerCase().replace(/\s+/g, ' ');
-        return n;
+        var s = str(name).trim();
+        if (!s) return '';
+        if (/%[0-9A-Fa-f]{2}/.test(s)) {
+            try { var dec = decodeURIComponent(s); if (dec) s = dec; } catch (e) { /* not an encoding */ }
+        }
+        try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+        try {
+            return encodeURIComponent(s.toLowerCase())
+                .replace(/\./g, '%2E')
+                .replace(/\$/g, '%24')
+                .replace(/\[/g, '%5B')
+                .replace(/\]/g, '%5D')
+                .replace(/#/g, '%23')
+                .replace(/\//g, '%2F');
+        } catch (e) {
+            return s.toLowerCase();
+        }
     }
 
     function inviteFindingsOf(invites, seenFolder, now) {
@@ -508,7 +536,7 @@
         });
 
         rooms.forEach(function (r) {
-            var listed = r.sides.map(function (s) { return s.email; }).filter(Boolean);
+            var listed = (r.emails && r.emails.length) ? r.emails : r.sides.map(function (s) { return s.email; }).filter(Boolean);
             r.devices.forEach(function (d) {
                 var reasons = [];
                 var score = 0;
