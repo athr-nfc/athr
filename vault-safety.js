@@ -498,15 +498,23 @@
             retryEl.setAttribute('role', 'status');
             retryEl.style.cssText = 'position:fixed;inset:0;z-index:100060;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0';
             var waiting = opts.reason === 'not-ready';
-            var title = waiting ? 'Your vault is still being prepared.' : "We couldn't open your vault just now.";
+            /* A refused read when there is no sign-in at all is not a broken
+               vault: it is a person who needs to sign in. Telling them to try
+               again, or showing them the database's own words, sends them round
+               a loop that cannot end. */
+            var signedOut = opts.reason === 'signed-out';
+            var title = waiting ? 'Your vault is still being prepared.'
+                : (signedOut ? 'Sign in to open your vault.' : "We couldn't open your vault just now.");
             var line = waiting
                 ? 'It opens by itself as soon as the second person joins.'
-                : 'Nothing has been changed. Your memories are safe.';
+                : (signedOut
+                    ? 'Your room is waiting for you. Signing in with the same Google account brings it back exactly as it was.'
+                    : 'Nothing has been changed. Your memories are safe.');
             retryEl.innerHTML =
                 '<div style="max-width:340px;text-align:center;font-family:\'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
                 '<p style="margin:0 0 8px;font:600 16px/1.6 inherit">' + title + '</p>' +
                 '<p style="margin:0 0 22px;font:400 13.5px/1.7 inherit;color:#6B5B52">' + line + '</p>' +
-                '<button id="zk-safety-retry-btn" type="button" style="appearance:none;border:0;border-radius:999px;padding:11px 26px;background:#2A211C;color:#FDFCF0;font:600 13px/1 inherit;cursor:pointer">Try again</button>' +
+                '<button id="zk-safety-retry-btn" type="button" style="appearance:none;border:0;border-radius:999px;padding:11px 26px;background:#2A211C;color:#FDFCF0;font:600 13px/1 inherit;cursor:pointer">' + (signedOut ? 'Sign in' : 'Try again') + '</button>' +
                 '<p style="margin:18px 0 0;font:400 11px/1.6 inherit;color:#9A8B82">أثر · Your memories are safe</p>' +
                 '</div>';
             document.body.appendChild(retryEl);
@@ -514,6 +522,7 @@
             if (btn) btn.addEventListener('click', function () {
                 btn.disabled = true;
                 btn.textContent = 'Opening…';
+                if (signedOut) { window.location.href = 'login.html'; return; }
                 if (typeof window.__zkReloadVault === 'function') {
                     try { window.__zkReloadVault(); return; } catch (e) { }
                 }
