@@ -244,20 +244,98 @@ function zkVideoPoster(url){
         return u.replace('/video/upload/vc_h264/', '/video/upload/so_0/').replace(/\.(mp4|mov|m4v|webm)$/i, '.jpg');
     }catch(e){ return ''; }
 }
-/* A cold transcode can outlast the element's patience. Ask for the same file
-   again, twice at most - the second request meets the copy that is built by
-   then - and the poster stands in until it plays, so nothing looks broken. */
-function zkVideoRetry(el){
-    try{
-        if(!el) return;
-        var n = parseInt(el.getAttribute('data-zk-retry') || '0', 10);
-        if(n >= 2) return;
-        el.setAttribute('data-zk-retry', String(n + 1));
+/* A cold Cloudinary transcode can take twenty seconds - measured at 19.6s for
+   a four second clip. Two retries at 1.5s and 4s gave up long before that, so
+   the first person to open a newly uploaded video watched a still picture that
+   never moved. Keep asking, with backoff, for as long as a transcode plausibly
+   takes, stop the moment it plays, and say what is happening meanwhile. */
+var ZK_VIDEO_BACKOFF = [1500, 4000, 8000, 15000, 25000, 40000];
+(function () {
+    if (document.getElementById('zk-video-wait-css')) return;
+    var st = document.createElement('style');
+    st.id = 'zk-video-wait-css';
+    st.textContent = '.zk-video-wait{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.03em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none;opacity:.9;animation:zkVideoPulse 1.8s ease-in-out infinite}' +
+        '.zk-video-wait.zk-try{pointer-events:auto;cursor:pointer;animation:none;text-decoration:underline}' +
+        '@keyframes zkVideoPulse{0%,100%{opacity:.5}50%{opacity:.95}}';
+    document.head.appendChild(st);
+})();
+function zkVideoCopy(which) {
+    var ar = (document.documentElement.getAttribute('data-zk-lang') || 'ar') !== 'en';
+    if (which === 'wait') return ar ? 'بنجهّز الفيديو…' : 'Getting the video ready…';
+    return ar ? 'الفيديو مش وصل. دوس تجرّب تاني' : 'The video did not arrive. Tap to try again';
+}
+function zkVideoNote(el, text, cls) {
+    try {
+        var host = el.parentElement;
+        if (!host) return null;
+        if (!host.hasAttribute('data-zk-pos')) {
+            host.setAttribute('data-zk-pos', '1');
+            if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        }
+        var n = host.querySelector('.zk-video-wait');
+        if (!n) { n = document.createElement('span'); n.className = 'zk-video-wait'; host.appendChild(n); }
+        if (cls) n.classList.add(cls);
+        if (text != null) n.textContent = text;
+        return n;
+    } catch (e) { return null; }
+}
+function zkVideoClear(el) {
+    try { clearTimeout(Number(el.getAttribute('data-zk-timer') || 0)); } catch (e) { }
+    el.removeAttribute('data-zk-timer');
+    try { var n = el.parentElement && el.parentElement.querySelector('.zk-video-wait'); if (n) n.remove(); } catch (e) { }
+}
+function zkVideoBind(el) {
+    if (el.getAttribute('data-zk-bound') === '1') return;
+    el.setAttribute('data-zk-bound', '1');
+    var done = function () {
+        el.setAttribute('data-zk-played', '1');
+        el.removeAttribute('data-zk-dead');
+        zkVideoClear(el);
+    };
+    el.addEventListener('playing', done);
+    el.addEventListener('canplay', done);
+    el.addEventListener('loadeddata', function () { if (el.readyState >= 2) done(); });
+}
+function zkVideoDead(el) {
+    try {
+        el.setAttribute('data-zk-dead', '1');
+        zkVideoClear(el);
+        var n = zkVideoNote(el, zkVideoCopy('dead'), 'zk-try');
+        if (n) n.onclick = function (ev) {
+            try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+            el.removeAttribute('data-zk-dead');
+            el.removeAttribute('data-zk-step');
+            zkVideoClear(el);
+            zkVideoRetry(el);
+        };
+    } catch (e) { }
+}
+function zkVideoRetry(el) {
+    try {
+        if (!el) return;
+        zkVideoBind(el);
+        if (el.getAttribute('data-zk-played') === '1' || el.readyState >= 2) return;
+        if (el.getAttribute('data-zk-dead') === '1') return;
+        if (el.getAttribute('data-zk-timer')) return;
+        if (!el.getAttribute('data-zk-src')) el.setAttribute('data-zk-src', el.getAttribute('src') || '');
         var src = el.getAttribute('data-zk-src');
-        if(!src){ src = el.getAttribute('src'); if(src) el.setAttribute('data-zk-src', src); }
-        if(!src) return;
-        setTimeout(function(){ try{ el.src = src; el.load(); }catch(e){} }, 1500 + n * 2500);
-    }catch(e){}
+        if (!src) return;
+        var step = Number(el.getAttribute('data-zk-step') || '0');
+        if (step >= ZK_VIDEO_BACKOFF.length) { zkVideoDead(el); return; }
+        el.setAttribute('data-zk-step', String(step + 1));
+        var note = zkVideoNote(el, zkVideoCopy('wait'));
+        if (note) note.classList.remove('zk-try');
+        var timer = setTimeout(function () {
+            el.removeAttribute('data-zk-timer');
+            try {
+                if (el.getAttribute('data-zk-played') === '1' || el.readyState >= 2) return;
+                el.setAttribute('src', src);
+                el.load();
+            } catch (e) { }
+            zkVideoRetry(el);
+        }, ZK_VIDEO_BACKOFF[step]);
+        el.setAttribute('data-zk-timer', String(timer));
+    } catch (e) { }
 }
 </script>
 <script>
