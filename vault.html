@@ -234,6 +234,31 @@ function zkPlayableVideo(url){
         return u.replace('/video/upload/', '/video/upload/vc_h264/');
     }catch(e){ return url; }
 }
+
+/* The poster frame of the same clip, so a video that has not arrived yet shows
+   its own picture instead of a black box. */
+function zkVideoPoster(url){
+    try{
+        var u=zkPlayableVideo(url);
+        if(!u || u.indexOf('res.cloudinary.com/')<0 || u.indexOf('/video/upload/')<0) return '';
+        return u.replace('/video/upload/vc_h264/', '/video/upload/so_0/').replace(/\.(mp4|mov|m4v|webm)$/i, '.jpg');
+    }catch(e){ return ''; }
+}
+/* A cold transcode can outlast the element's patience. Ask for the same file
+   again, twice at most - the second request meets the copy that is built by
+   then - and the poster stands in until it plays, so nothing looks broken. */
+function zkVideoRetry(el){
+    try{
+        if(!el) return;
+        var n = parseInt(el.getAttribute('data-zk-retry') || '0', 10);
+        if(n >= 2) return;
+        el.setAttribute('data-zk-retry', String(n + 1));
+        var src = el.getAttribute('data-zk-src');
+        if(!src){ src = el.getAttribute('src'); if(src) el.setAttribute('data-zk-src', src); }
+        if(!src) return;
+        setTimeout(function(){ try{ el.src = src; el.load(); }catch(e){} }, 1500 + n * 2500);
+    }catch(e){}
+}
 </script>
 <script>
     // --- ROUTE GUARDIAN ---
@@ -10136,7 +10161,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                                     const media = isVideo
-                                        ? `<video src="${esc(zkPlayableVideo(url))}" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
+                                        ? `<video src="${esc(zkPlayableVideo(url))}" poster="${esc(zkVideoPoster(url))}" onerror="zkVideoRetry(this)" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
                                         : `<img src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null;">`;
 
                                     const capText = esc(obj.cap || 'Saved Memory');
@@ -10436,7 +10461,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                     const mediaTag = isVideo
-                        ? `<video src="${zkEscAttr(zkPlayableVideo(url))}" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
+                        ? `<video src="${zkEscAttr(zkPlayableVideo(url))}" poster="${zkEscAttr(zkVideoPoster(url))}" onerror="zkVideoRetry(this)" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
                         : `<img src="${zkEscAttr(url)}" loading="lazy" class="w-12 h-12 rounded-xl object-cover shadow-sm" crossorigin="anonymous">`;
 
                     list.innerHTML += `
@@ -10553,6 +10578,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const data = await response.json();
                     const url = data.secure_url;
+                    /* An unsigned upload refuses an eager transformation, so the
+                       H.264 copy is asked for once, right here, while the upload
+                       screen is still open: whoever opens the vault next finds
+                       it already built instead of waiting on a transcode. */
+                    if (isAudioOrVideo && typeof zkPlayableVideo === 'function') {
+                        try { fetch(zkPlayableVideo(url), {mode:'cors'}).catch(function(){}); } catch (e) {}
+                    }
                     console.log(`✅ Cloudinary ${isAudioOrVideo ? 'Audio/Video' : 'Image'} Upload Success:`, url);
                     return url;
                 } catch (e) {
@@ -13115,7 +13147,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (data.type === 'image') {
                             content = `<img src="${safeUrl}" loading="lazy" class="msg-img" onload="var cb=document.getElementById('soul-chat-msgs');if(cb)cb.scrollTop=cb.scrollHeight;" onclick="window.open('${safeUrl}', '_blank', 'noopener')">`;
                         } else if (data.type === 'video') {
-                            content = `<video src="${zkPlayableVideo(safeUrl)}" controls playsinline preload="metadata" class="msg-img" style="max-height:300px;border-radius:15px;background:#000;"></video>`;
+                            content = `<video src="${zkPlayableVideo(safeUrl)}" poster="${zkVideoPoster(safeUrl)}" onerror="zkVideoRetry(this)" controls playsinline preload="metadata" class="msg-img" style="max-height:300px;border-radius:15px;background:#000;"></video>`;
                         } else if (data.type === 'audio') {
                             content = `
                         <div class="flex items-center gap-2 w-[220px] max-w-full cursor-pointer rounded-[20px] bg-white/25 backdrop-blur-sm pr-3 pl-1 py-1 relative overflow-hidden" onclick="playVoiceMsg('${m.key}', '${safeUrl}')">
