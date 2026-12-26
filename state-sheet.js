@@ -59,14 +59,14 @@
             key: 'you',
             label: 'You, last here',
             value: mineAt ? when(mineAt, now) : 'not recorded yet',
-            src: 'from presence'
+            src: 'who was in the room'
         });
         rows.push({
             key: 'them',
             label: 'Them, last here',
             value: theirAt ? when(theirAt, now)
                 : (theirs > 0 ? 'not seen in the room · something done today' : 'they have not been here yet'),
-            src: 'from presence'
+            src: 'who was in the room'
         });
 
         rows.push({
@@ -75,7 +75,7 @@
             value: done > 0
                 ? done + ' of ' + total + ' done · ' + mine + ' by you · ' + theirs + ' by them'
                 : 'Nothing done yet · open TODAY TASK',
-            src: "from today's five things"
+            src: "today's five things"
         });
 
         var waiting = [];
@@ -85,14 +85,14 @@
             key: 'waiting',
             label: 'Waiting',
             value: waiting.length ? waiting.join(' · ') : (done >= total ? 'Nothing · the day is done' : 'Nothing is half-done'),
-            src: 'from who has answered'
+            src: 'who has answered'
         });
 
         rows.push({
             key: 'kept',
             label: 'Kept',
             value: moments > 0 ? plural(moments, 'moment kept', 'moments kept') : 'Nothing kept yet · add the first in Together',
-            src: 'from the moments feed'
+            src: 'what you have kept'
         });
 
         var newest = Math.max(mineAt, theirAt);
