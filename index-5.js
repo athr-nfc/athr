@@ -1,4 +1,4 @@
-window.__zkProbe = "p1";
+window.__zkProbe5 = "b2";
 // --- [CRITICAL] SESSION GUARD & DATA ISOLATION ---
         (function () {
             if (!sessionStorage.getItem('ZEKRA_SESSION_ID')) {
