@@ -278,10 +278,10 @@ test('the scope is the chrome, and the couple\'s own surfaces are excluded', () 
 test('the strings the room assembles at runtime are built, not matched', () => {
     const f = boot();
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة 2 من 7 · برعم', 'the stage line, from its parts');
-    assert.equal(f.lightLine.textContent, '9 إضاءة', 'the light count');
-    assert.equal(f.hintLine.textContent, 'فاضل 7 إضاءة لـأوراق', 'the hint keeps the number and names the stage');
-    assert.equal(f.notesHint.textContent, 'فاضل 5 كلام حلو لـبرعم.', 'and the notes hint');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧ · برعم', 'the stage line, from its parts');
+    assert.equal(f.lightLine.textContent, 'الإضاءة: ٩', 'the light count');
+    assert.equal(f.hintLine.textContent, 'فاضل ٧ إضاءة وتبقى أوراق.', 'the hint keeps the number and names the stage');
+    assert.equal(f.notesHint.textContent, 'فاضل ٥ كلام حلو وتبقى برعم.', 'and the notes hint');
     assert.equal(f.storyHint.textContent, 'Jana لسه من غير قصة ✨', 'the story hint keeps the name, with no gender assumed');
 });
 
@@ -346,15 +346,15 @@ test('the rule note, as the markup holds it, still finds its Arabic', () => {
 test('a label the room rewrites is translated again, not left English', () => {
     const f = boot();
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة 2 من 7 · برعم');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧ · برعم');
     /* the room renders again with a new count: this is what the live page does */
     f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة 3 من 7 · أوراق', 'the new English is translated too');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٣ من ٧ · أوراق', 'the new English is translated too');
     f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
     f.lightLine.textContent = '16 light';
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.lightLine.textContent, '16 إضاءة');
+    assert.equal(f.lightLine.textContent, 'الإضاءة: ١٦');
 });
 
 test('a label split by an icon is translated in the text node', () => {
@@ -374,8 +374,24 @@ test('the Know Me block, and the last stage line', () => {
     f.sandbox.RoomLang.apply('ar');
     assert.equal(f.knowMe.textContent, 'خلّي النبتة تعرفك');
     assert.equal(f.knowMeLine.textContent, 'خمسين سؤال، في خمس مجموعات صغيرة، وأي واحد فيهم ينفع تتخطاه.');
-    assert.equal(f.bloom.textContent, 'مزهرة خالص · 3 إضاءة.');
+    assert.equal(f.bloom.textContent, 'مزهرة خالص · الإضاءة: ٣.');
     writes = 0;
     f.sandbox.RoomLang.apply('ar');
     assert.equal(writes, 0);
+});
+
+test('the house rule: no number starts an Arabic sentence, and no kashida glues a word', () => {
+    const f = boot();
+    const samples = [
+        'Stage 2 of 7 · Sprout', '9 light', '7 more light to Leafy.', '5 more sweet notes to Sprout.',
+        'Full bloom · 3 light.', 'Started · 3 of 50', 'Group 2 of 5', 'Question 4 of 10',
+        'The plant knows you now · 3 of 50', '12 leaves', '4 blooms'
+    ];
+    samples.forEach((sample) => {
+        const out = f.sandbox.RoomLang.patternFor(sample);
+        assert.ok(out, 'every runtime line has a pattern: ' + sample);
+        assert.ok(!/^[0-9\u0660-\u0669]/.test(out), 'a number never starts the sentence: ' + out);
+        assert.ok(!/[0-9]/.test(out), 'no Western digit inside Arabic: ' + out);
+        assert.ok(out.indexOf('\u0640') === -1, 'no kashida gluing a word: ' + out);
+    });
 });

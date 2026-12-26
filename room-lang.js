@@ -217,7 +217,7 @@
         "Days Together": "أيام سوا",
         "Days together": "أيام سوا",
         "Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it":
-            "الإضاءة بتكبّر النبتة: +3 لكل مهمة تعلّمها · +5 لليوم اللي تحضر فيه · +1 لفتح الأوضة · ومفيش حاجة للمسها",
+            "الإضاءة بتكبّر النبتة: +٣ لكل مهمة تعلّمها · +٥ لليوم اللي تحضر فيه · +١ لفتح الأوضة · ومفيش حاجة للمسها",
         "Resting softly — never loses growth.": "بترتاح بهدوء — مش بتخسر نموها أبداً.",
         "Tuck": "خبّيها",
         "Float": "طلّعها",
@@ -346,30 +346,42 @@
         'seed': 'بذرة', 'sprout': 'برعم', 'leafy': 'أوراق', 'budding': 'برعمة',
         'first roses': 'أول وردة', 'in bloom': 'مزهرة', 'full bloom': 'مزهرة خالص'
     };
+    /* One rule for every number in this room: the word comes first, then a
+       colon, then Arabic-Indic digits. A Western digit inside Egyptian Arabic
+       reads as machine-made, and a digit that starts the run lands on the wrong
+       side of the word in RTL. */
+    var AR_DIGITS = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
+    function arDigits(v) {
+        return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; });
+    }
+
     function stageAr(name) {
         var k = String(name || '').trim().replace(/[.!،,]+$/, '').toLowerCase();
         return STAGE_AR[k] || String(name || '').trim().replace(/[.!،,]+$/, '');
     }
     var PATTERNS = [
-        { re: /^Stage (\d+) of (\d+) · (.+)$/, make: function (m) { return 'مرحلة ' + m[1] + ' من ' + m[2] + ' · ' + stageAr(m[3]); } },
-        { re: /^(\d+) light$/, make: function (m) { return m[1] + ' إضاءة'; } },
-        { re: /^(\d+) more light to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' إضاءة لـ' + stageAr(m[2]) + (m[3] || ''); } },
-        /* "Full bloom · 3 light." is the last stage's line: the same pieces, a
-           different shape */
-        { re: /^(Full bloom|Seed|Sprout|Leafy|Budding|First roses|In bloom) · (\d+) (light|sweet notes?)([.!]?)$/,
-          make: function (m) { return stageAr(m[1]) + ' · ' + m[2] + ' ' + (m[3].indexOf('light') === 0 ? 'إضاءة' : 'كلام حلو') + (m[4] || ''); } },
-        { re: /^(Started|The plant knows you now) · (\d+) of (\d+)$/,
-          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' · ' + m[2] + ' من ' + m[3]; } },
-        { re: /^Group (\d+) of 5$/, make: function (m) { return 'مجموعة ' + m[1] + ' من 5'; } },
-        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'سؤال ' + m[1] + ' من ' + m[2]; } },
-        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' كلام حلو لـ' + stageAr(m[2]) + (m[3] || ''); } },
-        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return m[1] + ' ورقة'; } },
-        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return m[1] + ' زهرة'; } },
+        { re: /^Stage (\d+) of (\d+) · (.+)$/,
+          make: function (m) { return 'مرحلة ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + ' · ' + stageAr(m[3]); } },
+        /* a light count: the word first, so the number cannot drift */
+        { re: /^(\d+) light$/, make: function (m) { return 'الإضاءة: ' + arDigits(m[1]); } },
+        { re: /^(\d+) more light to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' إضاءة وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' كلام حلو وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^Full bloom · (\d+) (light|sweet notes?)([.!]?)$/,
+          make: function (m) { return 'مزهرة خالص · ' + (m[2].indexOf('light') === 0 ? 'الإضاءة: ' : 'كلام حلو: ') + arDigits(m[1]) + (m[3] || '.'); } },
+        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return 'الورق: ' + arDigits(m[1]); } },
+        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return 'الزهر: ' + arDigits(m[1]); } },
         /* no gender agreement to get wrong: the room does not know whether the
            name it holds is a woman or a man */
         { re: /^(.+) hasn't written a story yet ✨$/, make: function (m) { return m[1] + ' لسه من غير قصة ✨'; } },
-        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } }
+        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } },
+        { re: /^(Started|The plant knows you now) · (\d+) of (\d+)$/,
+          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' · ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
+        { re: /^Group (\d+) of 5$/, make: function (m) { return 'المجموعة: ' + arDigits(m[1]) + ' من ' + arDigits(5); } },
+        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } }
     ];
+
     function patternFor(text) {
         for (var i = 0; i < PATTERNS.length; i++) {
             var m = String(text).match(PATTERNS[i].re);
