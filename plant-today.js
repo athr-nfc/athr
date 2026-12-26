@@ -329,13 +329,29 @@
        carries the count: on while something is waiting, gone when the day is
        done, and it never says the same thing twice in a row */
     function paintPot(st) {
-        var badge = document.getElementById('zk-pet-today-badge');
-        if (!badge) return;
         var left = st ? st.remaining : 0;
-        badge.textContent = left > 0 ? String(left) : '';
-        badge.hidden = !(left > 0);
-        if (left > 0) badge.setAttribute('title', left + (left === 1 ? ' thing waiting today' : ' things waiting today'));
-        else badge.removeAttribute('title');
+        var waiting = left > 0;
+        var label = left + (left === 1 ? ' thing waiting today' : ' things waiting today');
+
+        var badge = document.getElementById('zk-pet-today-badge');
+        if (badge) {
+            badge.textContent = waiting ? String(left) : '';
+            badge.hidden = !waiting;
+            if (waiting) badge.setAttribute('title', label);
+            else badge.removeAttribute('title');
+        }
+
+        /* The same count, on the tab that owns the day. A customer who never
+           opened the pot, or never noticed it, still sees how many of today's
+           things are waiting - and the number goes quiet when the day is done. */
+        var tab = document.getElementById('zk-ritual-progress-badge');
+        if (tab) {
+            tab.textContent = waiting ? String(left) : '';
+            tab.hidden = !waiting;
+            tab.classList.toggle('is-waiting', waiting);
+            if (waiting) tab.setAttribute('title', label);
+            else tab.removeAttribute('title');
+        }
     }
 
     function paint(s) {

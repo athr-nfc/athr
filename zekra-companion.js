@@ -564,20 +564,30 @@
                 });
             } catch (e) { /* nothing proved from here */ }
             try {
-                /* the question of the day: answering it is one of the five, and
-                   it was written to dq/ and never to daily_rituals, so it earned
-                   nothing at all - not even the day */
-                const dqSnap = await window.firebaseData.ref(`dq/${cardId}`).once('value');
-                const dq = dqSnap && dqSnap.val ? dqSnap.val() : null;
-                Object.keys(dq || {}).forEach(day => {
-                    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
-                    const row = dq[day] || {};
-                    const a = row.A && Number(row.A.at || 0);
-                    const b = row.B && Number(row.B.at || 0);
-                    if (!a && !b) return;
-                    tasks.set('task_' + day + '_question', Math.max(a || 0, b || 0) || (Date.parse(day + 'T12:00:00') || 0));
+                /* the question of the day: answering it is one of the five. It
+                   is written to dq/ and never to daily_rituals, so it has to be
+                   read here - but the rules only open dq/<vault>/<day>/q and the
+                   two side answers, one path at a time. Reading the whole node is
+                   refused, and a refused read used to be swallowed as a zero. */
+                const day = getTodayKey();
+                const base = `dq/${cardId}/${day}`;
+                const read = async (path) => {
+                    try {
+                        const snapOne = await window.firebaseData.ref(path).once('value');
+                        return snapOne && snapOne.val ? snapOne.val() : null;
+                    } catch (e) { return null; }
+                };
+                const q = await read(base + '/q');
+                const a = await read(base + '/A');
+                const b = await read(base + '/B');
+                if (a || b) {
+                    const at = Number((a && (a.at || a.answeredAt)) || 0)
+                        || Number((b && (b.at || b.answeredAt)) || 0)
+                        || Number((q && q.at) || 0)
+                        || (Date.parse(day + 'T12:00:00') || 0);
+                    tasks.set('task_' + day + '_question', at);
                     days.add(day);
-                });
+                }
             } catch (e) { /* nothing proved from here */ }
             try {
                 const snap = await window.firebaseData.ref(`users/${cardId}/notes`).once('value');
@@ -619,6 +629,15 @@
         const eligible = {};
         tasks.forEach((doneAt, k) => {
             if (!resetAt || doneAt > resetAt) eligible[k] = LIGHT.task;
+        });
+        // A question credit is proved on the day it happens: the rules only open
+        // today's dq paths, so from tomorrow it cannot be read again. It was
+        // proved, and it stays - without this the plant shrinks overnight.
+        Object.keys(ledger).forEach(key => {
+            if (!/^task_\d{4}-\d{2}-\d{2}_question$/.test(key)) return;
+            const day = key.slice(5, 15);
+            if (resetDay && day <= resetDay) return;
+            if (!(key in eligible)) eligible[key] = Number(ledger[key]) || LIGHT.task;
         });
         days.forEach(k => {
             if (!resetDay || k > resetDay) eligible[`day_${k}`] = LIGHT.day;
@@ -1153,8 +1172,10 @@
     function renderRitualStatuses() {
         const names = getPartnerNames();
         const doneCount = getCompletedRitualCount();
-        const badge = document.getElementById('zk-ritual-progress-badge');
-        if (badge) badge.textContent = `${doneCount}/5`;
+        /* the count on that tab belongs to plant-today.js: it shows how many of
+           today's things are still waiting, and nothing once the day is done.
+           This used to write done/5 over it. */
+        void doneCount;
 
         const statusHints = {
             photo:  { none: 'Open for a photo', one: 'Your turn for a snap', both: 'Both snapped' },
