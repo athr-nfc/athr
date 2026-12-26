@@ -253,9 +253,21 @@
                 return await adopt(cred.user);
             } catch (err) {
                 var code = (err && err.code) || '';
+                /* Google's own helper (apis.google.com/js/api.js) never loads on
+                   some connections - blocked, filtered, or simply unreachable.
+                   The popup cannot open without it, and it fails as a network
+                   error, so a person on such a connection was told their
+                   internet was broken and got no way in at all. The redirect
+                   does not need that helper: if the page itself loaded, there
+                   is a connection, so try the other way instead of stopping. */
+                var helperBlocked = navigator.onLine !== false &&
+                    (code === 'auth/network-request-failed' ||
+                     code === 'auth/internal-error' ||
+                     code === 'auth/timeout');
                 var retryWithRedirect = code === 'auth/popup-blocked' ||
                     code === 'auth/operation-not-supported-in-this-environment' ||
-                    code === 'auth/web-storage-unsupported';
+                    code === 'auth/web-storage-unsupported' ||
+                    helperBlocked;
                 if (!retryWithRedirect) throw new Error(friendlyError(err));
                 await a.signInWithRedirect(provider);
                 return null; // the page is leaving; getRedirectResult picks it up

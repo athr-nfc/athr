@@ -9445,7 +9445,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                and writes nothing at all. */
                             if (meta && meta.error) {
                                 window.__zkVaultLoaded = false;
-                                if (currentRole !== 'master' && window.ZKSafety) ZKSafety.showRetry({ reason: 'unreadable' });
+                                if (currentRole !== 'master' && window.ZKSafety) {
+                                    /* Which card depends on why: with no sign-in
+                                       at all, "try again" is advice that cannot
+                                       work, so the card asks for the sign-in
+                                       that will. */
+                                    var signedInNow = false;
+                                    try { signedInNow = !!(window.firebase && firebase.auth && firebase.auth().currentUser); } catch (e) { }
+                                    ZKSafety.showRetry({ reason: signedInNow ? 'unreadable' : 'signed-out' });
+                                }
                                 return;
                             }
                             if (!vaultData || !vaultData.data) {
