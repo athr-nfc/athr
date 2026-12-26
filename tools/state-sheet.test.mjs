@@ -80,7 +80,8 @@ test('an empty room says where to put the thing, never a blank row', () => {
     assert.equal(row(s, 'kept').value, 'Nothing kept yet · add the first in Together');
     s.rows.forEach((r) => {
         assert.ok(r.value && r.value.length > 3, 'no blank rows: ' + r.key);
-        assert.ok(r.src && r.src.indexOf('from') === 0, 'every row says where it came from: ' + r.key);
+        assert.ok(r.src && r.src.length > 3, 'every row says where it came from: ' + r.key);
+        assert.ok(!/^from /.test(r.src), 'and says it in the customer\'s words, not as telemetry: ' + r.src);
     });
 });
 

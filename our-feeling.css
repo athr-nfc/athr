@@ -444,44 +444,40 @@
 
 .of-knows-ar {
     font-family: 'Quicksand', sans-serif;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
-    line-height: 1.2;
-    color: #B08A96;
+    line-height: 1.25;
+    color: #8A5A6B;
 }
 
 .of-knows-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.of-knows-row {
     display: grid;
-    /* the widest label sets the column, so every value starts on the same line:
-       this is a table, and it has to read as one */
     grid-template-columns: max-content 1fr;
     column-gap: 12px;
-    row-gap: 1px;
-    padding: 11px 0;
-    border-bottom: 1px solid rgba(182, 134, 148, 0.14);
 }
 
-.of-knows-row:last-child {
-    border-bottom: 0;
+/* the row itself is not a box: its three cells sit in the list's one grid, so
+   the widest label sets the column for every row and every value starts at the
+   same x */
+.of-knows-row {
+    display: contents;
 }
 
 .of-knows-label {
     white-space: nowrap;
+    padding: 11px 0;
+    border-top: 1px solid rgba(182, 134, 148, 0.14);
     font-family: 'Quicksand', sans-serif;
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #B08A96;
-    padding-top: 1px;
+    color: #8F6670;
 }
 
 .of-knows-value {
+    padding: 11px 0;
+    border-top: 1px solid rgba(182, 134, 148, 0.14);
     font-size: 13px;
     line-height: 1.4;
     font-weight: 600;
@@ -490,7 +486,14 @@
 
 .of-knows-src {
     grid-column: 2;
-    font-size: 9.5px;
-    letter-spacing: 0.02em;
-    color: #B3A29B;
+    padding: 0 0 11px;
+    font-size: 10px;
+    letter-spacing: 0.01em;
+    color: #857063;
+}
+
+.of-knows-row:first-child > .of-knows-label,
+.of-knows-row:first-child > .of-knows-value {
+    border-top: 0;
+    padding-top: 4px;
 }
