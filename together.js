@@ -472,14 +472,19 @@
         left.appendChild(el('h3', 'tg-title', 'Five for today'));
         head.appendChild(left);
 
-        var doneCount = 0;
+        /* The card lists five things, so the number on it counts five things.
+           It used to count the ten ticks (five things times two people) and
+           read "0 of 10 done" over a list of five, which looks like half the
+           day has gone missing. A thing is done when both of you have marked
+           it - the same bar the plant's own line below uses. */
+        var thingsDone = 0;
         SLOTS.forEach(function (s) {
-            if (state.done[s.key] && state.done[s.key].A) doneCount++;
-            if (state.done[s.key] && state.done[s.key].B) doneCount++;
+            var d = state.done[s.key] || {};
+            if (d.A && d.B) thingsDone++;
         });
-        head.appendChild(el('span', 'tg-pill', doneCount + ' of ' + SLOTS.length * 2 + ' done'));
+        head.appendChild(el('span', 'tg-pill', thingsDone + ' of ' + SLOTS.length + ' done'));
         var badge = $('tg-tab-count');
-        if (badge) badge.textContent = doneCount + '/' + (SLOTS.length * 2);
+        if (badge) badge.textContent = thingsDone + '/' + SLOTS.length;
         card.appendChild(head);
 
         var line = el('p', 'tg-plantline');
