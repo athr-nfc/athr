@@ -214,6 +214,7 @@
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
+<link rel="stylesheet" href="journal-versions.css?v=1">
 <link rel="stylesheet" href="inspect-mode.css?v=1">
 <script src="inspect-mode.js?v=2"></script>
 <script src="guest-mode.js?v=3"></script>
@@ -11443,7 +11444,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditor: window.currentSide || currentSide || currentUser,
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
-                        await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
+                        /* The page and its copy are written together, so a
+                           save either leaves both or neither. Without the
+                           module (a cached page, an older copy) this is the
+                           same plain set it has always been. */
+                        if (window.zkJournalVersions && window.zkJournalVersions.savePayload) {
+                            await window.zkJournalVersions.savePayload(vaultId, journalPage, payload);
+                        } else {
+                            await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
+                        }
                         try {
                             await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
                         } catch (e2) {}
@@ -20610,6 +20619,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
     </style>
     <script src="zk-notes.js"></script>
+    <script src="journal-versions.js?v=1" defer></script>
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
     <script src="together.js?v=4"></script>

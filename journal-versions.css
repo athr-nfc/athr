@@ -1,0 +1,195 @@
+/* ==========================================================================
+   The way in to a page's versions, and the sheet that lists them.
+
+   Deliberately quiet: a 24px pill beside "Shared Sketchbook", in the same
+   cream and rose as the rest of the sketchbook, carrying only a count. The
+   sheet borrows the sealed-letters panel's shape - a card that rises from the
+   bottom of the drawer - so nothing here looks like a new part of the room.
+   ========================================================================== */
+
+.zk-jv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    padding: 0 6px 0 5px;
+    border-radius: 999px;
+    border: 1px solid #F3D9E1;
+    background: #fff;
+    color: #C45173;
+    cursor: pointer;
+    line-height: 1;
+    font-family: 'Quicksand', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+.zk-jv-btn:active { transform: scale(.96); }
+.zk-jv-count {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #C45173;
+}
+
+.zk-jv-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(58, 45, 40, .28);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+.zk-jv-sheet.on { display: flex; }
+
+.zk-jv-card {
+    width: 100%;
+    max-width: 430px;
+    max-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    background: #FFFBF7;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 34px rgba(58, 45, 40, .18);
+    padding: 14px 16px 18px;
+    font-family: 'Quicksand', sans-serif;
+    animation: zkjvRise .22s ease-out;
+}
+@keyframes zkjvRise {
+    from { transform: translateY(18px); opacity: .6; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+.zk-jv-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.zk-jv-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #8a3d52;
+    font-family: 'Dancing Script', 'Quicksand', cursive;
+}
+.zk-jv-sub {
+    margin: 2px 0 0;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #b9a9a1;
+    font-weight: 700;
+}
+.zk-jv-x {
+    border: 1px solid #F3D9E1;
+    background: #fff;
+    color: #6b6b6b;
+    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.zk-jv-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+}
+.zk-jv-list.busy { opacity: .55; pointer-events: none; }
+
+.zk-jv-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #F6E7EC;
+    margin-bottom: 7px;
+}
+.zk-jv-row.now { border-color: #EBC7D3; background: #FFF6F9; }
+
+.zk-jv-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid #F3D9E1;
+    flex: 0 0 auto;
+}
+
+.zk-jv-body { flex: 1 1 auto; min-width: 0; }
+.zk-jv-who {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.zk-jv-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #8a3d52;
+}
+.zk-jv-when {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #b9a9a1;
+    text-transform: uppercase;
+}
+.zk-jv-text {
+    margin: 3px 0 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #6b5b55;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.zk-jv-side {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 0 0 auto;
+    align-items: flex-end;
+}
+.zk-jv-restore {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid #F3D9E1;
+    background: #fff;
+    color: #8a3d52;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.zk-jv-restore.yes { background: #8a3d52; color: #fff; border-color: #8a3d52; }
+.zk-jv-now {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #C45173;
+    background: #FFF0F5;
+    border: 1px solid #F3D9E1;
+    border-radius: 999px;
+    padding: 4px 8px;
+    white-space: nowrap;
+}
+.zk-jv-empty {
+    margin: 4px 0 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #8d7b74;
+}
