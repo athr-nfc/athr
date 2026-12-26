@@ -60,3 +60,23 @@ test('the pot and the tab say the same number, and both go quiet at the end of t
     assert.ok(pot.indexOf('String(left)') !== -1, 'the number is what is still open, not a fraction of what is done');
     assert.ok(!/\$\{doneCount\}\/5/.test(read('zekra-companion.js')), 'nothing writes a done/5 fraction over it');
 });
+
+test('the badge survives the rule that hides the tab counters', () => {
+    const streak = read('plant-streak.css');
+    assert.ok(/#zk-corner-modal \.zk-tab-count\s*\{\s*display: none !important;/.test(streak.replace(/\n/g, ' ').replace(/\s+/g, ' ')) ||
+        /#zk-corner-modal[^{]*\.zk-tab-count[^{]*\{[^}]*display:\s*none\s*!important/.test(streak),
+        'plant-streak.css hides every .zk-tab-count inside the room');
+    const today = read('plant-today.css');
+    assert.ok(/#zk-corner-modal \.zk-tab-btn > \.zk-today-tab-badge \{[^}]*display: inline-flex !important/.test(today),
+        'so the badge has to win on specificity, not on load order');
+    assert.ok(/#zk-corner-modal \.zk-tab-btn > \.zk-today-tab-badge\[hidden\] \{[^}]*display: none !important/.test(today),
+        'and still be hidden when the day is done');
+});
+
+test('a changed badge reaches a browser that has the old one cached', () => {
+    ['vault.html', 'demo.html'].forEach((page) => {
+        const html = read(page);
+        assert.ok(html.indexOf('plant-today.css?v=2') !== -1, page + ' asks for the new stylesheet');
+        assert.ok(html.indexOf('plant-today.js?v=2') !== -1, page + ' asks for the new script');
+    });
+});

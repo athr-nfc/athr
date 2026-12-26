@@ -238,11 +238,28 @@
 
 /* The count on the tab that owns the day: the same number the pot carries, so a
    customer who never opened the pot still sees how much is waiting, and nothing
-   at all once the day is done. */
-.zk-today-tab-badge {
+   at all once the day is done.
+
+   plant-streak.css hides every .zk-tab-count inside the room (it used to show a
+   done/5 fraction), so this has to win on specificity, not on order. */
+#zk-corner-modal .zk-tab-btn > .zk-today-tab-badge {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    /* tight to its own label, and clear of the next one: the number has to read
+       as TODAY TASK's, not as OUR FEELING's */
+    margin-inline-start: -3px;
+    margin-inline-end: 6px;
+    border-radius: 999px;
     background: #D96B8A;
     color: #FFFCF9;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 16px;
     box-shadow: 0 1px 4px rgba(196, 81, 115, 0.3);
 }
 
-.zk-today-tab-badge[hidden] { display: none !important; }
+#zk-corner-modal .zk-tab-btn > .zk-today-tab-badge[hidden] { display: none !important; }
