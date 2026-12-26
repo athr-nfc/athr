@@ -6973,7 +6973,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </span>
                         <div class="flex items-center gap-1.5">
                             <span id="note-date-badge" class="text-[10px] font-semibold text-gray-400 bg-white px-2.5 py-1 rounded-full border border-gray-100 f-qs">Today</span>
-                            <button type="button" id="btn-delete-note" data-zk="deleteCurrentNote" title="Delete this message"
+                            <button type="button" id="btn-delete-note" title="Delete this message"
                                 class="hidden relative z-20 cursor-pointer w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 border border-red-100 text-red-400 hover:text-red-600 items-center justify-center transition-all active:scale-90"
                                 style="min-height: 28px; min-width: 28px; display: none;">
                                 <i class="ri-delete-bin-line text-xs pointer-events-none"></i>
@@ -19429,6 +19429,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
     </style>
     <script src="zk-notes.js"></script>
+<script>
+/* One tap on the letter's trash used to be final: her note, gone from his screen
+   because a thumb was in the wrong place, with no undo. The room already has a
+   sheet that asks this question in both of the room's languages - holding the
+   card opens it - so the button opens the same one now. Who may delete is
+   unchanged; this only makes a mis-tap stop being permanent. */
+(function () {
+    'use strict';
+    function guard(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('#btn-delete-note') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var run = function () {
+            if (typeof window.deleteCurrentNote === 'function') window.deleteCurrentNote();
+        };
+        if (window.ZKNotes && typeof window.ZKNotes.open === 'function') {
+            window.ZKNotes.open('letter', run);
+        }
+        /* no sheet on this page: nothing is deleted, rather than deleting on one tap */
+    }
+    document.addEventListener('click', guard, true);
+})();
+</script>
     <script src="zk-presence.js?v=1"></script>
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
