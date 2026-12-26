@@ -217,7 +217,7 @@
         "Days Together": "أيام سوا",
         "Days together": "أيام سوا",
         "Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it":
-            "الإضاءة بتكبّر النبتة: +3 لكل مهمة تعلّمها · +5 لليوم اللي تحضر فيه · +1 لفتح الأوضة · ومفيش حاجة للمسها",
+            "الإضاءة بتكبّر النبتة: +٣ لكل مهمة تعلّمها · +٥ لليوم اللي تحضر فيه · +١ لفتح الأوضة · ومفيش حاجة للمسها",
         "Resting softly — never loses growth.": "بترتاح بهدوء — مش بتخسر نموها أبداً.",
         "Tuck": "خبّيها",
         "Float": "طلّعها",
@@ -229,6 +229,33 @@
         "First roses": "أول وردة",
         "In bloom": "مزهرة",
         "Full bloom": "مزهرة خالص",
+
+        /* the moments hint is split by an icon, so the text after the icon is a
+           string of its own */
+        "Photos · Tap to flip": "صور · دوس تقلب",
+        "Photos · Tap to flip.": "صور · دوس تقلب.",
+
+        /* Know Me renders its own English table and never asks the room which
+           language it is in, so the block stayed English */
+        "Know me": "اعرفني",
+        "Let the plant get to know you": "خلّي النبتة تعرفك",
+        "Carry on where you left off": "كمّل من حيث وقفت",
+        "The plant knows you now": "النبتة عرفتك خلاص",
+        "Fifty questions, five small groups, and any of them can be skipped.": "خمسين سؤال، في خمس مجموعات صغيرة، وأي واحد فيهم ينفع تتخطاه.",
+        "Start": "ابدأ",
+        "Carry on": "كمّل",
+        "My answers": "إجاباتي",
+        "They have started": "بدأوا",
+        "They have finished": "خلصوا",
+        "Before we start": "قبل ما نبدأ",
+        "Fifty questions, split into five small groups, so it never feels like a form.": "خمسين سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكله استمارة.",
+        "Your answers are not shown to the other side. They will not learn anything from them, and I will not tell them.": "إجاباتك مش بتظهر للطرف التاني. مش هيعرف منها حاجة، وأنا مش هقوله.",
+        "You can skip any question, and change any answer later.": "ينفع تتخطى أي سؤال، وتغيّر أي إجابة بعدين.",
+        "Let's start": "نبدأ",
+        "Not now": "مش دلوقتي",
+        "Next": "اللي بعده",
+        "Skip": "تخطّي",
+        "Back": "رجوع",
     };
 
     /* OFF unless asked for. With the flag off this module does nothing at all -
@@ -319,22 +346,44 @@
         'seed': 'بذرة', 'sprout': 'برعم', 'leafy': 'أوراق', 'budding': 'برعمة',
         'first roses': 'أول وردة', 'in bloom': 'مزهرة', 'full bloom': 'مزهرة خالص'
     };
+    /* One rule for every number in this room: the word comes first, then a
+       colon, then Arabic-Indic digits. A Western digit inside Egyptian Arabic
+       reads as machine-made, and a digit that starts the run lands on the wrong
+       side of the word in RTL. */
+    var AR_DIGITS = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
+    function arDigits(v) {
+        return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; });
+    }
+
     function stageAr(name) {
         var k = String(name || '').trim().replace(/[.!،,]+$/, '').toLowerCase();
         return STAGE_AR[k] || String(name || '').trim().replace(/[.!،,]+$/, '');
     }
     var PATTERNS = [
-        { re: /^Stage (\d+) of (\d+) · (.+)$/, make: function (m) { return 'مرحلة ' + m[1] + ' من ' + m[2] + ' · ' + stageAr(m[3]); } },
-        { re: /^(\d+) light$/, make: function (m) { return m[1] + ' إضاءة'; } },
-        { re: /^(\d+) more light to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' إضاءة لـ' + stageAr(m[2]) + (m[3] || ''); } },
-        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/, make: function (m) { return 'فاضل ' + m[1] + ' كلام حلو لـ' + stageAr(m[2]) + (m[3] || ''); } },
-        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return m[1] + ' ورقة'; } },
-        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return m[1] + ' زهرة'; } },
+        { re: /^Stage (\d+) of (\d+) · (.+)$/,
+          make: function (m) { return 'مرحلة ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '، ' + stageAr(m[3]); } },
+        /* a light count: the word first, so the number cannot drift */
+        { re: /^(\d+) light$/, make: function (m) { return 'الإضاءة: ' + arDigits(m[1]); } },
+        { re: /^(\d+) more light to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' إضاءة وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' كلام حلو وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^Full bloom · (\d+) (light|sweet notes?)([.!]?)$/,
+          make: function (m) { return 'مزهرة خالص، ' + (m[2].indexOf('light') === 0 ? 'الإضاءة: ' : 'كلام حلو: ') + arDigits(m[1]) + (m[3] || '.'); } },
+        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return 'الورق: ' + arDigits(m[1]); } },
+        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return 'الزهر: ' + arDigits(m[1]); } },
         /* no gender agreement to get wrong: the room does not know whether the
            name it holds is a woman or a man */
         { re: /^(.+) hasn't written a story yet ✨$/, make: function (m) { return m[1] + ' لسه من غير قصة ✨'; } },
-        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } }
+        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } },
+        { re: /^(Started|The plant knows you now) · (\d+) of (\d+)$/,
+          /* a middle dot next to a digit reads as a zero at small size, so the
+             separator between a word and a count is a spaced dash, never a dot */
+          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' — ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
+        { re: /^Group (\d+) of 5$/, make: function (m) { return 'المجموعة: ' + arDigits(m[1]) + ' من ' + arDigits(5); } },
+        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } }
     ];
+
     function patternFor(text) {
         for (var i = 0; i < PATTERNS.length; i++) {
             var m = String(text).match(PATTERNS[i].re);
@@ -367,6 +416,88 @@
         return !!(el.matches && el.matches(KEEP));
     }
 
+
+    /* The room rewrites its own labels as data arrives: the plant's status line
+       is written again on every render with a new number in it. A node marked
+       with the English we translated from would then keep that mark, and the
+       next pass would look up a string that is no longer on the page - which is
+       why the growth lines stayed English while the paragraph under them (which
+       the room never rewrites) was translated.
+
+       So a node remembers both halves: the English it came from and the Arabic
+       that was written. If neither the text nor the mark agree with the Arabic
+       we wrote, the mark belongs to a string that is gone, and the node is
+       treated as new. */
+    var MARKVAL = 'data-zk-ar-val';
+
+    function forget(el) {
+        el.removeAttribute(MARK);
+        el.removeAttribute(MARKVAL);
+    }
+
+    function elementPass(el, lang) {
+        var now = (el.textContent || '').trim();
+        var marked = el.getAttribute(MARK);
+        if (lang === 'ar') {
+            if (marked) {
+                var wrote = el.getAttribute(MARKVAL);
+                var stillOurs = wrote ? (now === wrote) : (function () {
+                    var was = arabicFor(marked);
+                    return !!was && now === was.value;
+                })();
+                if (!stillOurs) { forget(el); marked = null; }
+            }
+            var hit = arabicFor(marked || now);
+            if (hit) {
+                if (!marked) el.setAttribute(MARK, hit.key);
+                if (now !== hit.value) {
+                    el.textContent = hit.value;
+                    el.setAttribute(MARKVAL, hit.value);
+                }
+                return;
+            }
+            if (marked) return;
+            var made = patternFor(now);
+            if (made && made !== now) {
+                el.setAttribute(MARK, now);
+                el.textContent = made;
+                el.setAttribute(MARKVAL, made);
+            }
+        } else if (marked) {
+            el.textContent = marked;
+            forget(el);
+        }
+    }
+
+    /* A label can be split by an icon - the moments hint is an <i> and then
+       "Photos · Tap to flip" - and a whole-element pass never sees it, because
+       the element has children. The text nodes between the children are
+       translated in place, and each one remembers the English it came from and
+       the Arabic written, the same way an element does. */
+    var TEXTMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function textPass(el, lang) {
+        if (!TEXTMARK || !el.childNodes) return;
+        Array.prototype.forEach.call(el.childNodes, function (node) {
+            if (!node || node.nodeType !== 3) return;
+            var raw = node.nodeValue == null ? '' : String(node.nodeValue);
+            var now = raw.trim();
+            if (!now) return;
+            var held = TEXTMARK.get(node) || null;
+            if (lang === 'ar') {
+                if (held && now !== held.value) { TEXTMARK.delete(node); held = null; }
+                var hit = arabicFor(held ? held.key : now);
+                var value = hit ? hit.value : (held ? null : patternFor(now));
+                if (value && value !== now) {
+                    if (!held) TEXTMARK.set(node, { key: hit ? hit.key : now, value: value });
+                    node.nodeValue = raw.replace(now, value);
+                }
+            } else if (held) {
+                node.nodeValue = raw.replace(now, held.key);
+                TEXTMARK.delete(node);
+            }
+        });
+    }
+
     function apply(lang) {
         var root = document.documentElement;
         root.setAttribute('data-zk-lang', lang);
@@ -379,25 +510,8 @@
                 if (seen.indexOf(el) !== -1) return;
                 seen.push(el);
                 if (skipped(el)) return;
-                if (el.children && el.children.length) return;
-                var now = (el.textContent || '').trim();
-                var original = el.getAttribute(MARK);
-                if (lang === 'ar') {
-                    var hit = arabicFor(original || now);
-                    if (hit) {
-                        if (!original) el.setAttribute(MARK, hit.key);
-                        if (now !== hit.value) el.textContent = hit.value;
-                    } else if (!original) {
-                        var made = patternFor(now);
-                        if (made && made !== now) {
-                            el.setAttribute(MARK, now);
-                            el.textContent = made;
-                        }
-                    }
-                } else if (original) {
-                    el.textContent = original;
-                    el.removeAttribute(MARK);
-                }
+                if (el.children && el.children.length) { textPass(el, lang); return; }
+                elementPass(el, lang);
             });
         });
         var btn = $('zk-lang-switch');

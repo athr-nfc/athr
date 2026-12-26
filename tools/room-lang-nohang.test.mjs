@@ -23,12 +23,18 @@ const ROOT = path.resolve(HERE, '..');
 /* ---------------------------------------------------------------- mini DOM */
 let writes = 0;
 
+class Txt {
+    constructor(v) { this.nodeType = 3; this.nodeValue = String(v); }
+    get textContent() { return this.nodeValue; }
+}
+
 class El {
     constructor(tag, id, text) {
         this.tagName = String(tag).toUpperCase();
         this.id = id || '';
         this.attrs = {};
         this.childNodes = text === undefined ? [] : [String(text)];
+        this.nodeType = 1;
         this.parent = null;
     }
     get children() { return this.childNodes.filter((n) => n instanceof El); }
@@ -140,12 +146,19 @@ function boot(storage) {
     const momentsSub = new El('p', '', 'Upload a photo or video from Settings');
     const momentsBtn = new El('button', '', 'Add photos');
     const counter = new El('p', '', 'Every day counts');
+    const splitHint = new El('p');
+    splitHint.appendChild(new El('i'));
+    splitHint.appendChild(new Txt(' Photos \u00b7 Tap to flip'));
+    const knowMe = new El('p', '', 'Let the plant get to know you');
+    const knowMeLine = new El('p', '', 'Fifty questions, five small groups, and any of them can be skipped.');
+    const bloom = new El('p', '', 'Full bloom \u00b7 3 light.');
     const storyBtn = new El('button', '', 'Write your story');
     /* the rule note exactly as the markup holds it: newlines and indentation
        inside the node, which is why the exact key alone would miss it */
     const ruleNote = new El('p', '', '\n                            Light grows the plant: +3 per task you tick \u00b7 +5 for a day you show up \u00b7 +1 for opening the room \u00b7 nothing for touching it\n                        ');
     const tuck = new El('button', '', 'Tuck');
-    [todayLabel, stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck]
+    [todayLabel, stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck,
+     splitHint, knowMe, knowMeLine, bloom]
         .forEach((el) => today.appendChild(el));
 
     /* what the couple typed: the same words as a table entry, and it must not
@@ -187,7 +200,7 @@ function boot(storage) {
         location: { search: '' },
         MutationObserver,
         setTimeout, clearTimeout, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
-        JSON, Object, Array, String, Number, Boolean, Date, Math, RegExp, Promise, Error
+        JSON, Object, Array, String, Number, Boolean, Date, Math, RegExp, Promise, Error, WeakMap
     };
     sandbox.window = sandbox;
     sandbox.globalThis = sandbox;
@@ -198,7 +211,8 @@ function boot(storage) {
         docListeners.filter((l) => l.type === 'click').forEach((l) => l.fn(ev));
     };
     return { sandbox, document, song, save, todayLabel, noteText, head, storage, click,
-        stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck };
+        stageLine, lightLine, hintLine, notesHint, storyHint, momentsHint, momentsSub, momentsBtn, counter, storyBtn, ruleNote, tuck,
+        splitHint, knowMe, knowMeLine, bloom };
 }
 
 test('the first pass translates the room chrome', () => {
@@ -264,10 +278,10 @@ test('the scope is the chrome, and the couple\'s own surfaces are excluded', () 
 test('the strings the room assembles at runtime are built, not matched', () => {
     const f = boot();
     f.sandbox.RoomLang.apply('ar');
-    assert.equal(f.stageLine.textContent, 'مرحلة 2 من 7 · برعم', 'the stage line, from its parts');
-    assert.equal(f.lightLine.textContent, '9 إضاءة', 'the light count');
-    assert.equal(f.hintLine.textContent, 'فاضل 7 إضاءة لـأوراق', 'the hint keeps the number and names the stage');
-    assert.equal(f.notesHint.textContent, 'فاضل 5 كلام حلو لـبرعم.', 'and the notes hint');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧، برعم', 'the stage line, from its parts');
+    assert.equal(f.lightLine.textContent, 'الإضاءة: ٩', 'the light count');
+    assert.equal(f.hintLine.textContent, 'فاضل ٧ إضاءة وتبقى أوراق.', 'the hint keeps the number and names the stage');
+    assert.equal(f.notesHint.textContent, 'فاضل ٥ كلام حلو وتبقى برعم.', 'and the notes hint');
     assert.equal(f.storyHint.textContent, 'Jana لسه من غير قصة ✨', 'the story hint keeps the name, with no gender assumed');
 });
 
@@ -326,4 +340,60 @@ test('the rule note, as the markup holds it, still finds its Arabic', () => {
     writes = 0;
     f.sandbox.RoomLang.apply('ar');
     assert.equal(writes, 0, 'and it settles');
+});
+
+
+test('a label the room rewrites is translated again, not left English', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٢ من ٧، برعم');
+    /* the room renders again with a new count: this is what the live page does */
+    f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.stageLine.textContent, 'مرحلة ٣ من ٧، أوراق', 'the new English is translated too');
+    f.stageLine.textContent = 'Stage 3 of 7 · Leafy';
+    f.lightLine.textContent = '16 light';
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.lightLine.textContent, 'الإضاءة: ١٦');
+});
+
+test('a label split by an icon is translated in the text node', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.splitHint.textContent.trim(), 'صور · دوس تقلب', 'the text after the icon');
+    assert.equal(f.splitHint.children.length, 1, 'and the icon is still there');
+    writes = 0;
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(writes, 0, 'and it settles');
+    f.sandbox.RoomLang.apply('en');
+    assert.equal(f.splitHint.textContent.trim(), 'Photos · Tap to flip');
+});
+
+test('the Know Me block, and the last stage line', () => {
+    const f = boot();
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(f.knowMe.textContent, 'خلّي النبتة تعرفك');
+    assert.equal(f.knowMeLine.textContent, 'خمسين سؤال، في خمس مجموعات صغيرة، وأي واحد فيهم ينفع تتخطاه.');
+    assert.equal(f.bloom.textContent, 'مزهرة خالص، الإضاءة: ٣.');
+    writes = 0;
+    f.sandbox.RoomLang.apply('ar');
+    assert.equal(writes, 0);
+});
+
+test('the house rule: no number starts an Arabic sentence, and no kashida glues a word', () => {
+    const f = boot();
+    const samples = [
+        'Stage 2 of 7 · Sprout', '9 light', '7 more light to Leafy.', '5 more sweet notes to Sprout.',
+        'Full bloom · 3 light.', 'Started · 3 of 50', 'Group 2 of 5', 'Question 4 of 10',
+        'The plant knows you now · 3 of 50', '12 leaves', '4 blooms'
+    ];
+    samples.forEach((sample) => {
+        const out = f.sandbox.RoomLang.patternFor(sample);
+        assert.ok(out, 'every runtime line has a pattern: ' + sample);
+        assert.ok(!/^[0-9\u0660-\u0669]/.test(out), 'a number never starts the sentence: ' + out);
+        assert.ok(!/[0-9]/.test(out), 'no Western digit inside Arabic: ' + out);
+        assert.ok(out.indexOf('\u0640') === -1, 'no kashida gluing a word: ' + out);
+        assert.ok(!/[\u0660-\u0669]\s*\u00b7|\u00b7\s*[\u0660-\u0669]/.test(out),
+            'a middle dot never sits next to a digit - at small size it reads as a zero: ' + out);
+    });
 });
