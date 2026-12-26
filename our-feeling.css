@@ -151,7 +151,9 @@
     margin-inline-start: auto;
     font-size: 9.5px;
     font-weight: 700;
-    color: #A08D93;
+    /* was #A08D93: 2.2:1 read against the room's photo. Measured on the
+       rendered pixels this clears 4.5:1; same size, same weight, same words. */
+    color: #5C4A44;
 }
 
 .of-card {
