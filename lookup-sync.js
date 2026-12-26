@@ -59,6 +59,42 @@
         }
     }
 
+    /* One name, however it is written.
+
+       The same person writes their name with a damma on Monday and without it
+       on Tuesday, doubles a letter by accident, or writes the alef with a
+       hamza one day and plain the next. Two spellings that pass this test are
+       one name: the room is found, not made again.
+
+       This is the comparison, never the display: the spelling a person typed
+       is theirs and is never corrected in the room. */
+    function normName(v) {
+        var s = str(v);
+        if (!s) return '';
+        try { s = s.normalize('NFKD'); } catch (e) { /* no normalize: leave it */ }
+        /* tashkeel and the Quranic marks: they change the look, not the name */
+        s = s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+        /* alef with hamza, with madda, with wasla -> plain alef */
+        s = s.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627');
+        /* alef maqsura -> ya, ta marbuta -> ha */
+        s = s.replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+        s = s.toLowerCase();
+        /* '&' and 'و' are the same joiner between two names */
+        s = s.replace(/\s*&\s*/g, ' \u0648 ');
+        /* everything that is not a letter or a digit becomes a single space */
+        try { s = s.replace(/[^\p{L}\p{N}]+/gu, ' '); }
+        catch (e) { s = s.replace(/[^0-9a-z\u0600-\u06FF]+/g, ' '); }
+        s = s.trim().replace(/\s+/g, ' ');
+        /* a doubled letter is a typo, not a second person: Yassinn = Yasin */
+        s = s.replace(/(.)\1+/g, '$1');
+        return s;
+    }
+
+    function sameName(a, b) {
+        var x = normName(a), y = normName(b);
+        return !!x && x === y;
+    }
+
     function devicesOf(room) {
         try { return Object.keys((room && room.sessions) || {}).length; } catch (e) { return 0; }
     }
@@ -86,6 +122,9 @@
         var write = {};
         var conflicts = [];
         var order = Object.keys(users).sort();
+
+        /* the folded name -> the room that claimed it in this pass */
+        var folded = {};
 
         order.forEach(function (folder) {
             var room = users[folder];
@@ -120,6 +159,25 @@
                 }
                 /* free, ours, or claimed by a room that is gone */
                 write[c.key] = c;
+                /* Two rooms whose partner names fold to the same name are one
+                   couple in two houses - the fault this module exists for. The
+                   write above stands, and the split is reported so a person can
+                   decide which room is theirs; the alphabet never decides it. */
+                var fold = normName(c.name);
+                if (fold) {
+                    var other = folded[fold];
+                    if (!other) folded[fold] = { folder: folder, name: c.name };
+                    else if (other.folder !== folder) {
+                        conflicts.push({
+                            kind: 'same-name',
+                            key: c.key,
+                            name: c.name,
+                            kept: other.folder,
+                            rooms: [other.folder, folder],
+                            devices: [devicesOf(users[other.folder]), devicesOf(users[folder])]
+                        });
+                    }
+                }
             });
         });
 
@@ -145,5 +203,5 @@
         return String(row.folder);
     }
 
-    return { plan: plan, keyOf: keyOf, describe: describe, claimsOf: claimsOf, nameHeld: nameHeld };
+    return { plan: plan, keyOf: keyOf, describe: describe, claimsOf: claimsOf, nameHeld: nameHeld, normName: normName, sameName: sameName };
 });
