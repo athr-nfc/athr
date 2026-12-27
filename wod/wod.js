@@ -155,11 +155,16 @@
         var h = el('h2', 'wod-title', ar0 ? COPY.titleAr : COPY.title);
         h.id = 'wod-title';
         if (ar0) { h.setAttribute('dir', 'rtl'); h.setAttribute('lang', 'ar'); }
-        var ar = el('p', 'wod-title-ar', ar0 ? COPY.title : COPY.titleAr);
-        ar.setAttribute('dir', 'rtl');
-        ar.setAttribute('lang', 'ar');
         titles.appendChild(h);
-        titles.appendChild(ar);
+        /* In an Arabic room the English subtitle would be translated by the
+           room's own language pass into the same words as the title, so it is
+           left out rather than printed twice. */
+        if (!ar0) {
+            var ar = el('p', 'wod-title-ar', COPY.titleAr);
+            ar.setAttribute('dir', 'rtl');
+            ar.setAttribute('lang', 'ar');
+            titles.appendChild(ar);
+        }
 
         var closeBtn = el('button', 'wod-close', '');
         closeBtn.type = 'button';
