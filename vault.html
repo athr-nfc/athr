@@ -10177,7 +10177,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var info = zkSpotifyInfoFor(link);
                 var title = document.getElementById('zk-ipod-title');
                 var artist = document.getElementById('zk-ipod-artist');
-                if (title) title.textContent = (tRoom && tRoom !== 'Memory Song') ? tRoom : ((info && info.title) || 'Memory Song');
+                /* The card names the song that is playing. When Spotify answers,
+                   its name is the song's, even if the room still carries the
+                   name of a link it used to hold; when it does not answer, the
+                   room's own name is what the card has. */
+                if (title) title.textContent = (info && info.title) ? info.title : ((tRoom && tRoom !== 'Memory Song') ? tRoom : 'Memory Song');
                 if (artist) {
                     var by = (aRoom && aRoom !== 'Artist Name' && aRoom !== 'Our Track') ? aRoom : '';
                     artist.textContent = by;
