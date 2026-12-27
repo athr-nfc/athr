@@ -200,11 +200,19 @@
 
     function go() {
         try {
+            /* A card marked for writing (cards/<token>/w) opens the same session
+               a partner gets, so the room behaves the same: editing, deleting,
+               the plant, the notes. Every other card keeps the view-only
+               session it has always had. The mark lives on the card, so the
+               rollout is one card at a time and nothing changes for a card that
+               does not carry it. */
+            var full = window.__zkCardFull === true;
             localStorage.setItem('zekra_session_id', JSON.stringify({
-                id: vault, uid: vault, role: 'guest', side: side(), lastLogin: Date.now()
+                id: vault, uid: vault, role: full ? 'user' : 'guest', side: side(), lastLogin: Date.now()
             }));
             localStorage.setItem('zekra_partner_side', side());
             localStorage.setItem('zekra_user_gender', side() === 'B' ? 'female' : 'male');
+            if (full && window.__zkCardName) localStorage.setItem('zekra_partner_name', window.__zkCardName);
         } catch (e) { }
         location.replace('vault.html');
     }
@@ -256,6 +264,30 @@
 
             vault = String(card.v);
             window.__zkCardSide = (card.s === 'B') ? 'B' : 'A';
+
+            /* A card that is allowed to write carries w:true. Read the name of
+               the person on this side so the room greets and attributes the way
+               it does for them, not as "guest". A refused read is not fatal:
+               the session still opens, only the greeting falls back. */
+            window.__zkCardFull = (card.w === true);
+            if (window.__zkCardFull) {
+                /* A card that writes is a real sign-in: keep it on this device
+                   the way a partner's own session is kept, so a reload in the
+                   middle of editing does not throw it away. The persistence has
+                   to be changed and the sign-in repeated, because it can only be
+                   chosen before the first sign-in and the card's own row is what
+                   tells us which kind of card this is. */
+                try {
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                    await auth.signInWithEmailAndPassword(email, password);
+                } catch (e) { }
+                try {
+                    var stSnap = await db.ref('users/' + vault + '/settings').once('value');
+                    var st = (stSnap && stSnap.val()) || {};
+                    var nm = side() === 'B' ? (st.partnerB || st.partnerBFull) : (st.partnerA || st.partnerAFull);
+                    window.__zkCardName = String(nm || '');
+                } catch (e) { }
+            }
 
             /* the console can see a card being used; a failure here never
                stands between the visitor and the vault */
