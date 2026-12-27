@@ -21071,11 +21071,43 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             started[url] = true;
             var s = document.createElement('script');
             s.src = url; s.async = true;
-            s.onerror = function () { started[url] = false; };
+            s.onload = function () { (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
             document.head.appendChild(s);
         };
         var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); }
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=7'); }
+        /* A tap must never be a no-op. If the script it needs is still on its
+           way, the tap waits for it and then does what it was asked to do. */
+        var waiters = {};
+        window.__zkWhenReady = function (urls, fn) {
+            var left = urls.length, failed = false;
+            urls.forEach(function (u) {
+                if (waiters[u]) { waiters[u].push(done); window.__zkLazy(u); return; }
+                waiters[u] = [done];
+                window.__zkLazy(u);
+            });
+            function done() { if (failed) return; if (--left <= 0) { try { fn(); } catch (e) { } } }
+        };
+        /* the deferred modules are fetched as soon as the room is interactive
+           and the browser is idle: nothing blocks the first paint, and nothing
+           is missing by the time a finger reaches the plant */
+        function idleWarm() {
+            try {
+                if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 2500 });
+                else setTimeout(warm, 1200);
+            } catch (e) { setTimeout(warm, 1200); }
+        }
+        /* not before the room is on screen: the point of the deferral is a
+           lighter first paint, so the fetch starts once the cover is gone */
+        function whenCoverGone(fn) {
+            var t = setInterval(function () {
+                var g = document.getElementById('global-loading');
+                if (!g || getComputedStyle(g).display === 'none') { clearInterval(t); fn(); }
+            }, 200);
+            setTimeout(function () { clearInterval(t); fn(); }, 7000);
+        }
+        whenCoverGone(function () { setTimeout(idleWarm, 400); });
         function hit(e) {
             var t = e.target;
             while (t && t !== document) {

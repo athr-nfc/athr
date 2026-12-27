@@ -549,7 +549,13 @@
         body += '</div>';
         el.body.innerHTML = body;
         var q = $('zk-plant-toquiz');
-        if (q) q.addEventListener('click', function () { close(); if (window.KnowMe) window.KnowMe.open(); });
+        if (q) q.addEventListener('click', function () {
+            close();
+            /* the Know Me module may still be on its way: the tap waits for it
+               and then opens it, instead of doing nothing */
+            if (window.__zkWhenReady) window.__zkWhenReady(['know-me.js?v=1'], function () { if (window.KnowMe) window.KnowMe.open(); });
+            else if (window.KnowMe) window.KnowMe.open();
+        });
     }
 
     function paintSuggest() {
