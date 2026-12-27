@@ -740,7 +740,7 @@ function zkVideoRetry(el) {
     /* The Spotify frame is rendered, not display:none, so its audio keeps
        playing; it is simply put out of sight and out of reach. */
     #zk-sp-host { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; opacity: 0; pointer-events: none; }
-    #zk-sp-host iframe { width: 1px !important; height: 1px !important; }
+    #zk-sp-host iframe, #zk-sp-host > div { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
     /* Spotify's embed API has no volume and no loop, so the card does not
        pretend: those two controls are not drawn for a Spotify song. */
     .zk-ipod.zk-ipod-sp .zk-ipod-volrow,
@@ -7232,7 +7232,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <!-- Where Spotify's embed lives when the card is driving it:
                          rendered but out of sight, so the audio keeps playing
                          while the card carries the controls. -->
-                    <div id="zk-sp-host" aria-hidden="true"></div>
+                    <div id="zk-sp-host" aria-hidden="true"><div id="zk-sp-slot"></div></div>
                     <!-- Phone player theme. Shown only when that style is the
                          one the couple picked, and only when the room plays its
                          own file; a Spotify link keeps Spotify's own player,
@@ -10241,7 +10241,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (zkSpotify.uri !== uri) { try { zkSpotify.ctrl.loadUri(uri); } catch (e) { } zkSpotify.uri = uri; }
                     return;
                 }
-                var host = document.getElementById('zk-sp-host');
+                /* Spotify replaces the element it is given with its frame, so
+                   the element it is given is a slot inside a holder that stays
+                   put: the holder is what keeps the frame out of sight. */
+                var host = document.getElementById('zk-sp-slot');
                 if (!host) return;
                 zkSpotify.uri = uri;
                 zkSpotify.api.createController(host, { uri: uri, width: '100%', height: '80' }, function (controller) {
