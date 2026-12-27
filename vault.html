@@ -8932,6 +8932,73 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 el.style.pointerEvents = state ? 'auto' : 'none';
             }
 
+            /* Every upload says what it is doing, in Arabic, in one place.
+               He uploaded a photo and got nothing at all: no sign it had
+               started, no "done", and on failure a bare English "Upload
+               Failed" that names nothing. One small pill at the bottom of the
+               room covers loading, done, and failed-with-a-reason for photos,
+               videos, voice notes and the song. It never takes a tap: it is
+               pointer-events:none, so nothing underneath it stops working. */
+            window.zkUploadNotice = (function () {
+                var el = null, hideTimer = null, goneTimer = null;
+                function box() {
+                    if (el && document.body && document.body.contains(el)) return el;
+                    el = document.createElement('div');
+                    el.id = 'zk-upload-note';
+                    el.setAttribute('role', 'status');
+                    el.setAttribute('aria-live', 'polite');
+                    el.dir = 'rtl';
+                    el.style.cssText = [
+                        'position:fixed', 'left:50%', 'bottom:96px', 'z-index:2147483000',
+                        'transform:translateX(-50%) translateY(8px)',
+                        'display:none', 'align-items:center', 'gap:8px',
+                        'max-width:min(86vw,340px)', 'padding:10px 16px', 'border-radius:999px',
+                        "font:700 12px/1.6 'Cairo',system-ui,sans-serif", 'text-align:center',
+                        'background:#FFF6EC', 'color:#5C4A3D', 'border:1.5px solid #E8CDB4',
+                        'box-shadow:0 10px 24px rgba(77,23,39,.18)', 'pointer-events:none',
+                        'opacity:0', 'transition:opacity .18s ease, transform .18s ease'
+                    ].join(';');
+                    document.body.appendChild(el);
+                    return el;
+                }
+                return function (state, text) {
+                    if (!document.body) return;
+                    var b = box();
+                    clearTimeout(hideTimer);
+                    clearTimeout(goneTimer);
+                    var icon = state === 'work' ? '⏳' : (state === 'ok' ? '✓' : '⚠');
+                    b.textContent = icon + ' ' + String(text || '');
+                    b.style.background = state === 'bad' ? '#FDEEE9' : (state === 'ok' ? '#F1F7EC' : '#FFF6EC');
+                    b.style.borderColor = state === 'bad' ? '#E7B4A6' : (state === 'ok' ? '#C8DCC0' : '#E8CDB4');
+                    b.style.display = 'flex';
+                    requestAnimationFrame(function () {
+                        b.style.opacity = '1';
+                        b.style.transform = 'translateX(-50%) translateY(0)';
+                    });
+                    if (state !== 'work') {
+                        hideTimer = setTimeout(function () {
+                            b.style.opacity = '0';
+                            b.style.transform = 'translateX(-50%) translateY(8px)';
+                            goneTimer = setTimeout(function () { if (b.style.opacity === '0') b.style.display = 'none'; }, 240);
+                        }, state === 'ok' ? 2600 : 7000);
+                    }
+                };
+            })();
+
+            /* One sentence a person can act on, from whatever the upload threw:
+               no status codes, no English, no "Upload Failed". */
+            window.zkUploadReason = function (err) {
+                var msg = String((err && (err.message || err.error || err)) || '');
+                var status = String((err && (err.status || err.code)) || '');
+                if (/الحد هنا|too big/i.test(msg)) return msg;
+                if (/allowed|format|صيغة/i.test(msg)) return 'الصيغة دي مش مسموحة هنا. جرّب صورة أو فيديو أو تسجيل عادي.';
+                if (/413|too large|payload/i.test(msg)) return 'الملف أكبر من المسموح. جرّب ملف أصغر.';
+                if (/401|403|permission|not authori/i.test(msg) || status === '401' || status === '403') return 'الرفع مش مسموح دلوقتي. جرّب تاني بعد شوية.';
+                if (/Failed to fetch|NetworkError|network|offline/i.test(msg)) return 'النت قطع. راجع الاتصال وجرّب تاني.';
+                if (/502|503|504|unavailable/i.test(msg)) return 'السيرفر مش مستجيب دلوقتي. جرّب تاني بعد لحظة.';
+                return 'مش عارفة ترفع الملف دلوقتي. جرّب تاني.';
+            };
+
             /* The two names on the cover are painted by the couple style with a
                face of its own, and that rule is !important, so the inline
                font-family this picker used to set on #ui-n never took effect:
@@ -10672,13 +10739,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // never too big. Video and audio are sent exactly as they are, so
             // they are the only uploads that need a ceiling, and the only ones
             // that used to fail with a message about the connection.
-            var MEDIA_LIMITS = { video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 };
+            /* The upload is unsigned, and an upload preset cannot carry a size
+               limit: Cloudinary has no such setting, so the only place a size
+               can be refused is here, before the request. Images were the gap -
+               they had no cap at all, while a phone photo picked on a path that
+               does not compress first can be 10-15 MB. The numbers are set well
+               above a real photo or a short recording: a picture at 15 MB, a
+               video at 50 MB, a recording at 20 MB, and anything else at 25 MB. */
+            var MEDIA_LIMITS = {
+                image: 15 * 1024 * 1024,
+                video: 50 * 1024 * 1024,
+                audio: 20 * 1024 * 1024,
+                other: 25 * 1024 * 1024
+            };
 
             function mediaLimitFor(file) {
                 var t = (file && file.type) ? String(file.type) : '';
                 if (t.indexOf('video/') === 0) return MEDIA_LIMITS.video;
                 if (t.indexOf('audio/') === 0) return MEDIA_LIMITS.audio;
-                return 0;
+                if (t.indexOf('image/') === 0) return MEDIA_LIMITS.image;
+                return MEDIA_LIMITS.other;
             }
 
             function mediaMb(bytes) {
@@ -10688,14 +10768,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             function mediaTooBig(file) {
                 var limit = mediaLimitFor(file);
                 if (!limit || !file || !file.size || file.size <= limit) return false;
-                var kind = String(file.type).indexOf('audio/') === 0 ? 'audio' : 'video';
-                alert('That ' + kind + ' file is ' + mediaMb(file.size) + '. The limit here is ' + mediaMb(limit) +
-                    '. Try a shorter clip or a smaller file.');
+                var kind = String(file.type).indexOf('audio/') === 0 ? 'التسجيل'
+                    : (String(file.type).indexOf('image/') === 0 ? 'الصورة' : 'الفيديو');
+                var said = kind + ' ده ' + mediaMb(file.size) + ' والحد هنا ' + mediaMb(limit) + '. جرّب ملف أصغر.';
+                if (window.zkUploadNotice) window.zkUploadNotice('bad', said);
+                else alert(said);
                 return true;
             }
 
             async function uploadToStorage(file, path, resourceType = null) {
                 try {
+                    /* One gate for every upload in the room. The screens that
+                       already check call mediaTooBig first and show their own
+                       sentence; this catches the rest, so no path can send a
+                       file past the limit just because nobody remembered. */
+                    var kindWord = String(file && file.type || '').indexOf('audio/') === 0 ? 'التسجيل'
+                        : (String(file && file.type || '').indexOf('video/') === 0 ? 'الفيديو'
+                            : (String(file && file.type || '').indexOf('image/') === 0 ? 'الصورة' : 'الملف'));
+                    var limit = mediaLimitFor(file);
+                    if (file && limit && file.size && file.size > limit) {
+                        var tooBig = kindWord + ' ده ' + mediaMb(file.size) + ' والحد هنا ' + mediaMb(limit) + '. جرّب ملف أصغر.';
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', tooBig);
+                        throw new Error(tooBig);
+                    }
+                    if (window.zkUploadNotice) window.zkUploadNotice('work', 'بنرفع ' + kindWord + '…');
                     console.log("🚀 Starting Cloudinary Upload...");
                     const formData = new FormData();
                     const fileName = (path && String(path).split('/').pop()) || (file && file.name) || 'upload.bin';
@@ -10737,9 +10833,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         try { fetch(zkPlayableVideo(url), {mode:'cors'}).catch(function(){}); } catch (e) {}
                     }
                     console.log(`✅ Cloudinary ${isAudioOrVideo ? 'Audio/Video' : 'Image'} Upload Success:`, url);
+                    if (window.zkUploadNotice) window.zkUploadNotice('ok', 'تم رفع ' + kindWord);
                     return url;
                 } catch (e) {
                     console.error("Cloudinary upload failed:", e);
+                    if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
                     throw e;
                 }
             }
@@ -11055,7 +11153,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         buildUI();
                     } catch (e) {
                         console.error(e);
-                        alert("Upload Failed");
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
+                        else alert('Upload Failed');
                     }
                     finally { triggerGlobalLoading(false); }
                 };
@@ -12725,6 +12824,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                         // 1. FREE PREVIEW MODE (No cost during design)
                         if (btn.id === 'btn-sv-music') {
+                            if (window.zkUploadNotice) window.zkUploadNotice('work', 'بندور على الأغنية…');
                             await fetchSmartDetails();
                         } else if (btn.id === 'btn-sv-basics') {
                             // Instant Local update handled by syncUI
@@ -12786,7 +12886,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (typeof window.saveAdminStoriesToCloud === 'function' && btn.id === 'btn-sv-basics') {
                             await window.saveAdminStoriesToCloud(ownStoryText, ownSide);
                         }
-                        await pushToCloud();
+                        /* the save used to close the sheet whatever the vault
+                           answered, so a song that never reached the server
+                           looked saved. Say which one happened. */
+                        var savedRes = await pushToCloud();
+                        var landed = !!(savedRes && savedRes.ok);
+                        if (window.zkUploadNotice) {
+                            if (landed) window.zkUploadNotice('ok', btn.id === 'btn-sv-music' ? 'اتحفظت الأغنية' : 'اتحفظ');
+                            else window.zkUploadNotice('bad', 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.');
+                        }
                         if (window.ZKDrafts) window.ZKDrafts.clear('story');
 
                         if (typeof updateSoulUI === 'function') updateSoulUI();
@@ -12803,7 +12911,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                         console.log('✅ Saved locally & pushed to cloud.');
                         closeAdminPanel();
-                    } catch (e) { alert("Save failed: " + e.message); }
+                    } catch (e) {
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
+                        else alert("Save failed: " + e.message);
+                    }
                 };
             });
 
