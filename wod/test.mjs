@@ -30,7 +30,19 @@ const SITE = [
     ['How do I use scheduled letters?', 'letters-sealed'],
     ['How do I change my profile?', 'profile-who'],
     ['How do I understand the daily tasks?', 'tasks-what'],
-    ['How do I use my private vault?', 'miftah-what']
+    ['How do I use my private vault?', 'miftah-what'],
+    /* The same questions in the Arabic people actually type. The English set
+       passed while the room answered "not sure" to every Arabic how-to,
+       because the guide's Arabic phrases were thin and MSA-ish. These are the
+       phrasings that failed, kept here so they cannot fail silently again. */
+    ['إزاي أدعو شريكي؟', 'invite-how'],
+    ['ازاي اجيب شريكي', 'invite-how'],
+    ['إزاي أبعت دعوة', 'invite-how'],
+    ['ازاي ارفع صورة', 'tasks-photo'],
+    ['ازاي اضيف ذكرى', 'moment-add'],
+    ['الكارت بيشتغل ازاي', 'card-use'],
+    ['إزاي أفتح الاوضة', 'room-open'],
+    ['ازاي اشتري', 'shop-order']
 ];
 
 const OFF_TOPIC = [

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "note": "What the site actually does, written from the code. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
  "areas": {
   "room": "The room",
@@ -479,7 +479,14 @@
     "photo task",
     "صورة النهاردة",
     "ازاي اضيف صورة",
-    "اضيف صورة النهاردة"
+    "اضيف صورة النهاردة",
+    "ارفع صوره",
+    "ارفع صورة",
+    "احط صوره",
+    "احط صورة",
+    "ازاي ارفع صوره",
+    "صوره النهارده",
+    "مهمه الصوره"
    ],
    "where": "vault.html, TODAY TASK tab, Today's Frame card",
    "steps": [
@@ -677,7 +684,11 @@
     "ضيف ذكرى",
     "ازاي اضيف ذكرى",
     "اضيف ذكرى جديدة",
-    "اكتب حاجة في الذكريات"
+    "اكتب حاجة في الذكريات",
+    "ازاي اكتب ذكرى",
+    "اضيف ذكرى",
+    "ازاي اضيف ذكري",
+    "اكتب ذكري جديده"
    ],
    "where": "vault.html, OUR FEELING tab, the Plant memory card",
    "steps": [
@@ -1271,7 +1282,11 @@
     "letter opens later",
     "رسالة مختومة",
     "رسايل",
-    "ازاي ابعت رسالة تفتح بعدين"
+    "ازاي ابعت رسالة تفتح بعدين",
+    "رساله تفتح بعدين",
+    "رساله مختومه",
+    "اكتب رساله مختومه",
+    "رسايل تفتح بعدين"
    ],
    "where": "vault.html, the sealed letters shelf, opened from the room's letters button",
    "steps": [
@@ -1385,7 +1400,10 @@
     "card opens the room",
     "الكارت",
     "الميدالية",
-    "ازاي استخدم الكارت"
+    "ازاي استخدم الكارت",
+    "الكارت بيفتح ازاي",
+    "ازاي الكارت يفتح الاوضه",
+    "الميداليه بتشتغل ازاي"
    ],
    "where": "the physical card or medallion, and card.html",
    "steps": [
@@ -1784,8 +1802,18 @@
     "my partner cannot join",
     "partner cannot join",
     "how does my partner get in",
-    "ازاي اعزم شريفي",
-    "الشريك بيدخل ازاي"
+    "ازاي اعزم شريكي",
+    "الشريك بيدخل ازاي",
+    "ازاي ادعو شريكي",
+    "ادعو شريكي",
+    "ازاي اجيب شريكي",
+    "اجيب شريكي",
+    "ابعت دعوه",
+    "ابعت دعوة",
+    "اعمل دعوه",
+    "اعمل دعوة",
+    "دعوه الشريك",
+    "ازاي الشريك يدخل"
    ],
    "where": "master-hq.html creates the two links; invite.html is where they land",
    "steps": [
@@ -2027,7 +2055,11 @@
     "buy",
     "order on whatsapp",
     "اطلب",
-    "اشتري"
+    "اشتري",
+    "ازاي اطلب",
+    "عايز اطلب",
+    "اطلب الكارت",
+    "ازاي اشتري الكارت"
    ],
    "where": "index.html, the checkout, or the WhatsApp link",
    "steps": [
