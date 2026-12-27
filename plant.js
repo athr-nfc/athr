@@ -458,6 +458,9 @@
             } catch (e) { }
             done();
         };
+        /* a new visit may be a new day, or the first since a stretch of
+           silence: what she has to say is worked out again here, not reused */
+        try { if (window.ATHAR_PLANT_VOICE) window.ATHAR_PLANT_VOICE.refresh(); } catch (e) { }
         var need = [];
         if (!window.ATHAR_PLANT) need.push('plant-bank.js?v=1');
         if (!window.KnowMe) need.push('know-me.js?v=1');
@@ -533,6 +536,16 @@
 
     function paintHub() {
         var lead = state.line || t('hubLead');
+        /* The plant speaks first. When it has something true to say about
+           today - a question nobody answered, a run of days about to end, a
+           stretch with nothing in it - that is the line. When it does not,
+           the greeting it always had stays exactly as it was. */
+        try {
+            if (window.ATHAR_PLANT_VOICE) {
+                var spoken = window.ATHAR_PLANT_VOICE.line();
+                if (spoken) lead = spoken;
+            }
+        } catch (e) { }
         var body = '<div class="zk-km-screen">' +
             '<div class="zk-plant-head">' +
             '<span class="zk-km-plant" aria-hidden="true">🌿</span>' +
@@ -555,6 +568,9 @@
         body += '</div>';
         el.body.innerHTML = body;
         bindGo();
+        /* her own answer buttons, under her own line: the module draws them
+           itself so nothing that was here before had to move */
+        try { if (window.ATHAR_PLANT_VOICE) window.ATHAR_PLANT_VOICE.mount(el.body); } catch (e) { }
     }
 
     function bindGo() {
@@ -1054,6 +1070,8 @@
     /* ---------- boot ---------- */
 
     function boot() {
+        /* the voice module repaints through this when its line arrives */
+        window.PLANT_PAINT = paint;
         state.vault = vaultId();
         state.side = mySide();
         state.guest = isGuest();
@@ -1109,6 +1127,9 @@
     window.Plant = {
         refreshCard: function () { loadProfile(); paintCard(); },
         open: open,
+        /* her answer buttons sometimes have to leave the sheet and put the
+           cursor in the room's own question */
+        close: close,
         hub: function () { open('hub'); },
         conflict: function () { buildSheet(); el.wrap.hidden = false; startConflict(); },
         lang: currentLang,
