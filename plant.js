@@ -432,6 +432,18 @@
         state.lang = currentLang();
         el.wrap.hidden = false;
         state.screen = screen || 'hub';
+        /* The profile and the summary are built from Know Me's answers, and
+           that module loads on demand. Waiting for it is what keeps this from
+           saying "nothing yet" to someone who answered everything. */
+        var reread = function () {
+            if (window.KnowMe && window.KnowMe.load) {
+                window.KnowMe.load().then(function () { loadProfile(); paint(); }).catch(function () { loadProfile(); paint(); });
+            } else {
+                loadProfile();
+                paint();
+            }
+        };
+        if (!window.KnowMe && window.__zkWhenReady) window.__zkWhenReady(['know-me.js?v=1'], reread);
         loadAll().then(paint);
     }
     function close() { if (el.wrap) el.wrap.hidden = true; if (window.KnowMe && window.KnowMe.refresh) window.KnowMe.refresh(); }
@@ -533,9 +545,53 @@
         });
     }
 
+    /* The ten things his spec asks the profile to say, each one assembled from
+       written trait sentences only. Nothing is inferred at runtime, no model
+       reads an answer, and a dimension with nothing behind it is left out
+       rather than filled in. The two dimensions that are the person's own
+       words quote their answer. */
+    function buildSummary() {
+        var S = P.summary || [];
+        if (!S.length || !state.traits.length) return [];
+        var byTrait = {};
+        state.traits.forEach(function (tr) { (byTrait[tr.t] = byTrait[tr.t] || []).push(tr); });
+        var answers = {};
+        try { answers = (window.KnowMe && window.KnowMe.answers) ? window.KnowMe.answers() : {}; } catch (e) { answers = {}; }
+        var out = [];
+        S.forEach(function (dim) {
+            var lines = [];
+            (dim.from || []).forEach(function (tid) {
+                (byTrait[tid] || []).forEach(function (tr) {
+                    var line = lang() === 'en' ? tr.en : tr.ar;
+                    if (line && lines.indexOf(line) < 0 && lines.length < 3) lines.push(line);
+                });
+            });
+            if (!lines.length && dim.q) {
+                var row = answers[dim.q];
+                var v = (row && row.v) ? String(row.v).replace(/^~/, '').trim() : '';
+                if (v) lines.push(v);
+            }
+            if (lines.length) out.push({ ar: dim.ar, en: dim.en, lines: lines });
+        });
+        return out;
+    }
+
     function paintProfile() {
+        /* the answers may have landed after this sheet was opened: read them
+           again here rather than showing an empty profile to someone who has
+           answered everything */
+        if (!state.traits.length) { try { loadProfile(); } catch (e) { } }
+        var summary = buildSummary();
         var body = '<div class="zk-km-screen">' +
             '<p class="zk-km-line"' + dir(t('profileLead')) + '>' + esc(t('profileLead')) + '</p>';
+        if (summary.length) {
+            body += '<div class="zk-plant-summary">' + summary.map(function (d) {
+                var name = lang() === 'en' ? d.en : d.ar;
+                return '<div class="zk-sum-dim"><h4' + dir(name) + '>' + esc(name) + '</h4>' +
+                    d.lines.map(function (l) { return '<p' + dir(l) + '>' + esc(l) + '</p>'; }).join('') +
+                    '</div>';
+            }).join('') + '</div>';
+        }
         if (!state.traits.length) {
             body += '<p class="zk-km-soft">' + esc(t('profileEmpty')) + '</p>';
         } else {
