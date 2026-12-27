@@ -10135,16 +10135,57 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
                 return m + ':' + (s < 10 ? '0' : '') + s;
             }
+            /* What Spotify itself says the song is. A page may read exactly one
+               part of Spotify without a key - its public oEmbed - and that
+               answers with the song's own name and its own cover. So a room
+               whose fields were never filled still shows the real song on the
+               card instead of a plant and a placeholder. It never blocks the
+               card: until it answers, and if it never answers, the card draws
+               what the room knows. */
+            var zkSpotifyInfo = { uri: '', title: '', art: '', asked: '' };
+            function zkSpotifyInfoFor(link) {
+                var uri = zkSpotifyUri(link);
+                return (uri && zkSpotifyInfo.uri === uri) ? zkSpotifyInfo : null;
+            }
+            function zkSpotifyLookup(link) {
+                var href = String(link || '').trim();
+                var uri = zkSpotifyUri(href);
+                if (!uri || zkSpotifyInfo.asked === uri) return;
+                zkSpotifyInfo.asked = uri;
+                try {
+                    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(href))
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (d) {
+                            if (!d) return;
+                            zkSpotifyInfo.uri = uri;
+                            zkSpotifyInfo.title = String(d.title || '');
+                            zkSpotifyInfo.art = String(d.thumbnail_url || '');
+                            zkIpodPaint();
+                        })
+                        .catch(function () { });
+                } catch (e) { }
+            }
+
             function zkIpodPaint() {
                 var card = document.getElementById('zk-ipod');
                 if (!card) return;
+                var link = String(vaultState.a || '').trim();
+                var tRoom = String(vaultState.title || '').trim();
+                var aRoom = String(vaultState.artist || '').trim();
+                var artRoom = String(vaultState.art || '').trim();
+                if (link && (!tRoom || !artRoom)) zkSpotifyLookup(link);
+                var info = zkSpotifyInfoFor(link);
                 var title = document.getElementById('zk-ipod-title');
                 var artist = document.getElementById('zk-ipod-artist');
-                if (title) title.textContent = String(vaultState.title || '').trim() || 'Memory Song';
-                if (artist) artist.textContent = String(vaultState.artist || '').trim() || 'Artist Name';
+                if (title) title.textContent = (tRoom && tRoom !== 'Memory Song') ? tRoom : ((info && info.title) || 'Memory Song');
+                if (artist) {
+                    var by = (aRoom && aRoom !== 'Artist Name' && aRoom !== 'Our Track') ? aRoom : '';
+                    artist.textContent = by;
+                    artist.style.display = by ? '' : 'none';
+                }
                 var art = document.getElementById('zk-ipod-art');
                 if (art) {
-                    var want = String(vaultState.art || '').trim() || 'plant/7-full.webp';
+                    var want = artRoom || (info && info.art) || 'plant/7-full.webp';
                     if (art.getAttribute('src') !== want) {
                         art.onerror = function () { this.onerror = null; this.src = 'plant/7-full.webp'; };
                         art.src = want;
