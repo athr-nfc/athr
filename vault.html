@@ -5928,6 +5928,11 @@ function zkVideoRetry(el) {
 <!-- Spotify's embed API: only so the phone-style player can drive a Spotify
      track (play, pause, seek, position) instead of leaving it to Spotify's own
      frame. It defines window.onSpotifyIframeApiReady and nothing else. -->
+<!-- The API calls this the moment it loads, which can be before the room's own
+     script has run, so the catcher is defined here and the API is kept until
+     the player asks for it. Without this the first call landed on nothing and
+     the controller was never created. -->
+<script>window.onSpotifyIframeApiReady = function (api) { window.__zkSpotifyApi = api; if (window.zkSpotifyApiReady) { try { window.zkSpotifyApiReady(api); } catch (e) { } } };</script>
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
@@ -10216,10 +10221,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                the audio keeps playing while the card carries the controls. */
             var zkSpotify = { api: null, ctrl: null, uri: '', pos: 0, dur: 0, paused: true, active: false, pending: '' };
 
-            window.onSpotifyIframeApiReady = function (api) {
+            function zkSpotifyApiReady(api) {
                 zkSpotify.api = api;
                 if (zkSpotify.pending) { var u = zkSpotify.pending; zkSpotify.pending = ''; zkSpotifyMount(u); }
-            };
+            }
+            window.zkSpotifyApiReady = zkSpotifyApiReady;
+            /* the API may already have arrived before this block ran */
+            if (window.__zkSpotifyApi) zkSpotifyApiReady(window.__zkSpotifyApi);
 
             function zkSpotifyUri(url) {
                 var m = String(url || '').split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/);
