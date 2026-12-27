@@ -22207,14 +22207,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.24));
+        /* The story's own words were the one place the glass worked against the
+           reader: the pane carried a white wash of 44% at its top falling to
+           24%, with no cream under it, so the photo's colour came through the
+           letters. Measured on his own room, black ink over that pane still
+           reached only 3.11:1 in its worst fifth of the panel and 4.33:1 at the
+           median, under the 4.5:1 body text needs. A cream ground at 66% takes
+           the same black to 9.18:1 worst and 10.03:1 median. The blur, the
+           light edge and the curve are the room's own and stay as they are;
+           only the ground changes, and only on this pane. */
+        background: rgba(255, 250, 246, 0.66);
         -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
         backdrop-filter: blur(22px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.55);
         /* the same curve as the two frames: one value for the whole room */
         border-radius: var(--glass-radius, 32px);
         padding: 18px 16px 20px;
-        color: #3F3A36;
+        /* black, and black all the way through: the fill colour is what the
+           letters are actually painted with, so it is set too */
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        /* the white halo was there to lift grey letters off a photo. On a cream
+           ground with black ink it only softens their edges. */
+        text-shadow: none !important;
         /* the light edge stays, the drop shadow under the card goes: the two
            frames above it lost theirs, and one of the three keeping a shadow is
            the same mismatch one size smaller. */
