@@ -10170,6 +10170,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
             window.zkSyncIpod = zkSyncIpod;
 
+            /* Picking a style shows it at once. The setting used to take effect
+               only when the whole tab was saved, so a couple tapping through the
+               five styles watched nothing move - which reads as broken rather
+               than as "not saved yet". Nothing is written here: the room keeps
+               the choice when the tab is saved, exactly as before. */
+            function zkApplyMusicStyle(style) {
+                var s = String(style || '') || 'spot-style-1';
+                var mSec = document.getElementById('smart-player-container');
+                if (!mSec) return;
+                vaultState.spotifyStyle = s;
+                mSec.className = 'w-full relative z-10 p-6 shadow-xl overflow-hidden min-h-[160px] ' + s;
+                if (window.zkSyncIpod) window.zkSyncIpod();
+            }
+            window.zkApplyMusicStyle = zkApplyMusicStyle;
+            (function zkMusicStyleLive() {
+                var sel = document.getElementById('spotify-widget-style');
+                if (!sel) return;
+                sel.addEventListener('change', function () { zkApplyMusicStyle(sel.value); });
+            })();
+
             (function zkIpodWire() {
                 var card = document.getElementById('zk-ipod');
                 if (!card) return;
