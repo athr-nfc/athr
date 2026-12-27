@@ -18062,8 +18062,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         updates[`admin_recovery/partner_lookup/${newKey}`] = rec;
                         // The account that signs in changed with the name: keep the
                         // folder's owner list in step so the rules still let them in.
-                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'c' : 'd'}`] = newEmail;
+                        //
+                        // The new name's address takes the side's own slot, because
+                        // that is the address the next sign-in derives from the name.
+                        // The account signed in *right now* is still the old address,
+                        // and it has to stay listed somewhere: the rules read this
+                        // list to decide who may write, so dropping it locked the
+                        // person out of their own room the moment they renamed
+                        // themselves - the plant, the daily question and the Together
+                        // answers all came back PERMISSION_DENIED afterwards. It goes
+                        // to the spare slot for its side, which the rules already read.
+                        const liveAddr = (firebase.auth().currentUser && firebase.auth().currentUser.email) || newEmail;
                         updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'a' : 'b'}`] = SanctuaryEngine.toSafeAuthEmail(newName);
+                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'c' : 'd'}`] = liveAddr;
                     }
                     if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
                         const oldKey = SanctuaryEngine.toLookupKey(oldName);
