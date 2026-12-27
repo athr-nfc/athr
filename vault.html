@@ -7121,10 +7121,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 <i class="ri-play-fill text-2xl" id="v-play-icon"></i>
                             </button>
                             <div class="flex flex-col items-start gap-1">
-                                <h4 id="v-title"
+                                <h4 id="v-title" dir="auto"
                                     class="text-xs font-black text-gray-800 uppercase tracking-tight truncate w-32">
                                     Memory Song</h4>
-                                <p id="v-artist"
+                                <p id="v-artist" dir="auto"
                                     class="text-[10px] font-bold text-gray-500 uppercase tracking-widest truncate w-32">
                                     Artist Name</p>
                             </div>
@@ -7965,7 +7965,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div>
                         <label for="vaultState-a" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Audio /
                             Music URL</label>
-                        <input id="vaultState-a"
+                        <input id="vaultState-a" dir="ltr"
                             class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none shadow-sm"
                             placeholder="Spotify, YouTube, or .mp3 URL">
                     </div>
@@ -7974,7 +7974,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <label for="vaultState-at"
                                 class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Song
                                 Title</label>
-                            <input id="vaultState-at"
+                            <input id="vaultState-at" dir="auto"
                                 class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none shadow-sm"
                                 placeholder="Title">
                         </div>
@@ -7982,7 +7982,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <label for="vaultState-aa"
                                 class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Artist
                                 Name</label>
-                            <input id="vaultState-aa"
+                            <input id="vaultState-aa" dir="auto"
                                 class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-4 shadow-sm"
                                 placeholder="Artist">
                         </div>
@@ -9751,8 +9751,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     '<img class="zk-song-card-art" src="' + art + '" alt="" onerror="this.onerror=null;this.src=\'' + fallbackArt + '\'">' +
                     '<span class="zk-song-card-copy">' +
                     '<span class="zk-song-card-eyebrow">Our song</span>' +
-                    '<b class="zk-song-card-title" id="zk-song-card-title">' + title.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</b>' +
-                    '<small class="zk-song-card-artist" id="zk-song-card-artist">' + artist.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</small>' +
+                    '<b class="zk-song-card-title" id="zk-song-card-title" dir="auto">' + title.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</b>' +
+                    '<small class="zk-song-card-artist" id="zk-song-card-artist" dir="auto">' + artist.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</small>' +
                     '</span>' +
                     '<span class="zk-song-card-go"><i class="ri-spotify-fill"></i>Open</span>' +
                     '</a>';
@@ -21378,6 +21378,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
            uppercase, so Aya showed as AYA and an Arabic name got nothing from it
            at all. */
         #nf-a-name, #nf-b-name, #nf-all-name { text-transform: none; }
+
+        /* A song's name is not a sentence in the room's language. A Latin title
+           in the Arabic room was laid out as Arabic, so its brackets swapped
+           ends and the words around them moved: "Habibi (4K Remaster)" came back
+           as "Habibi )4K Remaster(". Each of these fields now takes its
+           direction from its own first strong letter and sits isolated from the
+           Arabic around it, so a Latin title stays Latin and an Arabic one stays
+           Arabic. No string is changed and nothing is reordered by hand. */
+        #vaultState-at, #vaultState-aa, #v-title, #v-artist,
+        .zk-song-card-title, .zk-song-card-artist {
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
 
         /* What is typed decides the direction of its own line, so Arabic starts
            from the right in a field that was built for English. */
