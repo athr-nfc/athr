@@ -75,24 +75,55 @@
     return (code ? code + ': ' : '') + msg;
   }
 
-  /* A page served from a laptop is not the product. A harness on 127.0.0.1 used
-     to fill this center with its own failures - and the Firebase key refuses that
-     origin, so the "critical" it produced was the key saying no to a test page,
-     not a customer hitting anything. Only a real https origin reports. */
-  function isProductOrigin() {
+  /* The product runs at one address: https://athr-nfc.github.io/athr/. This log
+     is append-only, and it is the one signal that tells the owner a customer hit
+     a problem, so a page that is not the product must never write to it. A row
+     from a laptop or a preview deploy reads exactly like a customer's and can
+     never be taken back out: two arrived in one morning, one from a Netlify
+     preview and one from a local server on port 8465, and both were our own
+     testing.
+
+     So the test is the real address, not "nothing obviously wrong with this
+     one": https, no port, the product's host, inside the product's folder, and
+     not one of the workbenches that ship inside that folder. Anything else says
+     why, once, in the console and posts nothing. */
+  var PRODUCT_HOST = 'athr-nfc.github.io';
+  var PRODUCT_FOLDER = '/athr/';
+  var WORKBENCH = /^\/athr\/(preview|demo|tests)\//;
+
+  function originVerdict() {
     try {
-      if (location.protocol !== 'https:') return false;
-      var h = String(location.hostname || '');
-      if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return false;
-      if (/\.local$|\.test$|\.invalid$|\.example$/.test(h)) return false;
-      if (/^(10|127)\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
-      return true;
-    } catch (e) { return false; }
+      if (location.protocol !== 'https:') return 'this page is not served over https';
+      if (location.port) return 'this page is on port ' + location.port;
+      var h = String(location.hostname || '').toLowerCase();
+      if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]') return 'this page is open on this machine';
+      if (/\.local$|\.test$|\.invalid$|\.example$/.test(h)) return 'this page is on a private address';
+      if (/^(10|127)\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return 'this page is on a private address';
+      if (h !== PRODUCT_HOST) return 'this page is on ' + h + ', which is not the product';
+      var path = String(location.pathname || '/');
+      if (path.indexOf(PRODUCT_FOLDER) !== 0) return 'this page is outside the product folder';
+      if (WORKBENCH.test(path)) return 'this page is one of our own workbenches';
+      return '';
+    } catch (e) { return 'this page could not be read'; }
+  }
+
+  function isProductOrigin() { return originVerdict() === ''; }
+
+  /* Said once, so a long local session is not a wall of lines. */
+  var originSaid = false;
+  function sayNotProduct(why) {
+    if (originSaid) return;
+    originSaid = true;
+    try {
+      console.info('[Athar] nothing is sent to the error log from here: ' + why +
+        '. Only ' + PRODUCT_HOST + PRODUCT_FOLDER + ' writes to it.');
+    } catch (e) {}
   }
 
   function capture(category, err, meta) {
     meta = meta || {};
-    if (!isProductOrigin()) return Promise.resolve(false);
+    var verdict = originVerdict();
+    if (verdict) { sayNotProduct(verdict); return Promise.resolve(false); }
     try {
       var title = clean(meta.title || message(err));
       if (!title) title = 'Unknown error';
