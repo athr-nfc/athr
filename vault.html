@@ -10281,6 +10281,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         try {
                             bWrap.classList.remove('zk-has-wall');
                             document.documentElement.style.removeProperty('--zk-wall-color');
+                            document.documentElement.classList.remove('zk-wall-fixed');
                         } catch (e) { }
                     }
                     /* a photo behind the story needs a surface of its own: the text
@@ -10288,6 +10289,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try {
                         const isPhoto = !!(vaultState.bg && (String(vaultState.bg).indexOf('http') === 0 || String(vaultState.bg).indexOf('https') === 0 || String(vaultState.bg).indexOf('data:image') === 0 || String(vaultState.bg).indexOf('base64') > -1));
                         document.body.classList.toggle('zk-photo-bg', isPhoto);
+                        /* a photo gets the fixed layer above as well: the page
+                           box is one screen tall, so on its own the photo ends
+                           where the first screen does */
+                        document.documentElement.classList.toggle('zk-wall-fixed', isPhoto);
                     } catch (e) { }
                     if (vaultState.dim) bWrap.classList.add('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm'); else bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm');
                     // the blur control in the control panel is stored in
@@ -22152,6 +22157,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     /* the photo lives on the layer above, so the page's own background (which
        would otherwise paint over the layer) is cleared while blur is on */
     html.zk-wall-blur, html.zk-wall-blur body { background: transparent !important; }
+
+    /* ---- the photo covers the whole room, not just its first screen ---- */
+    /* The wallpaper is painted as the page's own background, and the page box is
+       one screen tall: everything below the first screen had no photo on it at
+       all, so a room with a long story scrolled onto a bare ground, and a
+       zoomed-out or desktop-mode view showed the photo as a thin band with the
+       room's text running past it. The photo is painted once more on a fixed
+       layer the size of the window, so it holds behind every card at every
+       scroll position and at any zoom. Nothing about the room's own styling
+       changes: same photo, same cover fit, same centre.
+       With the blur control on, that control's own fixed layer already does
+       this, and it keeps the job (it overscans for the blur). */
+    html.zk-wall-fixed:not(.zk-wall-blur)::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100lvh;
+        z-index: -2;
+        background-image: var(--zk-wall, none);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        pointer-events: none;
+    }
+    /* the layer above carries the photo, so the page box must not paint a second
+       copy of it (a second copy is the same photo, but it would stop where the
+       page box stops, which is the thing being fixed) */
+    html.zk-wall-fixed body { background-image: none !important; }
 
     /* ---- the story over a photo wallpaper ---- */
     /* Real glass, not a flat panel: a translucent surface that blurs whatever is
