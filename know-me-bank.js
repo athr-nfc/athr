@@ -1,516 +1,251 @@
 /* ATHAR · Know Me - the questions
 
-   The bank the plant uses for the first introduction. Fifty questions in five
-   groups of ten, written in Yossif's own Egyptian Arabic: the twenty-five he
-   wrote in the spec are kept word for word, the rest are in the same voice and
-   the same register - short, spoken, nothing formal.
+   The bank the plant uses for the first introduction: twenty questions in five
+   groups of four, exactly the twenty Yossif wrote, in his own Egyptian Arabic
+   and in English beside them.
 
-   Every question carries both languages, side by side, and every answer option
-   too. Nothing is translated while the page runs: a switch picks the other
-   string that is already here. What a person answers is never in this file and
-   is never translated.
+   Nothing is translated while the page runs: a switch picks the other string
+   that is already here. What a person answers is never in this file.
 
-   Five answer shapes, as he asked:
+   Answer shapes, as he asked - the one that fits each question, and every
+   closed question also takes a free answer:
      one    - pick one
      many   - pick several
      scale  - 1 to 5, with the two ends named
      open   - write it yourself
-     story  - a situation, then pick what you would do
+
+   The ids are new on purpose (q1..q20). The fifty that came before used
+   self-*, love-*, fight-*, dream-* and memory-*, and an answer already saved
+   under one of those must never be read as an answer to a different question.
+   Old answers stay where they are; the plant still reads them through the
+   mappings kept in plant-bank.js.
 */
 
 window.ATHAR_KNOWME_GROUPS = [
-    { k: 'self', ar: 'الشخصية وطريقة التفكير', en: 'You, and how you think' },
+    { k: 'me', ar: 'شخصيتي واهتماماتي', en: 'Me and what I like' },
+    { k: 'feel', ar: 'مشاعري وطريقة تفكيري', en: 'My feelings and how I think' },
     { k: 'love', ar: 'الحب والاهتمام', en: 'Love and attention' },
-    { k: 'fight', ar: 'الغيرة والخلافات', en: 'Jealousy and the fights' },
-    { k: 'dream', ar: 'الأحلام والخيال', en: 'Dreams and imagination' },
-    { k: 'memory', ar: 'الذكريات والتفضيلات', en: 'Memories and what you like' }
+    { k: 'rel', ar: 'العلاقات والتعامل', en: 'Relationships and how I handle them' },
+    { k: 'taste', ar: 'ذوقي وتفضيلاتي', en: 'My taste and what I prefer' }
 ];
 
 window.ATHAR_KNOWME_BANK = [
 
-    /* ---------- 1. الشخصية وطريقة التفكير ---------- */
+    /* ---------- 1. شخصيتي واهتماماتي ---------- */
 
     {
-        id: 'self-1', g: 'self', t: 'one',
-        ar: 'لما تكون متضايق بتحب تتكلم ولا تفضل لوحدك؟',
-        en: 'When something is bothering you, do you want to talk or be alone?',
+        id: 'q1', g: 'me', t: 'many', max: 3,
+        ar: 'بتحب تقضي وقت فراغك في إيه؟',
+        en: 'What do you like doing with your free time?',
         o: [
-            { k: 'talk', ar: 'بحب أتكلم على طول', en: 'I want to talk right away' },
-            { k: 'alone', ar: 'بحتاج وقت لوحدي الأول', en: 'I need some time alone first' },
-            { k: 'depends', ar: 'حسب اللي مضايقني', en: 'Depends what it is' },
-            { k: 'quiet', ar: 'بفضل أسكت ومش بقول', en: 'I go quiet and say nothing' }
+            { k: 'friends', ar: 'مع الأصحاب', en: 'With friends' },
+            { k: 'alone', ar: 'لوحدي', en: 'On my own' },
+            { k: 'online', ar: 'على النت والسوشيال', en: 'Online, on my phone' },
+            { k: 'out', ar: 'بره البيت', en: 'Out of the house' },
+            { k: 'home', ar: 'في البيت', en: 'At home' },
+            { k: 'family', ar: 'مع العيلة', en: 'With family' }
         ]
     },
     {
-        id: 'self-2', g: 'self', t: 'scale',
-        ar: 'هل بتسامح بسرعة؟',
-        en: 'Do you forgive quickly?',
-        lo: { ar: 'بصعب عليا جداً', en: 'Very hard for me' },
-        hi: { ar: 'بسامح على طول', en: 'I forgive right away' }
-    },
-    {
-        id: 'self-3', g: 'self', t: 'one',
-        ar: 'هل بتعرف تعبر عن زعلك؟',
-        en: 'Can you say out loud that you are upset?',
+        id: 'q2', g: 'me', t: 'many', max: 3,
+        ar: 'إيه أكتر 3 حاجات بتحبها أو بتستمتع بيها؟',
+        en: 'What are the three things you enjoy most?',
         o: [
-            { k: 'words', ar: 'أيوه بقولها بالكلام', en: 'Yes, I say it' },
-            { k: 'face', ar: 'ببان على وشي وبس', en: 'It just shows on my face' },
-            { k: 'ask', ar: 'بحتاج حد يسألني', en: 'Someone has to ask me first' },
-            { k: 'never', ar: 'مبعرفش أعبّر خالص', en: 'I cannot put it into words at all' }
+            { k: 'people', ar: 'القعدة مع حد قريب', en: 'Time with someone close' },
+            { k: 'travel', ar: 'السفر', en: 'Travel' },
+            { k: 'food', ar: 'الأكل', en: 'Food' },
+            { k: 'music', ar: 'الموسيقى', en: 'Music' },
+            { k: 'screens', ar: 'الأفلام والمسلسلات', en: 'Films and series' },
+            { k: 'sport', ar: 'الرياضة', en: 'Sport' },
+            { k: 'reading', ar: 'القراءة', en: 'Reading' }
         ]
     },
     {
-        id: 'self-4', g: 'self', t: 'one',
-        ar: 'هل بتستنى الشخص التاني يبدأ الصلح؟',
-        en: 'Do you wait for the other one to make the first move?',
+        id: 'q3', g: 'me', t: 'many', max: 3,
+        ar: 'إيه الحاجات اللي بتزهقك أو مش بتحب تعملها؟',
+        en: 'What bores you, or what do you dislike doing?',
         o: [
-            { k: 'wait', ar: 'أيوه بستنى', en: 'Yes, I wait' },
-            { k: 'start', ar: 'لأ، ببدأ أنا', en: 'No, I start' },
-            { k: 'who', ar: 'حسب مين غلط', en: 'Depends who was wrong' },
-            { k: 'both', ar: 'بنبدأ الاتنين تقريباً في نفس الوقت', en: 'We both start, more or less at once' }
+            { k: 'crowds', ar: 'الزحمة', en: 'Crowds' },
+            { k: 'chatter', ar: 'الكلام الكثير', en: 'Too much talking' },
+            { k: 'routine', ar: 'الروتين', en: 'Routine' },
+            { k: 'smalltalk', ar: 'المجاملات', en: 'Small talk' },
+            { k: 'waiting', ar: 'الانتظار', en: 'Waiting' },
+            { k: 'work', ar: 'المذاكرة أو الشغل', en: 'Study or work' },
+            { k: 'chores', ar: 'التنظيف والترتيب', en: 'Cleaning and tidying' }
         ]
     },
     {
-        id: 'self-5', g: 'self', t: 'one',
-        ar: 'هل بتفضل المواجهة ولا تجنب المشاكل؟',
-        en: 'Would you rather face a problem or avoid it?',
-        o: [
-            { k: 'face', ar: 'بواجه على طول', en: 'I face it right away' },
-            { k: 'cool', ar: 'بستنى لحد ما تهدى وبعدين أتكلم', en: 'I wait for it to cool down, then talk' },
-            { k: 'avoid', ar: 'بجرّب أتجنب', en: 'I try to avoid it' },
-            { k: 'depends', ar: 'حسب الموقف', en: 'Depends on the moment' }
-        ]
-    },
-    {
-        id: 'self-6', g: 'self', t: 'open',
-        ar: 'إيه الحاجة اللي بتخليك تحس إن حد فاهمك؟',
-        en: 'What makes you feel that someone really understands you?',
-        ph: { ar: 'اكتب براحتك…', en: 'In your own words…' }
-    },
-    {
-        id: 'self-7', g: 'self', t: 'one',
-        ar: 'لما حد يزعل منك، أول حاجة بتعملها إيه؟',
-        en: 'When someone is upset with you, what is the first thing you do?',
-        o: [
-            { k: 'ask', ar: 'بسأله مالك', en: 'I ask what is wrong' },
-            { k: 'space', ar: 'بسيبه ياخد مساحة', en: 'I give them space' },
-            { k: 'fix', ar: 'بحاول أصلّح على طول', en: 'I try to fix it straight away' },
-            { k: 'wait', ar: 'بستنى هو يقول', en: 'I wait for them to say it' }
-        ]
-    },
-    {
-        id: 'self-8', g: 'self', t: 'many', max: 3,
-        ar: 'إيه اللي بيهدّيك لما تكون مش قادر؟',
-        en: 'What calms you down when it all gets too much?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
-        o: [
-            { k: 'talk', ar: 'الكلام مع حد', en: 'Talking to someone' },
-            { k: 'alone', ar: 'أقعد لوحدي', en: 'Being alone' },
-            { k: 'walk', ar: 'أمشي', en: 'Walking' },
-            { k: 'music', ar: 'موسيقى', en: 'Music' },
-            { k: 'hug', ar: 'حد يحضني', en: 'A hug' },
-            { k: 'pray', ar: 'أصلي', en: 'Praying' },
-            { k: 'sleep', ar: 'أنام', en: 'Sleeping' }
-        ]
-    },
-    {
-        id: 'self-9', g: 'self', t: 'scale',
-        ar: 'قد إيه بتحب تخطط قبل أي حاجة؟',
-        en: 'How much do you plan before anything?',
-        lo: { ar: 'بعيشها عشوائي', en: 'I take it as it comes' },
-        hi: { ar: 'كل حاجة متخططة', en: 'Everything is planned' }
-    },
-    {
-        id: 'self-10', g: 'self', t: 'story',
-        ar: 'صاحبك قال حاجة ضايقتك قدام الناس.',
-        en: 'A friend said something that hurt you, in front of everyone.',
-        o: [
-            { k: 'now', ar: 'بقوله على طول قدامهم', en: 'I say it right there' },
-            { k: 'later', ar: 'بسكت وبقوله بعدين لوحدنا', en: 'I stay quiet, then tell them later, alone' },
-            { k: 'laugh', ar: 'بضحك وبسيبها تعدي', en: 'I laugh it off' },
-            { k: 'show', ar: 'بزعل وببان عليّا', en: 'I get quiet and it shows' }
-        ]
+        id: 'q4', g: 'me', t: 'scale',
+        ar: 'بتحب الخروجات والتجمعات ولا الهدوء والقعدة لوحدك؟',
+        en: 'Do you like going out and being with people, or quiet and your own company?',
+        lo: { ar: 'الهدوء والقعدة لوحدي', en: 'Quiet, on my own' },
+        hi: { ar: 'الخروجات والتجمعات', en: 'Out and with people' }
     },
 
-    /* ---------- 2. الحب والاهتمام ---------- */
+    /* ---------- 2. مشاعري وطريقة تفكيري ---------- */
 
     {
-        id: 'love-1', g: 'love', t: 'one',
-        ar: 'إيه أكتر حاجة بتحسسك إنك محبوب؟',
-        en: 'What makes you feel most loved?',
+        id: 'q5', g: 'feel', t: 'many', max: 3,
+        ar: 'إيه أكتر حاجة بسيطة ممكن تفرحك؟',
+        en: 'What is the simplest thing that makes you happy?',
         o: [
-            { k: 'ask', ar: 'إنه يسأل عليّ', en: 'That they check on me' },
-            { k: 'details', ar: 'إنه يفتكر تفاصيل صغيرة', en: 'That they remember the small things' },
-            { k: 'there', ar: 'إنه يبقى موجود وقت الزنقة', en: 'That they are there when it is hard' },
-            { k: 'words', ar: 'إنه يقولها بالكلام', en: 'That they say it out loud' }
+            { k: 'message', ar: 'رسالة من حد بتحبه', en: 'A message from someone you love' },
+            { k: 'surprise', ar: 'مفاجأة صغيرة', en: 'A small surprise' },
+            { k: 'calm', ar: 'قعدة هادية', en: 'A quiet sit-down' },
+            { k: 'praise', ar: 'كلمة مدح', en: 'A word of praise' },
+            { k: 'hug', ar: 'حضن', en: 'A hug' },
+            { k: 'noticed', ar: 'حد يفتكر تفصيلة عنك', en: 'Someone remembering a detail about you' }
         ]
     },
     {
-        id: 'love-2', g: 'love', t: 'one',
-        ar: 'بتحب المفاجآت ولا الاهتمام اليومي؟',
-        en: 'Do you want surprises, or attention every day?',
+        id: 'q6', g: 'feel', t: 'many', max: 3,
+        ar: 'إيه أكتر تصرف ممكن يضايقك من شخص قريب منك؟',
+        en: 'What behaviour from someone close to you upsets you most?',
         o: [
-            { k: 'surprise', ar: 'مفاجآت', en: 'Surprises' },
-            { k: 'daily', ar: 'اهتمام كل يوم', en: 'Attention every day' },
-            { k: 'both', ar: 'الاتنين', en: 'Both' },
-            { k: 'shape', ar: 'مش مهم الشكل، المهم إنه يبان', en: 'The shape does not matter, that it shows does' }
+            { k: 'jokes', ar: 'السخرية', en: 'Being mocked' },
+            { k: 'neglect', ar: 'الإهمال', en: 'Being neglected' },
+            { k: 'lies', ar: 'الكذب', en: 'Being lied to' },
+            { k: 'volume', ar: 'الصوت العالي', en: 'Raised voices' },
+            { k: 'late', ar: 'التأخير', en: 'Being kept waiting' },
+            { k: 'forget', ar: 'إنه ينسى حاجة مهمة', en: 'Forgetting something important' },
+            { k: 'notlisten', ar: 'إنه ما يسمعش', en: 'Not being listened to' }
         ]
     },
     {
-        id: 'love-3', g: 'love', t: 'one',
-        ar: 'هل بتحب الكلام الحلو ولا الأفعال؟',
-        en: 'Sweet words, or things done?',
+        id: 'q7', g: 'feel', t: 'one',
+        ar: 'لما تكون مضغوط أو زعلان، بتحب تتعامل مع ده إزاي؟',
+        en: 'When you are stressed or upset, how do you like to deal with it?',
+        o: [
+            { k: 'talk', ar: 'أتكلم على طول', en: 'I talk it out right away' },
+            { k: 'space', ar: 'آخد وقت لوحدي', en: 'I take time on my own' },
+            { k: 'work', ar: 'أشتغل عليه وأسكت', en: 'I keep busy and stay quiet' },
+            { k: 'heard', ar: 'أطلب حد يسمعني', en: 'I ask someone to listen' },
+            { k: 'out', ar: 'أخرج أغير جو', en: 'I go out and change the air' }
+        ]
+    },
+    {
+        id: 'q8', g: 'feel', t: 'scale',
+        ar: 'لما يحصل موقف صعب، بتحب تفكر لوحدك ولا تتكلم مع حد؟',
+        en: 'When something is hard, do you think it through alone or talk to someone?',
+        lo: { ar: 'أفكر لوحدي', en: 'Think it through alone' },
+        hi: { ar: 'أتكلم مع حد', en: 'Talk to someone' }
+    },
+
+    /* ---------- 3. الحب والاهتمام ---------- */
+
+    {
+        id: 'q9', g: 'love', t: 'many', max: 3,
+        ar: 'إيه أكتر طريقة بتحسسك إن الشخص مهتم بيك؟',
+        en: 'What makes you feel that someone cares about you?',
         o: [
             { k: 'words', ar: 'الكلام', en: 'Words' },
             { k: 'acts', ar: 'الأفعال', en: 'Actions' },
-            { k: 'both', ar: 'الاتنين على حسب اليوم', en: 'Both, depending on the day' },
-            { k: 'hard', ar: 'صراحة مش بعرف أستقبل الاتنين', en: 'Honestly I find both hard to take in' }
+            { k: 'time', ar: 'الوقت', en: 'Time' },
+            { k: 'gifts', ar: 'الهدايا', en: 'Gifts' },
+            { k: 'details', ar: 'التفاصيل الصغيرة', en: 'The small details' },
+            { k: 'there', ar: 'إنه يكون جنبك وقت الزنقة', en: 'Being there when it is hard' }
         ]
     },
     {
-        id: 'love-4', g: 'love', t: 'open',
-        ar: 'إيه تصرف صغير ممكن يفرحك جداً؟',
-        en: 'What small thing can make you very happy?',
-        ph: { ar: 'حاجة صغيرة خالص…', en: 'Something really small…' }
-    },
-    {
-        id: 'love-5', g: 'love', t: 'scale',
-        ar: 'بتحب الشخص يسأل عليك كتير ولا يسيب لك مساحة؟',
-        en: 'Do you want them checking on you a lot, or leaving you room?',
-        lo: { ar: 'سيب لي مساحة', en: 'Leave me room' },
-        hi: { ar: 'اسأل عليّ على طول', en: 'Check on me all the time' }
-    },
-    {
-        id: 'love-6', g: 'love', t: 'many', max: 3,
-        ar: 'إيه اللي بتحس إنه "اهتمام" بالنسبة لك؟',
-        en: 'What counts as attention, for you?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
+        id: 'q10', g: 'love', t: 'one',
+        ar: 'بتحب التعبير عن الاهتمام بالكلام ولا بالأفعال ولا بالوقت والهدايا؟',
+        en: 'Do you like care shown in words, in actions, or in time and gifts?',
         o: [
-            { k: 'text', ar: 'رسالة في نص اليوم', en: 'A message in the middle of the day' },
-            { k: 'eat', ar: 'يسأل عن أكلي', en: 'Asking if I ate' },
-            { k: 'date', ar: 'يفتكر ميعاد مهم', en: 'Remembering something that matters' },
-            { k: 'ready', ar: 'يجهزلي حاجة من غير ما أطلب', en: 'Getting me something without being asked' },
-            { k: 'listen', ar: 'يسمعني من غير ما يقاطعني', en: 'Listening without cutting me off' }
+            { k: 'words', ar: 'بالكلام', en: 'In words' },
+            { k: 'acts', ar: 'بالأفعال', en: 'In actions' },
+            { k: 'time', ar: 'بالوقت', en: 'In time' },
+            { k: 'gifts', ar: 'بالهدايا', en: 'In gifts' }
         ]
     },
     {
-        id: 'love-7', g: 'love', t: 'story',
-        ar: 'هو/هي كان تعبان النهاردة ومش قادر يتكلم.',
-        en: 'They had a hard day and cannot really talk.',
-        o: [
-            { k: 'sit', ar: 'بقعد جنبه وأسكت', en: 'I sit next to them and stay quiet' },
-            { k: 'talk', ar: 'بحاول أتكلم وأطمنه', en: 'I try to talk and reassure them' },
-            { k: 'make', ar: 'بجهزله حاجة', en: 'I make them something' },
-            { k: 'space', ar: 'بسيبه وأبعتله رسالة', en: 'I leave them be and send a message' }
-        ]
+        id: 'q11', g: 'love', t: 'open',
+        ar: 'إيه تفصيلة صغيرة لو حد افتكرها عنك هتفرحك؟',
+        en: 'What small detail, if someone remembered it about you, would make you happy?',
+        ph: { ar: 'مثلاً: إنه يفتكر إنك بتحب القهوة سادة', en: 'For example: remembering how you take your coffee' }
     },
     {
-        id: 'love-8', g: 'love', t: 'scale',
-        ar: 'قد إيه مهم عندك إنه يقول "بحبك" بالكلام؟',
-        en: 'How much does hearing "I love you" out loud matter to you?',
-        lo: { ar: 'مش مهم', en: 'Not important' },
-        hi: { ar: 'مهم جداً', en: 'Very important' }
-    },
-    {
-        id: 'love-9', g: 'love', t: 'open',
-        ar: 'إزاي بتحب حد يطمنك لما تكون قلقان؟',
-        en: 'How do you want to be reassured when you are worried?',
-        ph: { ar: 'اكتب اللي بيهديك…', en: 'What would steady you…' }
-    },
-    {
-        id: 'love-10', g: 'love', t: 'one',
-        ar: 'لما تجيب هدية، بتفكر في إيه الأول؟',
-        en: 'When you give a gift, what are you thinking about first?',
-        o: [
-            { k: 'like', ar: 'إنها تعجبه', en: 'That they will like it' },
-            { k: 'keep', ar: 'إنها تفضل معاه', en: 'That they will keep it' },
-            { k: 'show', ar: 'إنها تبان حب', en: 'That it shows love' },
-            { k: 'surprise', ar: 'إنها تكون مفاجأة', en: 'That it is a surprise' }
-        ]
+        id: 'q12', g: 'love', t: 'scale',
+        ar: 'لما تكون محتاج اهتمام، بتحب تطلبه ولا الشخص يلاحظه لوحده؟',
+        en: 'When you need attention, do you ask for it or wait for them to notice?',
+        lo: { ar: 'أطلبه', en: 'I ask for it' },
+        hi: { ar: 'يلاحظه لوحده', en: 'They notice on their own' }
     },
 
-    /* ---------- 3. الغيرة والخلافات ---------- */
+    /* ---------- 4. العلاقات والتعامل ---------- */
 
     {
-        id: 'fight-1', g: 'fight', t: 'one',
-        ar: 'لما تغير بتتكلم ولا بتسكت؟',
-        en: 'When you are jealous, do you say it or go quiet?',
+        id: 'q13', g: 'rel', t: 'one',
+        ar: 'لما تزعل من حد بتحبه، بتتصرف إزاي غالبًا؟',
+        en: 'When you are upset with someone you love, what do you usually do?',
         o: [
-            { k: 'talk', ar: 'بتكلم على طول', en: 'I say it right away' },
-            { k: 'think', ar: 'بسكت وبحاول أفهم', en: 'I go quiet and try to work it out' },
-            { k: 'quiet', ar: 'بسكت خالص', en: 'I say nothing at all' },
-            { k: 'joke', ar: 'بحاول أهزر وأغيّر الموضوع', en: 'I joke and change the subject' }
+            { k: 'quiet', ar: 'أسكت', en: 'I go quiet' },
+            { k: 'say', ar: 'أتكلم على طول', en: 'I say it right away' },
+            { k: 'away', ar: 'أبعد شوية', en: 'I pull away for a while' },
+            { k: 'sharp', ar: 'أزعل وأجرح بالكلام', en: 'I get sharp with my words' },
+            { k: 'letgo', ar: 'أنسى الموضوع', en: 'I let it go' }
         ]
     },
     {
-        id: 'fight-2', g: 'fight', t: 'open',
-        ar: 'إيه أكتر حاجة ممكن تضايقك؟',
-        en: 'What upsets you most?',
-        ph: { ar: 'اكتبها زي ما هي…', en: 'Say it plainly…' }
+        id: 'q14', g: 'rel', t: 'scale',
+        ar: 'لما يحصل خلاف، بتحب تحلّه فورًا ولا تاخد وقتك الأول؟',
+        en: 'When there is a disagreement, do you want it settled at once or do you need time first?',
+        lo: { ar: 'آخد وقتي الأول', en: 'I need time first' },
+        hi: { ar: 'أحله فورًا', en: 'Settle it at once' }
     },
     {
-        id: 'fight-3', g: 'fight', t: 'scale',
-        ar: 'هل الاعتذار مهم عندك حتى لو المشكلة بسيطة؟',
-        en: 'Does an apology matter to you, even when the problem is small?',
-        lo: { ar: 'مش لازم', en: 'Not needed' },
-        hi: { ar: 'مهم جداً', en: 'Very important' }
-    },
-    {
-        id: 'fight-4', g: 'fight', t: 'one',
-        ar: 'لما تتخانق بتحتاج وقت تهدى؟',
-        en: 'When you argue, do you need time to calm down?',
+        id: 'q15', g: 'rel', t: 'many', max: 3,
+        ar: 'إيه التصرف اللي صعب تسامح فيه؟',
+        en: 'What is hard for you to forgive?',
         o: [
-            { k: 'time', ar: 'أيوه لازم وقت', en: 'Yes, I need time' },
-            { k: 'now', ar: 'لأ، بحب نخلص على طول', en: 'No, I want it settled now' },
-            { k: 'depends', ar: 'حسب الخناقة', en: 'Depends on the fight' },
-            { k: 'alone', ar: 'بهدى لوحدي وبعدين برجع', en: 'I calm down alone, then come back' }
+            { k: 'betrayal', ar: 'الخيانة', en: 'Betrayal' },
+            { k: 'lies', ar: 'الكذب', en: 'Lying' },
+            { k: 'disrespect', ar: 'الإهانة', en: 'Being disrespected' },
+            { k: 'silence', ar: 'التجاهل', en: 'Being ignored' },
+            { k: 'secret', ar: 'إفشاء السر', en: 'Telling your secret' },
+            { k: 'bounds', ar: 'إنه ما يحترمش حدودك', en: 'Not respecting your limits' }
         ]
     },
     {
-        id: 'fight-5', g: 'fight', t: 'open',
-        ar: 'إيه أكتر حاجة بتخليك تحس إن الطرف التاني مش فاهمك؟',
-        en: 'What makes you feel the other one does not get you?',
-        ph: { ar: 'اكتب الموقف…', en: 'The moment itself…' }
-    },
-    {
-        id: 'fight-6', g: 'fight', t: 'many', max: 3,
-        ar: 'إيه اللي بيكبّر الخناقة عندك؟',
-        en: 'What makes a fight bigger for you?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
-        o: [
-            { k: 'silence', ar: 'إنه يسكت', en: 'When they go silent' },
-            { k: 'done', ar: 'إنه يقول "خلاص"', en: 'When they say "whatever"' },
-            { k: 'old', ar: 'إنه يفتكر حاجات قديمة', en: 'When old things get brought up' },
-            { k: 'others', ar: 'إنه يحكي لحد تاني', en: 'When they tell someone else' },
-            { k: 'leave', ar: 'إنه يمشي', en: 'When they walk out' }
-        ]
-    },
-    {
-        id: 'fight-7', g: 'fight', t: 'story',
-        ar: 'خناقة بينكم وانت شايف إنك مش غلطان.',
-        en: 'You are in a fight and you are sure you are not the one at fault.',
-        o: [
-            { k: 'wait', ar: 'بستنى هو يبدأ', en: 'I wait for them to start' },
-            { k: 'go', ar: 'بروح أكلمه', en: 'I go and talk to them' },
-            { k: 'message', ar: 'براسله رسالة', en: 'I send a message' },
-            { k: 'small', ar: 'ببعت حاجة صغيرة، أغنية أو ذكرى', en: 'I send something small, a song or a memory' }
-        ]
-    },
-    {
-        id: 'fight-8', g: 'fight', t: 'scale',
-        ar: 'قد إيه بتقدر تسيب الخناقة وتكمل يومك؟',
-        en: 'How well can you leave a fight and get on with your day?',
-        lo: { ar: 'مش بعرف خالص', en: 'Not at all' },
-        hi: { ar: 'بعديها بسهولة', en: 'Easily' }
-    },
-    {
-        id: 'fight-9', g: 'fight', t: 'one',
-        ar: 'لما حد بيزعل منك، إيه أصعب حاجة عندك؟',
-        en: 'When someone is upset with you, what is hardest?',
-        o: [
-            { k: 'sorry', ar: 'إني أعتذر', en: 'Saying sorry' },
-            { k: 'know', ar: 'إني أعرف إنه زعلان أصلاً', en: 'Knowing they were upset at all' },
-            { k: 'say', ar: 'إني أقول اللي جوايا', en: 'Saying what is inside me' },
-            { k: 'hear', ar: 'إني أسمع كلام يجرح', en: 'Hearing something that stings' }
-        ]
-    },
-    {
-        id: 'fight-10', g: 'fight', t: 'story',
-        ar: 'هو/هي قال "مش عايز أتكلم دلوقتي".',
-        en: 'They said: "I do not want to talk right now."',
-        o: [
-            { k: 'angry', ar: 'بفهم إنه زعلان مني', en: 'I hear that they are upset with me' },
-            { k: 'time', ar: 'بفهم إنه محتاج وقت وبس', en: 'I hear that they just need time' },
-            { k: 'away', ar: 'بحس إنه بيبعد عني', en: 'I feel them pulling away' },
-            { k: 'again', ar: 'بسأله تاني بعد شوية', en: 'I ask again a bit later' }
-        ]
+        id: 'q16', g: 'rel', t: 'open',
+        ar: 'لما تكون غلطان، إيه الطريقة اللي بتحب الشخص يصالحك بيها؟',
+        en: 'When you are the one who was wrong, how do you like them to make it up with you?',
+        ph: { ar: 'اكتب براحتك…', en: 'Write it your way…' }
     },
 
-    /* ---------- 4. الأحلام والخيال ---------- */
+    /* ---------- 5. ذوقي وتفضيلاتي ---------- */
 
     {
-        id: 'dream-1', g: 'dream', t: 'open',
-        ar: 'تخيل يوم مثالي مع الشخص اللي بتحبه، هيكون عامل إزاي؟',
-        en: 'Picture a perfect day with the person you love. What does it look like?',
-        ph: { ar: 'من الصبح لبالليل…', en: 'From morning to night…' }
-    },
-    {
-        id: 'dream-2', g: 'dream', t: 'open',
-        ar: 'نفسك تسافروا فين؟',
-        en: 'Where do you want to travel together?',
-        ph: { ar: 'مكان واحد يكفي…', en: 'One place is enough…' }
-    },
-    {
-        id: 'dream-3', g: 'dream', t: 'one',
-        ar: 'إيه الهدية اللي ممكن تفضل فاكرها طول عمرك؟',
-        en: 'Which gift would you remember for the rest of your life?',
+        id: 'q17', g: 'taste', t: 'many', max: 3,
+        ar: 'إيه نوع الموسيقى أو الأفلام أو المحتوى اللي بتحبه؟',
+        en: 'What music, films or content do you like?',
         o: [
-            { k: 'made', ar: 'حاجة هو عملها بإيده', en: 'Something they made with their hands' },
-            { k: 'pricey', ar: 'حاجة غالية', en: 'Something expensive' },
-            { k: 'wanted', ar: 'حاجة كنت عايزها من زمان', en: 'Something I wanted for ages' },
-            { k: 'normal', ar: 'مفاجأة في يوم عادي', en: 'A surprise on an ordinary day' }
+            { k: 'calm', ar: 'موسيقى هادية', en: 'Quiet music' },
+            { k: 'loud', ar: 'موسيقى قوية', en: 'Loud music' },
+            { k: 'romance', ar: 'أفلام رومانسية', en: 'Romantic films' },
+            { k: 'action', ar: 'أفلام أكشن', en: 'Action films' },
+            { k: 'series', ar: 'مسلسلات', en: 'Series' },
+            { k: 'short', ar: 'محتوى قصير', en: 'Short videos' },
+            { k: 'sport', ar: 'رياضة', en: 'Sport' },
+            { k: 'books', ar: 'كتب', en: 'Books' }
         ]
     },
     {
-        id: 'dream-4', g: 'dream', t: 'open',
-        ar: 'إيه الحلم اللي نفسك تحققوه مع بعض؟',
-        en: 'What is a dream you want the two of you to reach together?',
-        ph: { ar: 'اكتبه…', en: 'Write it…' }
+        id: 'q18', g: 'taste', t: 'scale',
+        ar: 'بتحب المفاجآت ولا تفضل تعرف كل حاجة قبلها؟',
+        en: 'Do you like surprises, or would you rather know everything in advance?',
+        lo: { ar: 'أفضل أعرف كل حاجة', en: 'I want to know everything' },
+        hi: { ar: 'بحب المفاجآت', en: 'I like surprises' }
     },
     {
-        id: 'dream-5', g: 'dream', t: 'many', max: 3,
-        ar: 'تخيل شخصية أحلامك، إيه أهم صفاتها؟',
-        en: 'The person of your dreams: what matters most in them?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
-        o: [
-            { k: 'kind', ar: 'طيبة', en: 'Kind' },
-            { k: 'safe', ar: 'بتحسسني بالأمان', en: 'Makes me feel safe' },
-            { k: 'laugh', ar: 'بتضحكني', en: 'Makes me laugh' },
-            { k: 'understands', ar: 'بتفهمني من غير كلام', en: 'Understands me without words' },
-            { k: 'ambition', ar: 'طموحة', en: 'Ambitious' },
-            { k: 'calm', ar: 'هادية', en: 'Calm' },
-            { k: 'people', ar: 'بتحب الناس', en: 'Loves people' }
-        ]
+        id: 'q19', g: 'taste', t: 'open',
+        ar: 'إيه أكتر حاجة نفسك تحققها أو تجربها الفترة الجاية؟',
+        en: 'What do you most want to achieve or try in the near future?',
+        ph: { ar: 'اكتب براحتك…', en: 'Write it your way…' }
     },
     {
-        id: 'dream-6', g: 'dream', t: 'scale',
-        ar: 'قد إيه بتحب ترسم خطة للمستقبل؟',
-        en: 'How much do you like a plan for the future?',
-        lo: { ar: 'عيش يومك', en: 'Live today' },
-        hi: { ar: 'لازم نعرف كل حاجة', en: 'We should know everything' }
-    },
-    {
-        id: 'dream-7', g: 'dream', t: 'story',
-        ar: 'جات لك فرصة شغل في بلد تاني، وهو/هي مش عايز يسيب بلده.',
-        en: 'A job comes up in another country. They do not want to leave home.',
-        o: [
-            { k: 'middle', ar: 'بناقش ونشوف حل وسط', en: 'We talk and find a middle way' },
-            { k: 'refuse', ar: 'برفض الفرصة', en: 'I turn it down' },
-            { k: 'both', ar: 'بقبل ونسافر سوا', en: 'I take it and we go together' },
-            { k: 'alone', ar: 'بقبل وأسافر لوحدي مؤقتاً', en: 'I take it and go alone for a while' }
-        ]
-    },
-    {
-        id: 'dream-8', g: 'dream', t: 'open',
-        ar: 'لو عندك يوم كامل من غير أي مسؤولية، هتعمله إيه؟',
-        en: 'A whole day with nothing you have to do. What happens?',
-        ph: { ar: 'يوم كامل…', en: 'A whole day…' }
-    },
-    {
-        id: 'dream-9', g: 'dream', t: 'many', max: 3,
-        ar: 'إيه الحاجات اللي نفسك تجربها لأول مرة؟',
-        en: 'What do you want to try for the first time?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
-        o: [
-            { k: 'abroad', ar: 'سفر برة', en: 'Travelling abroad' },
-            { k: 'adventure', ar: 'حاجة فيها مغامرة', en: 'Something with a bit of danger' },
-            { k: 'learn', ar: 'أتعلم حاجة جديدة', en: 'Learning something new' },
-            { k: 'project', ar: 'مشروع سوا', en: 'A project together' },
-            { k: 'party', ar: 'حفلة كبيرة', en: 'A big night' },
-            { k: 'quiet', ar: 'يوم كامل في البيت هادي', en: 'A whole quiet day at home' }
-        ]
-    },
-    {
-        id: 'dream-10', g: 'dream', t: 'one',
-        ar: 'لما تتخيل بيتكم بعدين، أهم حاجة فيه إيه؟',
-        en: 'When you picture your home later, what matters most in it?',
-        o: [
-            { k: 'calm', ar: 'هدوء', en: 'Quiet' },
-            { k: 'people', ar: 'ناس بتيجي وتطلع', en: 'People coming and going' },
-            { k: 'smell', ar: 'ريحة أكل', en: 'The smell of food' },
-            { k: 'made', ar: 'حاجة معمولة بإيديكم', en: 'Something the two of you made' }
-        ]
-    },
-
-    /* ---------- 5. الذكريات والتفضيلات ---------- */
-
-    {
-        id: 'memory-1', g: 'memory', t: 'open',
-        ar: 'بتحب إيه من الأغاني؟',
-        en: 'What kind of songs do you love?',
-        ph: { ar: 'مطرب، أغنية، أو نوع…', en: 'A singer, a song, a kind…' }
-    },
-    {
-        id: 'memory-2', g: 'memory', t: 'one',
-        ar: 'بتحب الخروجات الهادية ولا المغامرات؟',
-        en: 'Quiet days out, or adventures?',
-        o: [
-            { k: 'quiet', ar: 'هادية', en: 'Quiet' },
-            { k: 'adventure', ar: 'مغامرات', en: 'Adventures' },
-            { k: 'mood', ar: 'الاتنين على حسب المزاج', en: 'Both, depending on the mood' },
-            { k: 'who', ar: 'المهم اللي معايا', en: 'What matters is who is with me' }
-        ]
-    },
-    {
-        id: 'memory-3', g: 'memory', t: 'open',
-        ar: 'إيه أكتر ذكرى بتحب تفتكرها؟',
-        en: 'Which memory do you most like going back to?',
-        ph: { ar: 'احكيها…', en: 'Tell it…' }
-    },
-    {
-        id: 'memory-4', g: 'memory', t: 'one',
-        ar: 'بتحب الصور ولا الفيديوهات ولا الرسائل المكتوبة؟',
-        en: 'Photos, videos, or words written down?',
-        o: [
-            { k: 'photo', ar: 'صور', en: 'Photos' },
-            { k: 'video', ar: 'فيديو', en: 'Videos' },
-            { k: 'written', ar: 'رسائل مكتوبة', en: 'Written messages' },
-            { k: 'voice', ar: 'صوت', en: 'Voice notes' }
-        ]
-    },
-    {
-        id: 'memory-5', g: 'memory', t: 'open',
-        ar: 'إيه أكتر حاجة بتخليك تضحك؟',
-        en: 'What makes you laugh the most?',
-        ph: { ar: 'اكتبها…', en: 'Write it…' }
-    },
-    {
-        id: 'memory-6', g: 'memory', t: 'many', max: 3,
-        ar: 'إيه اللي بيفرّحك في يوم عادي؟',
-        en: 'What makes an ordinary day good?',
-        hint: { ar: 'اختار لحد ٣', en: 'Pick up to 3' },
-        o: [
-            { k: 'coffee', ar: 'قعدة على القهوة', en: 'Sitting over coffee' },
-            { k: 'call', ar: 'مكالمة طويلة', en: 'A long call' },
-            { k: 'surprise', ar: 'خروجة مفاجأة', en: 'Going out on a whim' },
-            { k: 'food', ar: 'أكل بيته', en: 'Food someone cooked' },
-            { k: 'film', ar: 'فيلم سوا', en: 'A film together' },
-            { k: 'morning', ar: 'رسالة صباح الخير', en: 'A good morning message' }
-        ]
-    },
-    {
-        id: 'memory-7', g: 'memory', t: 'one',
-        ar: 'إيه أحب وقت في اليوم بالنسبة لك؟',
-        en: 'Your favourite time of day?',
-        o: [
-            { k: 'morning', ar: 'الصبح', en: 'Morning' },
-            { k: 'afternoon', ar: 'العصر', en: 'Afternoon' },
-            { k: 'night', ar: 'بالليل', en: 'Night' },
-            { k: 'late', ar: 'بعد نص الليل', en: 'After midnight' }
-        ]
-    },
-    {
-        id: 'memory-8', g: 'memory', t: 'scale',
-        ar: 'قد إيه بتحب تحكي عن يومك بالتفصيل؟',
-        en: 'How much do you like telling your day in detail?',
-        lo: { ar: 'اسألني وأنا أجاوب', en: 'Ask me and I will answer' },
-        hi: { ar: 'بحكي كل حاجة', en: 'I tell everything' }
-    },
-    {
-        id: 'memory-9', g: 'memory', t: 'story',
-        ar: 'لقيتوا صورة قديمة ليكم سوا.',
-        en: 'You find an old photo of the two of you.',
-        o: [
-            { k: 'send', ar: 'ببعتها له على طول', en: 'I send it straight away' },
-            { k: 'tell', ar: 'بفتكر وأحكي', en: 'I remember out loud' },
-            { k: 'save', ar: 'بحفظها', en: 'I save it somewhere safe' },
-            { k: 'hang', ar: 'بعلّقها في مكان أشوفها فيه', en: 'I put it where I will see it' }
-        ]
-    },
-    {
-        id: 'memory-10', g: 'memory', t: 'open',
-        ar: 'لو النبتة تعرف حاجة واحدة عنك، تحب تكون إيه؟',
-        en: 'If the plant could know one thing about you, what should it be?',
-        ph: { ar: 'حاجة واحدة بس…', en: 'Just one thing…' }
+        id: 'q20', g: 'taste', t: 'open',
+        ar: 'إيه حاجة نفسك الناس القريبة منك تفهمها عن شخصيتك؟',
+        en: 'What is one thing you wish the people close to you understood about you?',
+        ph: { ar: 'اكتب براحتك…', en: 'Write it your way…' }
     }
 ];

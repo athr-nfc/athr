@@ -563,3 +563,50 @@
 
 /* the hub's own back control mirrors with the sheet, like the quiz's */
 .zk-knowme[dir="rtl"] #zk-plant-back i { transform: scaleX(-1); }
+
+/* the free answer, under the options of a closed question: small, optional,
+   and never a second form */
+.zk-knowme .zk-km-free {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+}
+.zk-knowme .zk-km-free-in {
+    min-height: 44px;
+    padding: 11px 13px;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
+    font-size: 13px;
+}
+
+/* the summary the plant shows its owner, above the full list */
+.zk-knowme .zk-plant-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 2px 0 14px;
+}
+.zk-knowme .zk-plant-summary .zk-sum-dim {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #FFFCF6;
+    border: 1px solid rgba(182, 134, 148, 0.18);
+}
+.zk-knowme .zk-plant-summary h4 {
+    margin: 0 0 4px;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #A08C86;
+}
+.zk-knowme .zk-plant-summary p {
+    margin: 0;
+    font-family: 'Quicksand', 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #3A2D28;
+}
+.zk-knowme .zk-plant-summary p + p { margin-top: 3px; }
