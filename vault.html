@@ -22219,6 +22219,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+
+    /* The line under the names was the one piece of the story left out of the
+       black: #ui-msg was given black ink and no halo, but this line kept the
+       theme's accent colour and a white halo, so on a photo with the surface on
+       it read as washed-out orange. Measured on a room with a wallpaper, the
+       surface class and the clay theme: colour rgb(180, 85, 47) with
+       rgba(255,255,255,.55) 0 1px 0 and a 12px white glow, against the pane's
+       cream at 66%. Same pane, same treatment as the story's own words. */
+    body.zk-photo-bg.zk-text-surface main#app-v > header #ui-story-text,
+    body.zk-photo-bg.zk-text-surface #ui-story-text {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        text-shadow: none !important;
+    }
     body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
         /* The story's own words were the one place the glass worked against the
            reader: the pane carried a white wash of 44% at its top falling to
