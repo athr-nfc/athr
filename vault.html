@@ -10,7 +10,7 @@
      embed loaders, a base tag rewriting every relative address, a form posting
      the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://open.spotify.com https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
 
@@ -737,6 +737,16 @@ function zkVideoRetry(el) {
        The vinyl above is untouched - it is only out of sight while this card
        stands in its place, and it comes straight back with any other style. */
     .zk-ipod, .zk-ipod * { box-sizing: border-box; }
+    /* The Spotify frame is rendered, not display:none, so its audio keeps
+       playing; it is simply put out of sight and out of reach. */
+    #zk-sp-host { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    #zk-sp-host iframe { width: 1px !important; height: 1px !important; }
+    /* Spotify's embed API has no volume and no loop, so the card does not
+       pretend: those two controls are not drawn for a Spotify song. */
+    .zk-ipod.zk-ipod-sp .zk-ipod-volrow,
+    .zk-ipod.zk-ipod-sp .zk-ipod-volmini,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat2 { display: none !important; }
     .zk-ipod { display: none; }
     #smart-player-container.zk-ipod-live .zk-ipod { display: block; }
     #smart-player-container.zk-ipod-on #vinyl-player { display: none !important; }
@@ -5915,6 +5925,10 @@ function zkVideoRetry(el) {
 <link rel="stylesheet" href="admin-surface.css?v=1">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 <script src="admin-panel-ar.js" defer></script>
+<!-- Spotify's embed API: only so the phone-style player can drive a Spotify
+     track (play, pause, seek, position) instead of leaving it to Spotify's own
+     frame. It defines window.onSpotifyIframeApiReady and nothing else. -->
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -7210,6 +7224,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             </div>
                         </div>
                     </div>
+                    <!-- Where Spotify's embed lives when the card is driving it:
+                         rendered but out of sight, so the audio keeps playing
+                         while the card carries the controls. -->
+                    <div id="zk-sp-host" aria-hidden="true"></div>
                     <!-- Phone player theme. Shown only when that style is the
                          one the couple picked, and only when the room plays its
                          own file; a Spotify link keeps Spotify's own player,
@@ -9959,6 +9977,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (window.zkSyncIpod) window.zkSyncIpod();
                         return;
                     }
+                    /* The card can drive a Spotify song through Spotify's own
+                       embed API, so the song gets the same player as a file:
+                       play, pause, seek and the real position, with the frame
+                       kept out of sight underneath. */
+                    if (vaultState.spotifyStyle === 'spot-nowplaying' && zkSpotifyUri(url)) {
+                        spr.classList.add('hidden');
+                        vpl.classList.add('hidden');
+                        zkSpotify.active = true;
+                        zkSpotifyMount(zkSpotifyUri(url));
+                        if (window.zkSyncIpod) window.zkSyncIpod();
+                        return;
+                    }
+                    zkSpotify.active = false;
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -10006,6 +10037,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        The phone never takes this path at all. */
                     if (window.zkSyncIpod) window.zkSyncIpod();
                 } else {
+                    zkSpotify.active = false;
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
                     const vTitle = document.getElementById('v-title');
                     const vArtist = document.getElementById('v-artist');
@@ -10113,12 +10145,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         art.src = want;
                     }
                 }
+                var playing = zkSpotify.active ? !zkSpotify.paused : isPlayerPlaying;
                 var icon = document.getElementById('zk-ipod-play-icon');
-                if (icon) icon.className = isPlayerPlaying ? 'ri-pause-fill' : 'ri-play-fill';
+                if (icon) icon.className = playing ? 'ri-pause-fill' : 'ri-play-fill';
                 var playBtn = document.getElementById('zk-ipod-play');
-                if (playBtn) playBtn.setAttribute('aria-label', isPlayerPlaying ? 'Pause' : 'Play');
-                var dur = (vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0;
-                var pos = (vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0;
+                if (playBtn) playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+                var sp = !!zkSpotify.active;
+                var dur = sp ? zkSpotify.dur : ((vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0);
+                var pos = sp ? zkSpotify.pos : ((vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0);
                 var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
                 var fill = document.getElementById('zk-ipod-fill');
                 if (fill) fill.style.width = pct + '%';
@@ -10163,12 +10197,74 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 host.classList.toggle('zk-ipod-on', on);
                 var vinyl = document.getElementById('vinyl-player');
                 var ownAudio = !!(vinyl && !vinyl.classList.contains('hidden'));
-                var live = on && ownAudio;
+                var live = on && (ownAudio || !!zkSpotify.active);
+                card.classList.toggle('zk-ipod-sp', !!zkSpotify.active);
                 host.classList.toggle('zk-ipod-live', live);
                 card.setAttribute('aria-hidden', live ? 'false' : 'true');
                 if (live) { zkIpodBind(); zkIpodPaint(); }
             }
             window.zkSyncIpod = zkSyncIpod;
+
+            /* ---- Spotify, driven by the card ------------------------------
+               A Spotify link used to leave the player entirely to Spotify's own
+               frame, so the card could not stand in for it. Spotify's embed API
+               gives us the three things that matter - play/pause, seek and the
+               real position - so a Spotify song now gets the same card, with
+               the controls that exist for it. What does not exist there is
+               volume and loop, so the card does not draw them: no dead buttons.
+               The frame itself stays in the page, one pixel and out of reach, so
+               the audio keeps playing while the card carries the controls. */
+            var zkSpotify = { api: null, ctrl: null, uri: '', pos: 0, dur: 0, paused: true, active: false, pending: '' };
+
+            window.onSpotifyIframeApiReady = function (api) {
+                zkSpotify.api = api;
+                if (zkSpotify.pending) { var u = zkSpotify.pending; zkSpotify.pending = ''; zkSpotifyMount(u); }
+            };
+
+            function zkSpotifyUri(url) {
+                var m = String(url || '').split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/);
+                return m ? 'spotify:' + m[1] + ':' + m[2] : '';
+            }
+
+            function zkSpotifyMount(uri) {
+                if (!uri) return;
+                if (!zkSpotify.api) { zkSpotify.pending = uri; return; }
+                if (zkSpotify.ctrl) {
+                    if (zkSpotify.uri !== uri) { try { zkSpotify.ctrl.loadUri(uri); } catch (e) { } zkSpotify.uri = uri; }
+                    return;
+                }
+                var host = document.getElementById('zk-sp-host');
+                if (!host) return;
+                zkSpotify.uri = uri;
+                zkSpotify.api.createController(host, { uri: uri, width: '100%', height: '80' }, function (controller) {
+                    zkSpotify.ctrl = controller;
+                    controller.addListener('playback_update', function (e) {
+                        var d = (e && e.data) ? e.data : {};
+                        zkSpotify.pos = (d.position || 0) / 1000;
+                        zkSpotify.dur = (d.duration || 0) / 1000;
+                        zkSpotify.paused = (d.isPaused !== false);
+                        if (zkSpotify.active) { isPlayerPlaying = !zkSpotify.paused; updateVinylUI(); }
+                        zkIpodPaint();
+                    });
+                });
+            }
+
+            function zkSpotifyPause() {
+                try { if (zkSpotify.ctrl) zkSpotify.ctrl.pause(); } catch (e) { }
+                zkSpotify.paused = true;
+            }
+
+            function zkSpotifySeek(sec) {
+                if (!zkSpotify.ctrl) return;
+                var d = zkSpotify.dur > 0 ? zkSpotify.dur : 0;
+                var t = Math.max(0, Math.min(d > 0 ? d : sec, sec));
+                try { zkSpotify.ctrl.seek(t); } catch (e) { }
+            }
+
+            function zkSpotifyToggle() {
+                if (!zkSpotify.ctrl) return;
+                try { zkSpotify.ctrl.togglePlay(); } catch (e) { }
+            }
 
             /* Picking a style shows it at once. The setting used to take effect
                only when the whole tab was saved, so a couple tapping through the
@@ -10181,7 +10277,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!mSec) return;
                 vaultState.spotifyStyle = s;
                 mSec.className = 'w-full relative z-10 p-6 shadow-xl overflow-hidden min-h-[160px] ' + s;
-                if (window.zkSyncIpod) window.zkSyncIpod();
+                if (s !== 'spot-nowplaying') zkSpotifyPause();
+                if (typeof renderSmartPlayer === 'function') renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                else if (window.zkSyncIpod) window.zkSyncIpod();
             }
             window.zkApplyMusicStyle = zkApplyMusicStyle;
             (function zkMusicStyleLive() {
@@ -10212,6 +10310,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var play = document.getElementById('zk-ipod-play');
                 if (play) play.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifyToggle(); zkIpodPaint(); return; }
                     if (isPlayerPlaying) { vAudio.pause(); }
                     else { var p = vAudio.play(); if (p && p.catch) p.catch(function () { }); }
                     isPlayerPlaying = !isPlayerPlaying;
@@ -10221,12 +10320,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var back = document.getElementById('zk-ipod-back');
                 if (back) back.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(Math.max(0, zkSpotify.pos - 15)); return; }
                     vAudio.currentTime = Math.max(0, (vAudio.currentTime || 0) - 15);
                     zkIpodPaint();
                 });
                 var fwd = document.getElementById('zk-ipod-fwd');
                 if (fwd) fwd.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(zkSpotify.pos + 15); return; }
                     var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
                     vAudio.currentTime = Math.min(d > 0 ? d : 1e9, (vAudio.currentTime || 0) + 15);
                     zkIpodPaint();
@@ -10236,6 +10337,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (!b) return;
                     b.addEventListener('click', function (e) {
                         e.stopPropagation();
+                        if (zkSpotify.active) return;
                         vAudio.loop = !vAudio.loop;
                         zkIpodPaint();
                     });
@@ -10271,10 +10373,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     t.addEventListener('click', function (e) { e.stopPropagation(); });
                 }
                 bindBar('zk-ipod-seek', function (r) {
+                    if (zkSpotify.active) { if (zkSpotify.dur > 0) zkSpotifySeek(r * zkSpotify.dur); return; }
                     var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
                     if (d > 0) { vAudio.currentTime = r * d; zkIpodPaint(); }
                 });
                 var setVol = function (r) {
+                    if (zkSpotify.active) return;
                     vAudio.muted = false;
                     vAudio.volume = Math.min(1, Math.max(0, r));
                     zkIpodPaint();
