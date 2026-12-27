@@ -100,7 +100,7 @@
             cardTitleGo: 'Carry on where you left off',
             cardTitleDone: 'The plant knows you now',
             cardEyebrow: 'Know me',
-            cardNew: 'Twenty questions, five small groups, and any of them can be skipped.',
+            cardNew: '{total} questions, five small groups, and any of them can be skipped.',
             cardStarted: 'Started · {n} of {total}',
             cardDone: 'The plant knows you now · {n} of {total}',
             cardBtnNew: 'Start',
