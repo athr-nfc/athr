@@ -136,16 +136,16 @@
     rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=dba6b79">
+<link rel="stylesheet" href="theme-lab.css?v=9a6979e">
 
-<link rel="stylesheet" href="plant-streak.css?v=dba6b79">
-<link rel="stylesheet" href="plant-today.css?v=dba6b79">
-<link rel="stylesheet" href="our-feeling.css?v=dba6b79">
-<link rel="stylesheet" href="plant-name.css?v=dba6b79">
-<link rel="stylesheet" href="together.css?v=dba6b79">
-<link rel="stylesheet" href="know-me.css?v=dba6b79">
-<link rel="stylesheet" href="arabic.css?v=dba6b79">
-<script src="theme-lab.js?v=dba6b79"></script>
+<link rel="stylesheet" href="plant-streak.css?v=9a6979e">
+<link rel="stylesheet" href="plant-today.css?v=9a6979e">
+<link rel="stylesheet" href="our-feeling.css?v=9a6979e">
+<link rel="stylesheet" href="plant-name.css?v=9a6979e">
+<link rel="stylesheet" href="together.css?v=9a6979e">
+<link rel="stylesheet" href="know-me.css?v=9a6979e">
+<link rel="stylesheet" href="arabic.css?v=9a6979e">
+<script src="theme-lab.js?v=9a6979e"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -206,23 +206,23 @@
 <!-- firebase-storage is not loaded: nothing on the site calls it, and every upload goes
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
-<script src="firebase-config.js?v=dba6b79"></script>
-<script src="name-guard.js?v=dba6b79"></script>
+<script src="firebase-config.js?v=9a6979e"></script>
+<script src="name-guard.js?v=9a6979e"></script>
 <!-- The gate every write to a vault goes through. Loaded before the room's own
      scripts so no database reference is captured ahead of it. -->
-<script src="vault-safety.js?v=dba6b79"></script>
+<script src="vault-safety.js?v=9a6979e"></script>
 <!-- who owns a name in the sign-in index; see lookup-sync.js and the guard in
      SanctuaryEngine.syncAllVaultsToLookup -->
-<script src="lookup-sync.js?v=dba6b79"></script>
-<script src="sanctuary-engine.js?v=dba6b79"></script>
-<script src="offline.js?v=dba6b79"></script>
+<script src="lookup-sync.js?v=9a6979e"></script>
+<script src="sanctuary-engine.js?v=9a6979e"></script>
+<script src="offline.js?v=9a6979e"></script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
-<link rel="stylesheet" href="inspect-mode.css?v=dba6b79">
-<script src="inspect-mode.js?v=dba6b79"></script>
-<script src="guest-mode.js?v=dba6b79"></script>
+<link rel="stylesheet" href="inspect-mode.css?v=9a6979e">
+<script src="inspect-mode.js?v=9a6979e"></script>
+<script src="guest-mode.js?v=9a6979e"></script>
 <script>
 /* iPhone videos are HEVC, and Chrome cannot decode them: the file arrives and
    then nothing plays, which is the "did not load: video" the error centre kept
@@ -5911,9 +5911,9 @@ function zkVideoRetry(el) {
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=dba6b79">
+<link rel="stylesheet" href="admin-surface.css?v=9a6979e">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
-<script src="admin-panel-ar.js?v=dba6b79" defer></script>
+<script src="admin-panel-ar.js?v=9a6979e" defer></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -6102,7 +6102,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=dba6b79" defer></script>
+    <script src="arabic-runs.js?v=9a6979e" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -6118,7 +6118,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=dba6b79">
+<link rel="stylesheet" href="tw.css?v=9a6979e">
 <style id="glass-surfaces">
     /* Glass surfaces. Additions only: background, ring and blur. Nothing about
        layout, spacing, size or order changes.
@@ -21680,7 +21680,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=dba6b79"></script>
+    <script src="zekra-companion.js?v=9a6979e"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -21736,8 +21736,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=dba6b79"></script>
-    <script src="drafts.js?v=dba6b79"></script>
+    <script src="zk-notes.js?v=9a6979e"></script>
+    <script src="drafts.js?v=9a6979e"></script>
 <script>
 /* One tap on the letter's trash used to be final: her note, gone from his screen
    because a thumb was in the wrong place, with no undo. The room already has a
@@ -21762,7 +21762,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     document.addEventListener('click', guard, true);
 })();
 </script>
-    <script src="zk-presence.js?v=dba6b79"></script>
+    <script src="zk-presence.js?v=9a6979e"></script>
     <!-- The plant's own modules are not on the room's critical path any more:
          the room was heavy because all of the companion arrived with the page,
          whether or not anyone opened it. They load on the first touch of the
@@ -21827,19 +21827,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         document.addEventListener('touchstart', hit, true);
     })();
     </script>
-    <script src="plant-streak.js?v=dba6b79"></script>
-    <script src="together-bank.js?v=dba6b79"></script>
-    <script src="know-me-bank.js?v=dba6b79"></script>
-    <script src="plant.js?v=dba6b79"></script>
-    <script src="our-feeling.js?v=dba6b79"></script>
-<script src="feel-state.js?v=dba6b79"></script>
-<script src="state-sheet.js?v=dba6b79"></script>
-<script src="memory-page.js?v=dba6b79"></script>
-<script src="room-lang.js?v=dba6b79"></script>
-    <script src="plant-name.js?v=dba6b79"></script>
-    <script src="cover-names.js?v=dba6b79"></script>
-    <script src="guest-voice.js?v=dba6b79"></script>
-<script src="badges.js?v=dba6b79"></script>
+    <script src="plant-streak.js?v=9a6979e"></script>
+    <script src="together-bank.js?v=9a6979e"></script>
+    <script src="know-me-bank.js?v=9a6979e"></script>
+    <script src="plant.js?v=9a6979e"></script>
+    <script src="our-feeling.js?v=9a6979e"></script>
+<script src="feel-state.js?v=9a6979e"></script>
+<script src="state-sheet.js?v=9a6979e"></script>
+<script src="memory-page.js?v=9a6979e"></script>
+<script src="room-lang.js?v=9a6979e"></script>
+    <script src="plant-name.js?v=9a6979e"></script>
+    <script src="cover-names.js?v=9a6979e"></script>
+    <script src="guest-voice.js?v=9a6979e"></script>
+<script src="badges.js?v=9a6979e"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -22555,6 +22555,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+
+    /* The line under the names was the one piece of the story left out of the
+       black: #ui-msg was given black ink and no halo, but this line kept the
+       theme's accent colour and a white halo, so on a photo with the surface on
+       it read as washed-out orange. Measured on a room with a wallpaper, the
+       surface class and the clay theme: colour rgb(180, 85, 47) with
+       rgba(255,255,255,.55) 0 1px 0 and a 12px white glow, against the pane's
+       cream at 66%. Same pane, same treatment as the story's own words. */
+    body.zk-photo-bg.zk-text-surface main#app-v > header #ui-story-text,
+    body.zk-photo-bg.zk-text-surface #ui-story-text {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        text-shadow: none !important;
+    }
     body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
         /* The story's own words were the one place the glass worked against the
            reader: the pane carried a white wash of 44% at its top falling to
@@ -23296,7 +23310,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=dba6b79" defer></script>
+    <script src="error-collector.js?v=9a6979e" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -24018,9 +24032,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=dba6b79" defer></script>
-<script src="preview-lock.js?v=dba6b79" defer></script>
-<script src="password-gate.js?v=dba6b79" defer></script>
+<script src="apple-emoji.js?v=9a6979e" defer></script>
+<script src="preview-lock.js?v=9a6979e" defer></script>
+<script src="password-gate.js?v=9a6979e" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
@@ -24060,9 +24074,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 </script>
 
 <!-- the plant's answers: a written guide, not a model (wod/) -->
-<link rel="stylesheet" href="wod/wod.css?v=dba6b79">
-<script src="wod/wod-engine.js?v=dba6b79" defer></script>
-<script src="wod/wod.js?v=dba6b79" defer></script>
+<link rel="stylesheet" href="wod/wod.css?v=9a6979e">
+<script src="wod/wod-engine.js?v=9a6979e" defer></script>
+<script src="wod/wod.js?v=9a6979e" defer></script>
 
 <!-- zekra-companion.js is the whole rose: the tabs, the doors, the feel card.
      A slow or failed fetch leaves it out and the pot does nothing at all, with
