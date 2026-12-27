@@ -35,6 +35,7 @@
         placeholder: 'How do I invite my partner?',
         placeholderAr: 'اكتب سؤالك هنا',
         ask: 'Ask',
+        askAr: 'اسأل',
         unsure: 'I am not sure about that one.',
         unsureAr: 'مش متأكد من ده، ومش هخمّن.',
         unsureLead: 'It is not in the written guide to this site, so I will not guess.',
@@ -45,16 +46,43 @@
         openWall: 'Ask to talk',
         openSuggest: 'One small thing to make them happy',
         where: 'Where',
+        whereAr: 'فين',
         limits: 'What it does not do',
+        limitsAr: 'اللي مش بيعمله',
         source: 'guide entry',
+        sourceAr: 'من القائمة',
+        closeTo: 'Close to',
+        closeToAr: 'قريب من',
+        supportAr: 'ابعت للدعم بدل كده',
         nothing: 'Nothing you type here is saved.',
         footer: 'Answers come from a written guide to this site. No model is used, and your question does not leave the phone.',
+        footerAr: 'الإجابات من قائمة مكتوبة عن الموقع ده. مفيش موديل مستخدم، وسؤالك مش بيخرج من الموبايل.',
         examples: ['How do I invite my partner?', 'How does the plant grow?', 'Why is a feature not working?'],
+        examplesAr: ['إزاي أدعو شريكي؟', 'النبتة بتكبر إزاي؟', 'ليه حاجة مش شغالة؟'],
         suggestions: 'You can ask',
         kbMissing: 'The guide did not load. Open the page again on a network once, and it will be kept on the phone.'
     };
 
     var state = { kb: null, index: null, ready: false, open: false };
+
+    var ARABIC = /[\u0600-\u06FF]/;
+
+    /* The room decides first, because a person reading an Arabic room should
+       not get an English answer to an English word. After that the question
+       itself decides: type Arabic, read Arabic, even in an English room. */
+    function roomIsArabic() {
+        try {
+            var root = document.documentElement;
+            if ((root.getAttribute('data-zk-lang') || '') === 'ar') return true;
+            if ((root.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0) return true;
+            if (window.ZK_I18N && window.ZK_I18N.lang === 'ar') return true;
+        } catch (e) { /* no document: stays English */ }
+        return false;
+    }
+
+    function wantsArabic(text) {
+        return roomIsArabic() || ARABIC.test(String(text == null ? '' : text));
+    }
 
     /* Where this file is, captured while the browser is still running it:
        document.currentScript is only set during execution, so reading it later
@@ -109,6 +137,10 @@
 
     function build() {
         if (dom.wrap) return;
+        /* the sheet is built on the first tap, so the room has already said
+           which language it is in: an Arabic room gets an Arabic sheet, not
+           Arabic answers inside English chrome */
+        var ar0 = roomIsArabic();
 
         var wrap = el('div', 'wod-wrap');
         wrap.hidden = true;
@@ -120,13 +152,19 @@
 
         var head = el('header', 'wod-head');
         var titles = el('div', 'wod-titles');
-        var h = el('h2', 'wod-title', COPY.title);
+        var h = el('h2', 'wod-title', ar0 ? COPY.titleAr : COPY.title);
         h.id = 'wod-title';
-        var ar = el('p', 'wod-title-ar', COPY.titleAr);
-        ar.setAttribute('dir', 'rtl');
-        ar.setAttribute('lang', 'ar');
+        if (ar0) { h.setAttribute('dir', 'rtl'); h.setAttribute('lang', 'ar'); }
         titles.appendChild(h);
-        titles.appendChild(ar);
+        /* In an Arabic room the English subtitle would be translated by the
+           room's own language pass into the same words as the title, so it is
+           left out rather than printed twice. */
+        if (!ar0) {
+            var ar = el('p', 'wod-title-ar', COPY.titleAr);
+            ar.setAttribute('dir', 'rtl');
+            ar.setAttribute('lang', 'ar');
+            titles.appendChild(ar);
+        }
 
         var closeBtn = el('button', 'wod-close', '');
         closeBtn.type = 'button';
@@ -143,9 +181,10 @@
         var input = el('input', 'wod-input');
         input.type = 'text';
         input.autocomplete = 'off';
-        input.setAttribute('placeholder', COPY.placeholder);
-        input.setAttribute('aria-label', COPY.placeholder);
-        var send = el('button', 'wod-ask', COPY.ask);
+        input.setAttribute('placeholder', ar0 ? COPY.placeholderAr : COPY.placeholder);
+        input.setAttribute('aria-label', ar0 ? COPY.placeholderAr : COPY.placeholder);
+        if (ar0) { input.setAttribute('dir', 'rtl'); input.setAttribute('lang', 'ar'); }
+        var send = el('button', 'wod-ask', ar0 ? COPY.askAr : COPY.ask);
         send.type = 'submit';
         form.appendChild(input);
         form.appendChild(send);
@@ -155,7 +194,7 @@
         hint.setAttribute('lang', 'ar');
 
         var chips = el('div', 'wod-chips');
-        COPY.examples.forEach(function (q) {
+        (ar0 ? COPY.examplesAr : COPY.examples).forEach(function (q) {
             var c = el('button', 'wod-chip', q);
             c.type = 'button';
             c.addEventListener('click', function () { input.value = q; ask(q); });
@@ -165,10 +204,11 @@
         var answer = el('div', 'wod-answer');
         answer.setAttribute('aria-live', 'polite');
 
-        var foot = el('p', 'wod-foot', COPY.footer);
+        var foot = el('p', 'wod-foot', ar0 ? COPY.footerAr : COPY.footer);
+        if (ar0) { foot.setAttribute('dir', 'rtl'); foot.setAttribute('lang', 'ar'); }
 
         body.appendChild(form);
-        body.appendChild(hint);
+        if (!ar0) body.appendChild(hint);
         body.appendChild(chips);
         body.appendChild(answer);
         body.appendChild(foot);
@@ -217,43 +257,53 @@
 
     function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
-    function renderEntry(entry) {
+    function renderEntry(entry, arabic) {
+        /* Arabic only when the entry actually carries it: a missing translation
+           shows English rather than an empty card. */
+        var ar = !!arabic && !!(entry.stepsAr && entry.stepsAr.length);
         var box = el('article', 'wod-card');
+        if (ar) {
+            box.setAttribute('dir', 'rtl');
+            box.setAttribute('lang', 'ar');
+        }
 
-        var t = el('h3', 'wod-card-title', entry.title);
+        var t = el('h3', 'wod-card-title', ar ? (entry.ar || entry.title) : entry.title);
         box.appendChild(t);
 
-        if (entry.ar) {
+        if (entry.ar && !ar) {
             var a = el('p', 'wod-card-ar', entry.ar);
             a.setAttribute('dir', 'rtl');
             a.setAttribute('lang', 'ar');
             box.appendChild(a);
         }
 
+        var steps = (ar ? entry.stepsAr : entry.steps) || [];
         var ol = el('ol', 'wod-steps');
-        (entry.steps || []).forEach(function (s) {
+        steps.forEach(function (s) {
             ol.appendChild(el('li', null, s));
         });
         box.appendChild(ol);
 
-        if (entry.where) {
+        var where = ar ? (entry.whereAr || entry.where) : entry.where;
+        if (where) {
             var w = el('p', 'wod-where');
-            w.appendChild(el('span', 'wod-label', COPY.where + ': '));
-            w.appendChild(el('span', null, entry.where));
+            w.appendChild(el('span', 'wod-label', (ar ? COPY.whereAr : COPY.where) + ': '));
+            w.appendChild(el('span', null, where));
             box.appendChild(w);
         }
 
-        if (entry.limits && entry.limits.length) {
+        var limits = (ar ? (entry.limitsAr || entry.limits) : entry.limits) || [];
+        if (limits.length) {
             var lim = el('div', 'wod-limits');
-            lim.appendChild(el('span', 'wod-label', COPY.limits));
+            lim.appendChild(el('span', 'wod-label', ar ? COPY.limitsAr : COPY.limits));
             var ul = el('ul');
-            entry.limits.forEach(function (l) { ul.appendChild(el('li', null, l)); });
+            limits.forEach(function (l) { ul.appendChild(el('li', null, l)); });
             lim.appendChild(ul);
             box.appendChild(lim);
         }
 
         var src = el('p', 'wod-source');
-        src.appendChild(el('span', null, COPY.source + ' '));
+        src.appendChild(el('span', null, (ar ? COPY.sourceAr : COPY.source) + ' '));
         var code = el('code', null, entry.id);
         src.appendChild(code);
         box.appendChild(src);
@@ -261,17 +311,26 @@
         return box;
     }
 
-    function renderUnsure(route) {
+    function renderUnsure(route, arabic) {
+        var ar = !!arabic;
         var box = el('article', 'wod-card is-quiet');
-        box.appendChild(el('h3', 'wod-card-title', COPY.unsure));
-        var a = el('p', 'wod-card-ar', COPY.unsureAr);
-        a.setAttribute('dir', 'rtl');
-        a.setAttribute('lang', 'ar');
-        box.appendChild(a);
-        box.appendChild(el('p', 'wod-p', COPY.unsureLead));
+        if (ar) {
+            box.setAttribute('dir', 'rtl');
+            box.setAttribute('lang', 'ar');
+            box.appendChild(el('h3', 'wod-card-title', COPY.unsureAr));
+            box.appendChild(el('p', 'wod-p', COPY.unsure));
+            box.appendChild(el('p', 'wod-p', COPY.unsureLead));
+        } else {
+            box.appendChild(el('h3', 'wod-card-title', COPY.unsure));
+            var a = el('p', 'wod-card-ar', COPY.unsureAr);
+            a.setAttribute('dir', 'rtl');
+            a.setAttribute('lang', 'ar');
+            box.appendChild(a);
+            box.appendChild(el('p', 'wod-p', COPY.unsureLead));
+        }
 
         var row = el('div', 'wod-actions');
-        var b = el('button', 'wod-btn', COPY.support);
+        var b = el('button', 'wod-btn', ar ? COPY.supportAr : COPY.support);
         b.type = 'button';
         b.addEventListener('click', function () {
             hide();
@@ -284,13 +343,13 @@
 
         if (route && route.ranked && route.ranked.length) {
             var near = el('div', 'wod-near');
-            near.appendChild(el('span', 'wod-label', 'Close to'));
+            near.appendChild(el('span', 'wod-label', ar ? COPY.closeToAr : COPY.closeTo));
             route.ranked.slice(0, 3).forEach(function (r) {
-                var c = el('button', 'wod-chip', r.entry.title);
+                var c = el('button', 'wod-chip', ar && r.entry.ar ? r.entry.ar : r.entry.title);
                 c.type = 'button';
                 c.addEventListener('click', function () {
                     clear(dom.answer);
-                    dom.answer.appendChild(renderEntry(r.entry));
+                    dom.answer.appendChild(renderEntry(r.entry, ar));
                 });
                 near.appendChild(c);
             });
@@ -345,9 +404,10 @@
             return;
         }
         var route = window.WODEngine.route(state.index, text);
-        if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry));
+        var ar = wantsArabic(text);
+        if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry, ar));
         else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal());
-        else dom.answer.appendChild(renderUnsure(route));
+        else dom.answer.appendChild(renderUnsure(route, ar));
     }
 
     /* ---------- the launcher ---------- */

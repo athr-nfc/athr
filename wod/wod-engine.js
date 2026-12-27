@@ -81,7 +81,13 @@
         'وحشتني', 'اعتذر', 'أعتذر', 'اتكلم', 'أتكلم', 'حاسس', 'حاسه', 'تعبان', 'محتاج اتكلم',
         'sad', 'upset', 'angry', 'hurt', 'lonely', 'apolog', 'sorry', 'miss', 'fight', 'argu',
         'feel', 'feeling', 'cry', 'scared', 'worried', 'talk to', 'advice', 'what should i do',
-        'تفرحها', 'أفرحها', 'محتار', 'مش عارفه اعمل', 'مش عارف اعمل', 'زعلانة', 'مبسوط'];
+        'تفرحها', 'أفرحها', 'محتار', 'مش عارفه اعمل', 'مش عارف اعمل', 'زعلانة', 'مبسوط',
+        /* A greeting is not a how-to either. Without these, saying hello to the
+           plant lands on "I am not sure about that one", which reads as a
+           machine that did not hear you. The site answers are checked first, so
+           "hello, how do I invite my partner" still gets the invite answer. */
+        'ازيك', 'ازيكم', 'عامل ايه', 'عامله ايه', 'اخبارك', 'ايه الاخبار', 'صباح الخير',
+        'مساء الخير', 'هاي', 'hello', 'good morning', 'good evening', 'how are you'];
 
     function build(entries) {
         var docs = entries.map(function (e) {
