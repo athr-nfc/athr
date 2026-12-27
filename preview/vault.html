@@ -10,7 +10,7 @@
      embed loaders, a base tag rewriting every relative address, a form posting
      the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://open.spotify.com https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
 
@@ -136,16 +136,16 @@
     rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=2f5a479">
+<link rel="stylesheet" href="theme-lab.css?v=5372c12">
 
-<link rel="stylesheet" href="plant-streak.css?v=2f5a479">
-<link rel="stylesheet" href="plant-today.css?v=2f5a479">
-<link rel="stylesheet" href="our-feeling.css?v=2f5a479">
-<link rel="stylesheet" href="plant-name.css?v=2f5a479">
-<link rel="stylesheet" href="together.css?v=2f5a479">
-<link rel="stylesheet" href="know-me.css?v=2f5a479">
-<link rel="stylesheet" href="arabic.css?v=2f5a479">
-<script src="theme-lab.js?v=2f5a479"></script>
+<link rel="stylesheet" href="plant-streak.css?v=5372c12">
+<link rel="stylesheet" href="plant-today.css?v=5372c12">
+<link rel="stylesheet" href="our-feeling.css?v=5372c12">
+<link rel="stylesheet" href="plant-name.css?v=5372c12">
+<link rel="stylesheet" href="together.css?v=5372c12">
+<link rel="stylesheet" href="know-me.css?v=5372c12">
+<link rel="stylesheet" href="arabic.css?v=5372c12">
+<script src="theme-lab.js?v=5372c12"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -206,23 +206,23 @@
 <!-- firebase-storage is not loaded: nothing on the site calls it, and every upload goes
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
-<script src="firebase-config.js?v=2f5a479"></script>
-<script src="name-guard.js?v=2f5a479"></script>
+<script src="firebase-config.js?v=5372c12"></script>
+<script src="name-guard.js?v=5372c12"></script>
 <!-- The gate every write to a vault goes through. Loaded before the room's own
      scripts so no database reference is captured ahead of it. -->
-<script src="vault-safety.js?v=2f5a479"></script>
+<script src="vault-safety.js?v=5372c12"></script>
 <!-- who owns a name in the sign-in index; see lookup-sync.js and the guard in
      SanctuaryEngine.syncAllVaultsToLookup -->
-<script src="lookup-sync.js?v=2f5a479"></script>
-<script src="sanctuary-engine.js?v=2f5a479"></script>
-<script src="offline.js?v=2f5a479"></script>
+<script src="lookup-sync.js?v=5372c12"></script>
+<script src="sanctuary-engine.js?v=5372c12"></script>
+<script src="offline.js?v=5372c12"></script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
-<link rel="stylesheet" href="inspect-mode.css?v=2f5a479">
-<script src="inspect-mode.js?v=2f5a479"></script>
-<script src="guest-mode.js?v=2f5a479"></script>
+<link rel="stylesheet" href="inspect-mode.css?v=5372c12">
+<script src="inspect-mode.js?v=5372c12"></script>
+<script src="guest-mode.js?v=5372c12"></script>
 <script>
 /* iPhone videos are HEVC, and Chrome cannot decode them: the file arrives and
    then nothing plays, which is the "did not load: video" the error centre kept
@@ -737,6 +737,16 @@ function zkVideoRetry(el) {
        The vinyl above is untouched - it is only out of sight while this card
        stands in its place, and it comes straight back with any other style. */
     .zk-ipod, .zk-ipod * { box-sizing: border-box; }
+    /* The Spotify frame is rendered, not display:none, so its audio keeps
+       playing; it is simply put out of sight and out of reach. */
+    #zk-sp-host { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    #zk-sp-host iframe { width: 1px !important; height: 1px !important; }
+    /* Spotify's embed API has no volume and no loop, so the card does not
+       pretend: those two controls are not drawn for a Spotify song. */
+    .zk-ipod.zk-ipod-sp .zk-ipod-volrow,
+    .zk-ipod.zk-ipod-sp .zk-ipod-volmini,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat2 { display: none !important; }
     .zk-ipod { display: none; }
     #smart-player-container.zk-ipod-live .zk-ipod { display: block; }
     #smart-player-container.zk-ipod-on #vinyl-player { display: none !important; }
@@ -5912,9 +5922,13 @@ function zkVideoRetry(el) {
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=2f5a479">
+<link rel="stylesheet" href="admin-surface.css?v=5372c12">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
-<script src="admin-panel-ar.js?v=2f5a479" defer></script>
+<script src="admin-panel-ar.js?v=5372c12" defer></script>
+<!-- Spotify's embed API: only so the phone-style player can drive a Spotify
+     track (play, pause, seek, position) instead of leaving it to Spotify's own
+     frame. It defines window.onSpotifyIframeApiReady and nothing else. -->
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -6103,7 +6117,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=2f5a479" defer></script>
+    <script src="arabic-runs.js?v=5372c12" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -6119,7 +6133,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=2f5a479">
+<link rel="stylesheet" href="tw.css?v=5372c12">
 <style id="glass-surfaces">
     /* Glass surfaces. Additions only: background, ring and blur. Nothing about
        layout, spacing, size or order changes.
@@ -7212,6 +7226,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             </div>
                         </div>
                     </div>
+                    <!-- Where Spotify's embed lives when the card is driving it:
+                         rendered but out of sight, so the audio keeps playing
+                         while the card carries the controls. -->
+                    <div id="zk-sp-host" aria-hidden="true"></div>
                     <!-- Phone player theme. Shown only when that style is the
                          one the couple picked, and only when the room plays its
                          own file; a Spotify link keeps Spotify's own player,
@@ -9961,6 +9979,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (window.zkSyncIpod) window.zkSyncIpod();
                         return;
                     }
+                    /* The card can drive a Spotify song through Spotify's own
+                       embed API, so the song gets the same player as a file:
+                       play, pause, seek and the real position, with the frame
+                       kept out of sight underneath. */
+                    if (vaultState.spotifyStyle === 'spot-nowplaying' && zkSpotifyUri(url)) {
+                        spr.classList.add('hidden');
+                        vpl.classList.add('hidden');
+                        zkSpotify.active = true;
+                        zkSpotifyMount(zkSpotifyUri(url));
+                        if (window.zkSyncIpod) window.zkSyncIpod();
+                        return;
+                    }
+                    zkSpotify.active = false;
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -10008,6 +10039,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        The phone never takes this path at all. */
                     if (window.zkSyncIpod) window.zkSyncIpod();
                 } else {
+                    zkSpotify.active = false;
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
                     const vTitle = document.getElementById('v-title');
                     const vArtist = document.getElementById('v-artist');
@@ -10115,12 +10147,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         art.src = want;
                     }
                 }
+                var playing = zkSpotify.active ? !zkSpotify.paused : isPlayerPlaying;
                 var icon = document.getElementById('zk-ipod-play-icon');
-                if (icon) icon.className = isPlayerPlaying ? 'ri-pause-fill' : 'ri-play-fill';
+                if (icon) icon.className = playing ? 'ri-pause-fill' : 'ri-play-fill';
                 var playBtn = document.getElementById('zk-ipod-play');
-                if (playBtn) playBtn.setAttribute('aria-label', isPlayerPlaying ? 'Pause' : 'Play');
-                var dur = (vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0;
-                var pos = (vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0;
+                if (playBtn) playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+                var sp = !!zkSpotify.active;
+                var dur = sp ? zkSpotify.dur : ((vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0);
+                var pos = sp ? zkSpotify.pos : ((vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0);
                 var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
                 var fill = document.getElementById('zk-ipod-fill');
                 if (fill) fill.style.width = pct + '%';
@@ -10165,12 +10199,96 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 host.classList.toggle('zk-ipod-on', on);
                 var vinyl = document.getElementById('vinyl-player');
                 var ownAudio = !!(vinyl && !vinyl.classList.contains('hidden'));
-                var live = on && ownAudio;
+                var live = on && (ownAudio || !!zkSpotify.active);
+                card.classList.toggle('zk-ipod-sp', !!zkSpotify.active);
                 host.classList.toggle('zk-ipod-live', live);
                 card.setAttribute('aria-hidden', live ? 'false' : 'true');
                 if (live) { zkIpodBind(); zkIpodPaint(); }
             }
             window.zkSyncIpod = zkSyncIpod;
+
+            /* ---- Spotify, driven by the card ------------------------------
+               A Spotify link used to leave the player entirely to Spotify's own
+               frame, so the card could not stand in for it. Spotify's embed API
+               gives us the three things that matter - play/pause, seek and the
+               real position - so a Spotify song now gets the same card, with
+               the controls that exist for it. What does not exist there is
+               volume and loop, so the card does not draw them: no dead buttons.
+               The frame itself stays in the page, one pixel and out of reach, so
+               the audio keeps playing while the card carries the controls. */
+            var zkSpotify = { api: null, ctrl: null, uri: '', pos: 0, dur: 0, paused: true, active: false, pending: '' };
+
+            window.onSpotifyIframeApiReady = function (api) {
+                zkSpotify.api = api;
+                if (zkSpotify.pending) { var u = zkSpotify.pending; zkSpotify.pending = ''; zkSpotifyMount(u); }
+            };
+
+            function zkSpotifyUri(url) {
+                var m = String(url || '').split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/);
+                return m ? 'spotify:' + m[1] + ':' + m[2] : '';
+            }
+
+            function zkSpotifyMount(uri) {
+                if (!uri) return;
+                if (!zkSpotify.api) { zkSpotify.pending = uri; return; }
+                if (zkSpotify.ctrl) {
+                    if (zkSpotify.uri !== uri) { try { zkSpotify.ctrl.loadUri(uri); } catch (e) { } zkSpotify.uri = uri; }
+                    return;
+                }
+                var host = document.getElementById('zk-sp-host');
+                if (!host) return;
+                zkSpotify.uri = uri;
+                zkSpotify.api.createController(host, { uri: uri, width: '100%', height: '80' }, function (controller) {
+                    zkSpotify.ctrl = controller;
+                    controller.addListener('playback_update', function (e) {
+                        var d = (e && e.data) ? e.data : {};
+                        zkSpotify.pos = (d.position || 0) / 1000;
+                        zkSpotify.dur = (d.duration || 0) / 1000;
+                        zkSpotify.paused = (d.isPaused !== false);
+                        if (zkSpotify.active) { isPlayerPlaying = !zkSpotify.paused; updateVinylUI(); }
+                        zkIpodPaint();
+                    });
+                });
+            }
+
+            function zkSpotifyPause() {
+                try { if (zkSpotify.ctrl) zkSpotify.ctrl.pause(); } catch (e) { }
+                zkSpotify.paused = true;
+            }
+
+            function zkSpotifySeek(sec) {
+                if (!zkSpotify.ctrl) return;
+                var d = zkSpotify.dur > 0 ? zkSpotify.dur : 0;
+                var t = Math.max(0, Math.min(d > 0 ? d : sec, sec));
+                try { zkSpotify.ctrl.seek(t); } catch (e) { }
+            }
+
+            function zkSpotifyToggle() {
+                if (!zkSpotify.ctrl) return;
+                try { zkSpotify.ctrl.togglePlay(); } catch (e) { }
+            }
+
+            /* Picking a style shows it at once. The setting used to take effect
+               only when the whole tab was saved, so a couple tapping through the
+               five styles watched nothing move - which reads as broken rather
+               than as "not saved yet". Nothing is written here: the room keeps
+               the choice when the tab is saved, exactly as before. */
+            function zkApplyMusicStyle(style) {
+                var s = String(style || '') || 'spot-style-1';
+                var mSec = document.getElementById('smart-player-container');
+                if (!mSec) return;
+                vaultState.spotifyStyle = s;
+                mSec.className = 'w-full relative z-10 p-6 shadow-xl overflow-hidden min-h-[160px] ' + s;
+                if (s !== 'spot-nowplaying') zkSpotifyPause();
+                if (typeof renderSmartPlayer === 'function') renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                else if (window.zkSyncIpod) window.zkSyncIpod();
+            }
+            window.zkApplyMusicStyle = zkApplyMusicStyle;
+            (function zkMusicStyleLive() {
+                var sel = document.getElementById('spotify-widget-style');
+                if (!sel) return;
+                sel.addEventListener('change', function () { zkApplyMusicStyle(sel.value); });
+            })();
 
             (function zkIpodWire() {
                 var card = document.getElementById('zk-ipod');
@@ -10194,6 +10312,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var play = document.getElementById('zk-ipod-play');
                 if (play) play.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifyToggle(); zkIpodPaint(); return; }
                     if (isPlayerPlaying) { vAudio.pause(); }
                     else { var p = vAudio.play(); if (p && p.catch) p.catch(function () { }); }
                     isPlayerPlaying = !isPlayerPlaying;
@@ -10203,12 +10322,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var back = document.getElementById('zk-ipod-back');
                 if (back) back.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(Math.max(0, zkSpotify.pos - 15)); return; }
                     vAudio.currentTime = Math.max(0, (vAudio.currentTime || 0) - 15);
                     zkIpodPaint();
                 });
                 var fwd = document.getElementById('zk-ipod-fwd');
                 if (fwd) fwd.addEventListener('click', function (e) {
                     e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(zkSpotify.pos + 15); return; }
                     var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
                     vAudio.currentTime = Math.min(d > 0 ? d : 1e9, (vAudio.currentTime || 0) + 15);
                     zkIpodPaint();
@@ -10218,6 +10339,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (!b) return;
                     b.addEventListener('click', function (e) {
                         e.stopPropagation();
+                        if (zkSpotify.active) return;
                         vAudio.loop = !vAudio.loop;
                         zkIpodPaint();
                     });
@@ -10253,10 +10375,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     t.addEventListener('click', function (e) { e.stopPropagation(); });
                 }
                 bindBar('zk-ipod-seek', function (r) {
+                    if (zkSpotify.active) { if (zkSpotify.dur > 0) zkSpotifySeek(r * zkSpotify.dur); return; }
                     var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
                     if (d > 0) { vAudio.currentTime = r * d; zkIpodPaint(); }
                 });
                 var setVol = function (r) {
+                    if (zkSpotify.active) return;
                     vAudio.muted = false;
                     vAudio.volume = Math.min(1, Math.max(0, r));
                     zkIpodPaint();
@@ -21680,7 +21804,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=2f5a479"></script>
+    <script src="zekra-companion.js?v=5372c12"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -21736,8 +21860,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=2f5a479"></script>
-    <script src="drafts.js?v=2f5a479"></script>
+    <script src="zk-notes.js?v=5372c12"></script>
+    <script src="drafts.js?v=5372c12"></script>
 <script>
 /* One tap on the letter's trash used to be final: her note, gone from his screen
    because a thumb was in the wrong place, with no undo. The room already has a
@@ -21762,7 +21886,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     document.addEventListener('click', guard, true);
 })();
 </script>
-    <script src="zk-presence.js?v=2f5a479"></script>
+    <script src="zk-presence.js?v=5372c12"></script>
     <!-- The plant's own modules are not on the room's critical path any more:
          the room was heavy because all of the companion arrived with the page,
          whether or not anyone opened it. They load on the first touch of the
@@ -21827,19 +21951,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         document.addEventListener('touchstart', hit, true);
     })();
     </script>
-    <script src="plant-streak.js?v=2f5a479"></script>
-    <script src="together-bank.js?v=2f5a479"></script>
-    <script src="know-me-bank.js?v=2f5a479"></script>
-    <script src="plant.js?v=2f5a479"></script>
-    <script src="our-feeling.js?v=2f5a479"></script>
-<script src="feel-state.js?v=2f5a479"></script>
-<script src="state-sheet.js?v=2f5a479"></script>
-<script src="memory-page.js?v=2f5a479"></script>
-<script src="room-lang.js?v=2f5a479"></script>
-    <script src="plant-name.js?v=2f5a479"></script>
-    <script src="cover-names.js?v=2f5a479"></script>
-    <script src="guest-voice.js?v=2f5a479"></script>
-<script src="badges.js?v=2f5a479"></script>
+    <script src="plant-streak.js?v=5372c12"></script>
+    <script src="together-bank.js?v=5372c12"></script>
+    <script src="know-me-bank.js?v=5372c12"></script>
+    <script src="plant.js?v=5372c12"></script>
+    <script src="our-feeling.js?v=5372c12"></script>
+<script src="feel-state.js?v=5372c12"></script>
+<script src="state-sheet.js?v=5372c12"></script>
+<script src="memory-page.js?v=5372c12"></script>
+<script src="room-lang.js?v=5372c12"></script>
+    <script src="plant-name.js?v=5372c12"></script>
+    <script src="cover-names.js?v=5372c12"></script>
+    <script src="guest-voice.js?v=5372c12"></script>
+<script src="badges.js?v=5372c12"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -23310,7 +23434,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=2f5a479" defer></script>
+    <script src="error-collector.js?v=5372c12" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -24032,9 +24156,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=2f5a479" defer></script>
-<script src="preview-lock.js?v=2f5a479" defer></script>
-<script src="password-gate.js?v=2f5a479" defer></script>
+<script src="apple-emoji.js?v=5372c12" defer></script>
+<script src="preview-lock.js?v=5372c12" defer></script>
+<script src="password-gate.js?v=5372c12" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
@@ -24074,9 +24198,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 </script>
 
 <!-- the plant's answers: a written guide, not a model (wod/) -->
-<link rel="stylesheet" href="wod/wod.css?v=2f5a479">
-<script src="wod/wod-engine.js?v=2f5a479" defer></script>
-<script src="wod/wod.js?v=2f5a479" defer></script>
+<link rel="stylesheet" href="wod/wod.css?v=5372c12">
+<script src="wod/wod-engine.js?v=5372c12" defer></script>
+<script src="wod/wod.js?v=5372c12" defer></script>
 
 <!-- zekra-companion.js is the whole rose: the tabs, the doors, the feel card.
      A slow or failed fetch leaves it out and the pot does nothing at all, with
