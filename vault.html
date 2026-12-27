@@ -10672,13 +10672,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // never too big. Video and audio are sent exactly as they are, so
             // they are the only uploads that need a ceiling, and the only ones
             // that used to fail with a message about the connection.
-            var MEDIA_LIMITS = { video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 };
+            /* The upload is unsigned, and an upload preset cannot carry a size
+               limit: Cloudinary has no such setting, so the only place a size
+               can be refused is here, before the request. Images were the gap -
+               they had no cap at all, while a phone photo picked on a path that
+               does not compress first can be 10-15 MB. The numbers are set well
+               above a real photo or a short recording: a picture at 15 MB, a
+               video at 50 MB, a recording at 20 MB, and anything else at 25 MB. */
+            var MEDIA_LIMITS = {
+                image: 15 * 1024 * 1024,
+                video: 50 * 1024 * 1024,
+                audio: 20 * 1024 * 1024,
+                other: 25 * 1024 * 1024
+            };
 
             function mediaLimitFor(file) {
                 var t = (file && file.type) ? String(file.type) : '';
                 if (t.indexOf('video/') === 0) return MEDIA_LIMITS.video;
                 if (t.indexOf('audio/') === 0) return MEDIA_LIMITS.audio;
-                return 0;
+                if (t.indexOf('image/') === 0) return MEDIA_LIMITS.image;
+                return MEDIA_LIMITS.other;
             }
 
             function mediaMb(bytes) {
@@ -10688,7 +10701,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             function mediaTooBig(file) {
                 var limit = mediaLimitFor(file);
                 if (!limit || !file || !file.size || file.size <= limit) return false;
-                var kind = String(file.type).indexOf('audio/') === 0 ? 'audio' : 'video';
+                var kind = String(file.type).indexOf('audio/') === 0 ? 'audio'
+                    : (String(file.type).indexOf('image/') === 0 ? 'picture' : 'video');
                 alert('That ' + kind + ' file is ' + mediaMb(file.size) + '. The limit here is ' + mediaMb(limit) +
                     '. Try a shorter clip or a smaller file.');
                 return true;
@@ -10696,6 +10710,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             async function uploadToStorage(file, path, resourceType = null) {
                 try {
+                    /* One gate for every upload in the room. The screens that
+                       already check call mediaTooBig first and show their own
+                       sentence; this catches the rest, so no path can send a
+                       file past the limit just because nobody remembered. */
+                    var limit = mediaLimitFor(file);
+                    if (file && limit && file.size && file.size > limit) {
+                        throw new Error('That file is ' + mediaMb(file.size) + '. The limit here is ' + mediaMb(limit) +
+                            '. Try a smaller one.');
+                    }
                     console.log("🚀 Starting Cloudinary Upload...");
                     const formData = new FormData();
                     const fileName = (path && String(path).split('/').pop()) || (file && file.name) || 'upload.bin';
