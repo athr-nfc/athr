@@ -6057,9 +6057,12 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
-        box-shadow:
-            inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-            0 12px 34px rgba(40, 20, 10, 0.10) !important;
+        /* the frame is a light edge, not a card lifted off the page: the drop
+           shadow that sat under the glass is gone, and the corners follow
+           --glass-radius, so the curve is one number the couple can set
+           without any other part of the room moving. */
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+        border-radius: var(--glass-radius, 32px) !important;
     }
     /* Cards inside a frame carry the tint and the blur but no ring and no
        shadow: they sit close together and can overlap, and an edge on each one
@@ -6128,6 +6131,32 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         border: 0 !important;
     }
 </style>
+<style id="glass-radius-choice">
+    /* The curve of every glass surface in the room, in one number: the frame
+       around Our Song and Our Moments and the card the story sits in. He picked
+       32 on 27 Dec from the four that were rendered on his own cards.
+       ?glassRadius=24 on the address previews another curve on this device
+       only, without saving it. */
+    :root {
+        --glass-radius: 32px;
+    }
+
+    /* The story used to sit above the zone with its own 64px of air under it.
+       Now that it can be moved with the other sections it lives inside the
+       zone, whose gap is 40px, so it keeps the remaining 24px and the distance
+       between the story and the section under it is exactly what it was. */
+    #d-zone > #sec-story {
+        margin-bottom: 24px !important;
+    }
+</style>
+<script>
+    (function () {
+        try {
+            var m = /[?&]glassRadius=(\d{1,2})(?:&|$)/.exec(location.search);
+            if (m) document.documentElement.style.setProperty('--glass-radius', m[1] + 'px');
+        } catch (e) { }
+    })();
+</script>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -6889,7 +6918,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
-        <section class="w-[85%] mx-auto mb-16 text-center" id="sec-story">
+        <section class="w-[85%] mx-auto mb-16 text-center" data-k="story" id="sec-story">
             <div class="flex items-center justify-center mb-3">
                 <button type="button" id="btn-story-switch" data-zk="toggleStorySide" title="Switch story"
                     class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFCF6] hover:bg-[#FAF4E9] text-[#5B4636] text-[11px] font-bold font-quicksand shadow-[0_1px_2px_rgba(74,58,45,0.07)] active:scale-95 transition-all"
@@ -7990,6 +8019,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 4. Gallery (Business Upgrade: File Uploads) -->
             <div class="t-pan" id="tp-4">
+                <!-- The photos, one screen, one delete on each. The delete control
+                     already existed but it lived at the bottom of a 300px scroll
+                     box under the upload form, so it was never found. -->
+                <button type="button" id="btn-manage-photos" class="zk-pm-open" onclick="openPhotoManager()">
+                    <i class="ri-gallery-view-2-line"></i>
+                    <span class="zk-pm-open-label">Manage photos</span>
+                    <span id="zk-pm-badge" class="zk-pm-badge">0</span>
+                </button>
+                <p class="zk-pm-hint">Every photo in the vault, in one screen. You delete; nothing goes on its own.</p>
+
                 <div id="gal-upload-container" class="relative">
                     <label for="gal-file" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-4 mb-2 block">Upload New Memory</label>
                     <div class="relative w-full bg-[#151319] border border-white/5 rounded-2xl p-4 text-center cursor-pointer hover:bg-white/10 transition-all mb-4">
@@ -10602,6 +10641,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             function renderAdminGallery() {
                 const list = document.getElementById('adm-gal-list'); if (!list) return;
                 const curr = (vaultState.g || []).length;
+                const badge = document.getElementById('zk-pm-badge');
+                if (badge) badge.innerText = String(curr);
                 list.innerHTML = `
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-[10px] font-black text-pink-400 uppercase tracking-widest">Vault Media</h3>
@@ -10628,7 +10669,132 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>`;
                 });
             }
-            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); }
+            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); if (typeof renderPhotoManager === 'function') renderPhotoManager(); }
+
+            /* ---------------- the photo manager ----------------
+               The same vault gallery, given the whole screen: every photo with
+               its caption, one delete on each, and the copies called out. The
+               couple deletes; nothing is removed here on its own. */
+
+            /* which photos are copies of another: the same picture kept twice
+               carries the same address, so the first one seen is the original
+               and every later match is a copy */
+            function zkPhotoCopies() {
+                const seen = {};
+                const copies = [];
+                (vaultState.g || []).forEach((p, i) => {
+                    const url = String((p && p.url) || '').trim();
+                    if (!url) return;
+                    if (seen[url] === undefined) { seen[url] = i; return; }
+                    copies.push(i);
+                });
+                return copies;
+            }
+
+            window.renderPhotoManager = function () {
+                const grid = document.getElementById('zk-pm-grid');
+                const countEl = document.getElementById('zk-pm-count');
+                const copiesBox = document.getElementById('zk-pm-copies');
+                const copiesText = document.getElementById('zk-pm-copies-text');
+                if (!grid) return;
+
+                const items = vaultState.g || [];
+                const copies = zkPhotoCopies();
+                const copySet = new Set(copies);
+
+                if (countEl) countEl.innerText = items.length === 1 ? '1 photo' : items.length + ' photos';
+
+                if (copiesBox && copiesText) {
+                    if (copies.length) {
+                        copiesBox.hidden = false;
+                        copiesText.innerText = copies.length === 1
+                            ? 'One photo is kept twice. The copy is marked below.'
+                            : copies.length + ' photos are kept more than once. The copies are marked below.';
+                    } else {
+                        copiesBox.hidden = true;
+                    }
+                }
+
+                if (!items.length) {
+                    grid.innerHTML = '<p class="zk-pm-empty">No photos yet. Add the first one from this screen.</p>';
+                    return;
+                }
+
+                const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                grid.innerHTML = items.map((p, i) => {
+                    const obj = (typeof p === 'string') ? { url: p } : (p || {});
+                    const rawUrl = obj.url;
+                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
+                    const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
+                    const media = isVideo
+                        ? `<video src="${esc(typeof zkPlayableVideo === 'function' ? zkPlayableVideo(url) : url)}" poster="${esc(typeof zkVideoPoster === 'function' ? zkVideoPoster(url) : '')}" muted playsinline preload="metadata"></video>`
+                        : `<img src="${esc(url)}" loading="lazy" alt="">`;
+                    const cap = esc(obj.cap || 'Saved Memory');
+                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
+                    const isCopy = copySet.has(i);
+                    return `<div class="zk-pm-item${isCopy ? ' is-copy' : ''}">
+                        <div class="zk-pm-thumb">
+                            ${media}
+                            <span class="zk-pm-num">${i + 1}</span>
+                            ${isCopy ? '<span class="zk-pm-copy-flag">copy</span>' : ''}
+                        </div>
+                        <p class="zk-pm-cap">${cap}</p>
+                        ${meta ? `<p class="zk-pm-meta">${meta}</p>` : ''}
+                        <button type="button" class="zk-pm-del" onclick="zkPmDelete(${i})">
+                            <i class="ri-delete-bin-line"></i> Delete
+                        </button>
+                    </div>`;
+                }).join('');
+            };
+
+            window.openPhotoManager = function () {
+                const el = document.getElementById('zk-photo-manager');
+                if (!el) return;
+                window.renderPhotoManager();
+                el.hidden = false;
+                document.body.style.overflow = 'hidden';
+            };
+
+            window.closePhotoManager = function () {
+                const el = document.getElementById('zk-photo-manager');
+                if (!el) return;
+                el.hidden = true;
+                document.body.style.overflow = '';
+                if (typeof renderAdminGallery === 'function') renderAdminGallery();
+            };
+
+            window.zkPmDelete = function (i) {
+                const items = vaultState.g || [];
+                const item = items[i];
+                if (!item) return;
+                const cap = (item && item.cap) ? ('"' + item.cap + '"') : 'this photo';
+                if (!confirm('Delete ' + cap + ' from the vault?\n\nThis removes it from the room for both of you. The file stays in the media library.')) return;
+                vaultState.g.splice(i, 1);
+                svDB();
+                window.renderPhotoManager();
+                renderAdminGallery();
+            };
+
+            window.zkPmDeleteCopies = function () {
+                const copies = zkPhotoCopies();
+                if (!copies.length) return;
+                const label = copies.length === 1 ? 'the 1 extra copy' : ('the ' + copies.length + ' extra copies');
+                if (!confirm('Delete ' + label + '?\n\nThe first copy of each photo stays in the vault.')) return;
+                /* highest index first, so the earlier indexes stay valid */
+                copies.sort((a, b) => b - a).forEach(i => vaultState.g.splice(i, 1));
+                svDB();
+                window.renderPhotoManager();
+                renderAdminGallery();
+            };
+
+            window.zkPmAdd = function () {
+                window.closePhotoManager();
+                if (typeof openAdminSheet === 'function') openAdminSheet();
+                const galBtn = document.querySelector('.t-btn[data-t="4"]');
+                if (galBtn) galBtn.click();
+                const input = document.getElementById('gal-file');
+                if (input) setTimeout(function () { try { input.click(); } catch (e) { } }, 300);
+            };
 
             // GLOBAL LOADING HELPER: the same function, defined once above. This
             // second copy is what made the opening cover impossible to close.
@@ -12369,6 +12535,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (targetPan) targetPan.classList.add('p-act');
                     if (b.dataset.t === 'order' && typeof window.renderSectionOrderAdminUI === 'function') {
                         window.renderSectionOrderAdminUI(true);
+                    }
+                    if (b.dataset.t === '4' && typeof renderAdminGallery === 'function') {
+                        renderAdminGallery();
                     }
                 };
             });
@@ -20770,6 +20939,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         // --- 🔀 SECTION ORDER & LAYOUT ENGINE ---
         const SECTION_DEFS = {
+            /* the story sat above the zone and could not be moved; it is a
+               section like the rest now, and it starts where it always stood */
+            'story': { name: 'Our Story ✍️', desc: 'The words you wrote for each other', icon: 'ri-quill-pen-line' },
             'msc': { name: 'Our Song 🎵', desc: 'The song and music player', icon: 'ri-music-2-line' },
             'gal': { name: 'Our Moments 📸', desc: 'Photo and memory cards', icon: 'ri-gallery-line' },
             'stt': { name: 'Daily Msg & Days ⏳', desc: 'The daily message and the day counter', icon: 'ri-calendar-line' },
@@ -20779,7 +20951,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             'memory': { name: 'Our Next Memory ✨', desc: 'Plans and wishes', icon: 'ri-sparkling-line' },
             'first_date': { name: 'Our First Date 💕', desc: 'The first date card', icon: 'ri-heart-3-fill' }
         };
-        const DEFAULT_SECTION_ORDER = ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'];
+        const DEFAULT_SECTION_ORDER = ['story', 'msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'];
 
         window.getCurrentSectionOrder = function() {
             let order = null;
@@ -20796,7 +20968,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {}
             }
             if (!order || !order.length) order = [...DEFAULT_SECTION_ORDER];
-            // Ensure all 8 default keys are included
+            /* A room that saved its order before the story could be moved has
+               no story key in it. Appending it like the others would drop the
+               story to the bottom of the page the first time this ran, so it
+               goes back to the top, which is where it has always been. */
+            if (!order.includes('story')) order.unshift('story');
             DEFAULT_SECTION_ORDER.forEach(k => {
                 if (!order.includes(k)) order.push(k);
             });
@@ -20808,9 +20984,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!dZone) return;
             const order = (Array.isArray(orderList) && orderList.length) ? orderList : window.getCurrentSectionOrder();
             const fullList = [...order];
+            if (!fullList.includes('story')) fullList.unshift('story');
             DEFAULT_SECTION_ORDER.forEach(k => {
                 if (!fullList.includes(k)) fullList.push(k);
             });
+
+            /* the story is drawn just above the zone in the markup, so it is
+               brought inside it before the order is applied: from then on it
+               is one of the sections and moves with them */
+            const storyEl = document.getElementById('sec-story');
+            if (storyEl && storyEl.parentElement !== dZone) {
+                dZone.insertBefore(storyEl, dZone.firstChild);
+                storyEl.classList.add('zk-in-zone');
+            }
 
             fullList.forEach((k, idx) => {
                 const sec = dZone.querySelector(`[data-k="${k}"]`);
@@ -21868,12 +22054,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
         backdrop-filter: blur(22px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.55);
-        border-radius: 22px;
+        /* the same curve as the two frames: one value for the whole room */
+        border-radius: var(--glass-radius, 32px);
         padding: 18px 16px 20px;
         color: #3F3A36;
-        box-shadow:
-            0 12px 32px rgba(20, 10, 20, 0.2),
-            inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        /* the light edge stays, the drop shadow under the card goes: the two
+           frames above it lost theirs, and one of the three keeping a shadow is
+           the same mismatch one size smaller. */
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     /* no box: the letters carry a white halo so they still read over a photo */
     body.zk-photo-bg:not(.zk-text-surface) #ui-n,
@@ -23385,5 +23573,207 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     }
 })();
 </script>
+<!-- ==================== the photo manager ====================
+     Every photo and video in the vault on one screen, with its caption and one
+     delete of its own. Copies of the same photo are called out at the top and
+     can be cleared in one go, because they are the ones that pile up. -->
+<div id="zk-photo-manager" role="dialog" aria-modal="true" aria-label="All photos" hidden>
+    <div class="zk-pm-sheet">
+        <header class="zk-pm-head">
+            <div class="zk-pm-heading">
+                <span class="zk-pm-eyebrow">Our Moments</span>
+                <h2 class="zk-pm-title">All photos</h2>
+                <p class="zk-pm-sub" id="zk-pm-count">0 photos</p>
+            </div>
+            <button type="button" class="zk-pm-close" onclick="closePhotoManager()" aria-label="Close">
+                <i class="ri-close-line"></i>
+            </button>
+        </header>
+        <div id="zk-pm-copies" class="zk-pm-copies" hidden>
+            <p id="zk-pm-copies-text"></p>
+            <button type="button" class="zk-pm-copies-btn" onclick="zkPmDeleteCopies()">Delete the extra copies</button>
+        </div>
+        <div id="zk-pm-grid" class="zk-pm-grid"></div>
+        <footer class="zk-pm-foot">
+            <button type="button" class="zk-pm-add" onclick="zkPmAdd()">
+                <i class="ri-add-line"></i> Add photos
+            </button>
+        </footer>
+    </div>
+</div>
+<style>
+    #zk-photo-manager {
+        position: fixed;
+        inset: 0;
+        /* above the settings panel it is opened from (100150 while it is open) */
+        z-index: 100400;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(28, 20, 16, 0.55);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+    #zk-photo-manager[hidden] { display: none; }
+    #zk-photo-manager .zk-pm-sheet {
+        width: 100%;
+        max-width: 520px;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        background: #FFFDFA;
+        border-radius: 26px 26px 0 0;
+        box-shadow: 0 -12px 40px rgba(40, 20, 10, 0.18);
+        font-family: 'Quicksand', sans-serif;
+        overflow: hidden;
+    }
+    #zk-photo-manager .zk-pm-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 18px 12px;
+        border-bottom: 1px solid rgba(42, 33, 28, 0.08);
+    }
+    #zk-photo-manager .zk-pm-eyebrow {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #C9A9B4;
+    }
+    #zk-photo-manager .zk-pm-title {
+        font-family: 'Amiri', 'Playfair Display', serif;
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 2px 0 2px;
+        color: #2A211C;
+    }
+    #zk-photo-manager .zk-pm-sub { font-size: 12px; font-weight: 700; color: #9C8A83; margin: 0; }
+    #zk-photo-manager .zk-pm-close {
+        width: 34px; height: 34px; flex-shrink: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(42, 33, 28, 0.10);
+        background: #fff;
+        color: #7B6962;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 18px;
+    }
+    #zk-photo-manager .zk-pm-copies {
+        margin: 12px 18px 0;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: #FFF6F2;
+        border: 1px solid rgba(196, 81, 115, 0.20);
+    }
+    #zk-photo-manager .zk-pm-copies p { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #8A3D52; line-height: 1.5; }
+    #zk-photo-manager .zk-pm-copies-btn {
+        border: 0; border-radius: 12px; padding: 8px 12px;
+        background: #C45173; color: #fff;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    #zk-photo-manager .zk-pm-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 14px 18px 18px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    #zk-photo-manager .zk-pm-item {
+        border: 1px solid rgba(42, 33, 28, 0.08);
+        border-radius: 18px;
+        background: #fff;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    #zk-photo-manager .zk-pm-item.is-copy { border-color: rgba(196, 81, 115, 0.45); }
+    #zk-photo-manager .zk-pm-thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #F3EBE4;
+    }
+    #zk-photo-manager .zk-pm-thumb img,
+    #zk-photo-manager .zk-pm-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #zk-photo-manager .zk-pm-num {
+        position: absolute; left: 6px; top: 6px;
+        padding: 2px 7px; border-radius: 999px;
+        background: rgba(0, 0, 0, 0.45); color: #fff;
+        font-size: 10px; font-weight: 800;
+    }
+    #zk-photo-manager .zk-pm-copy-flag {
+        position: absolute; right: 6px; top: 6px;
+        padding: 2px 7px; border-radius: 999px;
+        background: #C45173; color: #fff;
+        font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    #zk-photo-manager .zk-pm-cap {
+        font-size: 11px; font-weight: 800; color: #2A211C;
+        margin: 0; line-height: 1.35;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #zk-photo-manager .zk-pm-meta { font-size: 9.5px; font-weight: 700; color: #A79690; margin: -4px 0 0; }
+    #zk-photo-manager .zk-pm-del {
+        width: 100%;
+        border: 1px solid rgba(196, 81, 115, 0.30);
+        border-radius: 12px;
+        background: #FFF6F2;
+        color: #B4432F;
+        font-size: 11px; font-weight: 800;
+        padding: 8px 6px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    #zk-photo-manager .zk-pm-del:active { transform: scale(0.97); }
+    #zk-photo-manager .zk-pm-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 28px 10px;
+        font-size: 12px; font-weight: 700; color: #9C8A83;
+    }
+    #zk-photo-manager .zk-pm-foot {
+        padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(42, 33, 28, 0.08);
+        background: #FFFDFA;
+    }
+    #zk-photo-manager .zk-pm-add {
+        width: 100%;
+        border: 0; border-radius: 16px;
+        padding: 13px;
+        background: #C45173; color: #fff;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    /* the way in, at the top of the gallery pane where it is looked for */
+    #admin-panel .zk-pm-open {
+        width: 100%;
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px 16px;
+        margin-bottom: 6px;
+        border-radius: 18px;
+        border: 1px solid rgba(196, 81, 115, 0.22);
+        background: #FFF6F2;
+        color: #8A3D52;
+        font-size: 12px; font-weight: 800;
+    }
+    #admin-panel .zk-pm-open i { font-size: 17px; }
+    #admin-panel .zk-pm-open-label { flex: 1; text-align: left; }
+    #admin-panel .zk-pm-badge {
+        min-width: 24px; height: 24px; padding: 0 7px;
+        border-radius: 999px;
+        background: #C45173; color: #fff;
+        font-size: 11px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    #admin-panel .zk-pm-hint {
+        font-size: 10.5px; font-weight: 700; color: #9C8A83;
+        margin: 0 0 14px; line-height: 1.5;
+    }
+</style>
+
 </body>
 </html>
