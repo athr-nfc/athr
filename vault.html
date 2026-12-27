@@ -135,8 +135,10 @@
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;900&family=Almarai:wght@400;700;800&family=El+Messiri:wght@400;600;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;700;900&family=Reem+Kufi:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
+<link rel="stylesheet" href="admin-picks.css?v=1">
 
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="plant-today.css?v=2">
@@ -8043,6 +8045,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Quicksand'">Quicksand</option>
                     <option value="'Changa'">Changa (ExtraBold)</option>
                     <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
                 </select>
 
@@ -8060,7 +8071,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Quicksand'">Quicksand</option>
                     <option value="'Changa'">Changa (ExtraBold)</option>
                     <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
+                </select>
+
+                <!-- The line under the names ("Our Story") had no picker of its
+                     own, so its face could not be changed at all. Same list, its
+                     own key. -->
+                <label for="story-font" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Story
+                    Font</label>
+                <select id="story-font"
+                    class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-4 shadow-sm"
+                    onchange="if(window.ZKFontPicks&&ZKFontPicks.pick)ZKFontPicks.pick('storyFont', this.value)">
+                    <option value="'Dancing Script'">Dancing Script (Default)</option>
+                    <option value="'Nunito'">Nunito</option>
+                    <option value="'Pacifico'">Pacifico</option>
+                    <option value="'Cairo'">Cairo</option>
+                    <option value="'Montserrat'">Montserrat (ExtraBold)</option>
+                    <option value="'Poppins'">Poppins</option>
+                    <option value="'Quicksand'">Quicksand</option>
+                    <option value="'Changa'">Changa (ExtraBold)</option>
+                    <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                 </select>
 
                 <label for="motion-style-select" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Photo Motion & Performance</label>
@@ -24323,6 +24371,7 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 <script src="apple-emoji.js" defer></script>
 <script src="preview-lock.js" defer></script>
 <script src="password-gate.js?v=6" defer></script>
+<script src="admin-picks.js?v=1" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
