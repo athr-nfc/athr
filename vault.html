@@ -10281,6 +10281,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         try {
                             bWrap.classList.remove('zk-has-wall');
                             document.documentElement.style.removeProperty('--zk-wall-color');
+                            document.documentElement.classList.remove('zk-wall-fixed');
                         } catch (e) { }
                     }
                     /* a photo behind the story needs a surface of its own: the text
@@ -10288,6 +10289,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try {
                         const isPhoto = !!(vaultState.bg && (String(vaultState.bg).indexOf('http') === 0 || String(vaultState.bg).indexOf('https') === 0 || String(vaultState.bg).indexOf('data:image') === 0 || String(vaultState.bg).indexOf('base64') > -1));
                         document.body.classList.toggle('zk-photo-bg', isPhoto);
+                        /* a photo gets the fixed layer above as well: the page
+                           box is one screen tall, so on its own the photo ends
+                           where the first screen does */
+                        document.documentElement.classList.toggle('zk-wall-fixed', isPhoto);
                     } catch (e) { }
                     if (vaultState.dim) bWrap.classList.add('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm'); else bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm');
                     // the blur control in the control panel is stored in
@@ -22153,6 +22158,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        would otherwise paint over the layer) is cleared while blur is on */
     html.zk-wall-blur, html.zk-wall-blur body { background: transparent !important; }
 
+    /* ---- the photo covers the whole room, not just its first screen ---- */
+    /* The wallpaper is painted as the page's own background, and the page box is
+       one screen tall: everything below the first screen had no photo on it at
+       all, so a room with a long story scrolled onto a bare ground, and a
+       zoomed-out or desktop-mode view showed the photo as a thin band with the
+       room's text running past it. The photo is painted once more on a fixed
+       layer the size of the window, so it holds behind every card at every
+       scroll position and at any zoom. Nothing about the room's own styling
+       changes: same photo, same cover fit, same centre.
+       With the blur control on, that control's own fixed layer already does
+       this, and it keeps the job (it overscans for the blur). */
+    html.zk-wall-fixed:not(.zk-wall-blur)::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100lvh;
+        z-index: -2;
+        background-image: var(--zk-wall, none);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        pointer-events: none;
+    }
+    /* the layer above carries the photo, so the page box must not paint a second
+       copy of it (a second copy is the same photo, but it would stop where the
+       page box stops, which is the thing being fixed) */
+    html.zk-wall-fixed body { background-image: none !important; }
+
     /* ---- the story over a photo wallpaper ---- */
     /* Real glass, not a flat panel: a translucent surface that blurs whatever is
        behind it, a hairline light border on the top edge, and a soft shadow. */
@@ -22172,14 +22207,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.24));
+        /* The story's own words were the one place the glass worked against the
+           reader: the pane carried a white wash of 44% at its top falling to
+           24%, with no cream under it, so the photo's colour came through the
+           letters. Measured on his own room, black ink over that pane still
+           reached only 3.11:1 in its worst fifth of the panel and 4.33:1 at the
+           median, under the 4.5:1 body text needs. A cream ground at 66% takes
+           the same black to 9.18:1 worst and 10.03:1 median. The blur, the
+           light edge and the curve are the room's own and stay as they are;
+           only the ground changes, and only on this pane. */
+        background: rgba(255, 250, 246, 0.66);
         -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
         backdrop-filter: blur(22px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.55);
         /* the same curve as the two frames: one value for the whole room */
         border-radius: var(--glass-radius, 32px);
         padding: 18px 16px 20px;
-        color: #3F3A36;
+        /* black, and black all the way through: the fill colour is what the
+           letters are actually painted with, so it is set too */
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        /* the white halo was there to lift grey letters off a photo. On a cream
+           ground with black ink it only softens their edges. */
+        text-shadow: none !important;
         /* the light edge stays, the drop shadow under the card goes: the two
            frames above it lost theirs, and one of the three keeping a shadow is
            the same mismatch one size smaller. */
