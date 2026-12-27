@@ -88,8 +88,23 @@ for (const q of PERSONAL) {
     rows.push({ kind: 'personal', q, want: 'personal', got: r.kind === 'site' ? r.entry.id : r.kind, score: r.score, ok, entry: r.entry });
 }
 
+/* Every entry has to be answerable in Arabic too: a room in Arabic that gets
+   an English card is the same failure as no answer at all. */
+const ARABIC = /[\u0600-\u06FF]/;
+const FILE_ONLY = /^[\w./-]+\.(html|js|json)$/;
+const arabicGaps = [];
+for (const e of kb.entries) {
+    if (!Array.isArray(e.stepsAr) || e.stepsAr.length !== e.steps.length) arabicGaps.push(`${e.id}: stepsAr`);
+    if (!Array.isArray(e.limitsAr) || e.limitsAr.length !== e.limits.length) arabicGaps.push(`${e.id}: limitsAr`);
+    if (!e.whereAr || (!ARABIC.test(e.whereAr) && !FILE_ONLY.test(e.whereAr))) arabicGaps.push(`${e.id}: whereAr`);
+    for (const s of [...(e.stepsAr || []), ...(e.limitsAr || [])]) {
+        if (!ARABIC.test(s)) arabicGaps.push(`${e.id}: not arabic: ${String(s).slice(0, 30)}`);
+    }
+}
+failures += arabicGaps.length;
+
 if (process.argv.includes('--json')) {
-    console.log(JSON.stringify({ entries: kb.entries.length, failures, rows: rows.map((r) => ({ ...r, entry: r.entry ? { id: r.entry.id, title: r.entry.title, steps: r.entry.steps, where: r.entry.where, limits: r.entry.limits } : null })) }, null, 1));
+    console.log(JSON.stringify({ entries: kb.entries.length, arabicGaps, failures, rows: rows.map((r) => ({ ...r, entry: r.entry ? { id: r.entry.id, title: r.entry.title, steps: r.entry.steps, where: r.entry.where, limits: r.entry.limits } : null })) }, null, 1));
 } else {
     const pad = (s, n) => String(s).padEnd(n).slice(0, n);
     console.log(`guide: ${kb.entries.length} entries · questions: ${rows.length}\n`);
@@ -99,6 +114,8 @@ if (process.argv.includes('--json')) {
         console.log(pad(r.ok ? 'ok' : 'WRONG', 7) + pad(r.score.toFixed(2), 7) + pad(r.q, 52) + r.got);
     }
     console.log('-'.repeat(110));
+    console.log(`arabic body: ${kb.entries.length - new Set(arabicGaps.map((g) => g.split(':')[0])).size} of ${kb.entries.length} entries complete`);
+    for (const g of arabicGaps) console.log('  ' + g);
     console.log(failures ? `${failures} wrong` : 'every question landed where it should');
 }
 
