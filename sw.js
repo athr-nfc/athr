@@ -160,7 +160,11 @@ function never(url) {
 function isAsset(url) {
     /* html belongs here too: a page fetched by a script, not by a navigation,
        was answered from the copy first and could be a build behind. */
-    return /\.(html?|css|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
+    /* json belongs here for the same reason: the plant's guide is a .json, and
+       a file that is not an "asset" falls to the copy-first branch below, so a
+       device that had opened the site once kept the guide it first downloaded
+       and never saw a corrected answer, however many times the page reloaded. */
+    return /\.(html?|css|json|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
 }
 
 /* a page: the network answers, the copy is the fallback */
