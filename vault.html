@@ -10,7 +10,7 @@
      embed loaders, a base tag rewriting every relative address, a form posting
      the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://open.spotify.com https://embed-cdn.spotifycdn.com https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
 
@@ -728,6 +728,96 @@ function zkVideoRetry(el) {
         border-radius: 30px;
         border: 2px solid rgba(255, 255, 255, 0.8);
         box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ---- phone player theme (spot-nowplaying) -----------------------------
+       A theme, not a second player. The card draws the room's own audio, so
+       every control on it is real: the bar is the song's own position, the
+       volume is the element's volume, the small round button repeats the song.
+       The vinyl above is untouched - it is only out of sight while this card
+       stands in its place, and it comes straight back with any other style. */
+    .zk-ipod, .zk-ipod * { box-sizing: border-box; }
+    /* The Spotify frame is rendered, not display:none, so its audio keeps
+       playing; it is simply put out of sight and out of reach. */
+    #zk-sp-host { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    #zk-sp-host iframe, #zk-sp-host > div { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+    /* Spotify's embed API has no volume and no loop, so the card does not
+       pretend: those two controls are not drawn for a Spotify song. */
+    .zk-ipod.zk-ipod-sp .zk-ipod-volrow,
+    .zk-ipod.zk-ipod-sp .zk-ipod-volmini,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat2 { display: none !important; }
+    .zk-ipod { display: none; }
+    #smart-player-container.zk-ipod-live .zk-ipod { display: block; }
+    #smart-player-container.zk-ipod-on #vinyl-player { display: none !important; }
+
+    .zk-ipod-card {
+        position: relative; width: 100%; max-width: 360px; margin: 0 auto;
+        padding: 14px; border-radius: 38px; color: #fff; cursor: pointer;
+        /* the card is laid out the way the reference is, left to right, even in
+           the Arabic room: a transport that swaps sides with the page is not
+           what a player looks like. The song's own words still take their own
+           direction from dir="auto" on the title and the artist. */
+        direction: ltr; text-align: left;
+        background: linear-gradient(180deg, #1d2b3b 0%, #16212e 58%, #111a24 100%);
+        box-shadow: 0 20px 44px rgba(10, 18, 26, .34), inset 0 1px 0 rgba(255, 255, 255, .07);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-tap-highlight-color: transparent; user-select: none;
+        transition: max-width .44s cubic-bezier(.22, .61, .36, 1), padding .44s cubic-bezier(.22, .61, .36, 1), border-radius .44s;
+    }
+    .zk-ipod-main { display: block; }
+    .zk-ipod-art-wrap { width: 100%; }
+    .zk-ipod-art { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 24px; background: #0e1620; }
+    .zk-ipod-col { margin-top: 12px; }
+    .zk-ipod-toprow { display: none; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .zk-ipod-kicker { display: block; font: 600 11px/1 Inter, system-ui, sans-serif; color: #93a6b8; margin-bottom: 3px; }
+    .zk-ipod-title { display: block; font: 800 17px/1.25 Inter, system-ui, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zk-ipod-artist { display: block; font: 500 13px/1.3 Inter, system-ui, sans-serif; color: #8fa1b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .zk-ipod-progress { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
+    .zk-ipod-time { flex: 0 0 auto; font: 600 11px/1 Inter, system-ui, sans-serif; color: #c8d4e0; font-variant-numeric: tabular-nums; }
+    .zk-ipod-track { position: relative; flex: 1 1 auto; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .24); overflow: hidden; touch-action: none; cursor: pointer; }
+    .zk-ipod-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; border-radius: 999px; background: #f4f8fb; }
+    .zk-ipod-transport { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 14px; }
+    .zk-ipod-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 0; background: transparent; color: #fff; font-size: 26px; cursor: pointer; padding: 0; }
+    .zk-ipod-btn:active { transform: scale(.94); }
+    .zk-ipod-play { font-size: 34px; }
+    .zk-ipod-ring { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .10); color: #dbe5ee; font-size: 17px; cursor: pointer; padding: 0; }
+    .zk-ipod-ring[aria-pressed="true"] { color: #f2c14e; background: rgba(242, 193, 78, .16); }
+    .zk-ipod-volrow { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #c8d4e0; font-size: 15px; }
+    .zk-ipod-volmini { display: none; align-items: center; gap: 7px; color: #c8d4e0; font-size: 13px; flex: 0 0 auto; width: 112px; }
+    .zk-ipod-volmini .zk-ipod-track { height: 4px; }
+    .zk-ipod-grab { display: none; }
+
+    /* on its side: artwork left, the rest right, the way the reference does it */
+    .zk-ipod.is-open .zk-ipod-card { max-width: 620px; padding: 14px 16px; border-radius: 30px; }
+    .zk-ipod.is-open .zk-ipod-main { display: grid; grid-template-columns: 42% 1fr; gap: 14px; align-items: center; }
+    .zk-ipod.is-open .zk-ipod-col { margin-top: 0; display: flex; flex-direction: column; justify-content: center; }
+    .zk-ipod.is-open .zk-ipod-toprow { display: flex; }
+    .zk-ipod.is-open .zk-ipod-kicker { display: none; }
+    .zk-ipod.is-open .zk-ipod-volrow { display: none; }
+    .zk-ipod.is-open .zk-ipod-volmini { display: flex; }
+    .zk-ipod.is-open .zk-ipod-names { text-align: center; }
+    .zk-ipod.is-open .zk-ipod-transport { justify-content: center; gap: 10px; margin-top: 12px; }
+    .zk-ipod.is-open #zk-ipod-repeat { display: none; }
+    .zk-ipod.is-open .zk-ipod-progress {
+        margin-top: 10px; display: grid; gap: 5px 0;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: "bar bar" "elapsed left";
+    }
+    .zk-ipod.is-open #zk-ipod-seek { grid-area: bar; }
+    .zk-ipod.is-open #zk-ipod-elapsed { grid-area: elapsed; text-align: left; }
+    .zk-ipod.is-open #zk-ipod-left { grid-area: left; text-align: right; }
+    .zk-ipod.is-open .zk-ipod-grab { display: block; width: 64px; height: 4px; min-height: 0; border-radius: 999px; background: rgba(255, 255, 255, .34); margin: 12px auto 2px; cursor: pointer; border: 0; padding: 0; font-size: 0; line-height: 0; }
+    @media (max-width: 420px) {
+        .zk-ipod.is-open .zk-ipod-card { padding: 12px; border-radius: 26px; }
+        .zk-ipod.is-open .zk-ipod-main { gap: 10px; grid-template-columns: 34% 1fr; }
+        .zk-ipod.is-open .zk-ipod-btn { width: 38px; height: 38px; font-size: 22px; }
+        .zk-ipod.is-open .zk-ipod-play { font-size: 28px; }
+        .zk-ipod.is-open .zk-ipod-title { font-size: 15px; }
+        .zk-ipod.is-open .zk-ipod-artist { font-size: 12px; }
+        .zk-ipod.is-open .zk-ipod-volmini { width: 84px; }
+        .zk-ipod.is-open .zk-ipod-ring { width: 32px; height: 32px; font-size: 15px; }
+        .zk-ipod.is-open .zk-ipod-art { border-radius: 16px; }
     }
 
     /* Pixel Heart Background */
@@ -5835,6 +5925,15 @@ function zkVideoRetry(el) {
 <link rel="stylesheet" href="admin-surface.css?v=1">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 <script src="admin-panel-ar.js" defer></script>
+<!-- Spotify's embed API: only so the phone-style player can drive a Spotify
+     track (play, pause, seek, position) instead of leaving it to Spotify's own
+     frame. It defines window.onSpotifyIframeApiReady and nothing else. -->
+<!-- The API calls this the moment it loads, which can be before the room's own
+     script has run, so the catcher is defined here and the API is kept until
+     the player asks for it. Without this the first call landed on nothing and
+     the controller was never created. -->
+<script>window.onSpotifyIframeApiReady = function (api) { window.__zkSpotifyApi = api; if (window.zkSpotifyApiReady) { try { window.zkSpotifyApiReady(api); } catch (e) { } } };</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -7130,6 +7229,72 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             </div>
                         </div>
                     </div>
+                    <!-- Where Spotify's embed lives when the card is driving it:
+                         rendered but out of sight, so the audio keeps playing
+                         while the card carries the controls. -->
+                    <div id="zk-sp-host" aria-hidden="true"><div id="zk-sp-slot"></div></div>
+                    <!-- Phone player theme. Shown only when that style is the
+                         one the couple picked, and only when the room plays its
+                         own file; a Spotify link keeps Spotify's own player,
+                         because we cannot honestly draw a position bar for a
+                         player we do not drive. The vinyl player above is not
+                         changed - it is out of sight only while this card is. -->
+                    <div id="zk-ipod" class="zk-ipod" role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Our song player">
+                        <div class="zk-ipod-card" id="zk-ipod-card">
+                            <div class="zk-ipod-main">
+                                <div class="zk-ipod-art-wrap">
+                                    <img id="zk-ipod-art" class="zk-ipod-art" src="plant/7-full.webp" alt="">
+                                </div>
+                                <div class="zk-ipod-col">
+                                    <div class="zk-ipod-toprow">
+                                        <button type="button" id="zk-ipod-repeat2" class="zk-ipod-ring zk-ipod-ctl"
+                                            aria-label="Repeat the song" aria-pressed="false"><i
+                                                class="ri-repeat-2-line"></i></button>
+                                        <span class="zk-ipod-volmini">
+                                            <i class="ri-volume-down-line" aria-hidden="true"></i>
+                                            <span class="zk-ipod-track" id="zk-ipod-vol2" role="slider" aria-label="Volume"
+                                                aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span
+                                                    class="zk-ipod-fill" id="zk-ipod-vol2-fill"></span></span>
+                                            <i class="ri-volume-up-line" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
+                                    <span class="zk-ipod-kicker" dir="auto">Our Song</span>
+                                    <div class="zk-ipod-names">
+                                        <b class="zk-ipod-title" id="zk-ipod-title" dir="auto">Memory Song</b>
+                                        <span class="zk-ipod-artist" id="zk-ipod-artist" dir="auto">Artist Name</span>
+                                    </div>
+                                    <div class="zk-ipod-progress">
+                                        <span class="zk-ipod-time" id="zk-ipod-elapsed">0:00</span>
+                                        <span class="zk-ipod-track" id="zk-ipod-seek" role="slider" aria-label="Song position"
+                                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span
+                                                class="zk-ipod-fill" id="zk-ipod-fill"></span></span>
+                                        <span class="zk-ipod-time" id="zk-ipod-left">-0:00</span>
+                                    </div>
+                                    <div class="zk-ipod-transport">
+                                        <button type="button" class="zk-ipod-btn zk-ipod-ctl" id="zk-ipod-back"
+                                            aria-label="Back 15 seconds"><i class="ri-skip-back-fill"></i></button>
+                                        <button type="button" class="zk-ipod-btn zk-ipod-play zk-ipod-ctl" id="zk-ipod-play"
+                                            aria-label="Play"><i class="ri-play-fill" id="zk-ipod-play-icon"></i></button>
+                                        <button type="button" class="zk-ipod-btn zk-ipod-ctl" id="zk-ipod-fwd"
+                                            aria-label="Forward 15 seconds"><i class="ri-skip-forward-fill"></i></button>
+                                        <button type="button" id="zk-ipod-repeat" class="zk-ipod-ring zk-ipod-ctl"
+                                            aria-label="Repeat the song" aria-pressed="false"><i
+                                                class="ri-repeat-2-line"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="zk-ipod-volrow">
+                                <i class="ri-volume-down-line" aria-hidden="true"></i>
+                                <span class="zk-ipod-track" id="zk-ipod-vol" role="slider" aria-label="Volume"
+                                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="zk-ipod-fill"
+                                        id="zk-ipod-vol-fill"></span></span>
+                                <i class="ri-volume-up-line" aria-hidden="true"></i>
+                            </div>
+                            <button type="button" class="zk-ipod-grab zk-ipod-ctl" id="zk-ipod-grab"
+                                aria-label="Put the player back"></button>
+                        </div>
+                    </div>
                 </div>
                 <div id="lyrics-display"
                     class="hidden w-full mt-6 p-6 bg-white/50 backdrop-blur-sm md:backdrop-blur-xl rounded-[30px] border border-white/80 text-center max-h-[220px] overflow-y-auto scrollbar-hide shadow-inner">
@@ -7989,14 +8154,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>
                 </div>
 
-                <label for="spotify-widget-style" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Spotify Widget
-                    Style</label>
+                <label for="spotify-widget-style" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Player style</label>
                 <select id="spotify-widget-style"
                     class="w-full bg-gray-50 border border-gray-200 rounded-[20px] p-4 text-sm font-bold text-gray-700 outline-none focus:bg-white shadow-sm transition-all mb-4">
                     <option value="spot-style-1">Glass Clear</option>
                     <option value="spot-vibrant">Vibrant Glow</option>
                     <option value="spot-minimal">Deep Noir</option>
                     <option value="spot-retro">Retro Frosted</option>
+                    <option value="spot-nowplaying">Now Playing</option>
                 </select>
 
                 <label for="glass-alpha"
@@ -9787,6 +9952,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!spr || !vpl || !url || url === 'undefined' || url === 'null' || url === '') {
                     if (spr) spr.classList.add('hidden');
                     if (vpl) vpl.classList.add('hidden');
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                     return;
                 }
 
@@ -9797,6 +9963,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         Shortened links are not supported.<br>
                         <span class="text-[10px] opacity-70">Please use 'Share > Copy Song Link' in the Spotify app.</span>
                     </div>`;
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                     return;
                 }
 
@@ -9812,8 +9979,22 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (!spotId || spotId.length !== 22) {
                         spr.classList.add('hidden');
                         vpl.classList.add('hidden');
+                        if (window.zkSyncIpod) window.zkSyncIpod();
                         return;
                     }
+                    /* The card can drive a Spotify song through Spotify's own
+                       embed API, so the song gets the same player as a file:
+                       play, pause, seek and the real position, with the frame
+                       kept out of sight underneath. */
+                    if (vaultState.spotifyStyle === 'spot-nowplaying' && zkSpotifyUri(url)) {
+                        spr.classList.add('hidden');
+                        vpl.classList.add('hidden');
+                        zkSpotify.active = true;
+                        zkSpotifyMount(zkSpotifyUri(url));
+                        if (window.zkSyncIpod) window.zkSyncIpod();
+                        return;
+                    }
+                    zkSpotify.active = false;
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -9859,7 +10040,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        arriving must not be swapped for a card that says less,
                        and the frame is lazy, so "not loaded yet" is normal.
                        The phone never takes this path at all. */
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                 } else {
+                    zkSpotify.active = false;
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
                     const vTitle = document.getElementById('v-title');
                     const vArtist = document.getElementById('v-artist');
@@ -9887,6 +10070,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (lyP) lyP.innerText = lytics;
                         } else { lyBox.classList.add('hidden'); }
                     }
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                 }
             }
             window.renderSmartPlayer = renderSmartPlayer;
@@ -9903,6 +10087,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         icon.className = 'ri-play-fill text-2xl';
                     }
                 }
+                if (window.zkIpodPaint) window.zkIpodPaint();
             }
 
             const vPlayBtn = document.getElementById('v-play-btn');
@@ -9929,6 +10114,331 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                nothing was fetched at all unless they also typed the title and
                the artist by hand, and the button looked broken. oEmbed answers
                with both, and the service is public and needs no key. */
+            /* ---- phone player theme ---------------------------------------
+               One card, two shapes. Standing up it is the tall now-playing
+               card; tapped, the same card turns on its side and the artwork
+               moves left. Everything on it drives the room's own audio, so no
+               control here is decoration:
+                 - the bar is vAudio.currentTime / duration, and dragging it
+                   seeks;
+                 - the volume bar is vAudio.volume, and dragging it sets it;
+                 - the small round button is vAudio.loop;
+                 - the two arrows move fifteen seconds each way, because a room
+                   holds one song: there is no next track to change to, and a
+                   button that pretends otherwise would be a lie.
+               The card is a real toggle: tap or click anywhere that is not a
+               control, or press Enter/Space while it has focus. The little
+               grey bar at the bottom of the open card puts it back. */
+            var zkIpodBoundAudio = null;
+            function zkIpodFmt(sec) {
+                if (!isFinite(sec) || sec < 0) sec = 0;
+                var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+            /* What Spotify itself says the song is. A page may read exactly one
+               part of Spotify without a key - its public oEmbed - and that
+               answers with the song's own name and its own cover. So a room
+               whose fields were never filled still shows the real song on the
+               card instead of a plant and a placeholder. It never blocks the
+               card: until it answers, and if it never answers, the card draws
+               what the room knows. */
+            var zkSpotifyInfo = { uri: '', title: '', art: '', asked: '' };
+            function zkSpotifyInfoFor(link) {
+                var uri = zkSpotifyUri(link);
+                return (uri && zkSpotifyInfo.uri === uri) ? zkSpotifyInfo : null;
+            }
+            function zkSpotifyLookup(link) {
+                var href = String(link || '').trim();
+                var uri = zkSpotifyUri(href);
+                if (!uri || zkSpotifyInfo.asked === uri) return;
+                zkSpotifyInfo.asked = uri;
+                try {
+                    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(href))
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (d) {
+                            if (!d) return;
+                            zkSpotifyInfo.uri = uri;
+                            zkSpotifyInfo.title = String(d.title || '');
+                            zkSpotifyInfo.art = String(d.thumbnail_url || '');
+                            zkIpodPaint();
+                        })
+                        .catch(function () { });
+                } catch (e) { }
+            }
+
+            function zkIpodPaint() {
+                var card = document.getElementById('zk-ipod');
+                if (!card) return;
+                var link = String(vaultState.a || '').trim();
+                var tRoom = String(vaultState.title || '').trim();
+                var aRoom = String(vaultState.artist || '').trim();
+                var artRoom = String(vaultState.art || '').trim();
+                if (link && (!tRoom || !artRoom)) zkSpotifyLookup(link);
+                var info = zkSpotifyInfoFor(link);
+                var title = document.getElementById('zk-ipod-title');
+                var artist = document.getElementById('zk-ipod-artist');
+                if (title) title.textContent = (tRoom && tRoom !== 'Memory Song') ? tRoom : ((info && info.title) || 'Memory Song');
+                if (artist) {
+                    var by = (aRoom && aRoom !== 'Artist Name' && aRoom !== 'Our Track') ? aRoom : '';
+                    artist.textContent = by;
+                    artist.style.display = by ? '' : 'none';
+                }
+                var art = document.getElementById('zk-ipod-art');
+                if (art) {
+                    var want = artRoom || (info && info.art) || 'plant/7-full.webp';
+                    if (art.getAttribute('src') !== want) {
+                        art.onerror = function () { this.onerror = null; this.src = 'plant/7-full.webp'; };
+                        art.src = want;
+                    }
+                }
+                var playing = zkSpotify.active ? !zkSpotify.paused : isPlayerPlaying;
+                var icon = document.getElementById('zk-ipod-play-icon');
+                if (icon) icon.className = playing ? 'ri-pause-fill' : 'ri-play-fill';
+                var playBtn = document.getElementById('zk-ipod-play');
+                if (playBtn) playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+                var sp = !!zkSpotify.active;
+                var dur = sp ? zkSpotify.dur : ((vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0);
+                var pos = sp ? zkSpotify.pos : ((vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0);
+                var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+                var fill = document.getElementById('zk-ipod-fill');
+                if (fill) fill.style.width = pct + '%';
+                var elapsed = document.getElementById('zk-ipod-elapsed');
+                if (elapsed) elapsed.textContent = zkIpodFmt(pos);
+                var left = document.getElementById('zk-ipod-left');
+                if (left) left.textContent = '-' + zkIpodFmt(dur > 0 ? dur - pos : 0);
+                var seek = document.getElementById('zk-ipod-seek');
+                if (seek) seek.setAttribute('aria-valuenow', String(Math.round(pct)));
+                var vol = (vAudio && !vAudio.muted) ? vAudio.volume : 0;
+                var vpct = Math.round(vol * 100);
+                ['zk-ipod-vol-fill', 'zk-ipod-vol2-fill'].forEach(function (id) {
+                    var f = document.getElementById(id); if (f) f.style.width = vpct + '%';
+                });
+                ['zk-ipod-vol', 'zk-ipod-vol2'].forEach(function (id) {
+                    var s = document.getElementById(id); if (s) s.setAttribute('aria-valuenow', String(vpct));
+                });
+                ['zk-ipod-repeat', 'zk-ipod-repeat2'].forEach(function (id) {
+                    var b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', vAudio && vAudio.loop ? 'true' : 'false');
+                });
+            }
+            window.zkIpodPaint = zkIpodPaint;
+
+            function zkIpodBind() {
+                if (!vAudio) return;
+                if (zkIpodBoundAudio === vAudio) { zkIpodPaint(); return; }
+                zkIpodBoundAudio = vAudio;
+                ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'volumechange', 'ended'].forEach(function (ev) {
+                    vAudio.addEventListener(ev, zkIpodPaint);
+                });
+                zkIpodPaint();
+            }
+
+            /* Which element is the player right now decides whether the card can
+               stand in: the vinyl is the room playing its own file, and that is
+               the only case where every control on the card is real. */
+            function zkSyncIpod() {
+                var host = document.getElementById('smart-player-container');
+                var card = document.getElementById('zk-ipod');
+                if (!host || !card) return;
+                var on = (vaultState.spotifyStyle === 'spot-nowplaying');
+                host.classList.toggle('zk-ipod-on', on);
+                var vinyl = document.getElementById('vinyl-player');
+                var ownAudio = !!(vinyl && !vinyl.classList.contains('hidden'));
+                var live = on && (ownAudio || !!zkSpotify.active);
+                card.classList.toggle('zk-ipod-sp', !!zkSpotify.active);
+                host.classList.toggle('zk-ipod-live', live);
+                card.setAttribute('aria-hidden', live ? 'false' : 'true');
+                if (live) { zkIpodBind(); zkIpodPaint(); }
+            }
+            window.zkSyncIpod = zkSyncIpod;
+
+            /* ---- Spotify, driven by the card ------------------------------
+               A Spotify link used to leave the player entirely to Spotify's own
+               frame, so the card could not stand in for it. Spotify's embed API
+               gives us the three things that matter - play/pause, seek and the
+               real position - so a Spotify song now gets the same card, with
+               the controls that exist for it. What does not exist there is
+               volume and loop, so the card does not draw them: no dead buttons.
+               The frame itself stays in the page, one pixel and out of reach, so
+               the audio keeps playing while the card carries the controls. */
+            var zkSpotify = { api: null, ctrl: null, uri: '', pos: 0, dur: 0, paused: true, active: false, pending: '' };
+
+            function zkSpotifyApiReady(api) {
+                zkSpotify.api = api;
+                if (zkSpotify.pending) { var u = zkSpotify.pending; zkSpotify.pending = ''; zkSpotifyMount(u); }
+            }
+            window.zkSpotifyApiReady = zkSpotifyApiReady;
+            /* the API may already have arrived before this block ran */
+            if (window.__zkSpotifyApi) zkSpotifyApiReady(window.__zkSpotifyApi);
+
+            function zkSpotifyUri(url) {
+                var m = String(url || '').split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/);
+                return m ? 'spotify:' + m[1] + ':' + m[2] : '';
+            }
+
+            function zkSpotifyMount(uri) {
+                if (!uri) return;
+                if (!zkSpotify.api) { zkSpotify.pending = uri; return; }
+                if (zkSpotify.ctrl) {
+                    if (zkSpotify.uri !== uri) { try { zkSpotify.ctrl.loadUri(uri); } catch (e) { } zkSpotify.uri = uri; }
+                    return;
+                }
+                /* Spotify replaces the element it is given with its frame, so
+                   the element it is given is a slot inside a holder that stays
+                   put: the holder is what keeps the frame out of sight. */
+                var host = document.getElementById('zk-sp-slot');
+                if (!host) return;
+                zkSpotify.uri = uri;
+                zkSpotify.api.createController(host, { uri: uri, width: '100%', height: '80' }, function (controller) {
+                    zkSpotify.ctrl = controller;
+                    controller.addListener('playback_update', function (e) {
+                        var d = (e && e.data) ? e.data : {};
+                        zkSpotify.pos = (d.position || 0) / 1000;
+                        zkSpotify.dur = (d.duration || 0) / 1000;
+                        zkSpotify.paused = (d.isPaused !== false);
+                        if (zkSpotify.active) { isPlayerPlaying = !zkSpotify.paused; updateVinylUI(); }
+                        zkIpodPaint();
+                    });
+                });
+            }
+
+            function zkSpotifyPause() {
+                try { if (zkSpotify.ctrl) zkSpotify.ctrl.pause(); } catch (e) { }
+                zkSpotify.paused = true;
+            }
+
+            function zkSpotifySeek(sec) {
+                if (!zkSpotify.ctrl) return;
+                var d = zkSpotify.dur > 0 ? zkSpotify.dur : 0;
+                var t = Math.max(0, Math.min(d > 0 ? d : sec, sec));
+                try { zkSpotify.ctrl.seek(t); } catch (e) { }
+            }
+
+            function zkSpotifyToggle() {
+                if (!zkSpotify.ctrl) return;
+                try { zkSpotify.ctrl.togglePlay(); } catch (e) { }
+            }
+
+            /* Picking a style shows it at once. The setting used to take effect
+               only when the whole tab was saved, so a couple tapping through the
+               five styles watched nothing move - which reads as broken rather
+               than as "not saved yet". Nothing is written here: the room keeps
+               the choice when the tab is saved, exactly as before. */
+            function zkApplyMusicStyle(style) {
+                var s = String(style || '') || 'spot-style-1';
+                var mSec = document.getElementById('smart-player-container');
+                if (!mSec) return;
+                vaultState.spotifyStyle = s;
+                mSec.className = 'w-full relative z-10 p-6 shadow-xl overflow-hidden min-h-[160px] ' + s;
+                if (s !== 'spot-nowplaying') zkSpotifyPause();
+                if (typeof renderSmartPlayer === 'function') renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                else if (window.zkSyncIpod) window.zkSyncIpod();
+            }
+            window.zkApplyMusicStyle = zkApplyMusicStyle;
+            (function zkMusicStyleLive() {
+                var sel = document.getElementById('spotify-widget-style');
+                if (!sel) return;
+                sel.addEventListener('change', function () { zkApplyMusicStyle(sel.value); });
+            })();
+
+            (function zkIpodWire() {
+                var card = document.getElementById('zk-ipod');
+                if (!card) return;
+                var fromControl = function (t) { return !!(t && t.closest && t.closest('.zk-ipod-ctl')); };
+                var setOpen = function (open) {
+                    card.classList.toggle('is-open', !!open);
+                    card.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    card.setAttribute('aria-label', open ? 'Our song player, on its side. Tap to put it back' : 'Our song player. Tap to open');
+                };
+                card.addEventListener('click', function (e) {
+                    if (fromControl(e.target)) return;
+                    setOpen(!card.classList.contains('is-open'));
+                });
+                card.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+                    if (fromControl(e.target)) return;
+                    e.preventDefault();
+                    setOpen(!card.classList.contains('is-open'));
+                });
+                var play = document.getElementById('zk-ipod-play');
+                if (play) play.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifyToggle(); zkIpodPaint(); return; }
+                    if (isPlayerPlaying) { vAudio.pause(); }
+                    else { var p = vAudio.play(); if (p && p.catch) p.catch(function () { }); }
+                    isPlayerPlaying = !isPlayerPlaying;
+                    updateVinylUI();
+                    zkIpodPaint();
+                });
+                var back = document.getElementById('zk-ipod-back');
+                if (back) back.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(Math.max(0, zkSpotify.pos - 15)); return; }
+                    vAudio.currentTime = Math.max(0, (vAudio.currentTime || 0) - 15);
+                    zkIpodPaint();
+                });
+                var fwd = document.getElementById('zk-ipod-fwd');
+                if (fwd) fwd.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(zkSpotify.pos + 15); return; }
+                    var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
+                    vAudio.currentTime = Math.min(d > 0 ? d : 1e9, (vAudio.currentTime || 0) + 15);
+                    zkIpodPaint();
+                });
+                ['zk-ipod-repeat', 'zk-ipod-repeat2'].forEach(function (id) {
+                    var b = document.getElementById(id);
+                    if (!b) return;
+                    b.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (zkSpotify.active) return;
+                        vAudio.loop = !vAudio.loop;
+                        zkIpodPaint();
+                    });
+                });
+                var grab = document.getElementById('zk-ipod-grab');
+                if (grab) grab.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
+
+                /* one drag handler for both bars: the song's position and the
+                   volume. touch-action:none on the track keeps a phone from
+                   scrolling the room while a thumb drags it. */
+                function bindBar(trackId, apply) {
+                    var t = document.getElementById(trackId);
+                    if (!t) return;
+                    var at = function (clientX) {
+                        var r = t.getBoundingClientRect();
+                        var ratio = Math.min(1, Math.max(0, (clientX - r.left) / (r.width || 1)));
+                        apply(ratio);
+                    };
+                    t.addEventListener('pointerdown', function (e) {
+                        e.stopPropagation(); e.preventDefault();
+                        try { t.setPointerCapture(e.pointerId); } catch (err) { }
+                        at(e.clientX);
+                        var move = function (ev) { at(ev.clientX); };
+                        var up = function () {
+                            t.removeEventListener('pointermove', move);
+                            t.removeEventListener('pointerup', up);
+                            t.removeEventListener('pointercancel', up);
+                        };
+                        t.addEventListener('pointermove', move);
+                        t.addEventListener('pointerup', up);
+                        t.addEventListener('pointercancel', up);
+                    });
+                    t.addEventListener('click', function (e) { e.stopPropagation(); });
+                }
+                bindBar('zk-ipod-seek', function (r) {
+                    if (zkSpotify.active) { if (zkSpotify.dur > 0) zkSpotifySeek(r * zkSpotify.dur); return; }
+                    var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
+                    if (d > 0) { vAudio.currentTime = r * d; zkIpodPaint(); }
+                });
+                var setVol = function (r) {
+                    if (zkSpotify.active) return;
+                    vAudio.muted = false;
+                    vAudio.volume = Math.min(1, Math.max(0, r));
+                    zkIpodPaint();
+                };
+                bindBar('zk-ipod-vol', setVol);
+                bindBar('zk-ipod-vol2', setVol);
+            })();
+
             async function resolveSongFromLink(link) {
                 const url = String(link || '').trim();
                 if (!url) return null;
