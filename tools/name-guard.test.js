@@ -58,5 +58,54 @@ eq(N.conflict('Mohamed Hassan', [{ name: 'Mohamed Ali', vault: 'x' }]), null, 'a
 eq(N.conflict('نُور', [{ name: 'نور', vault: 'y' }]), { kind: 'same', name: 'نور', vault: 'y' }, 'the same name spelled with a mark is a duplicate');
 eq(N.conflict('Nour', [{ name: 'Adel', vault: 'x' }]), null, 'and different names are left alone');
 
+/* one name, however it is written that day. Every case below is a way the same
+   person's second attempt used to become a second room. */
+eq(N.same('Mohammed', 'Mohamed'), true, 'a doubled letter is one letter');
+eq(N.same('نوور', 'نور'), true, 'a doubled Arabic letter is one letter');
+eq(N.same('رحمه', 'رحمة'), true, 'ta marbuta and ha end the same name');
+eq(N.same('أحمد', 'احمد'), true, 'the alef forms are one letter');
+eq(N.same('مصطفى', 'مصطفي'), true, 'alef maqsura and ya are one letter in a name');
+eq(N.same('Nour & Adel', 'Nour و Adel'), true, '& and the Arabic waw are the same joiner');
+eq(N.same('  NOUR  ADEL ', 'nour adel'), true, 'trim and case do not make a second person');
+/* the address is the account, and it must not move under anybody's feet: a
+   name that only compares equal is still a different address, and that is why
+   the comparison - not the address - is what decides a room */
+eq(N.address('Mohammed') === N.address('Mohamed'), false, 'the sign-in address is still the one derived from the typed name');
+
+/* which room an attempt belongs to */
+const room = (a, b, uid) => ({ settings: { dualAuth: { a_u: a, b_u: b }, partnerAFull: a, partnerBFull: b, ownerUid: uid } });
+const ROOMS = {
+    yassen: room('Yassen', 'Merna', 'uid-yassen'),
+    other: room('Nour', 'Adel', 'uid-nour'),
+    arabic: room('نور', 'عادل', 'uid-nour-ar')
+};
+
+/* the case he asked for: the same owner, a name spelled differently, a second
+   attempt - it must not become its own room */
+eq(N.planRoom({ typedName: 'Yassinn', ownerUid: 'uid-yassen', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'refuse', reason: 'owner', folder: 'yassen' },
+    'one account, one room: a new spelling does not open a second one');
+eq(N.planRoom({ typedName: 'Merna', ownerUid: 'uid-nour', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'refuse', reason: 'name', folder: 'yassen', name: 'Merna' },
+    'a name another room already holds does not open a second one');
+eq(N.planRoom({ typedName: 'نُور', ownerUid: 'uid-new', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'refuse', reason: 'name', folder: 'arabic', name: 'نور' },
+    'a mark on a name is the same name, and it is already in a room');
+eq(N.planRoom({ typedName: 'نوور', ownerUid: 'uid-new', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'refuse', reason: 'name', folder: 'arabic', name: 'نور' },
+    'a doubled letter is the same name, and it is already in a room');
+eq(N.planRoom({ typedName: 'Merna', ownerUid: 'uid-yassen', rooms: ROOMS, currentFolder: 'yassen' }),
+    { action: 'join', reason: 'this-room', folder: 'yassen', name: 'Merna' },
+    'coming back to the room you are already in is a join, not a second room');
+eq(N.planRoom({ typedName: 'Sara', ownerUid: 'uid-sara', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'create', reason: 'new', folder: 'vNew' },
+    'a name and an account nobody holds makes the room');
+eq(N.planRoom({ typedName: 'Sara', ownerUid: 'uid-sara', rooms: {}, currentFolder: 'vNew' }),
+    { action: 'create', reason: 'new', folder: 'vNew' },
+    'a page that can read no rooms decides nothing it cannot see');
+eq(N.planRoom({ typedName: 'Sara', rooms: ROOMS, currentFolder: 'vNew' }),
+    { action: 'create', reason: 'new', folder: 'vNew' },
+    'no account to ask about is not an account with a room');
+
 console.log(failed ? failed + ' failed of ' + ran : 'all ' + ran + ' passed');
 process.exit(failed ? 1 : 0);
