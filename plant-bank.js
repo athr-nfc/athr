@@ -392,7 +392,7 @@ Object.assign(window.ATHAR_PLANT.traits, {
 
     /* q1 - free time */
     'q1:friends': { t: 'likesPeople', ar: 'بتقضي وقتك مع الأصحاب', en: 'You spend your free time with friends' },
-    'q1:alone': { t: 'likesOwnSpace', ar: 'بتحب وقتك لوحدك', en: 'You like your own company' },
+    'q1:alone': { t: 'likesOwnSpace', ar: 'بتحب تقعد لوحدك', en: 'You like your own company' },
     'q1:online': { t: 'likesOnline', ar: 'وقتك على النت', en: 'Your time goes online' },
     'q1:out': { t: 'likesGoingOut', ar: 'بتحب تخرج', en: 'You like going out' },
     'q1:home': { t: 'likesOwnSpace', ar: 'بتحب تقعد في البيت', en: 'You like being at home' },
@@ -410,22 +410,22 @@ Object.assign(window.ATHAR_PLANT.traits, {
     /* q3 - what bores or puts you off */
     'q3:crowds': { t: 'hatesCrowds', ar: 'الزحمة بتزهقك', en: 'Crowds wear you out' },
     'q3:chatter': { t: 'hatesChatter', ar: 'الكلام الكثير بيتعبك', en: 'Too much talking tires you' },
-    'q3:routine': { t: 'hatesRoutine', ar: 'الروتين بيملّك', en: 'Routine bores you' },
-    'q3:smalltalk': { t: 'hatesSmallTalk', ar: 'المجاملات مش حبك', en: 'Small talk is not for you' },
+    'q3:routine': { t: 'hatesRoutine', ar: 'الروتين بيزهقك', en: 'Routine bores you' },
+    'q3:smalltalk': { t: 'hatesSmallTalk', ar: 'بتمل من المجاملات', en: 'Small talk is not for you' },
     'q3:waiting': { t: 'hatesWaiting', ar: 'الانتظار صعب عليك', en: 'Waiting is hard for you' },
-    'q3:work': { t: 'hatesWork', ar: 'المذاكرة أو الشغل مش أحب حاجة عندك', en: 'Study or work is not your favourite' },
-    'q3:chores': { t: 'hatesChores', ar: 'التنظيف والترتيب مش حبك', en: 'Cleaning and tidying are not your thing' },
+    'q3:work': { t: 'hatesWork', ar: 'المذاكرة أو الشغل مش من أحب حاجاتك', en: 'Study or work is not your favourite' },
+    'q3:chores': { t: 'hatesChores', ar: 'مش بتحب التنظيف والترتيب', en: 'Cleaning and tidying are not your thing' },
 
     /* q4 - people or quiet (scale) */
     'q4:1': { t: 'private', ar: 'الهدوء والقعدة لوحدك أقرب ليك', en: 'Quiet and your own company suit you' },
     'q4:2': { t: 'private', ar: 'بتميل للهدوء أكتر', en: 'You lean towards quiet' },
     'q4:4': { t: 'social', ar: 'بتميل للخروجات والتجمعات', en: 'You lean towards going out' },
-    'q4:5': { t: 'social', ar: 'الخروجات والتجمعات هي دنيتك', en: 'Going out and people are your world' },
+    'q4:5': { t: 'social', ar: 'الخروجات والتجمعات دنيتك', en: 'Going out and people are your world' },
 
     /* q5 - the simple thing that makes you happy */
     'q5:message': { t: 'happyMessage', ar: 'رسالة من حد بتحبه بتفرحك', en: 'A message from someone you love lifts you' },
     'q5:surprise': { t: 'happySurprise', ar: 'المفاجآت الصغيرة بتفرحك', en: 'Small surprises make you happy' },
-    'q5:calm': { t: 'happyCalm', ar: 'القعدة الهادية بترجّعك', en: 'A quiet sit-down settles you' },
+    'q5:calm': { t: 'happyCalm', ar: 'القعدة الهادية بتظبط مودك', en: 'A quiet sit-down settles you' },
     'q5:praise': { t: 'happyPraise', ar: 'كلمة المدح بتفرق معاك', en: 'A word of praise lands with you' },
     'q5:hug': { t: 'happyHug', ar: 'الحضن بيفرّحك', en: 'A hug makes you happy' },
     'q5:noticed': { t: 'happyNoticed', ar: 'إن حد يفتكر تفصيلة عنك بيفرحك', en: 'Being remembered in a small detail makes you happy' },
@@ -437,7 +437,7 @@ Object.assign(window.ATHAR_PLANT.traits, {
     'q6:volume': { t: 'hurtByVolume', ar: 'الصوت العالي بيضايقك', en: 'Raised voices upset you' },
     'q6:late': { t: 'hurtByLateness', ar: 'التأخير بيضايقك', en: 'Being kept waiting upsets you' },
     'q6:forget': { t: 'hurtByForget', ar: 'إنه ينسى حاجة مهمة بيوجعك', en: 'Forgetting something important hurts you' },
-    'q6:notlisten': { t: 'hurtByNotListening', ar: 'إنه ما يسمعش بيضايقك', en: 'Not being listened to upsets you' },
+    'q6:notlisten': { t: 'hurtByNotListening', ar: 'إنه مبيسمعكش بيضايقك', en: 'Not being listened to upsets you' },
 
     /* q7 - how you deal with being upset */
     'q7:talk': { t: 'needsToTalk', ar: 'بتحب تتكلم على طول', en: 'You like to talk it out right away' },
@@ -453,12 +453,12 @@ Object.assign(window.ATHAR_PLANT.traits, {
     'q8:5': { t: 'thinksAloud', ar: 'لازم تتكلم مع حد', en: 'You need to talk it through' },
 
     /* q9 - what makes you feel cared for */
-    'q9:words': { t: 'wantsWords', ar: 'الكلام بيفرّق معاك', en: 'Words matter to you' },
-    'q9:acts': { t: 'wantsActs', ar: 'الأفعال بيفرّقوا معاك', en: 'Actions matter to you' },
-    'q9:time': { t: 'wantsTime', ar: 'الوقت بيفرّق معاك', en: 'Time matters to you' },
+    'q9:words': { t: 'wantsWords', ar: 'الكلام بيفرق معاك', en: 'Words matter to you' },
+    'q9:acts': { t: 'wantsActs', ar: 'الأفعال بتفرق معاك', en: 'Actions matter to you' },
+    'q9:time': { t: 'wantsTime', ar: 'الوقت بيفرق معاك', en: 'Time matters to you' },
     'q9:gifts': { t: 'wantsGifts', ar: 'الهدايا بتفرّحك', en: 'Gifts reach you' },
     'q9:details': { t: 'wantsDetails', ar: 'التفاصيل الصغيرة بتفرق معاك', en: 'Small details matter to you' },
-    'q9:there': { t: 'wantsPresence', ar: 'إنه يكون جنبك وقت الزنقة هو الحب عندك', en: 'Being there when it is hard is love to you' },
+    'q9:there': { t: 'wantsPresence', ar: 'إنه يبقى جنبك وقت الزنقة هو الحب عندك', en: 'Being there when it is hard is love to you' },
 
     /* q10 - words, actions, time or gifts */
     'q10:words': { t: 'wantsWords', ar: 'الكلام أهم عندك', en: 'Words land most for you' },
@@ -482,8 +482,8 @@ Object.assign(window.ATHAR_PLANT.traits, {
     /* q14 - settle at once or take time (scale) */
     'q14:1': { t: 'needsCooling', ar: 'بتحتاج وقت الأول', en: 'You need time first' },
     'q14:2': { t: 'needsCooling', ar: 'بتميل تاخد وقتك', en: 'You lean towards taking time' },
-    'q14:4': { t: 'needsNow', ar: 'بتميل تحلها فورًا', en: 'You lean towards settling it at once' },
-    'q14:5': { t: 'needsNow', ar: 'لازم تتحل فورًا', en: 'You need it settled at once' },
+    'q14:4': { t: 'needsNow', ar: 'بتميل تحلها على طول', en: 'You lean towards settling it at once' },
+    'q14:5': { t: 'needsNow', ar: 'لازم تتحل على طول', en: 'You need it settled at once' },
 
     /* q15 - what is hard to forgive */
     'q15:betrayal': { t: 'wontForgiveBetrayal', ar: 'الخيانة صعب تسامح فيها', en: 'Betrayal is hard for you to forgive' },
@@ -491,17 +491,17 @@ Object.assign(window.ATHAR_PLANT.traits, {
     'q15:disrespect': { t: 'wontForgiveDisrespect', ar: 'الإهانة صعب تسامح فيها', en: 'Disrespect is hard for you to forgive' },
     'q15:silence': { t: 'wontForgiveSilence', ar: 'التجاهل صعب تسامح فيه', en: 'Being ignored is hard for you to forgive' },
     'q15:secret': { t: 'wontForgiveSecret', ar: 'إفشاء السر صعب تسامح فيه', en: 'Telling your secret is hard to forgive' },
-    'q15:bounds': { t: 'wontForgiveBounds', ar: 'اللي ما يحترمش حدودك صعب تسامحه', en: 'Someone who ignores your limits is hard to forgive' },
+    'q15:bounds': { t: 'wontForgiveBounds', ar: 'اللي مش بيحترم حدودك صعب تسامحه', en: 'Someone who ignores your limits is hard to forgive' },
 
     /* q17 - taste in music, films and content */
     'q17:calm': { t: 'musicCalm', ar: 'بتحب الموسيقى الهادية', en: 'You like quiet music' },
     'q17:loud': { t: 'musicLoud', ar: 'بتحب الموسيقى القوية', en: 'You like loud music' },
     'q17:romance': { t: 'filmsRomance', ar: 'بتحب الأفلام الرومانسية', en: 'You like romantic films' },
     'q17:action': { t: 'filmsAction', ar: 'بتحب الأكشن', en: 'You like action' },
-    'q17:series': { t: 'seriesPerson', ar: 'المسلسلات حبك', en: 'Series are your thing' },
+    'q17:series': { t: 'seriesPerson', ar: 'بتحب المسلسلات', en: 'Series are your thing' },
     'q17:short': { t: 'shortContent', ar: 'بتحب المحتوى القصير', en: 'You like short videos' },
     'q17:sport': { t: 'sportsFan', ar: 'الرياضة بتتابعها', en: 'You follow sport' },
-    'q17:books': { t: 'booksPerson', ar: 'الكتب حبك', en: 'Books are your thing' },
+    'q17:books': { t: 'booksPerson', ar: 'بتحب الكتب', en: 'Books are your thing' },
 
     /* q18 - surprises or knowing everything (scale) */
     'q18:1': { t: 'wantsToKnow', ar: 'بتحب تعرف كل حاجة قبلها', en: 'You want to know everything in advance' },
@@ -522,8 +522,11 @@ window.ATHAR_PLANT.summary = [
         from: ['likesPeople', 'likesOwnSpace', 'likesOnline', 'likesGoingOut', 'likesFamily', 'likesTravel', 'likesFood', 'likesMusic', 'likesScreens', 'likesSport', 'likesReading', 'musicCalm', 'musicLoud', 'filmsRomance', 'filmsAction', 'seriesPerson', 'shortContent', 'sportsFan', 'booksPerson']
     },
     {
-        k: 'likes', ar: 'اللي بيحبّه واللي ما بيحبّه', en: 'What you like and what you do not',
-        from: ['happyMessage', 'happySurprise', 'happyCalm', 'happyPraise', 'happyHug', 'happyNoticed', 'hatesCrowds', 'hatesChatter', 'hatesRoutine', 'hatesSmallTalk', 'hatesWaiting', 'hatesWork', 'hatesChores']
+        /* what they like is the dimension below this one, said in full: this
+           one is only the other half, so the same sentence never appears twice
+           on one screen */
+        k: 'likes', ar: 'اللي مش بتحبه', en: 'What you do not like',
+        from: ['hatesCrowds', 'hatesChatter', 'hatesRoutine', 'hatesSmallTalk', 'hatesWaiting', 'hatesWork', 'hatesChores']
     },
     {
         k: 'talk', ar: 'أسلوب التواصل', en: 'How you communicate',
