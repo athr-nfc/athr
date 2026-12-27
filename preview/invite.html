@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arabic.css?v=2d1999a">
+<link rel="stylesheet" href="arabic.css?v=2f49aff">
 
 <style>
 :root{--paper:#FDFCF0;--card:#FFFFFF;--ink:#2A211C;--ink2:#4A423D;--ink3:#8A8179;--line:#E9ECF1;--acc:#B4552D;--acc-dk:#8F3F1C}
@@ -39,15 +39,18 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=2d1999a" defer></script>
+    <script src="arabic-runs.js?v=2f49aff" defer></script>
     <!-- Loaded here, without defer, so its error listener is installed before
          the page's own inline script runs. With defer it landed after that
          script, and anything thrown on this page was invisible to the console
          he reads. -->
-    <script src="error-collector.js?v=2d1999a"></script>
+    <script src="error-collector.js?v=2f49aff"></script>
+    <script src="name-guard.js?v=2f49aff"></script>
+<!-- the one rule for "this name belongs to somebody else's room" -->
+<script src="lookup-sync.js?v=2f49aff"></script>
 </head>
 <body>
-<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · main · this is a branch, not the live room</div>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · fix/music-iphone-theme · this is a branch, not the live room</div>
 <style>body{padding-top:34px !important}</style>
 <main class="card">
   <p class="brand" id="c-brand">Athr</p>
@@ -71,7 +74,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       <button type="button" class="zk-lang-btn" data-l="en" onclick="zkPickLang('en')">English</button>
     </div>
     <form id="invite-form" autocomplete="off" novalidate>
-      <label><span id="c-l-him">Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required></label>
+      <label><span id="c-l-him">Your name</span><input id="f-him" name="him" dir="auto" maxlength="40" autocapitalize="words" required>
+        <p class="hint" id="c-name-hint"></p>
+      </label>
       <label><span id="c-l-pass">Your password</span><input id="f-pass" name="pass" type="password" autocomplete="new-password" maxlength="72" required>
         <p class="hint" id="c-pass-hint">At least 8 characters. This is what protects everything inside.</p>
       </label>
@@ -104,7 +109,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js" crossorigin="anonymous"></script>
-<script src="firebase-config.js?v=2d1999a"></script>
+<script src="firebase-config.js?v=2f49aff"></script>
 <script>
 (function () {
   var COPY = {
@@ -125,11 +130,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       resendManual: 'Copy this and send it to them:',
       joinLine: 'You are joining ', doneFirst: 'We have your name. The vault opens when the other person finishes.',
       passHint: 'At least 8 characters. This is what protects everything inside.',
+      nameHint: 'You sign in with "{name}". In the room you both appear by your first name, "{first}".',
+      nameHintEmpty: 'Type your full name. You sign in with it, and the room shows your first name only.',
+      hasVault: 'This name already opens the vault "{vault}". Sign in with it instead of making a second one. Nothing was changed.',
       send: 'Open our vault', sending: 'Opening...',
       doneTitle: 'That is us', doneFoot: 'You can close this page.',
       done: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       badTitle: 'This link is not valid', badLine: 'The invitation was not found. Ask for a fresh one.', noVault: 'This link does not name a vault. Ask for a fresh one.',
       usedTitle: 'This link has been used', usedLine: 'The vault is already open. Sign in the usual way.',
+      joinedTitle: 'You have already joined',
+      joinedLine: 'This link is yours and it is already used. The vault opens by itself when the other person finishes - nothing to do here.',
       claimedLine: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       revokedTitle: 'This link was cancelled',
       revokedLine: 'It does not work any more. Ask the card owner for a new one.',
@@ -142,8 +152,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       joinTail: '. The vault will be named after the two of you, and you can change that name later.',
       rules: 'The database refused this. The invite rules have not been deployed to the project yet, and that has to happen first.',
       weak: 'That password is short. Use at least 8 characters.',
-      taken: 'That name is already taken. Try another.',
+      taken: 'That name already opens a vault. If it is yours, sign in with it. If it is not, use a name that is yours alone.',
       sameName: 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.',
+      nameTaken: 'That name already opens a vault. Sign in with it if it is yours, or choose a name that is yours alone.',
       samePerson: 'This invitation already has your name on the first link, and one person cannot fill both sides. Send this link to the other person, and let them choose their own name.',
       failed: 'That did not go through. Try again.', offline: 'The page could not reach the vault service. Try again in a moment.'
     },
@@ -165,11 +176,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       resendManual: 'انسخ ده وابعتهولهم:',
       joinLine: 'انت بتكمّل خزنة ', doneFirst: 'وصلنا اسمك. الخزنة بتتفتح لما التاني يخلص.',
       passHint: '8 حروف على الأقل. دي اللي بتحمي كل حاجة جوّه.',
+      nameHint: 'هتدخل باسم "{name}". وفي الخزنة هتظهر انت والتاني باسمكم الأول: "{first}".',
+      nameHintEmpty: 'اكتب اسمك كامل. هتدخل بيه، والخزنة هتورّي اسمك الأول بس.',
+      hasVault: 'الاسم ده بيفتح خزنة "{vault}" خلاص. ادخل بيها بدل ما تعمل خزنة تانية. مفيش حاجة اتغيرت.',
       send: 'افتح خزنتنا', sending: 'بيفتح...',
       doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
       done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
       badTitle: 'اللينك مش صحيح', badLine: 'الدعوة مش موجودة. اطلب لينك جديد.',
       usedTitle: 'اللينك ده اتستخدم', usedLine: 'الخزنة مفتوحة خلاص. ادخلوا بالطريقة العادية.',
+      joinedTitle: 'انت مسجل خلاص',
+      joinedLine: 'اللينك ده بتاعك واتستخدم. الخزنة بتتفتح لوحدها لما التاني يخلص - مش محتاج تعمل حاجة هنا.',
       claimedLine: 'وصلنا أسماءكم. بنفتح الخزنة، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
       revokedTitle: 'اللينك اتلغى',
       revokedLine: 'اللينك ده مش شغال خلاص. اطلب من صاحب الكارت يبعتلك واحد جديد.',
@@ -182,8 +198,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       joinTail: '، والخزنة هتتسمى باسمكم انتو الاتنين. تقدر تغيّر الاسم بعدين.',
       rules: 'قاعدة البيانات رفضت الطلب. صلاحيات الدعوات لسه ما اتنشرتش على المشروع، وده اللي لازم يحصل الأول.',
       weak: 'كلمة السر قصيرة. خليها 8 حروف على الأقل.',
-      taken: 'الاسم ده محجوز بالفعل. جرّب اسم تاني.',
+      taken: 'الاسم ده بيفتح خزنة خلاص. لو هو اسمك، ادخل بيه. لو مش اسمك، اختار اسم يخصك انت لوحدك.',
       sameName: 'الاسم ده موجود بالفعل في الدعوة. اللينك ده للشخص التاني: ابعتهوله وخليه يختار اسمه هو.',
+      nameTaken: 'الاسم ده بيفتح خزنة بالفعل. لو بتاعك، سجّل دخول بيه؛ ولو مش بتاعك، اختار اسم يخصك انت لوحدك.',
       samePerson: 'الدعوة دي فيها اسمك انت من اللينك الأول، وشخص واحد ماينفعش ياخد الناحيتين. ابعت اللينك ده للشخص التاني وخليه يختار اسمه هو.',
       failed: 'مبعتش. جرّب تاني.', offline: 'الصفحة مقدرتش توصل للخدمة. جرّب بعد لحظة.'
     }
@@ -221,8 +238,31 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     LANG = l === 'ar' ? 'ar' : 'en';
     try { localStorage.setItem('zk_lang', LANG); } catch (e) { }
     paint();
+    paintNameHint();
   };
   paint();
+
+  /* What the two names will be used for, said on the form itself: the full name
+     is what signs in, the first name is what the room shows. People type their
+     whole name - يوسف رضوان, جنى محمد - and the room used to read that whole
+     line as one person's name on the cover. Saying it here means nobody is
+     surprised by the room, and nobody loses the name that signs them in. */
+  function paintNameHint() {
+    var el = document.getElementById('c-name-hint');
+    if (!el) return;
+    var field = document.getElementById('f-him');
+    var typed = field ? String(field.value || '') : '';
+    var N = window.AthrNames;
+    if (!N || !N.clean(typed)) { el.textContent = T.nameHintEmpty || ''; return; }
+    el.textContent = String(T.nameHint || '')
+      .replace('{name}', N.clean(typed))
+      .replace('{first}', N.first(typed));
+  }
+  (function () {
+    var field = document.getElementById('f-him');
+    if (field) field.addEventListener('input', paintNameHint);
+    paintNameHint();
+  })();
 
   var show = function (id) {
     ['view-loading', 'view-form', 'view-wait', 'view-done', 'view-bad'].forEach(function (v) {
@@ -317,10 +357,17 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     };
     setTimeout(tick, 2000);
   }
+  /* Makes the account, or - when this person already made it - signs them in.
+     The answer says which of the two happened, because the two cases are not
+     the same thing: an account made now is a person joining for the first
+     time, while an account that was already there is someone who may already
+     own a vault, and that is checked before anything is written. */
   function signIn(email, pass) {
     /* a partner stays signed in on their device */
     try { firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
-    return firebase.auth().createUserWithEmailAndPassword(email, pass).catch(function (err) {
+    return firebase.auth().createUserWithEmailAndPassword(email, pass).then(function (cred) {
+      return { cred: cred, existing: false };
+    }).catch(function (err) {
       if (err && err.code === 'auth/email-already-in-use') {
         /* The address is made from the name, so "already in use" means the
            NAME is already taken - by the other partner on this vault, or by
@@ -329,7 +376,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
            anything else is a taken name, not a broken page. Without this the
            sign-in failure fell through to the network branch and told the
            person their address was wrong. */
-        return firebase.auth().signInWithEmailAndPassword(email, pass).catch(function (e2) {
+        return firebase.auth().signInWithEmailAndPassword(email, pass).then(function (cred2) {
+          return { cred: cred2, existing: true };
+        }).catch(function (e2) {
           var c = (e2 && e2.code) || '';
           if (c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials' ||
               c === 'auth/user-not-found' || c === 'auth/internal-error' ||
@@ -353,6 +402,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   /* the other link's claim, as it was when this page opened: the guard below
      needs it before a name or an account is made */
   var otherClaim = null;
+  /* the lookup row this join would write, held until the room really exists */
+  var pendingLookup = null;
   function vaultId() { return typedVaultId || ('v' + token); }
   function sideOf(x) { return x === 'B' ? 'B' : 'A'; }
   var mySide = sideOf(new URLSearchParams(location.search).get('s'));
@@ -378,10 +429,13 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         .replace(/#/g, '%23').replace(/\//g, '%2F');
     } catch (e) { return raw; }
   }
-  /* the same rule as SanctuaryEngine.authEmailFor: lowercase, letters and
-     digits only, and a hex form when a name has neither, so the address an
-     account is made with here is the address the sign-in page will use */
+  /* the same rule as SanctuaryEngine.authEmailFor, through the shared guard so
+     the invite page, the sign-in page and the console cannot drift apart.
+     The name is cleaned first: "نُور" and "نور" are one person, and used to
+     be two accounts (and so two vaults) because the address was derived from
+     the raw characters. */
   function mailOf(n) {
+    if (window.AthrNames) return window.AthrNames.address(n);
     var raw = String(n == null ? '' : n);
     var slug = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!slug) {
@@ -390,6 +444,27 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       slug = 'u_' + (hex || 'user');
     }
     return slug.slice(0, 32) + '@zekra.app';
+  }
+
+  /* Does this name already open a vault somewhere else? Read through the
+     person's own account, which is the only row the rules let them see: a
+     row that is there and points at a vault they can read means they are
+     already in a vault. A refused read means either no row or no vault yet
+     (an invitation that was claimed and never finished), and neither is a
+     reason to turn someone away. */
+  function vaultThisNameAlreadyOpens(name) {
+    var db = firebase.database();
+    return db.ref('admin_recovery/partner_lookup/' + signInKey(name)).once('value')
+      .then(function (rowSnap) {
+        var row = rowSnap && rowSnap.val();
+        if (!row || !row.folder) return null;
+        if (String(row.folder) === vaultId()) return null;   // this same invitation
+        return db.ref('users/' + row.folder + '/settings').once('value').then(function (vs) {
+          if (!vs || !vs.exists()) return null;              // claimed, but no vault was ever built
+          var st = vs.val() || {};
+          return String(st.vaultName || row.folder);
+        }, function () { return null; });
+      }, function () { return null; });
   }
 
   ref.once('value').then(function (snap) {
@@ -407,7 +482,18 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 
 
     var claims = inv.claims || {};
-    if (claims[mySide]) return bad(T.usedTitle, T.usedLine);
+    if (claims[mySide]) {
+      /* "the vault is already open" is only true once the vault is really there.
+         One side in and the other still to come, there is no vault yet, and that
+         line sends the person to sign in and find nothing. Read the folder the
+         invite names and say which of the two it is. A refused read means the
+         folder is not there: a vault is readable once its settings name you. */
+      var sayUsed = function () { bad(T.usedTitle, T.usedLine); };
+      var sayJoined = function () { bad(T.joinedTitle || T.usedTitle, T.joinedLine || T.usedLine); };
+      return firebase.database().ref('users/' + vaultId()).once('value').then(function (vs) {
+        if (vs && vs.exists()) sayUsed(); else sayJoined();
+      }, function () { sayJoined(); });
+    }
     var other = claims[otherSide] || null;
     otherClaim = other;
 
@@ -425,13 +511,16 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     bad(T.badTitle, T.badLine);
   });
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
 
     if (btn.disabled) return;
-    var name = String(him.value || '').trim();
+    /* the name as a person meant it: no double spaces, no Arabic diacritics,
+       nothing invisible. Everything below - the account, the vault, the row
+       that signs them in - is built from this one string. */
+    var name = window.AthrNames ? window.AthrNames.clean(him.value) : String(him.value || '').trim();
     var pass = String(pw.value || '');
-    if (name.length < 2) return fail(T.needName);
+    if (name.length < 2 || (window.AthrNames && window.AthrNames.key(name).length < 2)) return fail(T.needName);
     if (pass.length < 8) return fail(T.weak);
 
     /* One person, one side. The other link's name is already on this
@@ -444,6 +533,26 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       return fail(T.sameName || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
     }
 
+    /* A name in the index belongs to the room that holds it. This page used to
+       write its own row over whatever was there, which took the name away from
+       a room that still exists: the person who owns it types it, signs in, and
+       is sent to a stranger's room where their password is refused. Ask the
+       index before an account is made, and say the same sentence the sign-in
+       page says. A row pointing at this same invitation is ours, not a
+       stranger's; an index we cannot read is not a taken name. */
+    var heldBy = null;
+    try {
+      var asked = [signInKey(name), lk(name)].filter(function (k, i, all) { return k && all.indexOf(k) === i; });
+      for (var ai = 0; ai < asked.length && !heldBy; ai++) {
+        var rowSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + asked[ai]).once('value');
+        var rowVal = rowSnap && rowSnap.val();
+        heldBy = (window.ZKLookupSync && ZKLookupSync.nameHeld)
+          ? (ZKLookupSync.nameHeld(rowVal, vaultId()) || null)
+          : ((rowVal && rowVal.folder && String(rowVal.folder).toLowerCase() !== vaultId().toLowerCase()) ? String(rowVal.folder) : null);
+      }
+    } catch (askErr) { heldBy = null; }
+    if (heldBy) return fail(T.nameTaken || 'That name already opens a vault. Sign in with it if it is yours, or choose a name that is yours alone.');
+
     btn.disabled = true;
     btn.textContent = T.working || '...';
     fail('');
@@ -453,8 +562,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var myPv = null, myUid = null;
     var nameA = '', nameB = '';   // the two names, for the room's greeting below
 
-    signIn(email, pass).then(function (cred) {
-      myUid = cred.user.uid;
+    signIn(email, pass).then(function (out) {
+      myUid = out.cred.user.uid;
       /* The name check above covers the usual case. This covers the rest: the
          account that just signed in already holds the other side, so this is
          one person standing on both sides. Leave the session clean and stop. */
@@ -464,6 +573,20 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         same.code = 'sameperson';
         throw same;
       }
+      /* An account that was already there is not a new person joining: it is
+         someone who may already own a vault. Making a second vault for them is
+         exactly how one couple ended up with three, so ask the name whether it
+         already opens a vault before a claim or a vault is written. */
+      if (!out.existing) return null;
+      return vaultThisNameAlreadyOpens(name).then(function (vaultName) {
+        if (!vaultName) return null;
+        try { firebase.auth().signOut(); } catch (e) { }
+        var already = new Error('hasvault');
+        already.code = 'hasvault';
+        already.vault = vaultName;
+        throw already;
+      });
+    }).then(function () {
       return verifier(pass);
     }).then(function (pv) {
       myPv = pv;
@@ -483,11 +606,18 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         owner: email, at: Date.now()
       };
       var primaryKey = signInKey(name), mirrorKey = lk(name);
-      var writes = [db.ref('admin_recovery/partner_lookup/' + primaryKey).set(rec)];
-      if (mirrorKey && mirrorKey !== primaryKey) {
-        writes.push(db.ref('admin_recovery/partner_lookup/' + mirrorKey).set(rec));
-      }
-      return Promise.all(writes).catch(function () { /* lookup is a convenience, never a blocker */ });
+      /* The row is NOT written here any more. It used to be, and the room was
+         built two steps later, so a refused build or a dropped signal in
+         between left a permanent row pointing at a folder that was never
+         created. The person whose name was on that row then signed in, found
+         no room, and was told their partner had not joined - while their
+         partner was sitting in a room full of their memories. Remember the row
+         and write it only once the room is really there. */
+      pendingLookup = {
+        rec: rec,
+        keys: (mirrorKey && mirrorKey !== primaryKey) ? [primaryKey, mirrorKey] : [primaryKey]
+      };
+      return null;
     }).then(function () {
       return ref.child('claims').once('value');
     }).then(function (cs) {
@@ -502,7 +632,15 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       }
 
       nameA = a.him; nameB = b.him;
-      var vaultName = nameA + ' and ' + nameB;
+      /* Two names, two uses. The full name each person typed is the identity:
+         it is what their account was made from and what signs them back in, so
+         it stays in dualAuth (and in the lookup row) untouched. The room shows
+         one name per person - the first name - because "يوسف رضوان & جنى محمد"
+         is a line, not two names on a cover. */
+      var N = window.AthrNames;
+      var firstA = N ? N.first(nameA) : nameA;
+      var firstB = N ? N.first(nameB) : nameB;
+      var vaultName = firstA + ' and ' + firstB;
       var writerIsB = (mySide === 'B');
       var data = {
         u: vaultName,
@@ -514,8 +652,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
           vaultName: vaultName,
           /* each person's language, as they chose it on their own link */
           lang: { a: (a.lang === 'ar' ? 'ar' : 'en'), b: (b.lang === 'ar' ? 'ar' : 'en') },
-          partnerA: nameA,
-          partnerB: nameB,
+          partnerA: firstA,
+          partnerB: firstB,
+          /* the names they actually typed, kept whole: the sign-in derives the
+             address from these, and a rename in the room edits them */
+          partnerAFull: nameA,
+          partnerBFull: nameB,
           locked: false,
           sd: '',
           dualAuth: { a_u: nameA, a_pv: a.pv, b_u: nameB, b_pv: b.pv },
@@ -560,13 +702,37 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
          they join. The console already reads a claim from what is really there
          (claims/A, claims/B and the vault), so nothing is lost by dropping it
          and nothing has to be widened in the rules. */
+    }).then(function (built) {
+      /* The room is there now (either this join built it or the other side
+         already had). Only at this point may a name point at it. The read is
+         the guard: a row is written only for a folder that really exists, so a
+         failed build leaves no row at all rather than a row pointing at
+         nothing. A row is a convenience, so a failure here never blocks the
+         join - but the room is what it names, or it is not written. */
+      if (pendingLookup) {
+        var folderNow = pendingLookup.rec.folder;
+        var writeRows = function () {
+          var writes = pendingLookup.keys.map(function (k) {
+            return db.ref('admin_recovery/partner_lookup/' + k).set(pendingLookup.rec);
+          });
+          return Promise.all(writes).catch(function () { /* lookup is a convenience, never a blocker */ });
+        };
+        return db.ref('users/' + folderNow + '/settings').once('value').then(function (s) {
+          if (!s || !s.exists()) return built;   /* no room, no row */
+          return writeRows().then(function () { return built; });
+        }, function () { return built; });       /* refused is not proof of a room */
+      }
+      return built;
     }).then(function (outcome) {
       /* They proved the password by making the account with it, so the room
          opens for them here instead of sending them back to sign in again.
          Same session shape login.html writes, so the room and the console
          read the same thing. */
       var myName = mySide === 'A' ? nameA : nameB;
-      var theirName = mySide === 'A' ? nameB : nameA;
+      /* the room greets and labels the other person by the one name it shows */
+      var theirName = window.AthrNames
+        ? window.AthrNames.first(mySide === 'A' ? nameB : nameA)
+        : (mySide === 'A' ? nameB : nameA);
       if (outcome === 'wait') {
         var nm = String(name || '').trim();
         var nl = document.getElementById('c-wait-name');
@@ -584,6 +750,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       btn.textContent = T.join || 'Join';
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'sameperson') return fail(T.samePerson || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
+      if (err && err.message === 'hasvault') return fail(String(T.hasVault || 'This name already opens a vault ({vault}). Sign in with it instead of making a second one.').replace('{vault}', err.vault || ''));
       if (err && err.message === 'weak') return fail(T.weak);
 
       if (err && (err.code === 'taken' || /email-already-in-use/.test(err.code || ''))) return fail(T.taken || 'That name is taken. Try another.');
@@ -617,6 +784,11 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
   })();
 })();
 </script>
-<script src="apple-emoji.js?v=2d1999a" defer></script>
+<script src="apple-emoji.js?v=2f49aff" defer></script>
+
+<!-- the plant's answers: a written guide, not a model (wod/) -->
+<link rel="stylesheet" href="wod/wod.css?v=2f49aff">
+<script src="wod/wod-engine.js?v=2f49aff" defer></script>
+<script src="wod/wod.js?v=2f49aff" defer></script>
 </body>
 </html>

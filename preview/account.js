@@ -201,8 +201,10 @@
             'auth/network-request-failed': 'Connection problem. Check your internet and try again. / في مشكلة في النت.'
         };
         if (map[code]) return map[code];
-        var message = (err && err.message) ? String(err.message) : 'Sign-in failed. Please try again.';
-        return message.replace(/^Firebase:\s*/i, '').slice(0, 180);
+        /* anything not mapped above is the provider's own words, which carry
+           codes and node paths a customer should never read */
+        try { console.warn('google sign-in failed', err && err.message); } catch (x) {}
+        return 'Sign-in did not go through. Try again in a moment.';
     }
 
     var account = {
@@ -248,12 +250,38 @@
             } catch (e) { /* older browsers: keep the default */ }
             try {
                 var cred = await a.signInWithPopup(provider);
+                try { sessionStorage.removeItem('zk_google_redirect_try'); } catch (e) { /* storage off */ }
                 return await adopt(cred.user);
             } catch (err) {
                 var code = (err && err.code) || '';
+                /* Google's own helper (apis.google.com/js/api.js) never loads on
+                   some connections - blocked, filtered, or simply unreachable.
+                   The popup cannot open without it, and it fails as a network
+                   error, so a person on such a connection was told their
+                   internet was broken and got no way in at all. The redirect
+                   does not need that helper: if the page itself loaded, there
+                   is a connection, so try the other way instead of stopping. */
+                var helperBlocked = navigator.onLine !== false &&
+                    (code === 'auth/network-request-failed' ||
+                     code === 'auth/internal-error' ||
+                     code === 'auth/timeout');
                 var retryWithRedirect = code === 'auth/popup-blocked' ||
                     code === 'auth/operation-not-supported-in-this-environment' ||
-                    code === 'auth/web-storage-unsupported';
+                    code === 'auth/web-storage-unsupported' ||
+                    helperBlocked;
+                /* An in-app browser - Instagram, TikTok, Facebook, the phone's own
+                   viewer - shuts the Google popup the moment it opens and reports
+                   it as "the person closed the window". The customer was told they
+                   had closed something they never saw, and had no way in at all.
+                   The redirect never opens a popup, so try that instead. Once per
+                   tab only: somebody who really did cancel is not sent round again. */
+                var popupShut = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+                var alreadyTried = false;
+                try { alreadyTried = sessionStorage.getItem('zk_google_redirect_try') === '1'; } catch (e) { /* storage off */ }
+                if (popupShut && !alreadyTried) {
+                    try { sessionStorage.setItem('zk_google_redirect_try', '1'); } catch (e) { /* storage off */ }
+                    retryWithRedirect = true;
+                }
                 if (!retryWithRedirect) throw new Error(friendlyError(err));
                 await a.signInWithRedirect(provider);
                 return null; // the page is leaving; getRedirectResult picks it up

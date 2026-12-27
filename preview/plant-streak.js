@@ -250,11 +250,11 @@
         var n = Math.max(0, Math.round(points || 0));
         var i = stageOf(n);
         var nextAt = i < t.length - 1 ? t[i + 1] : null;
-        var pct = 100;
-        if (nextAt !== null) {
-            var span = Math.max(1, nextAt - t[i]);
-            pct = Math.max(14, Math.min(96, Math.round(((n - t[i]) / span) * 100)));
-        }
+        /* One bar for the whole journey, not one per stage: the old meter showed
+           the stage's own span, so it fell back (17% at 1 light, then 14% at 6
+           light) exactly when the plant grew. This one only ever moves forward. */
+        var ceiling = Math.max(1, t[t.length - 1]);
+        var pct = Math.max(n > 0 ? 3 : 0, Math.min(100, Math.round((n / ceiling) * 100)));
         var hint;
         var unit = growth == null ? 'sweet note' : 'light';
         var unitPlural = growth == null ? 'sweet notes' : 'light';
@@ -697,6 +697,16 @@
         var o = read();
         o.lastAt = Date.now();
         write(o);
+        /* the same moment, kept where the other phone can see it, so the two
+           seats of the room stop reading two different moods */
+        try {
+            if (window.ZekraPresence && typeof window.ZekraPresence.markSelf === 'function') {
+                /* no argument: the presence module works out the vault itself.
+                   This block never had a cardId() of its own, which is why the
+                   call was wrapped in a try/catch and did nothing. */
+                window.ZekraPresence.markSelf();
+            }
+        } catch (e) { /* no presence: the local record above still stands */ }
     }
 
     function num(el) { return el ? (parseInt(String(el.textContent || '').replace(/[^0-9]/g, ''), 10) || 0) : 0; }
@@ -719,9 +729,7 @@
         try {
             var p = window.ZekraPresence;
             if (!p || typeof p.otherWasThere !== 'function') return false;
-            var id = cardId();
-            if (!id) return false;
-            return !!p.otherWasThere(id);
+            return !!p.otherWasThere();
         } catch (e) { return false; }
     }
 
@@ -729,9 +737,8 @@
         try {
             var p = window.ZekraPresence;
             if (!p || typeof p.markSelf !== 'function') return;
-            var id = cardId();
-            if (id) p.markSelf(id);
-        } catch (e) { /* the record is his to deploy; until then this is quiet */ }
+            p.markSelf();
+        } catch (e) { /* no presence: the mood keeps its own local record */ }
     }
 
     /* --- the mood itself ------------------------------------------------- */
@@ -743,8 +750,23 @@
        leaning a little, with the branch where it has always been. */
     var NEGLECT_DAYS = 2;
 
+    /* The one mood input that used to belong to this device alone. Presence
+       keeps the last time either of them was in the room in the database, so
+       both phones read the same number; the local record is the fallback for
+       an offline room or a database that has not answered yet. */
+    function lastActivityAt(o) {
+        var local = (o && o.lastAt) || 0;
+        var shared = 0;
+        try {
+            if (window.ZekraPresence && typeof window.ZekraPresence.lastAt === 'function') {
+                shared = Number(window.ZekraPresence.lastAt()) || 0;
+            }
+        } catch (e) { shared = 0; }
+        return Math.max(local, shared);
+    }
+
     function quietDays(o) {
-        var lastAt = (o && o.lastAt) || 0;
+        var lastAt = lastActivityAt(o);
         if (!lastAt) return Infinity;
         return (Date.now() - lastAt) / 86400000;
     }
@@ -755,7 +777,7 @@
         var stage = stageNow();
         if (typeof o.lastStage === 'number' && stage > o.lastStage) return { name: 'celebrating', stage: stage };
         if (hanging > 0) return { name: quietDays(o) >= NEGLECT_DAYS ? 'anxious' : 'concerned', stage: stage };
-        var lastAt = o.lastAt || 0;
+        var lastAt = lastActivityAt(o);
         var startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
         if (!lastAt || lastAt < startOfToday.getTime()) return { name: 'sleepy', stage: stage };
         return { name: 'happy', stage: stage };

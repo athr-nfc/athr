@@ -1,0 +1,102 @@
+/* THE ROOM'S NAME · the card the first partner meets.
+   It sits inside the sheet, in the room's own glass, and the room does not
+   open behind it until she has a name. */
+
+#zk-corner-modal.is-naming .zk-modal-tabs,
+#zk-corner-modal.is-naming .zk-tab-panel { display: none !important; }
+
+.zk-naming[hidden] { display: none !important; }
+
+.zk-naming {
+    display: block;
+    padding: 6px 0 4px;
+}
+
+.zk-naming-card {
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+    background: rgba(255, 253, 249, 0.96);
+    border: 1px solid rgba(182, 134, 148, 0.20);
+    box-shadow: 0 10px 26px rgba(196, 81, 115, 0.10);
+    font-family: 'Quicksand', sans-serif;
+}
+
+.zk-naming-title {
+    margin: 8px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.32;
+    color: #3A2D28;
+}
+
+.zk-naming-ar {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.9;
+    color: #C45173;
+}
+
+.zk-naming-label {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A08D93;
+}
+
+.zk-naming-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgba(182, 134, 148, 0.26);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0 14px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3A2D28;
+}
+
+.zk-naming-input::placeholder { color: #BBA8AE; font-weight: 600; font-size: 12.5px; }
+
+.zk-naming-input:focus {
+    outline: none;
+    border-color: rgba(217, 107, 138, 0.55);
+    box-shadow: 0 0 0 3px rgba(217, 107, 138, 0.12);
+}
+
+.zk-naming-note {
+    margin: 9px 0 0;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #A08D93;
+}
+
+.zk-naming-save {
+    width: 100%;
+    margin-top: 14px;
+    height: 42px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#zk-corner-modal .zk-naming-save:disabled {
+    background: rgba(182, 134, 148, 0.16);
+    color: #A08D93;
+    border: 1px solid rgba(182, 134, 148, 0.18);
+    cursor: not-allowed;
+}
+
+.zk-naming-error {
+    margin: 9px 0 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #C45173;
+}
+
+.zk-naming-error.hidden { display: none; }

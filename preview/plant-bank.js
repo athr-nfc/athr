@@ -374,3 +374,190 @@ window.ATHAR_PLANT = {
         { id: 'both-ready', at: { wall: 1 }, ar: 'خطوة مع بعض · مفاجأة في الخزنة', en: 'A step together · a surprise in the vault' }
     ]
 };
+
+/* ==========================================================================
+   The twenty, and what each answer means
+
+   Appended, not rewritten: the mappings above are keyed to the fifty
+   questions that came before, and a couple's answers under those ids are
+   still in their own folder. Those mappings stay exactly as they are, so an
+   old answer still produces the same sentence it always did. These are the
+   mappings for the new twenty (ids q1..q20), in the same shape.
+
+   A trait is a preference the plant may act on. Nothing here is generated at
+   runtime and no model reads an answer.
+   ========================================================================== */
+
+Object.assign(window.ATHAR_PLANT.traits, {
+
+    /* q1 - free time */
+    'q1:friends': { t: 'likesPeople', ar: 'بتقضي وقتك مع الأصحاب', en: 'You spend your free time with friends' },
+    'q1:alone': { t: 'likesOwnSpace', ar: 'بتحب تقعد لوحدك', en: 'You like your own company' },
+    'q1:online': { t: 'likesOnline', ar: 'وقتك على النت', en: 'Your time goes online' },
+    'q1:out': { t: 'likesGoingOut', ar: 'بتحب تخرج', en: 'You like going out' },
+    'q1:home': { t: 'likesOwnSpace', ar: 'بتحب تقعد في البيت', en: 'You like being at home' },
+    'q1:family': { t: 'likesFamily', ar: 'بتحب تقعد مع العيلة', en: 'You like time with family' },
+
+    /* q2 - three things enjoyed most */
+    'q2:people': { t: 'likesPeople', ar: 'أحلى حاجة عندك القعدة مع حد قريب', en: 'Time with someone close is the best part' },
+    'q2:travel': { t: 'likesTravel', ar: 'بتحب السفر', en: 'You love to travel' },
+    'q2:food': { t: 'likesFood', ar: 'الأكل بيفرحك', en: 'Food makes you happy' },
+    'q2:music': { t: 'likesMusic', ar: 'الموسيقى جزء من يومك', en: 'Music is part of your day' },
+    'q2:screens': { t: 'likesScreens', ar: 'بتحب الأفلام والمسلسلات', en: 'You like films and series' },
+    'q2:sport': { t: 'likesSport', ar: 'الرياضة مهمة عندك', en: 'Sport matters to you' },
+    'q2:reading': { t: 'likesReading', ar: 'بتحب القراءة', en: 'You like to read' },
+
+    /* q3 - what bores or puts you off */
+    'q3:crowds': { t: 'hatesCrowds', ar: 'الزحمة بتزهقك', en: 'Crowds wear you out' },
+    'q3:chatter': { t: 'hatesChatter', ar: 'الكلام الكثير بيتعبك', en: 'Too much talking tires you' },
+    'q3:routine': { t: 'hatesRoutine', ar: 'الروتين بيزهقك', en: 'Routine bores you' },
+    'q3:smalltalk': { t: 'hatesSmallTalk', ar: 'بتمل من المجاملات', en: 'Small talk is not for you' },
+    'q3:waiting': { t: 'hatesWaiting', ar: 'الانتظار صعب عليك', en: 'Waiting is hard for you' },
+    'q3:work': { t: 'hatesWork', ar: 'المذاكرة أو الشغل مش من أحب حاجاتك', en: 'Study or work is not your favourite' },
+    'q3:chores': { t: 'hatesChores', ar: 'مش بتحب التنظيف والترتيب', en: 'Cleaning and tidying are not your thing' },
+
+    /* q4 - people or quiet (scale) */
+    'q4:1': { t: 'private', ar: 'الهدوء والقعدة لوحدك أقرب ليك', en: 'Quiet and your own company suit you' },
+    'q4:2': { t: 'private', ar: 'بتميل للهدوء أكتر', en: 'You lean towards quiet' },
+    'q4:4': { t: 'social', ar: 'بتميل للخروجات والتجمعات', en: 'You lean towards going out' },
+    'q4:5': { t: 'social', ar: 'الخروجات والتجمعات دنيتك', en: 'Going out and people are your world' },
+
+    /* q5 - the simple thing that makes you happy */
+    'q5:message': { t: 'happyMessage', ar: 'رسالة من حد بتحبه بتفرحك', en: 'A message from someone you love lifts you' },
+    'q5:surprise': { t: 'happySurprise', ar: 'المفاجآت الصغيرة بتفرحك', en: 'Small surprises make you happy' },
+    'q5:calm': { t: 'happyCalm', ar: 'القعدة الهادية بتظبط مودك', en: 'A quiet sit-down settles you' },
+    'q5:praise': { t: 'happyPraise', ar: 'كلمة المدح بتفرق معاك', en: 'A word of praise lands with you' },
+    'q5:hug': { t: 'happyHug', ar: 'الحضن بيفرّحك', en: 'A hug makes you happy' },
+    'q5:noticed': { t: 'happyNoticed', ar: 'إن حد يفتكر تفصيلة عنك بيفرحك', en: 'Being remembered in a small detail makes you happy' },
+
+    /* q6 - what upsets you from someone close */
+    'q6:jokes': { t: 'hurtByJokes', ar: 'السخرية بتوجعك', en: 'Being mocked hurts you' },
+    'q6:neglect': { t: 'hurtByNeglect', ar: 'الإهمال بيضايقك', en: 'Neglect upsets you' },
+    'q6:lies': { t: 'hurtByLies', ar: 'الكذب بيضايقك', en: 'Being lied to upsets you' },
+    'q6:volume': { t: 'hurtByVolume', ar: 'الصوت العالي بيضايقك', en: 'Raised voices upset you' },
+    'q6:late': { t: 'hurtByLateness', ar: 'التأخير بيضايقك', en: 'Being kept waiting upsets you' },
+    'q6:forget': { t: 'hurtByForget', ar: 'إنه ينسى حاجة مهمة بيوجعك', en: 'Forgetting something important hurts you' },
+    'q6:notlisten': { t: 'hurtByNotListening', ar: 'إنه مبيسمعكش بيضايقك', en: 'Not being listened to upsets you' },
+
+    /* q7 - how you deal with being upset */
+    'q7:talk': { t: 'needsToTalk', ar: 'بتحب تتكلم على طول', en: 'You like to talk it out right away' },
+    'q7:space': { t: 'needsSpace', ar: 'بتحتاج وقت لوحدك', en: 'You need time on your own' },
+    'q7:work': { t: 'worksItOut', ar: 'بتشغل نفسك وتسكت', en: 'You keep busy and stay quiet' },
+    'q7:heard': { t: 'needsToBeHeard', ar: 'بتحتاج حد يسمعك', en: 'You need someone to listen' },
+    'q7:out': { t: 'needsToStepOut', ar: 'بتحب تخرج تغير جو', en: 'You go out to change the air' },
+
+    /* q8 - think alone or talk (scale) */
+    'q8:1': { t: 'thinksAlone', ar: 'بتفكر لوحدك', en: 'You think it through alone' },
+    'q8:2': { t: 'thinksAlone', ar: 'بتميل تفكر لوحدك', en: 'You lean towards thinking alone' },
+    'q8:4': { t: 'thinksAloud', ar: 'بتميل تتكلم مع حد', en: 'You lean towards talking it through' },
+    'q8:5': { t: 'thinksAloud', ar: 'لازم تتكلم مع حد', en: 'You need to talk it through' },
+
+    /* q9 - what makes you feel cared for */
+    'q9:words': { t: 'wantsWords', ar: 'الكلام بيفرق معاك', en: 'Words matter to you' },
+    'q9:acts': { t: 'wantsActs', ar: 'الأفعال بتفرق معاك', en: 'Actions matter to you' },
+    'q9:time': { t: 'wantsTime', ar: 'الوقت بيفرق معاك', en: 'Time matters to you' },
+    'q9:gifts': { t: 'wantsGifts', ar: 'الهدايا بتفرّحك', en: 'Gifts reach you' },
+    'q9:details': { t: 'wantsDetails', ar: 'التفاصيل الصغيرة بتفرق معاك', en: 'Small details matter to you' },
+    'q9:there': { t: 'wantsPresence', ar: 'إنه يبقى جنبك وقت الزنقة هو الحب عندك', en: 'Being there when it is hard is love to you' },
+
+    /* q10 - words, actions, time or gifts */
+    'q10:words': { t: 'wantsWords', ar: 'الكلام أهم عندك', en: 'Words land most for you' },
+    'q10:acts': { t: 'wantsActs', ar: 'الأفعال أهم عندك', en: 'Actions land most for you' },
+    'q10:time': { t: 'wantsTime', ar: 'الوقت أهم عندك', en: 'Time lands most for you' },
+    'q10:gifts': { t: 'wantsGifts', ar: 'الهدايا أهم عندك', en: 'Gifts land most for you' },
+
+    /* q12 - ask for attention or wait to be noticed (scale) */
+    'q12:1': { t: 'asksForCare', ar: 'بتطلب الاهتمام', en: 'You ask for what you need' },
+    'q12:2': { t: 'asksForCare', ar: 'بتميل تطلب الاهتمام', en: 'You lean towards asking' },
+    'q12:4': { t: 'waitsForNotice', ar: 'بتميل تستنى حد يلاحظ', en: 'You lean towards waiting to be noticed' },
+    'q12:5': { t: 'waitsForNotice', ar: 'بتستنى حد يلاحظ لوحده', en: 'You wait for them to notice on their own' },
+
+    /* q13 - what you do when you are upset with someone you love */
+    'q13:quiet': { t: 'goesQuiet', ar: 'بتسكت لما تزعل', en: 'You go quiet when you are upset' },
+    'q13:say': { t: 'saysIt', ar: 'بتقول على طول', en: 'You say it right away' },
+    'q13:away': { t: 'pullsAway', ar: 'بتبعد شوية', en: 'You pull away for a while' },
+    'q13:sharp': { t: 'hitsWithWords', ar: 'بتجرح بالكلام وقت الزعل', en: 'You get sharp with your words' },
+    'q13:letgo': { t: 'letsItGo', ar: 'بتنسى الموضوع', en: 'You let it go' },
+
+    /* q14 - settle at once or take time (scale) */
+    'q14:1': { t: 'needsCooling', ar: 'بتحتاج وقت الأول', en: 'You need time first' },
+    'q14:2': { t: 'needsCooling', ar: 'بتميل تاخد وقتك', en: 'You lean towards taking time' },
+    'q14:4': { t: 'needsNow', ar: 'بتميل تحلها على طول', en: 'You lean towards settling it at once' },
+    'q14:5': { t: 'needsNow', ar: 'لازم تتحل على طول', en: 'You need it settled at once' },
+
+    /* q15 - what is hard to forgive */
+    'q15:betrayal': { t: 'wontForgiveBetrayal', ar: 'الخيانة صعب تسامح فيها', en: 'Betrayal is hard for you to forgive' },
+    'q15:lies': { t: 'wontForgiveLies', ar: 'الكذب صعب تسامح فيه', en: 'Lying is hard for you to forgive' },
+    'q15:disrespect': { t: 'wontForgiveDisrespect', ar: 'الإهانة صعب تسامح فيها', en: 'Disrespect is hard for you to forgive' },
+    'q15:silence': { t: 'wontForgiveSilence', ar: 'التجاهل صعب تسامح فيه', en: 'Being ignored is hard for you to forgive' },
+    'q15:secret': { t: 'wontForgiveSecret', ar: 'إفشاء السر صعب تسامح فيه', en: 'Telling your secret is hard to forgive' },
+    'q15:bounds': { t: 'wontForgiveBounds', ar: 'اللي مش بيحترم حدودك صعب تسامحه', en: 'Someone who ignores your limits is hard to forgive' },
+
+    /* q17 - taste in music, films and content */
+    'q17:calm': { t: 'musicCalm', ar: 'بتحب الموسيقى الهادية', en: 'You like quiet music' },
+    'q17:loud': { t: 'musicLoud', ar: 'بتحب الموسيقى القوية', en: 'You like loud music' },
+    'q17:romance': { t: 'filmsRomance', ar: 'بتحب الأفلام الرومانسية', en: 'You like romantic films' },
+    'q17:action': { t: 'filmsAction', ar: 'بتحب الأكشن', en: 'You like action' },
+    'q17:series': { t: 'seriesPerson', ar: 'بتحب المسلسلات', en: 'Series are your thing' },
+    'q17:short': { t: 'shortContent', ar: 'بتحب المحتوى القصير', en: 'You like short videos' },
+    'q17:sport': { t: 'sportsFan', ar: 'الرياضة بتتابعها', en: 'You follow sport' },
+    'q17:books': { t: 'booksPerson', ar: 'بتحب الكتب', en: 'Books are your thing' },
+
+    /* q18 - surprises or knowing everything (scale) */
+    'q18:1': { t: 'wantsToKnow', ar: 'بتحب تعرف كل حاجة قبلها', en: 'You want to know everything in advance' },
+    'q18:2': { t: 'wantsToKnow', ar: 'بتميل تعرف قبلها', en: 'You lean towards knowing in advance' },
+    'q18:4': { t: 'wantsSurprise', ar: 'بتميل للمفاجآت', en: 'You lean towards surprises' },
+    'q18:5': { t: 'wantsSurprise', ar: 'بتحب المفاجآت', en: 'You like surprises' }
+});
+
+/* ---------- the summary the plant shows its owner ------------------------
+   Ten things his spec asks the profile to say, each one built only from the
+   written trait sentences above. A dimension with nothing behind it is left
+   out rather than filled in, and the two dimensions that are a person's own
+   words quote their answer instead of inventing a reading of it. */
+
+window.ATHAR_PLANT.summary = [
+    {
+        k: 'interests', ar: 'الاهتمامات والهوايات', en: 'Interests and hobbies',
+        from: ['likesPeople', 'likesOwnSpace', 'likesOnline', 'likesGoingOut', 'likesFamily', 'likesTravel', 'likesFood', 'likesMusic', 'likesScreens', 'likesSport', 'likesReading', 'musicCalm', 'musicLoud', 'filmsRomance', 'filmsAction', 'seriesPerson', 'shortContent', 'sportsFan', 'booksPerson']
+    },
+    {
+        /* what they like is the dimension below this one, said in full: this
+           one is only the other half, so the same sentence never appears twice
+           on one screen */
+        k: 'likes', ar: 'اللي مش بتحبه', en: 'What you do not like',
+        from: ['hatesCrowds', 'hatesChatter', 'hatesRoutine', 'hatesSmallTalk', 'hatesWaiting', 'hatesWork', 'hatesChores']
+    },
+    {
+        k: 'talk', ar: 'أسلوب التواصل', en: 'How you communicate',
+        from: ['needsToTalk', 'needsSpace', 'worksItOut', 'needsToBeHeard', 'needsToStepOut', 'thinksAlone', 'thinksAloud', 'goesQuiet', 'saysIt']
+    },
+    {
+        k: 'care', ar: 'إزاي بتحب الاهتمام يوصلك', en: 'How care reaches you',
+        from: ['wantsWords', 'wantsActs', 'wantsTime', 'wantsGifts']
+    },
+    {
+        k: 'happy', ar: 'اللي بيسعدك', en: 'What makes you happy',
+        from: ['happyMessage', 'happySurprise', 'happyCalm', 'happyPraise', 'happyHug', 'happyNoticed']
+    },
+    {
+        k: 'upset', ar: 'اللي بيضايقك', en: 'What upsets you',
+        from: ['hurtByJokes', 'hurtByNeglect', 'hurtByLies', 'hurtByVolume', 'hurtByLateness', 'hurtByForget', 'hurtByNotListening']
+    },
+    {
+        k: 'fight', ar: 'أسلوبك في الخلاف', en: 'How you handle a disagreement',
+        from: ['needsCooling', 'needsNow', 'pullsAway', 'hitsWithWords', 'letsItGo', 'wontForgiveBetrayal', 'wontForgiveLies', 'wontForgiveDisrespect', 'wontForgiveSilence', 'wontForgiveSecret', 'wontForgiveBounds']
+    },
+    {
+        k: 'social', ar: 'التفضيلات الاجتماعية', en: 'Being with people',
+        from: ['social', 'private']
+    },
+    {
+        k: 'goals', ar: 'اللي نفسك فيه', en: 'What you want next',
+        q: 'q19'
+    },
+    {
+        k: 'needs', ar: 'اللي محتاجه من القريبين منك', en: 'What you need from people close',
+        from: ['wantsDetails', 'wantsPresence', 'asksForCare', 'waitsForNotice', 'happyNoticed', 'needsToBeHeard']
+    }
+];

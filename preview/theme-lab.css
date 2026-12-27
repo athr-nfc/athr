@@ -775,3 +775,18 @@ html[data-zk-theme]:not(.zk-wall-blur) body.zk-has-wall {
     background-position: center !important;
     background-repeat: no-repeat !important;
 }
+
+/* ==========================================================================
+   5. THE COUPLE'S OWN FACE OUTRANKS A THEME'S READING FACE
+   Each theme paints one face on every span in the room, because everything
+   that is read there should share it. The two names are spans too - they are
+   inside the heading, split so the rose can stand between them - so the theme
+   caught them as well, and the face the couple picked for the names was
+   overruled: the setting was saved, the picker showed it, and the names still
+   came out in the theme's face. The paint code marks the heading with the face
+   the couple chose, so this hands that face to the spans inside it. A vault
+   that never picked one carries no mark and keeps exactly the face it has now.
+   ========================================================================== */
+html[data-zk-theme] #ui-n[data-zk-choice-font] span {
+    font-family: var(--zk-choice-font) !important;
+}

@@ -22,6 +22,14 @@
     'use strict';
 
     var P = window.ATHAR_PLANT || {};
+
+    /* The bank is a deferred script: this file can be on the page before it is,
+       and a copy taken at load time would stay empty for the whole visit. Every
+       screen that reads it asks for it here first. */
+    function refreshBank() {
+        if (window.ATHAR_PLANT && window.ATHAR_PLANT !== P) P = window.ATHAR_PLANT;
+        return P;
+    }
     var GROUPS = window.ATHAR_KNOWME_GROUPS || [];
     var BANK = window.ATHAR_KNOWME_BANK || [];
 
@@ -294,6 +302,7 @@
     }
 
     function loadProfile() {
+        refreshBank();
         var answers = (window.KnowMe && window.KnowMe.answers) ? window.KnowMe.answers() : {};
         state.traits = deriveTraits(answers || {});
         /* The traits are derived from the answers on every load and nothing ever
@@ -432,6 +441,27 @@
         state.lang = currentLang();
         el.wrap.hidden = false;
         state.screen = screen || 'hub';
+        /* The profile and the summary are built from Know Me's answers, and
+           that module loads on demand. Waiting for it is what keeps this from
+           saying "nothing yet" to someone who answered everything. */
+        var reread = function () {
+            refreshBank();
+            var done = function () { loadProfile(); paint(); };
+            /* load() may hand back a promise or nothing at all, depending on
+               whether there is a database to read: both are fine, but only one
+               of them can be waited on */
+            try {
+                if (window.KnowMe && window.KnowMe.load) {
+                    var p = window.KnowMe.load();
+                    if (p && typeof p.then === 'function') { p.then(done).catch(done); return; }
+                }
+            } catch (e) { }
+            done();
+        };
+        var need = [];
+        if (!window.ATHAR_PLANT) need.push('plant-bank.js?v=1');
+        if (!window.KnowMe) need.push('know-me.js?v=1');
+        if (need.length && window.__zkWhenReady) window.__zkWhenReady(need, reread);
         loadAll().then(paint);
     }
     function close() { if (el.wrap) el.wrap.hidden = true; if (window.KnowMe && window.KnowMe.refresh) window.KnowMe.refresh(); }
@@ -533,9 +563,54 @@
         });
     }
 
+    /* The ten things his spec asks the profile to say, each one assembled from
+       written trait sentences only. Nothing is inferred at runtime, no model
+       reads an answer, and a dimension with nothing behind it is left out
+       rather than filled in. The two dimensions that are the person's own
+       words quote their answer. */
+    function buildSummary() {
+        refreshBank();
+        var S = P.summary || [];
+        if (!S.length || !state.traits.length) return [];
+        var byTrait = {};
+        state.traits.forEach(function (tr) { (byTrait[tr.t] = byTrait[tr.t] || []).push(tr); });
+        var answers = {};
+        try { answers = (window.KnowMe && window.KnowMe.answers) ? window.KnowMe.answers() : {}; } catch (e) { answers = {}; }
+        var out = [];
+        S.forEach(function (dim) {
+            var lines = [];
+            (dim.from || []).forEach(function (tid) {
+                (byTrait[tid] || []).forEach(function (tr) {
+                    var line = lang() === 'en' ? tr.en : tr.ar;
+                    if (line && lines.indexOf(line) < 0 && lines.length < 3) lines.push(line);
+                });
+            });
+            if (!lines.length && dim.q) {
+                var row = answers[dim.q];
+                var v = (row && row.v) ? String(row.v).replace(/^~/, '').trim() : '';
+                if (v) lines.push(v);
+            }
+            if (lines.length) out.push({ ar: dim.ar, en: dim.en, lines: lines });
+        });
+        return out;
+    }
+
     function paintProfile() {
+        /* the answers may have landed after this sheet was opened: read them
+           again here rather than showing an empty profile to someone who has
+           answered everything */
+        if (!state.traits.length) { try { loadProfile(); } catch (e) { } }
+        var summary = buildSummary();
         var body = '<div class="zk-km-screen">' +
             '<p class="zk-km-line"' + dir(t('profileLead')) + '>' + esc(t('profileLead')) + '</p>';
+        if (summary.length) {
+            body += '<div class="zk-plant-summary">' + summary.map(function (d) {
+                var name = lang() === 'en' ? d.en : d.ar;
+                return '<div class="zk-sum-dim"><h4' + dir(name) + '>' + esc(name) + '</h4>' +
+                    d.lines.map(function (l) { return '<p' + dir(l) + '>' + esc(l) + '</p>'; }).join('') +
+                    '</div>';
+            }).join('') + '</div>';
+        }
         if (!state.traits.length) {
             body += '<p class="zk-km-soft">' + esc(t('profileEmpty')) + '</p>';
         } else {
@@ -549,7 +624,13 @@
         body += '</div>';
         el.body.innerHTML = body;
         var q = $('zk-plant-toquiz');
-        if (q) q.addEventListener('click', function () { close(); if (window.KnowMe) window.KnowMe.open(); });
+        if (q) q.addEventListener('click', function () {
+            close();
+            /* the Know Me module may still be on its way: the tap waits for it
+               and then opens it, instead of doing nothing */
+            if (window.__zkWhenReady) window.__zkWhenReady(['know-me.js?v=1'], function () { if (window.KnowMe) window.KnowMe.open(); });
+            else if (window.KnowMe) window.KnowMe.open();
+        });
     }
 
     function paintSuggest() {

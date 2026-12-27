@@ -1,0 +1,830 @@
+/* The room's language: a switch inside the room, and the Arabic for its chrome.
+
+   Additions only. Nothing in vault.html is restructured and nothing moves: this
+   walks the room's own labels and swaps the exact strings it knows, so a string
+   that is not in the table is left alone rather than half-translated.
+
+   Resolution order, his: the room's own stored choice, then the site's language,
+   then English.
+
+   The standing rule, held by a test and by construction: anything the couple
+   typed is never translated. Only a node whose whole text matches a table entry
+   exactly is touched, and inputs, textareas and anything marked data-zk-keep are
+   skipped outright.
+*/
+(function () {
+    'use strict';
+
+    var AR = {
+        "Our Song 🎵": "أغنيتنا 🎵",
+        "Our Moments 📸": "لحظاتنا 📸",
+        "Daily Msg & Days ⏳": "رسالة اليوم والأيام ⏳",
+        "What We Feel 💬": "اللي بنحسه 💬",
+        "Heartbeats in Sync 💫": "نبضنا سوا 💫",
+        "Our Love Letters 💌": "جوابات حبنا 💌",
+        "Our Next Memory ✨": "ذكرانا الجاية ✨",
+        "Our First Date 💕": "أول يوم 💕",
+        "This is where your song goes - the one that is yours.": "هنا بتبقى أغنيتكم، اللي بتاعتكم انتوا.",
+        "Add our song": "ضيفوا أغنيتكم",
+        "Memory Song": "أغنية الذكرى",
+        "Artist Name": "اسم الفنان",
+        "Save on Spotify": "افتحها على سبوتيفاي",
+        "Our first day": "أول يوم",
+        "Memory Details": "تفاصيل الذكرى",
+        "Tap card to flip back": "دوس على الكارت تقلبه تاني",
+        "Daily Msg": "رسالة اليوم",
+        "Our Words": "كلامنا",
+        "Live Vibe": "إحساس اللحظة",
+        "Waiting for update": "مستنيين تحديث",
+        "Right now I feel": "دلوقتي حاسس إني",
+        "Custom Vibe": "إحساس من عندك",
+        "Our Memories": "ذكرياتنا",
+        "Missing You": "واحشني",
+        "Hungry": "جعان",
+        "Bored": "زهقان",
+        "Busy": "مشغول",
+        "Free": "فاضي",
+        "Tired": "تعبان",
+        "Just now": "دلوقتي",
+        "Our Song": "أغنيتنا",
+        "Our Moments": "لحظاتنا",
+        "Our Love Letters": "جوابات حبنا",
+        "Our Next Memory": "ذكرانا الجاية",
+        "Our First Date": "أول يوم",
+        "Daily Msg & Days": "رسالة اليوم والأيام",
+        "What We Feel": "اللي بنحسه",
+        "Heartbeats in Sync": "نبضنا سوا",
+        "Bucket List": "قائمة الأمنيات",
+        "All": "الكل",
+        "Our Story": "قصتنا",
+        "Shared plans and little moments ahead.": "خطط سوا ولحظات صغيرة جاية.",
+        "No plans added yet.": "لسه مفيش خطط.",
+        "Swipe": "اسحب",
+        "Photos": "صور",
+        "Tap to flip": "دوس تقلب",
+        "Tap to flip.": "دوس تقلب.",
+        "Swipe ⇄ Photos · Tap to flip": "اسحب ⇄ صور · دوس تقلب",
+        "Swipe ⇄ Photos · Tap to flip.": "اسحب ⇄ صور · دوس تقلب.",
+        "Today": "النهاردة",
+        "Main challenge": "التحدي الأساسي",
+        "Quick game": "لعبة سريعة",
+        "Daily question": "سؤال النهاردة",
+        "Surprise": "مفاجأة",
+        "Bonus": "بونس",
+        "One thing to make today": "حاجة تعملها النهاردة",
+        "Who knows who, one round": "مين يعرف مين، دور واحد",
+        "Each of you answers alone": "كل واحد يجاوب لوحده",
+        "One extra, not from the five": "حاجة زيادة، مش من الخمسة",
+        "If you still have a minute": "لو لسه عندك دقيقة",
+        "Surprise me": "فاجئني",
+        "Quick game · one round": "لعبة سريعة · دور واحد",
+        "Who knows who": "مين يعرف مين",
+        "No point this round": "مفيش نقطة الدور ده",
+        "The guess and the answer are not the same, so nobody takes a point today.": "التخمين والإجابة مش زي بعض، فمحدش خد نقطة النهاردة.",
+        "Both answers are sealed. Opening them now.": "الإجابتين اتقفلوا. بنفتحهم دلوقتي.",
+        "Guess sealed": "التخمين اتقفل",
+        "Your true answer": "إجابتك الصح",
+        "Your guess": "تخمينك",
+        "Seal it": "اقفله",
+        "Waiting": "مستني",
+        "Sealed means nobody reads it until both of you have written yours.": "مقفول يعني محدش بيقراه غير لما انتوا الاتنين تكتبوا.",
+        "The bank": "البنك",
+        "Written by hand, not by a model. Each vault gets its own order, and nothing repeats until the bank is empty.": "مكتوب بالإيد، مش من موديل. كل أوضة ليها ترتيبها، ومفيش حاجة بتتكرر غير لما البنك يخلص.",
+        "Photo": "صورة",
+        "Writing": "كتابة",
+        "Guessing": "تخمين",
+        "Memory": "ذكرى",
+        "Song": "أغنية",
+        "Creative": "إبداع",
+        "Question": "سؤال",
+        "Same question in English (optional)": "نفس السؤال بالإنجليزي (اختياري)",
+        "Add to the bank": "ضيفه للبنك",
+        "Rounds so far": "الدوارات اللي فاتت",
+        "Sign in to the vault to open today.": "ادخل الأوضة عشان تفتح النهاردة.",
+        "Between us": "اللي بينا",
+        "Plant": "النبتة",
+        "Little Moments": "لحظات صغيرة",
+        "Together": "سوا",
+        "Our rose": "وردتنا",
+        "Evening": "مسا",
+        "Sweet notes": "كلام حلو",
+        "Letters for a moment": "جوابات للحظة",
+        "Calm Touches": "لمسات هادية",
+        "rose": "وردة",
+        "Done": "تم",
+        "Calm · soaking in warm light": "هادي · بياخد شمس دافية",
+        "Pot Shade": "لون الأصيص",
+        "Blush": "بمبي",
+        "Linen": "كتان",
+        "Sage": "مريمي",
+        "Terracotta": "طيني",
+        "Lavender": "لافندر",
+        "Little Accent": "لمسة صغيرة",
+        "Simple": "بسيط",
+        "Dewdrop": "قطرة ندى",
+        "Butterfly": "فراشة",
+        "Ribbon": "شريطة",
+        "Stardust": "غبار نجوم",
+        "Petal": "ورقة ورد",
+        "Warm Mug": "كوباية دافية",
+        "Atmosphere": "الجو",
+        "Calm": "هادي",
+        "Breezy": "هوا",
+        "Sleepy": "نعسان",
+        "Warm": "دافي",
+        "Five small check-ins that reset softly each morning.": "خمس حاجات صغيرة بتبدأ من جديد كل صباح.",
+        "Question of the day": "سؤال النهاردة",
+        "One question a day. Each of you answers alone.": "سؤال كل يوم. كل واحد يجاوب لوحده.",
+        "Open to both": "مفتوح للاتنين",
+        "Renews daily": "بيتجدد كل يوم",
+        "Save answer": "احفظ الإجابة",
+        "Your answer": "إجابتك",
+        "One quiet snapshot from your day.": "لقطة هادية من يومك.",
+        "Open for a photo": "افتح لصورة",
+        "Add a Photo": "ضيف صورة",
+        "Pin a sweet line on the board.": "علّق سطر حلو على اللوحة.",
+        "Blank corkboard": "لوحة فاضية",
+        "Pin": "علّق",
+        "A tiny heart, mug, or scribble.": "قلب صغير، أو كوباية، أو شخبطة.",
+        "Fresh paper": "ورقة جديدة",
+        "Clear": "امسح",
+        "Save": "احفظ",
+        "A short greeting that refreshes daily.": "سلام قصير بيتجدد كل يوم.",
+        "Quiet so far": "ساكت لحد دلوقتي",
+        "Record": "سجّل",
+        "Try Hello": "اسمع السلام",
+        "Save Clip": "احفظ المقطع",
+        "Earlier days": "أيام فاتت",
+        "Share a sweet moment, or let them know gently if something felt heavy.": "شارك لحظة حلوة، أو قول براحة لو حاجة تقلت.",
+        "Only the two of you can see this.": "انتوا الاتنين بس اللي بتشوفوا ده.",
+        "Send": "ابعت",
+        "For": "لـ",
+        "Nobody has started today. The first one to begin, I will bloom for them.": "لسه محدش بدأ النهاردة. أول واحد يبدأ، هبزهر له.",
+        "Moments": "لحظاتنا الحلوة",
+        "Days": "أيام سوا",
+        "Talk": "نتكلم فيه",
+        "Your voice": "سلام بالصوت",
+        "Note": "ورقة لاصقة",
+        "Doodle": "رسمة المكتب",
+        "Start": "افتح الدور",
+        "Say hi": "قول أهلاً",
+        "Today's five": "خمسة للنهاردة",
+        "Look": "شكل الأوضة",
+        "Thoughts": "خواطرنا",
+        "Chat settings": "إعدادات الشات",
+        /* Together still says the older English - it builds its labels in code
+           rather than in markup - so its words stay in the table as aliases. A
+           label only has to match exactly; nothing in that module is touched. */
+        "Five for today": "خمسة النهارده",
+        "Open the round": "افتح",
+        "Our Favorite Moments": "لحظاتنا",
+        "SHARED SKETCHBOOK": "دفتر رسمنا",
+        "CLEAR BOARD": "فضّي",
+        "SAVE JOURNAL": "احفظ",
+        "WHAT THE ROOM KNOWS": "الأوضة عارفة إيه",
+
+        "Hide": "غطّيها",
+        "Ask the plant": "اسأل النبتة",
+        "TODAY TASK": "مهامك",
+        /* The chat and the task sheet build these in markup, and two of them
+           live in an attribute rather than in text (a placeholder and an
+           aria-label), so the text passes never reached them: an Arabic room
+           still asked "What's on your mind" and announced "Chat settings" in
+           English to a screen reader. */
+        "What's on your mind": "على بالك إيه؟",
+        "Open our chat": "افتحوا الشات",
+        "Open TODAY TASK": "افتح مهمة النهارده",
+        "How we feel": "إحساسنا",
+        "What the plant keeps": "النبتة حافظة إيه",
+        "What the room knows": "الأوضة عارفة إيه",
+        "YOU, LAST HERE": "إنت، آخر مرة",
+        "THEM, LAST HERE": "الطرف التاني، آخر مرة",
+        "TODAY": "النهارده",
+        "WAITING": "مستني",
+        "KEPT": "محفوظ",
+        "both of you can see this": "إنتوا الاتنين شايفينه",
+        "only you can see this": "إنت بس اللي شايفه",
+        "Take it back": "شيله",
+        "BETWEEN YOU RIGHT NOW": "بينكم دلوقتي",
+        "A quiet start": "بداية هادية",
+        "Both here today": "إنتوا هنا النهارده",
+        "Waiting on them": "مستني الطرف التاني",
+        "You are first today": "إنت أول واحد",
+        "Nothing kept yet · add the first in Together": "لسه فاضية · ضيف أول حاجة",
+        "Not named yet · set it in the plant settings": "لسه من غير اسم · سمّيها من الإعدادات",
+        "Name me.": "سمّيني",
+        "Keep this name": "خلّي الاسم ده",
+        "A name the two of you use": "اسم بينكم",
+
+        /* the room's second screen: story, moments, the counter, the plant */
+        "Write your story": "اكتب قصتكم",
+        "Add your first memory": "ضيفوا أول ذكرى",
+        "Upload a photo or video from Settings": "ارفعوا صورة أو فيديو من الإعدادات",
+        "Add photos": "ضيفوا صور",
+        "Every day counts": "كل يوم بيتحسب",
+        "Days Together": "أيام سوا",
+        "Days together": "أيام سوا",
+        "Light grows the plant: +3 per task you tick · +5 for a day you show up · +1 for opening the room · nothing for touching it":
+            "الإضاءة بتكبّر النبتة: +٣ لكل مهمة تعلّمها · +٥ لليوم اللي تحضر فيه · +١ لفتح الأوضة · ومفيش حاجة للمسها",
+        "Resting softly — never loses growth.": "بترتاح بهدوء — مش بتخسر نموها أبداً.",
+        "Tuck": "خبّيها",
+        "Float": "طلّعها",
+        "Resting softly": "بترتاح بهدوء",
+        "Seed": "بذرة",
+        "Sprout": "برعم",
+        "Leafy": "أوراق",
+        "Budding": "برعمة",
+        "First roses": "أول وردة",
+        "In bloom": "مزهرة",
+        "Full bloom": "مزهرة خالص",
+
+        /* the moments hint is split by an icon, so the text after the icon is a
+           string of its own */
+        "Photos · Tap to flip": "صور · دوس تقلب",
+        "Photos · Tap to flip.": "صور · دوس تقلب.",
+
+        /* Know Me renders its own English table and never asks the room which
+           language it is in, so the block stayed English */
+        "Know me": "اعرفني",
+        "Let the plant get to know you": "خلّي النبتة تعرفك",
+        "Carry on where you left off": "كمّل من حيث وقفت",
+        "The plant knows you now": "النبتة عرفتك خلاص",
+        "Fifty questions, five small groups, and any of them can be skipped.": "خمسين سؤال، في خمس مجموعات صغيرة، وأي واحد فيهم ينفع تتخطاه.",
+        "Start": "ابدأ",
+        "Carry on": "كمّل",
+        "My answers": "إجاباتي",
+        "They have started": "بدأوا",
+        "They have finished": "خلصوا",
+        "Before we start": "قبل ما نبدأ",
+        "Fifty questions, split into five small groups, so it never feels like a form.": "خمسين سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكله استمارة.",
+        "Your answers are not shown to the other side. They will not learn anything from them, and I will not tell them.": "إجاباتك مش بتظهر للطرف التاني. مش هيعرف منها حاجة، وأنا مش هقوله.",
+        "You can skip any question, and change any answer later.": "ينفع تتخطى أي سؤال، وتغيّر أي إجابة بعدين.",
+        "Let's start": "نبدأ",
+        "Not now": "مش دلوقتي",
+        "Next": "اللي بعده",
+        "Skip": "تخطّي",
+        "Back": "رجوع",
+
+        /* the room's own cards, filled in after the page has been walked */
+        "Partner's Vibe": "إحساس الشريك",
+        "Random": "عشوائي",
+        "Write a Love Note": "اكتب جواب حب",
+        "Write a Love Note ✨": "اكتب جواب حب ✨",
+        "New Plan": "خطة جديدة",
+        "Our Special Place": "مكاننا",
+        "Add the day it started ♡": "ضيف اليوم اللي بدأ فيه ♡",
+        "Edit First Date": "عدّل أول يوم",
+        "we fight, we fix, we stay": "بنتخانق، بنصلّح، بنفضل",
+        "Athr Official NFC Keepsake": "أثر · تذكار NFC رسمي",
+        "The plant": "النبتة",
+        "They will not see your answers": "مش هيشوفوا إجاباتك",
+        "Your answers sit somewhere the other side has no way into.": "إجاباتك في مكان الطرف التاني مش قادر يوصله.",
+        "Your answers are saved on this device. They still need the database switched on to be kept in their place.":
+            "إجاباتك محفوظة على الجهاز ده. ولسه محتاجة قاعدة البيانات تكون شغالة عشان تتحفظ في مكانها.",
+    };
+
+    /* OFF unless asked for. With the flag off this module does nothing at all -
+       it does not even mount the switch - so merging it changes nothing a
+       customer sees. The sweep turns it on to take the proof. */
+    function enabled() {
+        try {
+            if (window.ATHR_ROOM_LANG === true) return true;
+            if (localStorage.getItem('zk_lang_on') === '1') return true;
+            if (/[?&]zk_lang_on=1/.test(location.search)) return true;
+        } catch (e) { /* no storage, no location: stays off */ }
+        return false;
+    }
+
+    var KEEP = '[data-zk-keep], input, textarea, select, option, script, style';
+    var MARK = 'data-zk-ar';          // remembers the English it replaced
+    var CHOICE = 'zk_lang';
+
+    function $(id) { return document.getElementById(id); }
+    function vaultId() {
+        try {
+            if (window.SanctuaryEngine && typeof SanctuaryEngine.getActiveUID === 'function') return String(SanctuaryEngine.getActiveUID() || '');
+        } catch (e) { /* fall through */ }
+        return '';
+    }
+    function side() {
+        try { return localStorage.getItem('zekra_partner_side') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; }
+    }
+
+    function stored() {
+        try {
+            var id = vaultId();
+            return localStorage.getItem(CHOICE + '_' + id + '_' + side()) || localStorage.getItem(CHOICE) || '';
+        } catch (e) { return ''; }
+    }
+    function siteLang() {
+        try {
+            var l = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
+            if (l.indexOf('ar') === 0) return 'ar';
+            var s = localStorage.getItem('zekra_lang');
+            if (s === 'ar' || s === 'en') return s;
+        } catch (e) { /* fall through */ }
+        return 'en';
+    }
+    /* his order: the room's own choice, then the site, then English */
+    function current() { return stored() || siteLang() || 'en'; }
+
+    /* A key that survives what a browser does to text: a different number of
+       spaces, a trailing space, and the emoji the room sometimes renders inside
+       the node and sometimes beside it. "Our Song 🎵" and "Our Song" are one
+       string here, so a write can actually satisfy the lookup. */
+    var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+    function norm(s) {
+        return String(s == null ? '' : s).replace(EMOJI, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    function tailEmoji(s) {
+        var m = String(s == null ? '' : s).match(EMOJI);
+        return m ? m.join('') : '';
+    }
+    /* exact key first; the normalised one is the fallback, so a node that lost
+       an emoji or gained a space still finds its Arabic - and finds the same
+       Arabic on every pass after that, which is what makes apply() a no-op the
+       second time it runs. */
+    var NORM = {};
+    (function () {
+        Object.keys(AR).forEach(function (k) {
+            var n = norm(k);
+            if (!n) return;
+            if (!Object.prototype.hasOwnProperty.call(NORM, n)) NORM[n] = { key: k, value: AR[k], emoji: tailEmoji(k) };
+        });
+    })();
+    function arabicFor(text) {
+        if (Object.prototype.hasOwnProperty.call(AR, text)) return { key: text, value: AR[text] };
+        var n = norm(text);
+        if (n && Object.prototype.hasOwnProperty.call(NORM, n)) {
+            var hit = NORM[n];
+            return { key: hit.key, value: hit.emoji && tailEmoji(text) ? hit.value : hit.value };
+        }
+        return null;
+    }
+
+    /* Some labels are built while the room renders - a count and a stage name
+       inside a sentence - so they can never be a fixed string in the table.
+       Each pattern is anchored to the English shape and returns Arabic pieces;
+       the Arabic output cannot match the pattern again, which is what keeps a
+       second pass a no-op. */
+    var STAGE_AR = {
+        'seed': 'بذرة', 'sprout': 'برعم', 'leafy': 'أوراق', 'budding': 'برعمة',
+        'first roses': 'أول وردة', 'in bloom': 'مزهرة', 'full bloom': 'مزهرة خالص'
+    };
+    /* One rule for every number in this room: the word comes first, then a
+       colon, then Arabic-Indic digits. A Western digit inside Egyptian Arabic
+       reads as machine-made, and a digit that starts the run lands on the wrong
+       side of the word in RTL. */
+    var AR_DIGITS = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
+    function arDigits(v) {
+        return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; });
+    }
+
+    function stageAr(name) {
+        var k = String(name || '').trim().replace(/[.!،,]+$/, '').toLowerCase();
+        return STAGE_AR[k] || String(name || '').trim().replace(/[.!،,]+$/, '');
+    }
+    var PATTERNS = [
+        { re: /^Stage (\d+) of (\d+) · (.+)$/,
+          make: function (m) { return 'مرحلة ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '، ' + stageAr(m[3]); } },
+        /* a light count: the word first, so the number cannot drift */
+        { re: /^(\d+) light$/, make: function (m) { return 'الإضاءة: ' + arDigits(m[1]); } },
+        { re: /^(\d+) more light to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' إضاءة وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^(\d+) more sweet notes to (.+?)([.!]?)$/,
+          make: function (m) { return 'فاضل ' + arDigits(m[1]) + ' كلام حلو وتبقى ' + stageAr(m[2]) + (m[3] || '.'); } },
+        { re: /^Full bloom · (\d+) (light|sweet notes?)([.!]?)$/,
+          make: function (m) { return 'مزهرة خالص، ' + (m[2].indexOf('light') === 0 ? 'الإضاءة: ' : 'كلام حلو: ') + arDigits(m[1]) + (m[3] || '.'); } },
+        { re: /^(\d+) (leaf|leaves)$/, make: function (m) { return 'الورق: ' + arDigits(m[1]); } },
+        { re: /^(\d+) (bloom|blooms)$/, make: function (m) { return 'الزهر: ' + arDigits(m[1]); } },
+        /* no gender agreement to get wrong: the room does not know whether the
+           name it holds is a woman or a man */
+        { re: /^(.+) hasn't written a story yet ✨$/, make: function (m) { return m[1] + ' لسه من غير قصة ✨'; } },
+        { re: /^(.+) hasn't written a story yet$/, make: function (m) { return m[1] + ' لسه من غير قصة'; } },
+        { re: /^(Started|The plant knows you now) · (\d+) of (\d+)$/,
+          /* a middle dot next to a digit reads as a zero at small size, so the
+             separator between a word and a count is a spaced dash, never a dot */
+          make: function (m) { return (m[1] === 'Started' ? 'بدأت' : 'النبتة عرفتك خلاص') + ' — ' + arDigits(m[2]) + ' من ' + arDigits(m[3]); } },
+        { re: /^Group (\d+) of 5$/, make: function (m) { return 'المجموعة: ' + arDigits(m[1]) + ' من ' + arDigits(5); } },
+        { re: /^Question (\d+) of (\d+)$/, make: function (m) { return 'السؤال: ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        { re: /^(\d+) of (\d+) done$/, make: function (m) { return 'خلصت ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        { re: /^About (.+)$/, make: function (m) { return 'عن ' + m[1]; } },
+        { re: /^(\d+) questions · (\d+) types$/, make: function (m) { return 'الأسئلة: ' + arDigits(m[1]) + ' — الأنواع: ' + arDigits(m[2]); } },
+        { re: /^You are at (\d+) of (\d+)\. Rest if you want to, there is no hurry\.$/,
+          make: function (m) { return 'إنت عند ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '. ارتاح لو حابب، مفيش استعجال.'; } }
+    ];
+
+    function patternFor(text) {
+        for (var i = 0; i < PATTERNS.length; i++) {
+            var m = String(text).match(PATTERNS[i].re);
+            if (m) return PATTERNS[i].make(m);
+        }
+        return null;
+    }
+
+    /* The room's own chrome. The modal holds the card titles; the today card
+       and the tab bar are the rest of what a person reads before they type
+       anything. What the couple wrote is excluded outright, not left to the
+       exact-match rule. */
+    /* The room is not one container: cards mount, sheets are built, and the
+       modules that own them (plant, know-me, the moments cards) render after
+       this file has walked the page once. Walking only a few containers left
+       every late label in English, so the walk is the page - and what the
+       couple typed is excluded outright rather than trusted to the exact-match
+       rule alone. */
+    var SCOPE = ['body'];
+    var SKIP_SUBTREE = '[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user], ' +
+        '#new-note-content, #journal-main, #journal-typearea, #g-msg, [id^="new-note"], [id^="msg-"]';
+
+    function roots() {
+        var out = [];
+        SCOPE.forEach(function (sel) {
+            var found = document.querySelectorAll(sel);
+            Array.prototype.forEach.call(found, function (el) {
+                if (out.indexOf(el) === -1) out.push(el);
+            });
+        });
+        if (!out.length && document.body) out.push(document.body);
+        return out;
+    }
+    function skipped(el) {
+        try { if (el.closest && el.closest(SKIP_SUBTREE)) return true; } catch (e) { /* older browser */ }
+        return !!(el.matches && el.matches(KEEP));
+    }
+
+
+    /* The room rewrites its own labels as data arrives: the plant's status line
+       is written again on every render with a new number in it. A node marked
+       with the English we translated from would then keep that mark, and the
+       next pass would look up a string that is no longer on the page - which is
+       why the growth lines stayed English while the paragraph under them (which
+       the room never rewrites) was translated.
+
+       So a node remembers both halves: the English it came from and the Arabic
+       that was written. If neither the text nor the mark agree with the Arabic
+       we wrote, the mark belongs to a string that is gone, and the node is
+       treated as new. */
+    var MARKVAL = 'data-zk-ar-val';
+    var MARKDIR = 'data-zk-ar-dir';
+
+    /* A node translated in place is still an LTR node holding RTL text, so every
+       style in the room keyed on [dir="rtl"] - the panel's Cairo, spacing,
+       alignment, punctuation - silently skips exactly the strings this module
+       touches. The direction is set where the text is set, and put back with it.
+       Only where it would otherwise be wrong: a node whose parent already reads
+       right-to-left is left alone. */
+    function setDir(el) {
+        if (el.getAttribute(MARKDIR) !== null) return;
+        var parent = el.parentNode;
+        var inherited = parent && parent.getAttribute ? parent.getAttribute('dir') : null;
+        if (inherited === 'rtl') return;
+        el.setAttribute(MARKDIR, el.getAttribute('dir') || '');
+        el.setAttribute('dir', 'rtl');
+        el.setAttribute('lang', 'ar');
+    }
+    function clearDir(el) {
+        var was = el.getAttribute(MARKDIR);
+        if (was === null) return;
+        if (was) el.setAttribute('dir', was); else el.removeAttribute('dir');
+        el.removeAttribute('lang');
+        el.removeAttribute(MARKDIR);
+    }
+
+    function forget(el) {
+        el.removeAttribute(MARK);
+        el.removeAttribute(MARKVAL);
+        clearDir(el);
+    }
+
+    function elementPass(el, lang) {
+        var now = (el.textContent || '').trim();
+        var marked = el.getAttribute(MARK);
+        if (lang === 'ar') {
+            if (marked) {
+                var wrote = el.getAttribute(MARKVAL);
+                var stillOurs = wrote ? (now === wrote) : (function () {
+                    var was = arabicFor(marked);
+                    return !!was && now === was.value;
+                })();
+                if (!stillOurs) { forget(el); marked = null; }
+            }
+            var hit = arabicFor(marked || now);
+            if (hit) {
+                if (!marked) el.setAttribute(MARK, hit.key);
+                if (now !== hit.value) {
+                    el.textContent = hit.value;
+                    el.setAttribute(MARKVAL, hit.value);
+                    setDir(el);
+                }
+                return;
+            }
+            if (marked) return;
+            var made = patternFor(now);
+            if (made && made !== now) {
+                el.setAttribute(MARK, now);
+                el.textContent = made;
+                el.setAttribute(MARKVAL, made);
+                setDir(el);
+            }
+        } else if (marked) {
+            el.textContent = marked;
+            forget(el);
+        }
+    }
+
+    /* A label can be split by an icon - the moments hint is an <i> and then
+       "Photos · Tap to flip" - and a whole-element pass never sees it, because
+       the element has children. The text nodes between the children are
+       translated in place, and each one remembers the English it came from and
+       the Arabic written, the same way an element does. */
+    var TEXTMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function textPass(el, lang) {
+        if (!TEXTMARK || !el.childNodes) return;
+        Array.prototype.forEach.call(el.childNodes, function (node) {
+            if (!node || node.nodeType !== 3) return;
+            var raw = node.nodeValue == null ? '' : String(node.nodeValue);
+            var now = raw.trim();
+            if (!now) return;
+            var held = TEXTMARK.get(node) || null;
+            if (lang === 'ar') {
+                if (held && now !== held.value) { TEXTMARK.delete(node); held = null; }
+                var hit = arabicFor(held ? held.key : now);
+                var value = hit ? hit.value : (held ? null : patternFor(now));
+                if (value && value !== now) {
+                    if (!held) TEXTMARK.set(node, { key: hit ? hit.key : now, value: value });
+                    node.nodeValue = raw.replace(now, value);
+                    if (node.parentNode) setDir(node.parentNode);
+                }
+            } else if (held) {
+                node.nodeValue = raw.replace(now, held.key);
+                TEXTMARK.delete(node);
+                if (node.parentNode) clearDir(node.parentNode);
+            }
+        });
+    }
+
+    /* Two of the room's labels are attributes, not text: the chat box's
+       placeholder and the gear's aria-label. Only a value that is exactly a
+       table entry is touched, and a couple's own editing areas are skipped, so
+       nothing anybody typed is ever translated. */
+    var ATTRS = ['placeholder', 'aria-label', 'title'];
+    var ATTRMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function attrSkipped(el) {
+        try { return !!(el.closest && el.closest(SKIP_SUBTREE)); } catch (e) { return false; }
+    }
+    function attrPass(el, lang) {
+        if (!ATTRMARK || !el.getAttribute) return;
+        var held = ATTRMARK.get(el) || null;
+        ATTRS.forEach(function (name) {
+            if (!el.hasAttribute(name)) return;
+            var now = el.getAttribute(name);
+            var key = (held && held[name]) ? held[name] : now;
+            if (lang === 'ar') {
+                var hit = arabicFor(key);
+                if (!hit) return;
+                if (!held) { held = {}; ATTRMARK.set(el, held); }
+                held[name] = key;
+                if (now !== hit.value) el.setAttribute(name, hit.value);
+            } else if (held && held[name]) {
+                el.setAttribute(name, held[name]);
+                delete held[name];
+            }
+        });
+    }
+
+    /* Three things in the room are seeded by the site, not typed by the couple:
+       the Daily Msg a new vault starts with, and the three Our Words cards. They
+       stayed English inside an Arabic room. The rule that nothing a couple typed
+       is ever translated still holds, so these are matched exactly and only
+       inside their own containers: a note that happens to say the same words is
+       a different element and is never touched. */
+    var SEEDED = {
+        'You make my heart smile perfectly ❤️': 'قلبي بيضحك لما بتكلمني ❤️',
+        /* the room draws the heart as its own image, so the text node is
+           left without it - the same sentence has to match both ways */
+        'You make my heart smile perfectly': 'قلبي بيضحك لما بتكلمني',
+        'always': 'دايمًا',
+        "I'm always with you": 'أنا معاك على طول',
+        'forever': 'للأبد',
+        'I never stop loving you': 'مش بطلت أحبك ولا هبطل',
+        'eternally': 'لآخر العمر',
+        "IT'S YOU,": 'إنت،',
+        'ONLY YOU': 'وإنت بس'
+    };
+    var SEEDED_IDS = ['ui-dm', 'sec-qts'];
+    var SEEDMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function seededWalk(el, lang) {
+        Array.prototype.forEach.call(el.childNodes || [], function (node) {
+            if (node.nodeType === 1) { seededWalk(node, lang); return; }
+            if (node.nodeType !== 3) return;
+            var raw = String(node.nodeValue == null ? '' : node.nodeValue);
+            var now = raw.trim();
+            if (!now) return;
+            var held = SEEDMARK.get(node) || null;
+            if (lang === 'ar') {
+                if (held && now !== held.value) { SEEDMARK.delete(node); held = null; }
+                var key = held ? held.key : now;
+                if (!Object.prototype.hasOwnProperty.call(SEEDED, key)) return;
+                var value = SEEDED[key];
+                if (now === value) return;
+                node.nodeValue = raw.replace(now, value);
+                if (!held) SEEDMARK.set(node, { key: key, value: value });
+                if (node.parentNode) setDir(node.parentNode);
+            } else if (held) {
+                node.nodeValue = raw.replace(now, held.key);
+                SEEDMARK.delete(node);
+                if (node.parentNode) clearDir(node.parentNode);
+            }
+        });
+    }
+    function seededPass(lang) {
+        if (!SEEDMARK) return;
+        SEEDED_IDS.forEach(function (id) {
+            var box = $(id);
+            if (box) seededWalk(box, lang);
+        });
+    }
+
+    function apply(lang) {
+        var root = document.documentElement;
+        root.setAttribute('data-zk-lang', lang);
+        root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        var scope = roots();
+        var seen = [];
+        scope.forEach(function (room) {
+            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a');
+            Array.prototype.forEach.call(nodes, function (el) {
+                if (seen.indexOf(el) !== -1) return;
+                seen.push(el);
+                if (skipped(el)) return;
+                if (el.children && el.children.length) { textPass(el, lang); return; }
+                elementPass(el, lang);
+            });
+            var labelled = room.querySelectorAll('[placeholder], [aria-label], [title]');
+            Array.prototype.forEach.call(labelled, function (el) {
+                if (attrSkipped(el)) return;
+                attrPass(el, lang);
+            });
+        });
+        seededPass(lang);
+        var btn = $('zk-lang-switch');
+        if (btn) {
+            /* written only when it differs: an unconditional write here is a
+               mutation on every pass, and an observer that reacts to its own
+               writes never stops */
+            var want = lang === 'ar' ? 'EN' : 'ع';
+            if ((btn.textContent || '') !== want) btn.textContent = want;
+            var label = lang === 'ar' ? 'Switch to English' : 'التبديل للعربي';
+            if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+        }
+    }
+
+    function choose(lang) {
+        var next = lang === 'ar' ? 'ar' : 'en';
+        try {
+            var id = vaultId();
+            localStorage.setItem(CHOICE + '_' + id + '_' + side(), next);
+            localStorage.setItem(CHOICE, next);
+        } catch (e) { /* the page still switches for this visit */ }
+        apply(next);
+        try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: next } })); } catch (e) { /* older browser */ }
+        return next;
+    }
+
+    /* The direction comes from what the room is showing, not from storage: a
+       stored value and a rendered page can disagree for a moment after a reload,
+       and the switch used to read the stored one, so the first tap after a flip
+       did nothing. One delegated handler on the document also survives the
+       corner sheet being rebuilt, which a listener bound to the button does
+       not. */
+    function toggle() {
+        var shown = document.documentElement.getAttribute('data-zk-lang') || current();
+        return choose(shown === 'ar' ? 'en' : 'ar');
+    }
+
+    function mountSwitch() {
+        if ($('zk-lang-switch')) return;
+        var host = document.querySelector('#zk-corner-modal .zk-modal-head') || $('zk-corner-modal');
+        if (!host) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'zk-lang-switch';
+        b.className = 'zk-lang-switch';
+        host.appendChild(b);
+    }
+
+    function bindSwitch() {
+        if (bindSwitch.done) return;
+        bindSwitch.done = true;
+        document.addEventListener('click', function (e) {
+            var t = e && e.target;
+            var hit = (t && t.closest) ? t.closest('#zk-lang-switch') : null;
+            if (!hit) return;
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            toggle();
+        }, true);
+    }
+
+    function boot() {
+        /* a translation layer must never be able to take the room with it */
+        if (!enabled()) return;
+        try { start(); } catch (e) { /* the room runs exactly as it did before */ }
+    }
+
+    /* One observer for the whole chrome, disconnected while we write. A layer
+       that observes its own writes is a loop: every text change fires the
+       observer, the observer translates, translating is a change. This hung the
+       page the first time it was switched on. */
+    var mo = null;
+    function observe(on) {
+        if (!mo) return;
+        try {
+            if (on) {
+                var target = document.body || document.documentElement;
+                if (target) mo.observe(target, { childList: true, subtree: true, characterData: true });
+            } else mo.disconnect();
+        } catch (e) { /* an observer that will not settle must not stop the room */ }
+    }
+    /* A pass is not free: it walks the page. So it runs only when something has
+       happened that could have changed the page - a mutation, a tap that built
+       a sheet, a language change - and it returns before walking when nothing
+       has. "No-op" has to mean it does not walk, not that it walks and finds
+       nothing: on a cheap phone that is the difference between free and a
+       stutter. The duration of the last real pass is kept where anyone can read
+       it, so the cost on a real room is a number rather than an opinion. */
+    var dirty = true;
+    function now() {
+        try { if (window.performance && performance.now) return performance.now(); } catch (e) { }
+        return Date.now();
+    }
+    function pass(force) {
+        if (!force && !dirty) return;
+        dirty = false;
+        var t0 = now();
+        observe(false);
+        try { mountSwitch(); apply(current()); } finally { observe(true); }
+        lastPassMs = Math.round((now() - t0) * 10) / 10;
+    }
+    var lastPassMs = null;
+
+    /* The modules that render the plant, the Know Me card and the today strip
+       keep their own tables and rebuild when they are told the language. They
+       were never told on a cold load, so they painted English inside an Arabic
+       room. Told once per change, not once per pass: a listener that re-renders
+       on every pass would keep the observer busy forever. */
+    function announce(lang) {
+        if (announce.last === lang) return;
+        announce.last = lang;
+        try { document.documentElement.setAttribute('lang', lang === 'ar' ? 'ar' : 'en'); } catch (e) { }
+        try {
+            if (!window.ZK_I18N) window.ZK_I18N = { set: function (l) { choose(l); } };
+            window.ZK_I18N.lang = lang;
+        } catch (e) { }
+        try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: lang } })); } catch (e) { }
+    }
+
+    function start() {
+        mountSwitch();
+        bindSwitch();
+        announce(current());
+        if (window.MutationObserver) {
+            mo = new MutationObserver(function () { dirty = true; pass(); });
+        }
+        pass();
+        /* The observer only sees what changes after it is attached. On a room
+           that has been open before, the modules that own the cards paint once,
+           during their own start-up, and if that start-up runs before this one
+           the page is already finished when the observer arrives: nothing moves,
+           nothing fires, and the cards stay English for the life of the room.
+           That is why a brand-new room reads Arabic and an old one does not.
+           So the pass also runs at a few settled moments - no timer loop, no
+           polling, just the moments a page stops changing. */
+        [250, 1000, 2500].forEach(function (ms) { setTimeout(function () { try { pass(); } catch (e) { } }, ms); });
+        try { window.addEventListener('load', function () { try { pass(); } catch (e) { } }); } catch (e) { }
+        try { document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { pass(); } catch (e) { } } }); } catch (e) { }
+        /* a sheet built on a tap is painted after the handler that built it */
+        try {
+            var tapTimer = null;
+            document.addEventListener('click', function () {
+                dirty = true;
+                if (tapTimer) return;
+                tapTimer = setTimeout(function () {
+                    tapTimer = null;
+                    try { pass(); } catch (e) { }
+                }, 120);
+            }, true);
+        } catch (e) { }
+        document.addEventListener('athar:today', function () { pass(); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+
+    window.RoomLang = {
+        table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang,
+        enabled: enabled, toggle: toggle, patternFor: patternFor,
+        lastPassMs: function () { return lastPassMs; },
+        pass: function (force) { pass(force); }
+    };
+})();

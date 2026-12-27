@@ -1,7 +1,7 @@
 /* ==========================================================================
    ATHAR · Know Me
 
-   The first introduction: fifty questions in five small groups, asked by the
+   The first introduction: the questions in the bank, in five small groups, asked by the
    plant, one at a time. Every answer can be skipped and every answer can be
    changed later, and none of them is ever shown to the other side.
 
@@ -33,7 +33,7 @@
             cardTitleGo: 'كمّل من حيث ما وقفت',
             cardTitleDone: 'النبتة بقت تعرفك',
             cardEyebrow: 'التعارف',
-            cardNew: 'خمسين سؤال، خمس مجموعات صغيرة، وأي سؤال ينفع يتخطى.',
+            cardNew: '{total} سؤال، خمس مجموعات صغيرة، وأي سؤال ينفع يتخطى.',
             cardStarted: 'بدأت التعارف · {n} من {total}',
             cardDone: 'النبتة بقت تعرفك · {n} من {total}',
             cardBtnNew: 'نبدأ',
@@ -44,7 +44,7 @@
             introEyebrow: 'التعارف',
             ofTotal: '{n} من {total}',
             introTitle: 'قبل ما نبدأ',
-            introLine1: 'خمسين سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكل استمارة.',
+            introLine1: '{total} سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكل استمارة.',
             introLine2: 'إجاباتك مش هتظهر للطرف التاني. مفيش حاجة منها هتوصله، وأنا مش هحكي.',
             introLine3: 'أي سؤال ينفع يتخطى، وأي إجابة ينفع تتعدّل بعدين.',
             introStart: 'يلا نبدأ',
@@ -53,9 +53,12 @@
             qOf: 'سؤال {i} من {n}',
             next: 'التالي',
             skip: 'تخطي',
+            freeLabel: 'أو اكتب بكلمتك',
+            freePh: 'لو مش موجود فوق، اكتبه هنا',
+            olderKept: 'إجاباتك القديمة لسه محفوظة زي ما هي. دي المجموعة الجديدة، أقصر، وأي سؤال فيها ينفع يتخطى.',
             back: 'رجوع',
             save: 'حفظ',
-            picked: 'اخترت {n}',
+            picked: '{n} إجابة مختارة',
             pickUpTo: 'اختار لحد {n}',
             scaleHint: 'من ١ لـ ٥',
             openPh: 'اكتب براحتك…',
@@ -97,7 +100,7 @@
             cardTitleGo: 'Carry on where you left off',
             cardTitleDone: 'The plant knows you now',
             cardEyebrow: 'Know me',
-            cardNew: 'Fifty questions, five small groups, and any of them can be skipped.',
+            cardNew: '{total} questions, five small groups, and any of them can be skipped.',
             cardStarted: 'Started · {n} of {total}',
             cardDone: 'The plant knows you now · {n} of {total}',
             cardBtnNew: 'Start',
@@ -108,7 +111,7 @@
             introEyebrow: 'Know me',
             ofTotal: '{n} of {total}',
             introTitle: 'Before we start',
-            introLine1: 'Fifty questions, split into five small groups, so it never feels like a form.',
+            introLine1: '{total} questions, split into five small groups, so it never feels like a form.',
             introLine2: 'Your answers are not shown to the other side. They will not learn anything from them, and I will not tell them.',
             introLine3: 'You can skip any question, and change any answer later.',
             introStart: "Let's start",
@@ -117,6 +120,9 @@
             qOf: 'Question {i} of {n}',
             next: 'Next',
             skip: 'Skip',
+            freeLabel: 'Or say it your own way',
+            freePh: 'If none of these fit, write it here',
+            olderKept: 'Your earlier answers are still here, untouched. This is the new, shorter set, and any question in it can be skipped.',
             back: 'Back',
             save: 'Save',
             picked: '{n} picked',
@@ -303,7 +309,21 @@
         return d.ref('knowme_meta/' + state.vault + '/' + (side || state.side));
     }
 
-    function answeredCount() { return Object.keys(state.answers).length; }
+    /* Only the questions in the bank count. A couple who answered the older
+       fifty still has every one of those answers in their own folder, but
+       they are not part of this set and must not read as "50 of 20". */
+    function answeredCount() {
+        var n = 0;
+        BANK.forEach(function (q) { if (state.answers[q.id]) n++; });
+        return n;
+    }
+
+    /* answers that belong to the older set, kept untouched */
+    function hasOlderAnswers() {
+        var ids = {};
+        BANK.forEach(function (q) { ids[q.id] = true; });
+        return Object.keys(state.answers).some(function (k) { return !ids[k]; });
+    }
 
     function loadAnswers() {
         state.answers = loadDraft();
@@ -390,10 +410,14 @@
 
     function answerLabel(q, row) {
         if (!row || row.v == null || row.v === '') return '';
+        /* a free answer is written as ~their words, so it is never mistaken
+           for an option key */
+        if (typeof row.v === 'string' && row.v.charAt(0) === '~') return row.v.slice(1);
         if (q.t === 'scale') return String(row.v) + ' / 5';
         if (q.t === 'many') {
             var keys = String(row.v).split(',').filter(Boolean);
             return keys.map(function (k) {
+                if (k.charAt(0) === '~') return k.slice(1);
                 var found = (q.o || []).filter(function (o) { return o.k === k; })[0];
                 return found ? oText(found) : k;
             }).join(' · ');
@@ -411,7 +435,7 @@
         var n = answeredCount();
         var done = n >= TOTAL;
         var started = n > 0;
-        var line = !started ? t('cardNew') : (done ? t('cardDone', { n: n, total: TOTAL }) : t('cardStarted', { n: n, total: TOTAL }));
+        var line = !started ? t('cardNew', { total: TOTAL }) : (done ? t('cardDone', { n: n, total: TOTAL }) : t('cardStarted', { n: n, total: TOTAL }));
         /* The heading has to say the same thing as the line under it. It used
            to say "Let the plant get to know you" over "The plant knows you now
            · 50 of 50" - a card that argues with itself. Three states, the same
@@ -560,11 +584,12 @@
             '<span class="zk-eyebrow">' + esc(t('introEyebrow')) + '</span>' +
             '<h2 class="zk-km-title" id="zk-km-title">' + esc(t('introTitle')) + '</h2>' +
             '<ul class="zk-km-points">' +
-            '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine1')) + '>' + esc(t('introLine1')) + '</p></li>' +
+            '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine1')) + '>' + esc(t('introLine1', { total: TOTAL })) + '</p></li>' +
             '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine2')) + '>' + esc(t('introLine2')) + '</p></li>' +
             '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine3')) + '>' + esc(t('introLine3')) + '</p></li>' +
             '</ul>' +
             (partner ? '<p class="zk-km-soft">' + esc(partner) + '</p>' : '') +
+            (hasOlderAnswers() ? '<p class="zk-km-soft"' + dirAttr(t('olderKept')) + '>' + esc(t('olderKept')) + '</p>' : '') +
             (state.guest ? '<p class="zk-km-soft">' + esc(t('guest')) + '</p>' : '') +
             (state.localOnly ? '<p class="zk-km-note">' + esc(t('localOnly')) + '</p>' : '') +
             '<div class="zk-km-actions">' +
@@ -626,6 +651,17 @@
             body += '<textarea class="zk-km-text" id="zk-km-text" rows="4" maxlength="400" placeholder="' + esc(ph) + '">' + esc(v || '') + '</textarea>';
         }
 
+        /* Every closed question also takes a free answer: an option that is
+           not there is not a reason to answer something untrue. It is saved
+           with a leading ~ so it can never be read as an option key. */
+        if (q.t !== 'open') {
+            var freeVal = (typeof v === 'string' && v.charAt(0) === '~') ? v.slice(1) : '';
+            body += '<div class="zk-km-free">' +
+                '<label class="zk-km-hint" for="zk-km-free-in">' + esc(t('freeLabel')) + '</label>' +
+                '<input type="text" class="zk-km-text zk-km-free-in" id="zk-km-free-in" maxlength="140" placeholder="' + esc(t('freePh')) + '" value="' + esc(freeVal) + '"' + dirAttr(state.lang === 'en' ? 'en' : 'ar') + '>' +
+                '</div>';
+        }
+
         var actions = '<div class="zk-km-actions">' +
             '<button type="button" class="zk-btn-rose zk-km-wide" id="zk-km-next">' + esc(editing ? t('save') : t('next')) + '</button>' +
             (editing ? '' : '<button type="button" class="zk-btn-cream zk-km-wide" id="zk-km-skip">' + esc(t('skip')) + '</button>') +
@@ -680,6 +716,17 @@
     }
 
     function readCurrentValue(q) {
+        if (q.t !== 'open') {
+            var free = $('zk-km-free-in');
+            var txt = free ? String(free.value || '').trim() : '';
+            if (txt) {
+                if (q.t === 'many') {
+                    var picked = Array.prototype.map.call(el.body.querySelectorAll('.zk-km-opt.is-on'), function (b) { return b.getAttribute('data-k'); });
+                    return picked.concat(['~' + txt]).join(',');
+                }
+                return '~' + txt;
+            }
+        }
         if (q.t === 'open') {
             var box = $('zk-km-text');
             return box ? String(box.value || '').trim() : '';
@@ -903,7 +950,17 @@
             if (seen) return;
             if (answeredCount() > 0) return;
             if (el.wrap && !el.wrap.hidden) return;
-            setTimeout(function () { openSheet('intro'); }, 700);
+            /* The room lands first: the invitation waits until the person has
+               actually seen the place, and it never opens on top of the naming
+               card or over another tab. */
+            setTimeout(function () {
+                var m = $('zk-corner-modal');
+                if (!m || m.hidden) return;
+                if (m.classList.contains('is-naming')) return;
+                var active = m.querySelector('.zk-tab-btn.is-active');
+                if (active && active.getAttribute('data-zk-tab') && active.getAttribute('data-zk-tab') !== 'space') return;
+                openSheet('intro');
+            }, 3200);
         }, 1200);
     }
 
@@ -917,6 +974,10 @@
         open: function () { openSheet('intro'); },
         refresh: function () { paintCard(); loadAnswers(); },
         answers: function () { return state.answers || {}; },
+        /* the answers are read from the vault once, on demand: the plant's
+           profile asks for them through this instead of guessing that they
+           are already here */
+        load: function () { return loadAnswers(); },
         lang: function () { return readLang(); }
     };
 })();

@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v8-preview-2d1999a-202612250313';
+var VERSION = 'zk-offline-v14-preview-2f49aff-202612270838';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -34,8 +34,12 @@ var SHELL = [
     'vault.html',
     'demo.html',
     'offline.js',
+    'vault-safety.js',
     'sanctuary-engine.js',
     'firebase-config.js',
+    'vendor/firebasejs/8.10.1/firebase-app.js',
+    'vendor/firebasejs/8.10.1/firebase-database.js',
+    'vendor/firebasejs/8.10.1/firebase-auth.js',
     'theme-lab.js',
     'theme-lab.css',
     'plant-streak.js',
@@ -68,20 +72,66 @@ var KEEP_HOSTS = [
 
 var NEVER = [/master-hq\.html/];
 
-self.addEventListener('install', function (event) {
-    event.waitUntil(
-        caches.open(SHELL_CACHE).then(function (cache) {
-            /* one missing file must not fail the whole install */
-            return Promise.all(SHELL.map(function (url) {
+/* The shell is filled in the background, not before taking over.
+   Waiting for it was why a fixed script could take minutes to reach a phone
+   that was already open: on a slow connection the precache ran for four
+   minutes while the old worker kept answering, so a couple kept the old
+   guard and the old behaviour until it finished. Taking over first and
+   filling afterwards moves that window from minutes to seconds. Nothing is
+   lost by it: activation carries the previous copies across before it drops
+   the old cache, and every file the worker serves is stored as it goes. */
+function fillShell() {
+    return caches.open(SHELL_CACHE).then(function (cache) {
+        /* One missing file must not fail the whole fill, and a file the worker
+           already holds is left alone: its copy is refreshed the moment the
+           page asks for it, and downloading the whole shell again would spend
+           a slow connection on files nobody is waiting for. */
+        return Promise.all(SHELL.map(function (url) {
+            return cache.match(url).then(function (hit) {
+                if (hit) return null;
                 return cache.add(new Request(url, { cache: 'reload' })).catch(function () { });
-            }));
-        }).then(function () { return self.skipWaiting(); })
-    );
+            });
+        }));
+    });
+}
+
+self.addEventListener('install', function (event) {
+    self.skipWaiting();
 });
+
+/* Whatever the last worker had, this one starts with. Copies are local and
+   cost nothing; without this the moment between activation and the end of the
+   fill would be a moment with an empty shell, and a phone that lost its
+   connection right there would open nothing at all. */
+function carryOver() {
+    return caches.keys().then(function (keys) {
+        var olds = keys.filter(function (k) {
+            return k.indexOf('zk-offline-') === 0 && k !== SHELL_CACHE && k !== RUNTIME_CACHE;
+        });
+        if (!olds.length) return null;
+        return caches.open(SHELL_CACHE).then(function (target) {
+            return Promise.all(olds.map(function (k) {
+                return caches.open(k).then(function (old) {
+                    return old.keys().then(function (reqs) {
+                        return Promise.all(reqs.map(function (r) {
+                            return target.match(r).then(function (hit) {
+                                if (hit) return null;
+                                return old.match(r).then(function (res) {
+                                    if (res) return target.put(r, res);
+                                    return null;
+                                });
+                            });
+                        }));
+                    });
+                });
+            }));
+        });
+    });
+}
 
 self.addEventListener('activate', function (event) {
     event.waitUntil(
-        caches.keys().then(function (keys) {
+        carryOver().then(function () { return caches.keys(); }).then(function (keys) {
             return Promise.all(keys.map(function (k) {
                 if (k === SHELL_CACHE || k === RUNTIME_CACHE || k === MEDIA_CACHE) return null;
                 return caches.delete(k);
@@ -108,7 +158,13 @@ function never(url) {
 }
 
 function isAsset(url) {
-    return /\.(css|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
+    /* html belongs here too: a page fetched by a script, not by a navigation,
+       was answered from the copy first and could be a build behind. */
+    /* json belongs here for the same reason: the plant's guide is a .json, and
+       a file that is not an "asset" falls to the copy-first branch below, so a
+       device that had opened the site once kept the guide it first downloaded
+       and never saw a corrected answer, however many times the page reloaded. */
+    return /\.(html?|css|json|js|png|jpe?g|webp|gif|svg|woff2?|ttf|mp3|m4a|mp4|webm)(\?|$)/i.test(url);
 }
 
 /* a page: the network answers, the copy is the fallback */
@@ -166,23 +222,29 @@ function assetFetch(event) {
             });
         });
     };
-    return Promise.race([
-        /* the network's answer, not the browser's ten-minute copy of it: a
-           script fixed on the server was still handed out old to a phone that
-           had loaded it before, so a copy fix looked like it had not shipped */
-        fetch(req, { cache: 'no-store' }).then(function (res) {
-            if (res && res.ok) {
-                var copy = res.clone();
-                caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
-            }
-            return res;
-        }),
-        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('slow')); }, 4000); })
-    ]).catch(fallback);
+    /* No race against a clock. The four second timeout that used to guard this
+       was the way a stale script won: on a connection slower than the clock the
+       copy answered, so a page could be the new build while the script it ran
+       was the old one - the price still on screen after the fix had shipped.
+       A connection that is there gets the network's file however long it takes;
+       only a connection that fails falls back to the copy. */
+    return fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }).catch(function () { });
+        }
+        return res;
+    }).catch(fallback);
 }
+
+var shellFilling = false;
 
 self.addEventListener('fetch', function (event) {
     var req = event.request;
+    if (!shellFilling) {
+        shellFilling = true;
+        event.waitUntil(fillShell());
+    }
     if (req.method !== 'GET') return;
     var url = req.url;
     if (!/^https?:/i.test(url)) return;

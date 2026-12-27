@@ -3,7 +3,7 @@
    Everything the studio and the checkout need to quote a price
    lives here, in one file. Edit the values, not the code.
 
-   PRICES ARE NOT SET. While a price is null the page keeps the price
+   THE CARD IS 200. While a price is null the page keeps the price
    position and shows a dash (—) in it, and the order carries the design
    and the form only. Put the numbers here and they appear everywhere,
    nothing else in the code needs to change:
@@ -27,7 +27,7 @@ window.ZEKRA_SHOP = {
     currency: 'EGP',
 
     items: {
-        custom: { label: 'Athr card, custom design', price: null },
+        custom: { label: 'Athr card, custom design', price: 200 },
         pairs: { label: 'Athr Pairs edition', price: null }
     },
 

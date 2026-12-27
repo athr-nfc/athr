@@ -340,6 +340,10 @@
         const cardId = getCardId();
         saveLocalCaches(cardId);
         if (!window.firebaseData) return null;
+        /* a finished daily thing moves the plant on the same screen: the ledger
+           is rebuilt from what the database can prove as soon as the row lands,
+           instead of waiting for the next reload */
+        const movesThePlant = /^daily_rituals\//.test(String(subPath || ''));
         if (method === 'push') {
             const key = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
             const item = { ...payload, id: key };
@@ -353,6 +357,7 @@
             window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload)
         ]);
         noteSaveResult(results[0] && results[0].status === 'fulfilled');
+        if (movesThePlant) { try { await syncGrowthFromActivity(); } catch (e) { /* the next render still runs */ } }
         return null;
     }
 
@@ -441,16 +446,60 @@
         return count;
     }
 
+    /* One description of today, for anything outside this file that needs to
+       show the same count the Today tab shows. It is built from the same state
+       the badge is built from, so the two can never disagree: four rituals and
+       the question, each counted once when either of them did it. */
+    function todayStatus() {
+        const items = ['photo', 'note', 'doodle', 'voice'].map((k) => ({
+            key: k,
+            a: Boolean(localState.rituals[k] && localState.rituals[k].A),
+            b: Boolean(localState.rituals[k] && localState.rituals[k].B)
+        }));
+        const questionDone = questionDoneToday();
+        items.push({
+            key: 'question',
+            a: Boolean(window.ZKQuestionMine),
+            /* the other side's answer is only visible once this side has
+               answered, so this is exactly as much as the room can know */
+            b: Boolean(questionDone && !window.ZKQuestionMine)
+        });
+        const done = items.filter((i) => i.a || i.b).length;
+        return {
+            day: getTodayKey(),
+            total: items.length,
+            done,
+            remaining: items.length - done,
+            both: items.filter((i) => i.a && i.b).length,
+            items
+        };
+    }
+
+    /* Said once, to whoever is listening. A screen that shows the count without
+       asking this file is a screen that will drift from it. */
+    function publishTodayStatus() {
+        const s = todayStatus();
+        window.ZKToday = s;
+        try {
+            document.dispatchEvent(new CustomEvent('athar:today', { detail: s }));
+        } catch (e) { /* an old browser: the strip asks on its own clock instead */ }
+        return s;
+    }
+
     function sanitizeLedgerKey(raw) {
         return String(raw || 'item').replace(/[.#$\[\]/\s]+/g, '_').slice(0, 64);
     }
 
+    /* The room has no fixed name any more: the first partner to arrive gives her
+       one, it is kept once for both of them, and this file never invents one. */
     function getSharedPlantName() {
+        const live = String(window.ZKPlantName || '').trim();
+        if (live) return live;
         const direct = (localState.companions.sharedName || '').trim();
         if (direct) return direct;
         const aName = (localState.companions.A && localState.companions.A.name || '').trim();
-        if (aName && aName !== 'Mochi') return aName;
-        return 'Our Rose';
+        if (aName && aName !== 'Mochi' && aName !== 'Our Rose') return aName;
+        return '';
     }
 
     function getLedgerTotal() {
@@ -499,9 +548,46 @@
                 Object.keys(val || {}).forEach(day => {
                     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
                     const entry = val[day] || {};
-                    const done = ['photo', 'note', 'doodle', 'voice'].some(k => entry[k] && (entry[k].A || entry[k].B));
-                    if (done) days.add(day);
+                    const noon = Date.parse(day + 'T12:00:00') || 0;
+                    /* A finished daily task is a task. It used to count for the
+                       day and for nothing else, which is why the plant never
+                       moved when someone ticked one. One +3 per task per day,
+                       whichever of the two did it. */
+                    ['photo', 'note', 'doodle', 'voice'].forEach(kind => {
+                        const row = entry[kind] || {};
+                        const who = row.A || row.B;
+                        if (!who) return;
+                        const at = Number((row.A && (row.A.updatedAt || row.A.at)) || (row.B && (row.B.updatedAt || row.B.at))) || noon;
+                        tasks.set('task_' + day + '_' + kind, at);
+                        days.add(day);
+                    });
                 });
+            } catch (e) { /* nothing proved from here */ }
+            try {
+                /* the question of the day: answering it is one of the five. It
+                   is written to dq/ and never to daily_rituals, so it has to be
+                   read here - but the rules only open dq/<vault>/<day>/q and the
+                   two side answers, one path at a time. Reading the whole node is
+                   refused, and a refused read used to be swallowed as a zero. */
+                const day = getTodayKey();
+                const base = `dq/${cardId}/${day}`;
+                const read = async (path) => {
+                    try {
+                        const snapOne = await window.firebaseData.ref(path).once('value');
+                        return snapOne && snapOne.val ? snapOne.val() : null;
+                    } catch (e) { return null; }
+                };
+                const q = await read(base + '/q');
+                const a = await read(base + '/A');
+                const b = await read(base + '/B');
+                if (a || b) {
+                    const at = Number((a && (a.at || a.answeredAt)) || 0)
+                        || Number((b && (b.at || b.answeredAt)) || 0)
+                        || Number((q && q.at) || 0)
+                        || (Date.parse(day + 'T12:00:00') || 0);
+                    tasks.set('task_' + day + '_question', at);
+                    days.add(day);
+                }
             } catch (e) { /* nothing proved from here */ }
             try {
                 const snap = await window.firebaseData.ref(`users/${cardId}/notes`).once('value');
@@ -544,6 +630,15 @@
         tasks.forEach((doneAt, k) => {
             if (!resetAt || doneAt > resetAt) eligible[k] = LIGHT.task;
         });
+        // A question credit is proved on the day it happens: the rules only open
+        // today's dq paths, so from tomorrow it cannot be read again. It was
+        // proved, and it stays - without this the plant shrinks overnight.
+        Object.keys(ledger).forEach(key => {
+            if (!/^task_\d{4}-\d{2}-\d{2}_question$/.test(key)) return;
+            const day = key.slice(5, 15);
+            if (resetDay && day <= resetDay) return;
+            if (!(key in eligible)) eligible[key] = Number(ledger[key]) || LIGHT.task;
+        });
         days.forEach(k => {
             if (!resetDay || k > resetDay) eligible[`day_${k}`] = LIGHT.day;
         });
@@ -579,6 +674,19 @@
             ]);
         }
         return total;
+    }
+
+    /* What every finished daily thing calls. The ledger is rebuilt from what the
+       database can prove right now, so a task moves the plant on the same
+       screen instead of waiting for a reload, and a second device sees the same
+       number because it is rebuilt from the same rows. */
+    async function syncGrowthFromActivity() {
+        provedDays = null;
+        provedTasks = null;
+        try { await loadProvedActivity(); } catch (e) { /* keep the old proof */ }
+        try { await reconcileLightLedger(Boolean(window.firebaseData && listenersAttachedFor)); } catch (e) { /* the paint still runs */ }
+        renderAll();
+        return getSharedGrowthPoints();
     }
 
     function getSharedGrowthPoints() {
@@ -930,7 +1038,10 @@
             const partnerDidRitual = ['photo', 'note', 'doodle', 'voice'].some(k => localState.rituals[k][otherSide] && !localState.rituals[k][side]);
             dotEl.classList.toggle('hidden', !(hasUnreadMoment || partnerDidRitual));
         }
-        if (tagEl) tagEl.textContent = `${getSharedPlantName()} · Lv.${coupleLevel(stage)}`;
+        if (tagEl) {
+            const liveName = getSharedPlantName();
+            tagEl.textContent = (liveName ? `${liveName} · ` : '') + `Lv.${coupleLevel(stage)}`;
+        }
     }
 
     function renderLightMotes(count) {
@@ -1061,8 +1172,10 @@
     function renderRitualStatuses() {
         const names = getPartnerNames();
         const doneCount = getCompletedRitualCount();
-        const badge = document.getElementById('zk-ritual-progress-badge');
-        if (badge) badge.textContent = `${doneCount}/5`;
+        /* the count on that tab belongs to plant-today.js: it shows how many of
+           today's things are still waiting, and nothing once the day is done.
+           This used to write done/5 over it. */
+        void doneCount;
 
         const statusHints = {
             photo:  { none: 'Open for a photo', one: 'Your turn for a snap', both: 'Both snapped' },
@@ -1498,7 +1611,9 @@
                 ? renderTenderPanel(items, names, side, arabic)
                 : (items.length
                     ? items.map(m => renderMomentCardHtml(m, names, side)).join('')
-                    : `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`);
+                    : (momentsLoaded
+                        ? `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">${meta.emptyText}</p></div>`
+                        : ''));
         }
     }
 
@@ -1670,18 +1785,30 @@
 
     async function deleteMoment(id) {
         if (!id) return false;
+        var cardId = getCardId();
+        /* The shared record goes first, and the card only leaves the screen once
+           the read-back proves it is gone. This used to drop the card locally and
+           fire the delete into the void: the write was refused, the card came
+           back on the next load, and the partner's page never heard about it. */
+        if (window.firebaseData) {
+            var gone = false;
+            try {
+                var mPath = `users/${cardId}/moments_log/${id}`;
+                /* a remove is a set(null): say it is deliberate or the safety
+                   layer holds it and it resolves without deleting */
+                if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(mPath);
+                await window.firebaseData.ref(mPath).remove();
+                var snap = await window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).once('value');
+                gone = !snap.exists();
+            } catch (e) { gone = false; }
+            if (!gone) return false;
+        }
         localState.moments = (localState.moments || []).filter(function (m) { return m && m.id !== id; });
         var src = localState.momentSources || { users: {}, cards: {} };
         if (src.users) delete src.users[id];
         if (src.cards) delete src.cards[id];
-        saveLocalCaches(getCardId());
+        saveLocalCaches(cardId);
         renderAll();
-        if (window.firebaseData) {
-            var cardId = getCardId();
-            await Promise.allSettled([
-                window.firebaseData.ref(`users/${cardId}/moments_log/${id}`).remove()
-            ]);
-        }
         return true;
     }
 
@@ -2047,6 +2174,7 @@
         applyRoomTheme();
         applyCoupleStyle();
         renderSaveNotice();
+        publishTodayStatus();
     }
 
     function resizePhotoToDataUrl(file, callback) {
@@ -2827,6 +2955,7 @@
 
         window.firebaseData.ref(`users/${cardId}/moments_log`).on('value', s => {
             momentSources.users = s.val() || {};
+            momentsLoaded = true;
             mergeMoments();
         }, () => {});
         window.firebaseData.ref(`cards/${cardId}/moments_log`).on('value', s => {
@@ -2834,6 +2963,10 @@
             mergeMoments();
         }, () => {});
     }
+
+    /* false until the server has answered once: the feed must not say the room
+       is empty before it knows */
+    var momentsLoaded = false;
 
     function init() {
         const cardId = getCardId();
@@ -2888,9 +3021,11 @@
         applyCoupleStyle,
         coupleStyle: coupleStyleNow,
         resetPlant: resetPlantLight,
+        syncGrowth: syncGrowthFromActivity,
         /* the plant's own speech bubble, so a guest can be told why a button
            did nothing instead of hearing silence */
         say: showPetSpeech,
+        today: todayStatus,
         lightTable: () => ({ ...LIGHT })
     };
 

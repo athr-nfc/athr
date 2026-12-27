@@ -2,10 +2,110 @@
 <html lang="en">
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
+<!-- Content Security Policy.
+     script-src keeps 'unsafe-inline' on purpose: this page is one file with
+     inline handlers, so a nonce would mean rewriting every one of them. That
+     means the policy cannot by itself stop an injected inline handler - the
+     escaping below is what stops the injection. What it does stop: object and
+     embed loaders, a base tag rewriting every relative address, a form posting
+     the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self' https: 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
+
+<!-- One escape helper, used everywhere a name, a note, a letter, a mood, a
+     plan or any other partner-typed string is put into the page as HTML.
+     zkEsc is the only implementation; the older per-screen helpers further
+     down call it, so there is one place to fix and one place to check.
+     zkSanitizeHtml is for the one place where markup is kept on purpose: the
+     story, which the couple writes in a rich editor. It keeps the few tags
+     that editor makes and drops everything else, so a pasted image tag with
+     an onerror handler, or a script tag written straight into the database,
+     is shown as nothing instead of running. -->
+<script>
+(function () {
+    var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function zkEsc(value) {
+        if (value === null || value === undefined) return '';
+        return String(value).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; });
+    }
+    window.zkEsc = zkEsc;
+    /* The same call is safe inside an attribute: quotes are escaped, so a
+       value cannot close the attribute it was put in. */
+    window.zkEscAttr = zkEsc;
+
+    var KEEP_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, BR: 1, DIV: 1, P: 1, SPAN: 1, UL: 1, OL: 1, LI: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, SMALL: 1, BLOCKQUOTE: 1, HR: 1 };
+    var DROP_TAGS = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, IMG: 1, SVG: 1, MATH: 1, LINK: 1, META: 1, BASE: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, OPTION: 1, VIDEO: 1, AUDIO: 1, SOURCE: 1, TRACK: 1, CANVAS: 1, TEMPLATE: 1, NOSCRIPT: 1 };
+    var KEEP_ATTR = { class: 1, style: 1, dir: 1, lang: 1 };
+
+    window.zkSanitizeHtml = function (html) {
+        var raw = String(html === null || html === undefined ? '' : html);
+        if (!raw) return '';
+        var doc;
+        try { doc = new DOMParser().parseFromString('<div id="zk-sanitize-root">' + raw + '</div>', 'text/html'); }
+        catch (e) { return zkEsc(raw); }
+        var root = doc.getElementById('zk-sanitize-root');
+        if (!root) return zkEsc(raw);
+        var walk = function (node) {
+            var kids = Array.prototype.slice.call(node.childNodes);
+            kids.forEach(function (child) {
+                if (child.nodeType === 3) return;
+                if (child.nodeType !== 1) { node.removeChild(child); return; }
+                var tag = child.tagName;
+                if (DROP_TAGS[tag]) { node.removeChild(child); return; }
+                if (!KEEP_TAGS[tag]) {
+                    node.replaceChild(doc.createTextNode(child.textContent || ''), child);
+                    return;
+                }
+                Array.prototype.slice.call(child.attributes).forEach(function (attr) {
+                    var name = String(attr.name || '').toLowerCase();
+                    var value = String(attr.value || '');
+                    if (name.indexOf('on') === 0 || !KEEP_ATTR[name]) { child.removeAttribute(attr.name); return; }
+                    if (name === 'style' && /expression|javascript:|url\s*\(|@import/i.test(value)) child.removeAttribute(attr.name);
+                    if (name === 'class' && /[<>"']/.test(value)) child.removeAttribute(attr.name);
+                });
+                walk(child);
+            });
+        };
+        walk(root);
+        return root.innerHTML;
+    };
+
+    /* The save state, said out loud. A write that is refused used to look
+       exactly like one that landed. */
+    var banner = null;
+    function paint(text, colour) {
+        try {
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'zk-save-banner';
+                banner.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2147483000;max-width:92vw;padding:10px 16px;border-radius:999px;font:700 12px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);display:none';
+                document.body.appendChild(banner);
+            }
+            banner.textContent = text;
+            banner.style.background = colour === 'ok' ? '#0f9d58' : '#c0392b';
+            banner.style.color = '#fff';
+            banner.style.display = text ? 'block' : 'none';
+        } catch (e) { }
+    }
+    window.zkSaveState = {
+        pending: false,
+        fail: function (msg) { this.pending = true; paint(msg || 'Not saved yet. Your last change is still on this device.', 'fail'); },
+        ok: function (msg) { this.pending = false; if (msg) { paint(msg, 'ok'); setTimeout(function () { paint('', 'ok'); }, 2500); } else { paint('', 'ok'); } }
+    };
+
+    /* What could not be written, kept on this device so the next open does not
+       quietly replace it with the older cloud copy. */
+    window.zkUnsaved = {
+        key: function (vaultId) { return 'zk_unsaved_' + String(vaultId || ''); },
+        save: function (vaultId, payload) { try { localStorage.setItem(this.key(vaultId), JSON.stringify(payload || {})); } catch (e) { } },
+        read: function (vaultId) { try { var raw = localStorage.getItem(this.key(vaultId)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+        clear: function (vaultId) { try { localStorage.removeItem(this.key(vaultId)); } catch (e) { } }
+    };
+})();
+</script>
+
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -34,14 +134,18 @@
 <link
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
     rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=2d1999a">
+<link rel="stylesheet" href="theme-lab.css?v=2f49aff">
 
-<link rel="stylesheet" href="plant-streak.css?v=2d1999a">
-<link rel="stylesheet" href="together.css?v=2d1999a">
-<link rel="stylesheet" href="know-me.css?v=2d1999a">
-<link rel="stylesheet" href="arabic.css?v=2d1999a">
-<script src="theme-lab.js?v=2d1999a"></script>
+<link rel="stylesheet" href="plant-streak.css?v=2f49aff">
+<link rel="stylesheet" href="plant-today.css?v=2f49aff">
+<link rel="stylesheet" href="our-feeling.css?v=2f49aff">
+<link rel="stylesheet" href="plant-name.css?v=2f49aff">
+<link rel="stylesheet" href="together.css?v=2f49aff">
+<link rel="stylesheet" href="know-me.css?v=2f49aff">
+<link rel="stylesheet" href="arabic.css?v=2f49aff">
+<script src="theme-lab.js?v=2f49aff"></script>
 <script>
     /* NFC and share links land on vault.html?v=<user>&side=A|B&n=<name>.
        Remember the side and the partner name before the app reads them, so the
@@ -103,8 +207,15 @@
          to Cloudinary. The two places that mention firebase.storage are guarded existence checks. -->
 
 
-<script src="demo/demo-data.js?v=2d1999a"></script>
-<script src="sanctuary-engine.js?v=2d1999a"></script>
+<script src="name-guard.js?v=2f49aff"></script>
+<!-- The gate every write to a vault goes through. Loaded before the room's own
+     scripts so no database reference is captured ahead of it. -->
+<script src="vault-safety.js?v=2f49aff"></script>
+<!-- who owns a name in the sign-in index; see lookup-sync.js and the guard in
+     SanctuaryEngine.syncAllVaultsToLookup -->
+<script src="lookup-sync.js?v=2f49aff"></script>
+<script src="demo/demo-data.js?v=2f49aff"></script>
+<script src="sanctuary-engine.js?v=2f49aff"></script>
 
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
@@ -113,6 +224,124 @@
 
 
 
+<script>
+/* iPhone videos are HEVC, and Chrome cannot decode them: the file arrives and
+   then nothing plays, which is the "did not load: video" the error centre kept
+   recording for a whole vault. Ask Cloudinary for an H.264 copy on delivery -
+   it transcodes once and caches it - and leave every other URL alone. */
+function zkPlayableVideo(url){
+    try{
+        var u=String(url==null?'':url);
+        if(!u || u.indexOf('res.cloudinary.com/')<0 || u.indexOf('/video/upload/')<0) return u;
+        if(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(u)) return u;   /* a poster frame, not the video */
+        if(/\/video\/upload\/([^/]*\/)?vc_h264\//.test(u)) return u;
+        return u.replace('/video/upload/', '/video/upload/vc_h264/');
+    }catch(e){ return url; }
+}
+
+/* The poster frame of the same clip, so a video that has not arrived yet shows
+   its own picture instead of a black box. */
+function zkVideoPoster(url){
+    try{
+        var u=zkPlayableVideo(url);
+        if(!u || u.indexOf('res.cloudinary.com/')<0 || u.indexOf('/video/upload/')<0) return '';
+        return u.replace('/video/upload/vc_h264/', '/video/upload/so_0/').replace(/\.(mp4|mov|m4v|webm)$/i, '.jpg');
+    }catch(e){ return ''; }
+}
+/* A cold Cloudinary transcode can take twenty seconds - measured at 19.6s for
+   a four second clip. Two retries at 1.5s and 4s gave up long before that, so
+   the first person to open a newly uploaded video watched a still picture that
+   never moved. Keep asking, with backoff, for as long as a transcode plausibly
+   takes, stop the moment it plays, and say what is happening meanwhile. */
+var ZK_VIDEO_BACKOFF = [1500, 4000, 8000, 15000, 25000, 40000];
+(function () {
+    if (document.getElementById('zk-video-wait-css')) return;
+    var st = document.createElement('style');
+    st.id = 'zk-video-wait-css';
+    st.textContent = '.zk-video-wait{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.03em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none;opacity:.9;animation:zkVideoPulse 1.8s ease-in-out infinite}' +
+        '.zk-video-wait.zk-try{pointer-events:auto;cursor:pointer;animation:none;text-decoration:underline}' +
+        '@keyframes zkVideoPulse{0%,100%{opacity:.5}50%{opacity:.95}}';
+    document.head.appendChild(st);
+})();
+function zkVideoCopy(which) {
+    var ar = (document.documentElement.getAttribute('data-zk-lang') || 'ar') !== 'en';
+    if (which === 'wait') return ar ? 'بنجهّز الفيديو…' : 'Getting the video ready…';
+    return ar ? 'الفيديو مش وصل. دوس تجرّب تاني' : 'The video did not arrive. Tap to try again';
+}
+function zkVideoNote(el, text, cls) {
+    try {
+        var host = el.parentElement;
+        if (!host) return null;
+        if (!host.hasAttribute('data-zk-pos')) {
+            host.setAttribute('data-zk-pos', '1');
+            if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        }
+        var n = host.querySelector('.zk-video-wait');
+        if (!n) { n = document.createElement('span'); n.className = 'zk-video-wait'; host.appendChild(n); }
+        if (cls) n.classList.add(cls);
+        if (text != null) n.textContent = text;
+        return n;
+    } catch (e) { return null; }
+}
+function zkVideoClear(el) {
+    try { clearTimeout(Number(el.getAttribute('data-zk-timer') || 0)); } catch (e) { }
+    el.removeAttribute('data-zk-timer');
+    try { var n = el.parentElement && el.parentElement.querySelector('.zk-video-wait'); if (n) n.remove(); } catch (e) { }
+}
+function zkVideoBind(el) {
+    if (el.getAttribute('data-zk-bound') === '1') return;
+    el.setAttribute('data-zk-bound', '1');
+    var done = function () {
+        el.setAttribute('data-zk-played', '1');
+        el.removeAttribute('data-zk-dead');
+        zkVideoClear(el);
+    };
+    el.addEventListener('playing', done);
+    el.addEventListener('canplay', done);
+    el.addEventListener('loadeddata', function () { if (el.readyState >= 2) done(); });
+}
+function zkVideoDead(el) {
+    try {
+        el.setAttribute('data-zk-dead', '1');
+        zkVideoClear(el);
+        var n = zkVideoNote(el, zkVideoCopy('dead'), 'zk-try');
+        if (n) n.onclick = function (ev) {
+            try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+            el.removeAttribute('data-zk-dead');
+            el.removeAttribute('data-zk-step');
+            zkVideoClear(el);
+            zkVideoRetry(el);
+        };
+    } catch (e) { }
+}
+function zkVideoRetry(el) {
+    try {
+        if (!el) return;
+        zkVideoBind(el);
+        if (el.getAttribute('data-zk-played') === '1' || el.readyState >= 2) return;
+        if (el.getAttribute('data-zk-dead') === '1') return;
+        if (el.getAttribute('data-zk-timer')) return;
+        if (!el.getAttribute('data-zk-src')) el.setAttribute('data-zk-src', el.getAttribute('src') || '');
+        var src = el.getAttribute('data-zk-src');
+        if (!src) return;
+        var step = Number(el.getAttribute('data-zk-step') || '0');
+        if (step >= ZK_VIDEO_BACKOFF.length) { zkVideoDead(el); return; }
+        el.setAttribute('data-zk-step', String(step + 1));
+        var note = zkVideoNote(el, zkVideoCopy('wait'));
+        if (note) note.classList.remove('zk-try');
+        var timer = setTimeout(function () {
+            el.removeAttribute('data-zk-timer');
+            try {
+                if (el.getAttribute('data-zk-played') === '1' || el.readyState >= 2) return;
+                el.setAttribute('src', src);
+                el.load();
+            } catch (e) { }
+            zkVideoRetry(el);
+        }, ZK_VIDEO_BACKOFF[step]);
+        el.setAttribute('data-zk-timer', String(timer));
+    } catch (e) { }
+}
+</script>
 <script>
     // --- ROUTE GUARDIAN ---
     SanctuaryEngine.checkSession();
@@ -1899,6 +2128,10 @@
 
     .msg-input-wrap {
         flex: 1;
+        /* a flex item will not shrink below its content unless told to, so the
+           pill took the full width from a 66px start: the voice button sat past
+           the right edge, invisible, and the card's scroll area grew again */
+        min-width: 0;
         background: #f4f0f6;
         border-radius: 9999px;
         display: flex;
@@ -1909,6 +2142,7 @@
 
     .msg-input {
         flex: 1;
+        min-width: 0;
         background: transparent;
         border: none;
         outline: none;
@@ -3446,6 +3680,27 @@
         #btn-story-switch i { transition: none; }
         #btn-story-switch.zk-turn i { transform: none; }
     }
+
+    /* An empty spot in the room says what to do in a button, not only in faint
+       words: the same dark pill the song's empty card uses, so it reads as the
+       same kind of thing in both places. */
+    .zk-empty-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font: 800 11px/1 Inter, system-ui, sans-serif;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        background: #121820;
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 16px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .zk-empty-cta:active { transform: scale(.96); }
+    #zk-story-write-cta { margin: 14px auto 0; }
 
     /* Calm refined shadows instead of heavy blurred shadows */
     #app-v .g-card,
@@ -5578,7 +5833,7 @@
         });
     }
 </script>
-<link rel="stylesheet" href="admin-surface.css?v=2d1999a">
+<link rel="stylesheet" href="admin-surface.css?v=2f49aff">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 
 <style>
@@ -5769,7 +6024,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="athar-logo-navy-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
-    <script src="arabic-runs.js?v=2d1999a" defer></script>
+    <script src="arabic-runs.js?v=2f49aff" defer></script>
 
     <!-- The offline copy is installed by whichever page is opened first, signed
          in or not. offline.js does the same when the vault boots; this line is
@@ -5785,7 +6040,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
             } catch (e) { }
         })();
     </script>
-<link rel="stylesheet" href="tw.css?v=2d1999a">
+<link rel="stylesheet" href="tw.css?v=2f49aff">
 <style id="glass-surfaces">
     /* Glass surfaces. Additions only: background, ring and blur. Nothing about
        layout, spacing, size or order changes.
@@ -5877,7 +6132,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
 </head>
 
 <body id="b-wrap" style="display: block !important;">
-<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · main · this is a branch, not the live room</div>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · fix/music-iphone-theme · this is a branch, not the live room</div>
 <style>body{padding-top:34px !important}</style>
 <script>/* demo: a session, seeded before the room's own scripts run, so the room's
    session guard finds a signed-in couple and nothing ever asks for a password */
@@ -6050,6 +6305,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                     <span class="zk-pet-touch-badge hidden" id="zk-floating-pet-touch"></span>
                     <span class="zk-pet-sleep-badge hidden" id="zk-floating-pet-sleep">💤</span>
                     <span class="zk-pet-dot hidden" id="zk-pet-activity-dot"></span>
+                    <span class="zk-pet-today-badge" id="zk-pet-today-badge" hidden></span>
                 </div>
                 <span class="zk-pet-name-tag" id="zk-floating-pet-tag">Seed · Lv.1</span>
             </div>
@@ -6080,12 +6336,12 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="rituals" id="zk-tab-btn-rituals">
                     <span>☀️</span>
-                    <span>Today</span>
-                    <span class="zk-tab-count" id="zk-ritual-progress-badge">0/4</span>
+                    <span>TODAY TASK</span>
+                    <span class="zk-tab-count zk-today-tab-badge" id="zk-ritual-progress-badge" hidden></span>
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="moments" id="zk-tab-btn-moments">
                     <span>🤍</span>
-                    <span>Little Moments</span>
+                    <span>How we feel</span>
                     <span class="zk-tab-count" id="zk-moments-count-badge">0</span>
                 </button>
                 <button type="button" class="zk-tab-btn" role="tab" aria-selected="false" data-zk-tab="together" id="zk-tab-btn-together">
@@ -6096,6 +6352,21 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
             <div class="zk-modal-body" id="zk-modal-body">
                 <div id="zk-modal-whisper" class="zk-modal-whisper hidden" aria-live="polite"></div>
 
+                <div id="zk-naming-gate" class="zk-naming hidden" role="dialog" aria-modal="true" aria-labelledby="zk-naming-title">
+                    <div class="zk-naming-card">
+                        <span class="zk-eyebrow">BETWEEN US</span>
+                        <h3 class="zk-naming-title" id="zk-naming-title">I will stay here with you both. Name me.</h3>
+                        <p class="zk-naming-ar" dir="rtl">أنا هفضل هنا معاكم. سمّوني.</p>
+                        <label class="zk-naming-label" for="zk-naming-input">Her name</label>
+                        <input id="zk-naming-input" class="zk-naming-input" type="text" maxlength="24" autocomplete="off" placeholder="A name only the two of you use">
+                        <p class="zk-naming-note" id="zk-naming-note">One name for the room. Whoever arrives first sets it, and you can change it later from the plant settings.</p>
+                        <button type="button" id="zk-naming-save" class="zk-btn-rose zk-naming-save" disabled>Keep this name</button>
+                        <p id="zk-naming-error" class="zk-naming-error hidden"></p>
+                    </div>
+                </div>
+
+
+
                 <!-- TAB 1: MEMORY PLANT ROOM -->
                 <section class="zk-card zk-tab-panel is-active" role="tabpanel" data-zk-panel="space" id="sec-little-space">
                     <!-- 1. Room Corner Title -->
@@ -6103,7 +6374,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                         <div class="min-w-0">
                             <span class="zk-eyebrow" id="zk-room-duo-line">Growing Together</span>
                             <button type="button" id="zk-btn-edit-plant-name" class="zk-shared-name-btn" title="Rename shared plant">
-                                <h3 class="zk-room-heading" id="zk-room-plant-name">Our Rose</h3>
+                                <h3 class="zk-room-heading" id="zk-room-plant-name"></h3>
                                 <i class="ri-pencil-line zk-shared-name-edit-ico"></i>
                             </button>
                         </div>
@@ -6134,7 +6405,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                                 <button type="button" class="zk-branch-pill is-talk" id="zk-branch-talk" data-zk-branch="tender">
                                     <img class="zk-branch-glyph" src="plant/glyph-twig.webp" alt="" aria-hidden="true">
                                     <span class="zk-branch-text">
-                                        <span class="zk-branch-label">To talk about</span>
+                                        <span class="zk-branch-label">Talk</span>
                                         <span class="zk-branch-count" id="zk-branch-count-talk">0</span>
                                     </span>
                                 </button>
@@ -6179,14 +6450,14 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                     <div class="zk-action-row">
                         <button type="button" id="zk-btn-pocket-hug" class="zk-btn-rose-soft">
                             <i class="ri-sun-line"></i>
-                            <span>Say hello</span>
+                            <span>Say hi</span>
                         </button>
                         <button type="button" id="zk-btn-toggle-studio" class="zk-btn-cream">
                             <i class="ri-palette-line"></i>
-                            <span>Style Room</span>
+                            <span>Look</span>
                         </button>
                         <button type="button" id="zk-btn-pet-dock" class="zk-btn-cream" title="Pin or float plant icon">
-                            <span id="zk-pet-dock-label">Tuck</span>
+                            <span id="zk-pet-dock-label">Hide</span>
                         </button>
                     </div>
 
@@ -6209,7 +6480,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                                 <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col gap-1">
-                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name (e.g. Our Rose)">
+                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name">
                                 <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Shared name syncs for both of you</span>
                             </div>
                         </div>
@@ -6233,6 +6504,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 
                 <!-- TAB 2: DAILY RITUALS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="rituals" id="sec-daily-rituals">
+                    <div id="zk-today-mount"></div>
                     <p class="zk-lead mt-0">
                         Five small check-ins that reset softly each morning.
                     </p>
@@ -6261,7 +6533,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-rose"><i class="ri-camera-3-line"></i></div>
                                 <div>
-                                    <h3>Today's Frame</h3>
+                                    <h3>Today's photo</h3>
                                     <p>One quiet snapshot from your day.</p>
                                 </div>
                             </div>
@@ -6278,7 +6550,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-honey"><i class="ri-sticky-note-line"></i></div>
                                 <div>
-                                    <h3>Sticky Note</h3>
+                                    <h3>Note</h3>
                                     <p>Pin a sweet line on the board.</p>
                                 </div>
                             </div>
@@ -6294,7 +6566,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-sage"><i class="ri-brush-line"></i></div>
                                 <div>
-                                    <h3>Desk Doodle</h3>
+                                    <h3>Doodle</h3>
                                     <p>A tiny heart, mug, or scribble.</p>
                                 </div>
                             </div>
@@ -6321,7 +6593,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-ritual-head">
                                 <div class="zk-ritual-ico zk-tone-plum"><i class="ri-mic-line"></i></div>
                                 <div>
-                                    <h3>Voice Hello</h3>
+                                    <h3>Your voice</h3>
                                     <p>A short greeting that refreshes daily.</p>
                                 </div>
                             </div>
@@ -6358,37 +6630,197 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                 <!-- TAB 3: LITTLE MOMENTS -->
                 <section class="zk-card zk-tab-panel" role="tabpanel" data-zk-panel="moments" id="sec-moments-log">
                     <p class="zk-lead mt-0">
-                        Share a sweet moment, or let them know gently if something felt heavy.
+                        Everything that belongs to the two of you, in one place.
                     </p>
 
-                    <form id="zk-moments-form" class="zk-moments-composer">
-                        <div class="zk-composer-top">
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" class="zk-tone-btn active" data-tone="warmth">
-                                    <i class="ri-sun-line"></i>
-                                    <span>Sweet notes</span>
-                                </button>
-                                <button type="button" class="zk-tone-btn" data-tone="tender">
-                                    <i class="ri-chat-3-line"></i>
-                                    <span>To talk about</span>
-                                </button>
-                            </div>
-                        </div>
-                        <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
-                        <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
-                            <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
-                            <button type="submit" class="zk-btn-rose">Send</button>
-                        </div>
-                    </form>
-
-                    <div class="flex flex-wrap gap-2 mb-3.5">
-                        <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
-                        <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet notes</button>
-                        <button type="button" class="zk-filter-chip" data-filter="tender">To talk about</button>
-                        <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
+                    <!-- THE FEEL STATE: what the room can honestly say about the two
+                         of you right now. Painted by feel-state.js from numbers the
+                         cards below already show; nothing here is invented. -->
+                    <div class="of-feel" id="of-feel" data-tone="new">
+                        <span class="of-feel-eyebrow">BETWEEN YOU RIGHT NOW</span>
+                        <span class="of-feel-name" id="of-feel-name">A quiet start</span>
+                        <span class="of-feel-why" id="of-feel-why">Nothing has happened here yet. The first line is yours.</span>
+                        <div class="of-feel-chips" id="of-feel-chips"></div>
                     </div>
 
-                    <div id="zk-moments-feed" class="zk-moments-feed"></div>
+                    <div class="of-doors" role="list">
+                        <button type="button" class="of-door" role="listitem" data-of-door="state">
+                            <span class="of-door-ico is-rose"><i class="ri-heart-3-line"></i></span>
+                            <span class="of-door-title">Is there something between us?</span>
+                            <span class="of-door-ar" dir="rtl">في حاجة بيننا؟</span>
+                            <span class="of-door-state">Nothing said yet</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="repair">
+                            <span class="of-door-ico is-honey"><i class="ri-hand-heart-line"></i></span>
+                            <span class="of-door-title">Repair session</span>
+                            <span class="of-door-ar" dir="rtl">جلسة الصلح</span>
+                            <span class="of-door-state">Not open yet</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="tasks">
+                            <span class="of-door-ico is-sage"><i class="ri-checkbox-circle-line"></i></span>
+                            <span class="of-door-title">Today's tasks</span>
+                            <span class="of-door-state" id="of-door-state-tasks">Five small check-ins</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                        <button type="button" class="of-door" role="listitem" data-of-door="memory">
+                            <span class="of-door-ico is-plum"><i class="ri-book-open-line"></i></span>
+                            <span class="of-door-title">Plant memory</span>
+                            <span class="of-door-state" id="of-door-state-memory">Nothing kept yet · start it</span>
+                            <i class="ri-arrow-right-line of-door-caret"></i>
+                        </button>
+                    </div>
+
+                    <!-- حالة · what the room knows, and where each line comes from.
+                         Painted by state-sheet.js; nothing written, nothing guessed. -->
+                    <div class="of-knows-block" id="of-sec-knows">
+                        <div class="of-chapter-head">
+                            <span class="of-knows-headtext">
+                                <span class="of-chapter-title">What the room knows</span>
+                                <span class="of-knows-ar" dir="rtl">حالة</span>
+                            </span>
+                            <span class="of-chapter-note" id="of-knows-when">nothing recorded yet</span>
+                        </div>
+                        <div class="of-card of-knows">
+                            <div class="of-knows-list" id="of-knows-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- ذاكرة · what the plant keeps, and who can see each line of it.
+                         memory-page.js reads the shared side and the person's own side
+                         only; it never asks for the other partner's private answers. -->
+                    <div class="zk-mem-block" id="zk-mem">
+                        <div class="of-chapter-head">
+                            <span class="of-knows-headtext">
+                                <span class="of-chapter-title">What the plant keeps</span>
+                                <span class="of-knows-ar" dir="rtl">ذاكرة</span>
+                            </span>
+                            <span class="of-chapter-note" id="zk-mem-count"></span>
+                        </div>
+                        <div class="zk-mem-card">
+                            <p class="zk-mem-lead">This is what the plant keeps. Anything you both made is here. Anything that is only yours stays behind your own side and is listed only for you.</p>
+                            <span class="zk-mem-head">Both of you can see this</span>
+                            <div id="zk-mem-shared"></div>
+                            <span class="zk-mem-head">Only you can see this</span>
+                            <div id="zk-mem-mine"></div>
+                        </div>
+                    </div>
+
+                    <!-- 1 · the relationship state. Structure and empty state only:
+                         no storage, no rules, nothing written until the repair agent
+                         is built and tested. -->
+                    <div class="of-chapter" id="of-sec-state">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Is there something between us?</span>
+                            <span class="of-soon">Soon</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">TODAY</span>
+                            <h3 class="of-h">How does it feel between you?</h3>
+                            <p class="of-p">A quiet place to say it before it gets heavy. One line each, kept to yourself until you both choose to open it.</p>
+                            <div class="of-state-row">
+                                <span class="of-pill">No check-in yet</span>
+                                <span class="of-when">Nothing has been said here</span>
+                            </div>
+                            <div class="of-add">
+                                <label class="of-label" for="of-state-line">Your line for today</label>
+                                <div class="of-row">
+                                    <input id="of-state-line" class="of-input" type="text" placeholder="One line, just for you for now" disabled>
+                                    <button type="button" class="zk-btn-rose of-btn" disabled>Keep</button>
+                                </div>
+                                <p class="of-note">Nobody sees this until you both answer. Nothing is ever shared by accident.</p>
+                            </div>
+                            <div class="of-actions">
+                                <button type="button" class="zk-btn-cream" disabled>Ask to talk</button>
+                                <button type="button" class="zk-btn-cream" disabled>Open a repair session</button>
+                            </div>
+                            <p class="of-note">Not open yet. It opens here when it is ready.</p>
+                        </div>
+                    </div>
+
+                    <!-- 2 · the repair session. The agent is a separate build; this is
+                         the shape it will fill. -->
+                    <div class="of-chapter" id="of-sec-repair">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Repair session</span>
+                            <span class="of-soon">Soon</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">WHEN IT IS HEAVY</span>
+                            <h3 class="of-h">A few quiet minutes, one step at a time</h3>
+                            <p class="of-p">A guide in the chat, not a page of words: it asks what happened, it listens, and it can say plainly who was in the wrong.</p>
+                            <ol class="of-steps">
+                                <li><b>1</b><span>Say what happened, without the blame.</span></li>
+                                <li><b>2</b><span>Hear it back before you answer.</span></li>
+                                <li><b>3</b><span>One small thing each of you will do.</span></li>
+                            </ol>
+                            <div class="of-row" style="margin-top:12px">
+                                <button type="button" class="zk-btn-rose of-btn" disabled>Start a session</button>
+                                <span class="of-note" style="margin:0">No session open</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 · the day's tasks: the same five the TODAY TASK tab counts -->
+                    <div class="of-chapter" id="of-sec-tasks">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Today's tasks</span>
+                            <span class="of-chapter-note" id="of-tasks-note">0 of 5 done</span>
+                        </div>
+                        <div class="of-card">
+                            <span class="of-eyebrow">THE FIVE</span>
+                            <h3 class="of-h" id="of-tasks-line">Five small check-ins, waiting for you.</h3>
+                            <div class="of-tasks-row">
+                                <div class="of-dots" id="of-tasks-dots"></div>
+                                <span class="of-note" style="margin:0">photo · note · doodle · voice · the question</span>
+                            </div>
+                            <div class="of-actions">
+                                <button type="button" class="zk-btn-cream" id="of-open-today">Open TODAY TASK</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 · the plant memory: what Little Moments held, unchanged -->
+                    <div class="of-chapter" id="of-sec-memory">
+                        <div class="of-chapter-head">
+                            <span class="of-chapter-title">Plant memory</span>
+                        </div>
+                        <div class="of-card of-card-carry">
+                        <p class="zk-lead" style="margin:0 0 10px">
+                            Share a sweet moment, or let them know gently if something felt heavy.
+                        </p>
+                        <form id="zk-moments-form" class="zk-moments-composer">
+                                                    <div class="zk-composer-top">
+                                                        <div class="flex flex-wrap gap-1.5">
+                                                            <button type="button" class="zk-tone-btn active" data-tone="warmth">
+                                                                <i class="ri-sun-line"></i>
+                                                                <span>Sweet notes</span>
+                                                            </button>
+                                                            <button type="button" class="zk-tone-btn" data-tone="tender">
+                                                                <i class="ri-chat-3-line"></i>
+                                                                <span>Talk</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
+                                                    <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
+                                                        <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
+                                                        <button type="submit" class="zk-btn-rose">Send</button>
+                                                    </div>
+                                                </form>
+                            
+                                                <div class="flex flex-wrap gap-2 mb-3.5">
+                                                    <button type="button" class="zk-filter-chip active" data-filter="all">All</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="warmth">Sweet notes</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="tender">Talk</button>
+                                                    <button type="button" class="zk-filter-chip" data-filter="for-me">For <span id="zk-filter-forme-name">Me</span></button>
+                                                </div>
+                            
+                                                <div id="zk-moments-feed" class="zk-moments-feed"></div>
+                        </div>
+                    </div>
+
                 </section>
 
                 <!-- TAB 4: TOGETHER (the daily five, one round of Who knows who, the bank) -->
@@ -6481,6 +6913,10 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
             <p id="ui-msg" class="f-pop text-[15px] font-medium leading-[1.8] text-[#8F8F8F] master-editable">
                 Write your first big message here... ✨
             </p>
+            <!-- an empty story offers the way to write it, in a button, not only
+                 in faint grey words -->
+            <button type="button" id="zk-story-write-cta" class="zk-empty-cta" style="display:none"
+                onclick="if(window.zkOpenStoryWriter) window.zkOpenStoryWriter()">Write your story</button>
         </section>
 
         <!-- Dynamic Sequence Flow -->
@@ -6594,6 +7030,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
 /* two typefaces only */
 .f-ser{font-family:'Amiri','Playfair Display',serif;}
+/* The letters heading and the small word above it. Both were painted in the
+   interface sans: the clay theme sets every .f-ser to Quicksand with
+   !important, so the heading ignored its own serif class and the section read
+   like an app rather than a page in a book. This is the one place the type is
+   set on purpose, and it has to out-rank that theme rule. One variable sets
+   both, so the face is one line. Aref Ruqaa is calligraphic and covers Arabic
+   and Latin; Reem Kufi (geometric kufi) is the other one that covers both. */
+:root{--zk-letters-font:'Aref Ruqaa','Playfair Display',serif;}
+#app-v #zk-letters-head > span.f-ser{font-family:var(--zk-letters-font) !important;font-weight:700;}
+#app-v #zk-letters-head > span.f-nun{font-family:var(--zk-letters-font);font-weight:700;}
+
+/* The heading block has a place of its own: it is the top of the letters
+   card, set to the left, with the three filters as one segmented control and a
+   hairline dividing the header from the card body. */
+#zk-letters-head{
+    background:rgba(255,252,248,.82);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.92);
+    border-bottom:1px solid rgba(212,106,140,.18);
+    border-radius:28px 28px 0 0;padding:15px 16px 11px;text-align:left;
+}
+#zk-letters-head > span.f-nun{display:block;text-align:left;margin:0 0 2px;letter-spacing:0.16em;font-size:12px;}
+#zk-letters-head > span.f-ser{display:block;text-align:left;margin:0 0 11px;font-size:21px;line-height:1.2;}
+#zk-letters-head #note-filter-row{
+    justify-content:flex-start;gap:2px;width:fit-content;margin:0;padding:3px;
+    background:rgba(255,255,255,.62);border:1px solid rgba(212,106,140,.16);border-radius:999px;
+}
+#zk-letters-head #note-filter-row .nf-btn{
+    border:0 !important;background:transparent !important;border-radius:999px !important;
+    padding:6px 13px !important;box-shadow:none !important;opacity:1 !important;letter-spacing:0.08em;
+}
+/* the raised segment is whichever side is on, not a fixed one */
+#zk-letters-head #note-filter-row .nf-btn.is-on{
+    background:rgba(255,255,255,.98) !important;color:#c2507a !important;
+    box-shadow:0 1px 5px rgba(180,75,110,.14) !important;
+}
+#sec-love-notes .g-card{
+    border-radius:0 0 28px 28px !important;border-top:0;margin-top:0;padding-top:16px !important;
+}
 .f-pop,.f-nun,.f-qs,.f-ms,.f-lb{font-family:'Cairo','Nunito',sans-serif;}
 .f-cur{font-family:'Amiri',serif;font-style:italic;}
 .f-pix{font-family:'Cairo',monospace;}
@@ -6729,7 +7203,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </div>
                         <button type="button" id="btn-gender-toggle" data-zk="toggleGenderRole"
                             class="relative z-20 cursor-pointer bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 active:scale-95 f-qs">
-                            <span id="gender-role-label">👦 Me (Him)</span>
+                            <span id="gender-role-label">Me (Him)</span>
                             <i class="ri-refresh-line text-[11px]"></i>
                         </button>
                     </div>
@@ -6768,6 +7242,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 7b. SHARED LOVE NOTES -->
             <section class="s-box w-full text-center mt-4 relative z-[15]" data-k="notes" id="sec-love-notes">
+                <!-- The eyebrow, the title and the filter chips are one block
+                     with a place of its own: they used to sit straight on the
+                     wallpaper above the card, which read as loose text rather
+                     than a heading. The block is the top of the card now. -->
+                <div id="zk-letters-head">
                 <span class="f-nun text-[10px] font-extrabold text-[#d46a8c] uppercase tracking-[0.16em] block mb-1">Our Memories</span>
                 <span class="text-[22px] text-[#2b2427] f-ser block mb-4 font-bold">Our Love Letters</span>
 
@@ -6775,17 +7254,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="relative z-20 flex items-center justify-center gap-1.5 mb-3 w-full flex-wrap" id="note-filter-row">
                     <button type="button" data-zk="setNoteFilter" data-arg="A" id="nf-a" title="Partner A's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👦</span><span id="nf-a-name" class="max-w-[64px] truncate">A</span>
+                        <span id="nf-a-name" class="max-w-[64px] truncate">A</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="all" id="nf-all" title="Show all letters"
-                        class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
+                        class="nf-btn is-on cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-rose-100/80 text-rose-600 border border-rose-200/70 transition-all active:scale-95 opacity-100 flex items-center gap-1">
                         <span id="nf-all-name" class="max-w-[70px] truncate">All</span>
                     </button>
                     <button type="button" data-zk="setNoteFilter" data-arg="B" id="nf-b" title="Partner B's letters"
                         class="nf-btn cursor-pointer text-[10px] font-bold uppercase tracking-wide f-qs px-3 py-1 rounded-full bg-white/75 hover:bg-rose-50 text-rose-500 border border-white/80 transition-all active:scale-95 opacity-75 flex items-center gap-1">
-                        <span class="text-[11px]">👧</span><span id="nf-b-name" class="max-w-[64px] truncate">B</span>
+                        <span id="nf-b-name" class="max-w-[64px] truncate">B</span>
                     </button>
                 </div>
+                </div><!-- /#zk-letters-head -->
 
                 <div class="g-card p-6 w-full relative z-10 flex flex-col justify-between min-h-[210px]">
                     <!-- Note Meta Header -->
@@ -6795,7 +7275,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         </span>
                         <div class="flex items-center gap-1.5">
                             <span id="note-date-badge" class="text-[10px] font-semibold text-gray-400 bg-white px-2.5 py-1 rounded-full border border-gray-100 f-qs">Today</span>
-                            <button type="button" id="btn-delete-note" data-zk="deleteCurrentNote" title="Delete this message"
+                            <button type="button" id="btn-delete-note" title="Delete this message"
                                 class="hidden relative z-20 cursor-pointer w-7 h-7 rounded-full bg-red-50 hover:bg-red-100 border border-red-100 text-red-400 hover:text-red-600 items-center justify-center transition-all active:scale-90"
                                 style="min-height: 28px; min-width: 28px; display: none;">
                                 <i class="ri-delete-bin-line text-xs pointer-events-none"></i>
@@ -6806,7 +7286,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <!-- Note Content Body -->
                     <div class="py-3 px-2 min-h-[82px] flex flex-col items-center justify-center text-center">
                         <p id="note-display-text" class="text-[15px] font-semibold text-gray-600 leading-relaxed f-qs">
-                            No letters yet. Leave a quiet note here.
+                            
                         </p>
                         <!-- The tasks that belong to this letter. Ticking one
                              saves it for both of them, not just for whoever
@@ -6849,7 +7329,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     <!-- Plans List -->
                     <div id="plans-list-container" class="space-y-2 mb-4">
-                        <div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>
+                        <div class="text-center py-4 text-xs text-gray-400 f-qs"></div>
                     </div>
 
                     <!-- Add Plan Form Toggle / Trigger -->
@@ -6867,7 +7347,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <button type="button" onclick="selectPlanCat(this, 'Surprise', '🎁')" class="plan-cat-btn px-3 py-1 rounded-full text-xs font-bold border border-gray-200 bg-white text-gray-600 f-qs">🎁 Surprise</button>
                         </div>
                         <div class="flex gap-2">
-                            <input type="text" id="new-plan-input" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
+                            <input type="text" id="new-plan-input" data-zk-draft="plan" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
                             <button type="button" onclick="submitNewPlan()" class="bg-[#e65c87] hover:bg-[#d84b78] text-white font-bold px-4 py-2 rounded-xl text-xs f-qs transition-all cursor-pointer">Save</button>
                         </div>
                     </div>
@@ -7027,6 +7507,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <i class="ri-send-plane-2-fill"></i>
                     </button>
                 </div>
+                <p id="recon-status" class="text-[10px] font-bold text-rose-500 mt-2 px-4" style="display:none"></p>
             </div>
         </div>
     </div>
@@ -7088,13 +7569,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <div style="max-width:420px;margin:0 auto;padding:14px 16px 16px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                     <div>
-                        <h2 class="f-cur" style="font-size:20px;font-weight:700;color:#8a3d52;margin:0">Sealed letters</h2>
+                        <h2 class="f-cur" style="font-size:20px;font-weight:700;color:#8a3d52;margin:0">Letters</h2>
                                             </div>
                     <i class="ri-close-large-line" id="zk-ow-close" style="font-size:22px;color:#6b6b6b;padding:8px;background:#fff;border-radius:999px;border:1px solid #F3D9E1;cursor:pointer"></i>
                 </div>
                 <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
                 <div id="zk-ow-detail" style="margin-bottom:12px"></div>
-                <textarea id="zk-ow-text" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
+                <textarea id="zk-ow-text" data-zk-draft="letter" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
                 <div class="zk-dq-row" style="margin-top:10px">
                     <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
                     <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
@@ -7105,13 +7586,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         <div class="p-6 pb-20 flex flex-col max-w-[420px] mx-auto min-h-full items-center">
             <div class="w-full flex justify-between items-end mb-6 pt-4">
                 <div class="text-left">
-                    <h2 class="f-cur text-4xl text-rose-800 font-bold leading-tight" id="label-musings">Our Musings</h2>
+                    <h2 class="f-cur text-4xl text-rose-800 font-bold leading-tight" id="label-musings">Thoughts</h2>
                     <div class="flex items-center gap-2 mt-0.5">
                         <p class="f-nun text-[10px] text-gray-400 font-bold tracking-[0.18em] uppercase">Shared Sketchbook</p>
                         <span id="journal-sync-status" class="text-[9px] font-bold text-rose-500/80 bg-rose-50 px-2 py-0.5 rounded-full opacity-0 transition-opacity">Saved</span>
                     </div>
                 </div>
-                <button type="button" id="zk-ow-btn" aria-label="Sealed letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-right:10px">
+                <button type="button" id="zk-ow-btn" aria-label="Letters" style="width:34px;height:34px;border-radius:999px;background:#fff;border:1px solid #F3D9E1;display:flex;align-items:center;justify-content:center;margin-right:10px">
                     <i class="ri-mail-add-line" style="color:#C45173;font-size:15px"></i>
                 </button>
                 <i class="ri-close-large-line text-2xl text-gray-600 p-2 cursor-pointer bg-white rounded-full border border-gray-100 hover:rotate-90 transition-transform"
@@ -7119,7 +7600,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             </div>
 
             <div id="zk-ow-shelf" style="width:100%;margin:6px 0 18px">
-                <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:0 0 8px">Sealed letters</p>
+                <p class="f-nun" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b9a9a1;margin:0 0 8px">Letters</p>
                 <div id="zk-ow-shelf-list" class="zk-ow-list"></div>
             </div>
 
@@ -7347,9 +7828,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <button type="button" class="adm-tool" aria-label="Bold" title="Bold" onclick="execRich('bold', null, 'welcome-msg-input')"><i class="ri-bold"></i></button>
                         <button type="button" class="adm-tool" aria-label="Italic" title="Italic" onclick="execRich('italic', null, 'welcome-msg-input')"><i class="ri-italic"></i></button>
                         <button type="button" class="adm-tool" aria-label="Underline" title="Underline" onclick="execRich('underline', null, 'welcome-msg-input')"><i class="ri-underline"></i></button>
-                        <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
+                                                <button type="button" class="adm-tool adm-story-more" id="adm-story-more" aria-controls="welcome-msg-input" aria-expanded="false" aria-label="Show all" title="Show all" onclick="if(window.toggleStoryField) window.toggleStoryField()"><i class="ri-arrow-down-s-line"></i><span class="adm-story-more-lbl">Show all</span></button>
                     </div>
-                    <div id="welcome-msg-input" contenteditable="true" role="textbox" aria-multiline="true"
+                                        <div id="welcome-msg-input" data-zk-draft="story" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
                     <p class="adm-note" id="adm-partner-note"></p>
                 </div>
@@ -7401,10 +7882,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="lite">📱 Battery Saver</option>
                 </select>
 
-                <!-- Start Date / Days Together Control -->
+                <!-- Start Date / Days Control -->
                 <div class="bg-pink-50/70 border border-pink-100 rounded-[24px] p-4 mb-6 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <label for="admin-start-date-input" class="text-[10px] font-black text-pink-500 uppercase tracking-widest block">Start Date / Days Together</label>
+                        <label for="admin-start-date-input" class="text-[10px] font-black text-pink-500 uppercase tracking-widest block">Start Date / Days</label>
                         <span id="admin-days-preview" class="text-[10px] font-black text-pink-600 bg-white px-2.5 py-0.5 rounded-full border border-pink-100">❤️ 0 Days</span>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2.5">
@@ -8068,6 +8549,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 </button>
 <div id="profile-overlay">
         <div class="soul-card">
+            <div class="zk-room-plant" aria-hidden="true"></div>
             <!-- Messenger Header -->
             <div class="msg-header">
                 <div class="flex items-center gap-3">
@@ -8289,7 +8771,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     html = html.replace(/\r?\n/g, '<br>');
                 }
 
-                return html;
+                /* The editor's own markup is kept, everything else is not.
+                   Before this, any tag already in the stored text went through
+                   untouched, so a story written straight into the database - or
+                   pasted into the editor - ran as code on the partner's page and
+                   in the console. */
+                return (typeof window.zkSanitizeHtml === 'function') ? window.zkSanitizeHtml(html) : html;
             };
 
             const ordersRef = (typeof firebase !== 'undefined' && firebase.apps.length) ? firebase.database().ref('orders') : null;
@@ -8734,15 +9221,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // ✅ CLOUD PUSH: used after intentional edits (Save/Sync)
             const pushToCloud = async () => {
-                if (window._syncingFromCloud) return;
-                
+                if (window._syncingFromCloud) return { ok: false, reason: 'syncing' };
+
                 const vaultId = SanctuaryEngine.getActiveUID();
                 if (!vaultId || vaultId === 'undefined' || vaultId === 'null') {
                     console.warn('ZEKRA: Cloud push skipped — no valid UID.');
-                    return;
+                    return { ok: false, reason: 'no-vault' };
                 }
-                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return;
+                if (!firebase.apps || !firebase.apps.length || currentUser === 'guest') return { ok: false, reason: 'no-auth' };
+                /* A room that has not read its vault yet has nothing true to
+                   save. This is the check that stops a default room being
+                   written over a real one. */
+                if (!window.__zkVaultLoaded) {
+                    console.warn('ZEKRA: Cloud push skipped - this page has not read the vault yet.');
+                    return { ok: false, reason: 'not-loaded' };
+                }
 
+                let updates = null;
                 try {
                     if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.ensureAuth) {
                         await SanctuaryEngine.ensureAuth(vaultId);
@@ -8777,22 +9272,63 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        Now only the keys that changed on this device are written,
                        so two people editing different things both keep their work.
                        A key neither of us touched is never sent at all. */
-                    const updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
+                    updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
                     const changed = Object.keys(updates).length;
                     if (changed) {
                         await firebase.database().ref(`users/${vaultId}/data`).update(updates);
+                        /* A field the guard held back is a field this device had
+                           not read. Take the vault's own value for it, so the
+                           screen never keeps showing something that was not
+                           saved. */
+                        try {
+                            const decided = window.ZKSafety && ZKSafety.lastDecision && ZKSafety.lastDecision(`users/${vaultId}/data`);
+                            if (decided && decided.held && decided.held.length) {
+                                const srvData = (ZKSafety.value(vaultId) || {}).data || {};
+                                let healed = 0;
+                                decided.held.forEach(function (h) {
+                                    if (Object.prototype.hasOwnProperty.call(srvData, h.k)) {
+                                        vaultState[h.k] = srvData[h.k];
+                                        payload[h.k] = srvData[h.k];
+                                        healed++;
+                                    }
+                                });
+                                if (healed) {
+                                    try { buildUI(true); } catch (e) { }
+                                    console.log('ZEKRA: kept the vault own value for ' + healed + ' field(s) this device had not read');
+                                }
+                            }
+                        } catch (e) { }
                         console.log('✅ ZEKRA: ' + changed + ' field(s) written for vault:', vaultId);
                     } else {
                         console.log('ZEKRA: nothing changed, nothing written');
                     }
                     window.__zkLastSent = JSON.parse(JSON.stringify(payload));
-                    await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP);
+                    /* the stamp is a courtesy: a refused stamp must not turn a
+                       write that landed into "not saved" on the screen */
+                    try { await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP); } catch (stampErr) { }
                     console.log('✅ ZEKRA: Cloud sync complete for vault:', vaultId);
+                    /* the vault took it: nothing is waiting any more */
+                    try { if (window.zkUnsaved) window.zkUnsaved.clear(vaultId); } catch (e2) { }
+                    if (window.zkSaveState) window.zkSaveState.ok('');
+                    return { ok: true, changed: changed };
                 } catch (e) {
                     console.warn('Firebase cloud push failed:', e?.message || e);
+                    /* keep what could not be written, and say so out loud */
+                    try { if (window.zkUnsaved && updates && Object.keys(updates).length) window.zkUnsaved.save(vaultId, updates); } catch (e2) { }
+                    if (window.zkSaveState) window.zkSaveState.fail('Not saved yet: ' + ((e && e.message) || 'the vault did not answer') + '. Your last change is still on this device and will be sent again.');
+                    return { ok: false, reason: 'error', error: e };
                 }
             };
             window.pushToCloud = pushToCloud;
+
+            /* A write that failed is tried again: when the browser comes back
+               online, and every 20 seconds while something is still waiting. */
+            window.addEventListener('online', function () {
+                try { if (window.zkSaveState && window.zkSaveState.pending) window.pushToCloud(); } catch (e) { }
+            });
+            setInterval(function () {
+                try { if (window.zkSaveState && window.zkSaveState.pending) window.pushToCloud(); } catch (e) { }
+            }, 20000);
 
             /* The difference between what this device last knew and what it holds
                now: the exact set of fields to write. A field that did not change
@@ -8819,22 +9355,67 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const fbApp = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app();
                 window.firebaseData = fbApp.database();
                 window.firebaseData.goOnline();
+                /* Set only when this page has actually read its vault. */
+                if (typeof window.__zkVaultLoaded === 'undefined') window.__zkVaultLoaded = false;
 
                 /* A room whose vault does not exist yet is not a finished room.
                    Before this, the first of the two saw a complete-looking page
                    with a default name and no way to tell it was waiting. */
-                const showVaultWaiting = () => {
+                /* A card is a verdict, so the page asks whether it is current
+                   before it says anything. Three mechanical paths, no guessing:
+                   a page restored from the back/forward cache is yesterday's
+                   code in today's browser and is taken again; a new service
+                   worker taking over reloads the page once, which is how a fix
+                   reaches a phone that has not closed the tab; and the update
+                   check runs on load so a deploy is noticed the same day. */
+                (function () {
                     try {
+                        if (navigator.serviceWorker) {
+                            /* The very first install also claims the page, and
+                               that is not an update: only a page that already
+                               had a worker reloads, and only once per session. */
+                            var hadController = !!navigator.serviceWorker.controller;
+                            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                                if (!hadController) return;
+                                try {
+                                    if (sessionStorage.getItem('zk_sw_reload') === '1') return;
+                                    sessionStorage.setItem('zk_sw_reload', '1');
+                                } catch (e) { }
+                                location.reload();
+                            });
+                            navigator.serviceWorker.getRegistration().then(function (reg) {
+                                if (reg && reg.update) reg.update().catch(function () { });
+                            }).catch(function () { });
+                        }
+                    } catch (e) { }
+                    window.__zkCheckStalePage = function () {
+                        try {
+                            if (!navigator.serviceWorker) return;
+                            navigator.serviceWorker.getRegistration().then(function (reg) {
+                                if (reg && reg.update) reg.update().catch(function () { });
+                            }).catch(function () { });
+                        } catch (e) { }
+                    };
+                    window.addEventListener('pageshow', function (e) {
+                        if (e.persisted) { try { location.reload(); } catch (err) { } }
+                    });
+                })();
+
+                const showVaultWaiting = () => {
+                    /* ask for a fresh worker before accusing anybody */
+                    try { if (window.__zkCheckStalePage) window.__zkCheckStalePage(); } catch (e) { }
+                    /* One calm card, one way forward. The safety layer owns it
+                       so a vault that is not ready and a vault that could not
+                       be read look and behave the same: nothing is written,
+                       and there is a button to try again. */
+                    try {
+                        if (window.ZKSafety && ZKSafety.showRetry) {
+                            ZKSafety.showRetry({ reason: 'not-ready' });
+                            return;
+                        }
                         if (document.getElementById('zk-vault-waiting')) return;
                         const app = document.getElementById('app-v');
                         if (app) app.style.display = 'none';
-                        const box = document.createElement('div');
-                        box.id = 'zk-vault-waiting';
-                        box.style.cssText = 'position:fixed;inset:0;z-index:100050;display:flex;align-items:center;justify-content:center;padding:28px;background:#FDFCF0;text-align:center';
-                        box.innerHTML = '<p style="max-width:320px;margin:0;font:600 15px/1.6 \'IBM Plex Sans Arabic\',system-ui,sans-serif;color:#2A211C">' +
-                            'Your vault is not finished yet. It opens by itself when the second person joins with their link.' +
-                            '</p>';
-                        document.body.appendChild(box);
                     } catch (e) { }
                 };
 
@@ -8911,13 +9492,32 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             SanctuaryEngine.markActivated(vaultId);
                         }
 
-                        SanctuaryEngine.listenToVault(vaultId, vaultData => {
-                            if (!vaultData) {
-                                /* nothing is stored for this account yet: say it is
-                                   waiting instead of drawing a finished room */
+                        SanctuaryEngine.listenToVault(vaultId, (vaultData, meta) => {
+                            /* A read that failed, or came back with no vault in
+                               it, is not an empty vault. The room says so calmly
+                               and writes nothing at all. */
+                            if (meta && meta.error) {
+                                window.__zkVaultLoaded = false;
+                                if (currentRole !== 'master' && window.ZKSafety) {
+                                    /* Which card depends on why: with no sign-in
+                                       at all, "try again" is advice that cannot
+                                       work, so the card asks for the sign-in
+                                       that will. */
+                                    var signedInNow = false;
+                                    try { signedInNow = !!(window.firebase && firebase.auth && firebase.auth().currentUser); } catch (e) { }
+                                    ZKSafety.showRetry({ reason: signedInNow ? 'unreadable' : 'signed-out' });
+                                }
+                                return;
+                            }
+                            if (!vaultData || !vaultData.data) {
+                                /* nothing is stored for this account yet: say it
+                                   is waiting instead of drawing a finished room */
+                                window.__zkVaultLoaded = false;
                                 if (currentRole !== 'master') showVaultWaiting();
                                 return;
                             }
+                            window.__zkVaultLoaded = true;
+                            if (window.ZKSafety) ZKSafety.hideRetry();
                             window.__latestVaultMeta = vaultData;
                             /* the vault keeps the language per person; it decides the
                                page and the settings panel, both ways */
@@ -8946,6 +9546,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     Object.assign(target, merged);
                                     vaultState = target;
                                     window.vaultState = target;
+                                    /* A save that failed is still this person's work.
+                                       Before this, the next open replaced it with the
+                                       older cloud copy and the edit was gone with
+                                       nothing said. The unsaved fields are kept on
+                                       this device, put back on top of the copy that
+                                       just arrived, and sent again. */
+                                    try {
+                                        const _pending = window.zkUnsaved && window.zkUnsaved.read(vaultId);
+                                        if (_pending && typeof _pending === 'object' && Object.keys(_pending).length) {
+                                            Object.keys(_pending).forEach(function (k) { if (k !== 'undefined') target[k] = _pending[k]; });
+                                            if (window.zkSaveState) window.zkSaveState.fail('Not saved yet. This device still has your last change and will send it again.');
+                                            setTimeout(function () { try { window.pushToCloud(); } catch (e) { } }, 1500);
+                                        }
+                                    } catch (e) { }
                                     /* the couple's own face outlives a reload: this
                                        device remembers the pick, so a room record
                                        that never stored it cannot reset the names */
@@ -9293,7 +9907,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.zkCoupleTitle = function (raw) {
                 var t = String(raw == null ? '' : raw).trim();
                 if (!t) return '';
-                if (t.indexOf('&') !== -1) return t.replace(/\s*&\s*/g, ' & ');
+                /* the room title is painted early, so this must not depend on a
+                   later script block having run yet */
+                var one = function (v) { return (typeof window.zkShownName === 'function') ? window.zkShownName(v) : v; };
+                if (t.indexOf('&') !== -1) {
+                    const sides = t.split(/\s*&\s*/).filter(Boolean);
+                    if (sides.length === 2) return one(sides[0]) + ' & ' + one(sides[1]);
+                    return t.replace(/\s*&\s*/g, ' & ');
+                }
                 var m = t.match(/^(.*?)\s+and\s+(.*)$/i);
                 if (!m) m = t.match(/^(.*?)\s+و\s+(.*)$/);
                 if (!m) return t;
@@ -9303,8 +9924,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    the invitation refused that carries the same name twice: show
                    the name once rather than the same name on both sides of the
                    plant */
-                if (a.toLowerCase() === b.toLowerCase()) return a;
-                return a + ' & ' + b;
+                if (a.toLowerCase() === b.toLowerCase()) return one(a);
+                return one(a) + ' & ' + one(b);
             };
             function _buildUICore() {
                 try {
@@ -9507,7 +10128,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const tMsg = moodModal.querySelector('h2');
                         if (tMsg) tMsg.style.fontFamily = vaultState.moodFont || "'Indie Flower'";
                         if (rz && vaultState.moodReasons) {
-                            rz.innerHTML = vaultState.moodReasons.split(/\||\r?\n/).filter(r => r.trim()).map(r => `<div class="bg-blue-50 rounded-[45px] p-4 text-center text-lg font-bold text-blue-600 f-cur" style="font-family:${vaultState.moodFont || "'Indie Flower'"}">${r.trim()}</div>`).join('');
+                            rz.innerHTML = vaultState.moodReasons.split(/\||\r?\n/).filter(r => r.trim()).map(r => `<div class="bg-blue-50 rounded-[45px] p-4 text-center text-lg font-bold text-blue-600 f-cur" style="font-family:${zkEscAttr(vaultState.moodFont || "'Indie Flower'")}">${zkEsc(r.trim())}</div>`).join('');
                         }
                     }
 
@@ -9675,7 +10296,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 const placeholder = document.createElement('div');
                                 placeholder.className = 'media-placeholder w-full h-[300px] cursor-pointer';
                                 placeholder.style.height = '300px'; placeholder.style.maxHeight = '320px';
-                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`;
+                                /* the whole box was tappable and said nothing
+                                   about it: the same dark pill as the song's
+                                   empty card now says where photos go. The box
+                                   keeps its own tap, so either one works. */
+                                placeholder.innerHTML = `<i class="ri-image-add-line text-4xl mb-2"></i><p class="text-base f-ser">Add your first memory</p><p class="text-[10px] opacity-70 mt-1 f-qs">Upload a photo or video from Settings</p>`
+                                    + (window.ATHAR_PREVIEW ? '' : `<button type="button" class="zk-empty-cta" style="margin-top:16px">Add photos</button>`);
                                 placeholder.onclick = () => {
                                     // openAdmin('gal') was the old call; the function is
                                     // openAdminSheet and the gallery is pane 4, so the tap
@@ -9694,7 +10320,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                                     const media = isVideo
-                                        ? `<video src="${esc(url)}" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
+                                        ? `<video src="${esc(zkPlayableVideo(url))}" poster="${esc(zkVideoPoster(url))}" onerror="zkVideoRetry(this)" class="w-full h-full object-cover rounded-[20px]" autoplay loop muted playsinline crossorigin="anonymous"></video>`
                                         : `<img src="${esc(url)}" border="0" class="w-full h-full object-cover rounded-[20px]" crossorigin="anonymous" onerror="this.onerror=null;">`;
 
                                     const capText = esc(obj.cap || 'Saved Memory');
@@ -9767,6 +10393,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // Reads the FX block the control panel writes and paints it.
             // Blur: 0 means the calmer theme's no-glass look stays exactly as
             // it is; anything above 0 frosts the cards over the wallpaper.
+            /* How strong the slider's number really is. The old mapping was a
+               straight 0.24px per point, so 14 - a middle setting - already
+               softened the photo heavily and anything past 20 was a smear.
+               This curve starts soft and eases off towards the top: 5 and 10
+               read as a light veil, 14 as a pleasant background blur, and 100
+               still leaves the photo readable instead of washing it out. The
+               slider, its 0-100 range and every saved wallBlur value stay
+               exactly as they are; only this number-to-pixels step changed. */
+            function zkWallBlurPx(pct) {
+                const p = Math.max(0, Math.min(100, Number(pct) || 0));
+                return Math.round(10 * Math.pow(p / 100, 0.8) * 10) / 10;
+            }
+
             function applyRoomFx() {
                 const fx = (vaultState && vaultState.globalControls && vaultState.globalControls.fx)
                     || (vaultState && vaultState.settings && vaultState.settings.globalControls && vaultState.settings.globalControls.fx)
@@ -9793,7 +10432,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 /* nothing to blur unless the wallpaper is a photo */
                 let hasWall = '';
                 try { hasWall = String(getComputedStyle(document.documentElement).getPropertyValue('--zk-wall') || '').trim(); } catch (e) { hasWall = ''; }
-                document.documentElement.style.setProperty('--zk-wall-blur', (Math.round(pct * 0.24 * 10) / 10) + 'px');
+                document.documentElement.style.setProperty('--zk-wall-blur', zkWallBlurPx(pct) + 'px');
                 document.documentElement.classList.toggle('zk-wall-blur', !!(wants && pct > 0 && hasWall));
                 /* the frosted box is its own switch; on unless it was turned off */
                 document.body.classList.toggle('zk-text-surface', !(vaultState && vaultState.textSurface === false));
@@ -9981,8 +10620,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
                     const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
                     const mediaTag = isVideo
-                        ? `<video src="${url}" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
-                        : `<img src="${url}" loading="lazy" class="w-12 h-12 rounded-xl object-cover shadow-sm" crossorigin="anonymous">`;
+                        ? `<video src="${zkEscAttr(zkPlayableVideo(url))}" poster="${zkEscAttr(zkVideoPoster(url))}" onerror="zkVideoRetry(this)" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-black" playsinline muted loop crossorigin="anonymous"></video>`
+                        : `<img src="${zkEscAttr(url)}" loading="lazy" class="w-12 h-12 rounded-xl object-cover shadow-sm" crossorigin="anonymous">`;
 
                     list.innerHTML += `
                     <div class="bg-[#1C1821] rounded-2xl p-3 flex items-center gap-4 border border-white/5 group hover:border-[#FF7096]/30 transition-all">
@@ -9990,8 +10629,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             ${mediaTag}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-[11px] font-bold text-white truncate">${p.cap || "Saved Memory"}</p>
-                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${[p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · ')}</p>
+                            <p class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
+                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
                         </div>
                         <button onclick="delPhoto(${i})" class="text-red-400 p-2 hover:bg-red-400/10 rounded-xl transition-all"><i class="ri-delete-bin-line"></i></button>
                     </div>`;
@@ -10098,6 +10737,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const data = await response.json();
                     const url = data.secure_url;
+                    /* An unsigned upload refuses an eager transformation, so the
+                       H.264 copy is asked for once, right here, while the upload
+                       screen is still open: whoever opens the vault next finds
+                       it already built instead of waiting on a transcode. */
+                    if (isAudioOrVideo && typeof zkPlayableVideo === 'function') {
+                        try { fetch(zkPlayableVideo(url), {mode:'cors'}).catch(function(){}); } catch (e) {}
+                    }
                     console.log(`✅ Cloudinary ${isAudioOrVideo ? 'Audio/Video' : 'Image'} Upload Success:`, url);
                     return url;
                 } catch (e) {
@@ -10116,6 +10762,109 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     input.dispatchEvent(new Event('input'));
                 }
             };
+            /* ---- one strip for a selected word ----
+               Select a word or a phrase in the story and one small strip comes
+               up beside it: bold, and five colours. Nothing to open first, no
+               panel, no menu inside a menu. The selection is kept while the
+               strip is used, because touching anything else takes the focus out
+               of the field and the browser forgets what was selected. */
+            (function () {
+                var FIELD = 'welcome-msg-input';
+                var INK = '#46362F';
+                var COLORS = [INK, '#D2698F', '#C0392B', '#B7791F', '#2F6FB5'];
+                var strip = null, savedRange = null, showTimer = null;
+
+                function field() { return document.getElementById(FIELD); }
+                function inside(node) {
+                    var f = field();
+                    return !!(f && node && (node === f || f.contains(node)));
+                }
+                /* the field's own Bold/Italic row steps back while the strip is
+                   up: two sets of buttons for the same word read as clutter,
+                   and the strip is the one that is about this selection */
+                function setToolsBack(back) {
+                    var tb = document.querySelector('#admin-panel .adm-tools');
+                    if (tb) tb.style.visibility = back ? 'hidden' : '';
+                }
+                function hide() {
+                    if (strip) strip.style.display = 'none';
+                    setToolsBack(false);
+                }
+
+                function build() {
+                    if (strip) return strip;
+                    strip = document.createElement('div');
+                    strip.id = 'zk-story-strip';
+                    strip.setAttribute('role', 'toolbar');
+                    strip.setAttribute('aria-label', 'Selected words');
+                    var html = '<button type="button" class="zk-strip-b" data-cmd="bold" aria-label="Bold" title="Bold"><b>B</b></button><span class="zk-strip-sep"></span>';
+                    COLORS.forEach(function (c, i) {
+                        html += '<button type="button" class="zk-strip-c" data-color="' + c + '" aria-label="' + (i === 0 ? 'Ink' : 'Colour') + '" title="' + (i === 0 ? 'Ink' : '') + '" style="background:' + c + '"></button>';
+                    });
+                    strip.innerHTML = html;
+                    document.body.appendChild(strip);
+                    strip.addEventListener('pointerdown', function (e) {
+                        var b = e.target.closest('button');
+                        if (!b) return;
+                        e.preventDefault();
+                        apply(b);
+                    }, true);
+                    return strip;
+                }
+
+                function show() {
+                    var f = field();
+                    if (!f) return;
+                    var sel = window.getSelection();
+                    if (!sel || !sel.rangeCount || sel.isCollapsed || !inside(sel.anchorNode)) return hide();
+                    savedRange = sel.getRangeAt(0).cloneRange();
+                    /* the strip stands just outside the field, above it when
+                       there is room and below it when there is not: over the
+                       words it would cover the line being worked on */
+                    var r = f.getBoundingClientRect();
+                    if (!r || !r.height) return;
+                    var s = build();
+                    s.style.display = 'flex';
+                    var w = s.offsetWidth || 250, h = s.offsetHeight || 44;
+                    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+                    var y = r.top - h - 8;
+                    if (y < 8) y = Math.min(r.bottom + 8, window.innerHeight - h - 8);
+                    s.style.left = Math.round(x) + 'px';
+                    s.style.top = Math.round(y) + 'px';
+                    setToolsBack(true);
+                    var bb = s.querySelector('[data-cmd="bold"]');
+                    if (bb) { try { bb.classList.toggle('on', document.queryCommandState('bold')); } catch (e) { } }
+                }
+
+                function apply(btn) {
+                    var f = field();
+                    if (!f || !savedRange) return;
+                    try { f.focus(); } catch (e) { }
+                    try {
+                        var sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(savedRange);
+                    } catch (e) { return; }
+                    try {
+                        if (btn.getAttribute('data-cmd') === 'bold') document.execCommand('bold', false, null);
+                        else document.execCommand('foreColor', false, btn.getAttribute('data-color') || INK);
+                    } catch (e) { }
+                    f.dispatchEvent(new Event('input', { bubbles: true }));
+                    try { savedRange = window.getSelection().getRangeAt(0).cloneRange(); } catch (e) { }
+                    show();
+                }
+
+                document.addEventListener('selectionchange', function () {
+                    clearTimeout(showTimer);
+                    showTimer = setTimeout(show, 120);
+                });
+                document.addEventListener('pointerdown', function (e) {
+                    if (strip && strip.contains(e.target)) return;
+                    hide();
+                }, true);
+                document.addEventListener('scroll', function () { hide(); }, true);
+            })();
+
             window.promptRichColor = function(targetId = 'welcome-msg-input') {
                 const inp = document.createElement('input');
                 inp.type = 'color';
@@ -10713,7 +11462,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <div class="text-[80px] mb-6 animate-bounce">💌</div>
                                         <span class='text-pink-600 font-black f-cur text-2xl block mb-6 md:animate-pulse'>A Secret for You...</span>
                                         <div class='bg-pink-50/90 backdrop-blur-sm md:backdrop-blur-md p-8 rounded-[40px] text-gray-800 italic font-bold border-2 border-white shadow-xl max-w-sm'>
-                                            "${data.text}"
+                                            "${zkEsc(data.text)}"
                                         </div>
                                         <div class="text-[10px] text-gray-400 font-bold tracking-widest mt-6 uppercase text-center md:animate-pulse">💣 Self-destructs in 10s</div>
                                         <button onclick="markCapsuleOpened('${pendingId}')" class="mt-4 w-full bg-gradient-to-r from-red-400 to-red-600 text-white py-5 rounded-[30px] font-black text-sm uppercase tracking-widest shadow-2xl active:scale-95 transition-all">Close & Burn 🔥</button>
@@ -11413,11 +12162,40 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // RECONCILIATION MESSAGE BOARD
+            /* The master's own board had no path. It wrote to a root node called
+               reconciliation_board, database.rules.json has no rule for that root,
+               and the root is .write false, so every message the master typed came
+               back refused and nothing said so. The board belongs to a vault, and
+               the master is looking at one vault when this board is on screen, so
+               the master writes where the partners write: inside that vault's
+               folder, which the rules already cover for the master. */
+            function zkReconFolder() {
+                var f = '';
+                try { f = sessionStorage.getItem('zekra_master_view_uid') || ''; } catch (e) { f = ''; }
+                f = String(f || '');
+                if (!f || f === 'undefined' || f === 'null') return '';
+                return f;
+            }
+            function zkReconPath() {
+                if (currentRole !== 'master') return `users/${currentUser}/reconciliation_board`;
+                var folder = zkReconFolder();
+                return folder ? `users/${folder}/reconciliation_board` : '';
+            }
+            window.zkReconSay = function (msg) {
+                var el = document.getElementById('recon-status');
+                if (!el) return;
+                el.textContent = msg || '';
+                el.style.display = msg ? 'block' : 'none';
+            };
             function listenReconciliation() {
                 if (!window.firebaseData || (currentUser === 'guest' && currentRole !== 'master')) return;
-                const path = currentRole === 'master' ? 'reconciliation_board' : `users/${currentUser}/reconciliation_board`;
+                const path = zkReconPath();
                 const reconList = document.getElementById('recon-msg-list');
                 if (!reconList) return;
+                if (!path) {
+                    reconList.innerHTML = '<p class="text-[11px] opacity-60">Open a vault first: the board belongs to that vault.</p>';
+                    return;
+                }
 
                 onValue(ref(window.firebaseData, path), snap => {
                     const data = snap.val();
@@ -11427,7 +12205,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             const isMine = m.side === currentSide || m.u === currentSide;
                             const div = document.createElement('div');
                             div.className = `p-3 rounded-2xl mb-2 text-sm font-bold ${isMine ? 'bg-blue-50 text-blue-600 self-end ml-10' : 'bg-pink-50 text-pink-600 self-start mr-10'}`;
-                            div.innerHTML = `<span class="text-[9px] uppercase block opacity-50 mb-1">${m.displayName || m.u}</span>${m.t}`;
+                            div.innerHTML = `<span class="text-[9px] uppercase block opacity-50 mb-1">${zkEsc(m.displayName || m.u)}</span>${zkEsc(m.t)}`;
                             reconList.appendChild(div);
                         });
                         reconList.scrollTop = reconList.scrollHeight;
@@ -11435,20 +12213,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 });
             }
 
+            /* A message that could not be saved used to vanish: the box was
+               cleared at once and the refusal never reached the screen. The words
+               now stay in the box until the write says it landed. */
             window.sendReconMsg = function () {
                 const input = document.getElementById('recon-input');
                 const text = input.value.trim();
                 if (!text || !window.firebaseData || (currentUser === 'guest' && currentRole !== 'master')) return;
-                const path = currentRole === 'master' ? 'reconciliation_board' : `users/${currentUser}/reconciliation_board`;
+                const path = zkReconPath();
+                if (!path) {
+                    window.zkReconSay('Open a vault first: the board belongs to that vault.');
+                    return;
+                }
 
-                push(ref(window.firebaseData, path), {
+                input.value = '';
+                window.zkReconSay('');
+                Promise.resolve(push(ref(window.firebaseData, path), {
                     t: text,
                     u: currentUser || 'guest',
                     side: currentSide,
                     displayName: currentDisplayName,
                     ts: Date.now()
+                })).catch(function (e) {
+                    input.value = text;
+                    window.zkReconSay('Not saved: ' + ((e && e.message) || 'the vault refused the write') + '. Your words are still in the box.');
                 });
-                input.value = '';
             };
 
             // ✅ FIX 1: CANVAS - Fixed internal resolution prevents GPU memory leak / black screen
@@ -11829,8 +12618,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (inp2) inp2.value = newDate;
 
                     const days = window.updateDaysTogetherCounter(newDate);
-                    svDB();
-                    await pushToCloud();
+                    svDB(true);
+                    const savedStartDate = await pushToCloud();
 
                     const vaultId = (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.getActiveUID)
                         ? SanctuaryEngine.getActiveUID()
@@ -11841,8 +12630,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         } catch (e) {}
                     }
 
-                    if (btn) btn.innerHTML = '✅ Saved!';
-                    alert(`✅ Start date saved and the counter updated (${days} days). 💕`);
+                    if (savedStartDate && savedStartDate.ok) {
+                        if (btn) btn.innerHTML = '✅ Saved!';
+                        alert(`✅ Start date saved and the counter updated (${days} days). 💕`);
+                    } else {
+                        if (btn) btn.innerHTML = '⚠️ Not saved';
+                        alert('The date is on this device but the vault did not take it yet: '
+                            + ((savedStartDate && savedStartDate.reason === 'not-loaded') ? 'this page has not read the vault.' : ((savedStartDate && savedStartDate.error && savedStartDate.error.message) || 'the vault did not answer'))
+                            + '\n\nIt is kept here and will be sent again when the vault answers.');
+                    }
                 } catch (e) {
                     alert('Save Date Failed: ' + (e.message || e));
                 } finally {
@@ -11999,6 +12795,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             await window.saveAdminStoriesToCloud(ownStoryText, ownSide);
                         }
                         await pushToCloud();
+                        if (window.ZKDrafts) window.ZKDrafts.clear('story');
 
                         if (typeof updateSoulUI === 'function') updateSoulUI();
                         if (typeof syncUI === 'function') syncUI();
@@ -12074,13 +12871,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 try {
                     // ✅ Offline-first: save local then push to cloud explicitly
-                    svDB();
-                    pushToCloud();
+                    svDB(true);
+                    const savedSync = await pushToCloud();
 
-                    if (btn) btn.innerHTML = '✅ Synced & Saved!';
-                    alert("✨ Design Secured! Your changes are now live on the Cloud.");
-                    setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
-                    if (typeof window.closeAdminPanel === 'function') window.closeAdminPanel();
+                    if (savedSync && savedSync.ok) {
+                        if (btn) btn.innerHTML = '✅ Synced & Saved!';
+                        alert("✨ Design Secured! Your changes are now live on the Cloud.");
+                        setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
+                        if (typeof window.closeAdminPanel === 'function') window.closeAdminPanel();
+                    } else {
+                        if (btn) btn.innerHTML = '❌ Not saved';
+                        alert("❌ Not saved yet: " + ((savedSync && savedSync.error && savedSync.error.message) || (savedSync && savedSync.reason) || 'the vault did not answer')
+                            + "\n\nYour change is still on this device and will be sent again.");
+                        setTimeout(() => { if (btn) btn.innerHTML = orig; }, 3000);
+                    }
 
                 } catch (e) { 
                     btn.innerHTML = '❌ Failed';
@@ -12385,12 +13189,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             function escapeChatHtml(str) {
-                return String(str || '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
+                /* one implementation, in the head: window.zkEsc */
+                return window.zkEsc(str);
             }
 
             function getChatSides() {
@@ -12507,7 +13307,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (data.type === 'image') {
                             content = `<img src="${safeUrl}" loading="lazy" class="msg-img" onload="var cb=document.getElementById('soul-chat-msgs');if(cb)cb.scrollTop=cb.scrollHeight;" onclick="window.open('${safeUrl}', '_blank', 'noopener')">`;
                         } else if (data.type === 'video') {
-                            content = `<video src="${safeUrl}" controls playsinline preload="metadata" class="msg-img" style="max-height:300px;border-radius:15px;background:#000;"></video>`;
+                            content = `<video src="${zkPlayableVideo(safeUrl)}" poster="${zkVideoPoster(safeUrl)}" onerror="zkVideoRetry(this)" controls playsinline preload="metadata" class="msg-img" style="max-height:300px;border-radius:15px;background:#000;"></video>`;
                         } else if (data.type === 'audio') {
                             content = `
                         <div class="flex items-center gap-2 w-[220px] max-w-full cursor-pointer rounded-[20px] bg-white/25 backdrop-blur-sm pr-3 pl-1 py-1 relative overflow-hidden" onclick="playVoiceMsg('${m.key}', '${safeUrl}')">
@@ -12578,11 +13378,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 const { mySide } = getChatSides();
                 const msgRef = ref(window.firebaseData, `users/${uid}/messages`);
-                push(msgRef, {
+                var zkSent = push(msgRef, {
                     user: currentUserSession.side || mySide || currentUser,
                     at: now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0'),
                     ...data
                 });
+                /* The bubble is already on screen from the phone's own copy, so a
+                   send the server refuses would otherwise look sent: the partner
+                   never gets it and it is gone on the next open. Say so instead. */
+                if (zkSent && typeof zkSent.catch === 'function') {
+                    zkSent.catch(function () {
+                        try { alert('الرسالة ماوصلتش. اتأكد من النت وجرّب تبعت تاني.'); } catch (e) { }
+                    });
+                }
                 try {
                     window.firebaseData.ref(`users/${uid}/chat_status/${mySide}`).update({
                         typing: false,
@@ -12623,7 +13431,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         }
                     } catch (err) {
                         console.error("Chat Upload Failed:", err);
-                        alert("Media Sync Failed. Please check connection.");
+                        alert("الملف ما اترفعش. اتأكد من النت وجرّب تاني.");
                     }
                     finally { triggerGlobalLoading(false); fileIn.value = ''; }
                 };
@@ -13105,6 +13913,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (sPane) {
                         updateSoulUI();
                         sPane.classList.toggle('open');
+                        /* The card block is painted by a function defined in a
+                           later script block, so the call made when the room
+                           first opens runs before it exists and leaves the box
+                           on its "..." placeholder - an empty box with no card
+                           and no way to make one. Ask again now that the pane
+                           is open and everything is defined. */
+                        if (sPane.classList.contains('open')) {
+                            try { if (window.zkRenderCardBlock) window.zkRenderCardBlock(); } catch (e) { }
+                        }
                     }
                 };
             }
@@ -13556,7 +14373,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="p-icon">${p.icon}</div>
                             <div class="p-info">
                                 <span class="p-tag">${p.category || p.cat || 'Special'}</span>
-                                <h4 class="p-title">${p.name}</h4>
+                                <h4 class="p-title">${zkEsc(p.name)}</h4>
                                 <div class="p-price-wrap">
                                     <span class="p-price">${finalPrice || 'Free'} ${finalPrice ? '🪙' : ''}</span>
                                     ${discount > 0 ? `<span class="p-old-price">${p.cost}</span>` : ''}
@@ -13777,10 +14594,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 list.innerHTML = shopProducts().map(p => `
                 <div class= "bg-[#1C1821] p-4 rounded-3xl border border-white/5 flex items-center justify-between" >
                         <div class="flex items-center gap-3">
-                            <span class="text-xl">${p.icon}</span>
+                            <span class="text-xl">${zkEsc(p.icon)}</span>
                             <div>
-                                <h5 class="text-xs font-black text-white">${p.name}</h5>
-                                <p class="text-[9px] text-[#6E6B74] uppercase font-bold">${p.cost} 🪙 • ${p.cat}</p>
+                                <h5 class="text-xs font-black text-white">${zkEsc(p.name)}</h5>
+                                <p class="text-[9px] text-[#6E6B74] uppercase font-bold">${zkEsc(p.cost)} 🪙 • ${zkEsc(p.cat)}</p>
                             </div>
                         </div>
                         <div class="flex gap-2">
@@ -13801,8 +14618,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const isOwned = vaultState.ownedItems && vaultState.ownedItems[p.id];
                     return `
                     <div class= "bg-[#1C1821] p-3 rounded-2xl border border-white/5 flex flex-col gap-2 items-center text-center" >
-                            <span class="text-xl">${p.icon}</span>
-                            <span class="text-[9px] font-black text-white uppercase truncate w-full">${p.name}</span>
+                            <span class="text-xl">${zkEsc(p.icon)}</span>
+                            <span class="text-[9px] font-black text-white uppercase truncate w-full">${zkEsc(p.name)}</span>
                             <button onclick="grantOverride('${p.id}', ${isOwned ? 'true' : 'false'})" 
                                     class="w-full text-[8px] font-black p-2 rounded-xl ${isOwned ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}">
                                 ${isOwned ? 'REVOKE' : 'GRANT'}
@@ -13891,8 +14708,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!list || !vaultState.orderLogs) return;
                 list.innerHTML = vaultState.orderLogs.map(l => `
                 <div class= "order-log-item" >
-                        <span>[${l.at}] <b>${l.user}</b></span>
-                        <span class="text-[#FF7096]">${l.action}</span>
+                        <span>[${zkEsc(l.at)}] <b>${zkEsc(l.user)}</b></span>
+                        <span class="text-[#FF7096]">${zkEsc(l.action)}</span>
                     </div>
                     `).join('');
             }
@@ -14421,8 +15238,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     });
                 } catch (e) { if (unreadable.indexOf('users') === -1) unreadable.push('users'); }
 
-                const invitesOpen = await count('invites', function (v) { return (v.state || 'open') === 'open'; });
-                const invitesClaimed = await count('invites', function (v) { return v.state === 'claimed' || v.state === 'done'; });
+                /* The state field stopped being written when the join flow dropped
+                   its claim write, so both numbers read from what is really there:
+                   the claims, and whether the invite can still be used. */
+                const invClaims = function (v) {
+                    const c = (v && v.claims) || {};
+                    const a = !!(c.A && (c.A.him || c.A.uid));
+                    const b = !!(c.B && (c.B.him || c.B.uid));
+                    return { any: a || b, both: a && b };
+                };
+                const invitesOpen = await count('invites', function (v) {
+                    const st = (v && v.state) || 'open';
+                    if (st === 'revoked' || st === 'done') return false;
+                    if (v && v.expiresAt && Date.now() > v.expiresAt) return false;
+                    return !invClaims(v).both;
+                });
+                const invitesClaimed = await count('invites', function (v) {
+                    const st = (v && v.state) || 'open';
+                    if (st === 'claimed' || st === 'done') return true;
+                    return invClaims(v).any;
+                });
                 const feedback = await count('feedback');
 
                 window.hqFillBox(grid,
@@ -14505,6 +15340,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!folder) return;
                 if (!window.confirm('Delete the vault ' + folder + '? This removes its data and cannot be undone.')) return;
                 try {
+                    if (window.ZKSafety) ZKSafety.allowDestroy('users/' + folder);
                     await firebase.database().ref('users/' + folder).remove();
                     try { await firebase.database().ref('admin_recovery/partner_lookup').once('value').then(function (sn) {
                         const all = sn.val() || {}, kill = [];
@@ -14666,7 +15502,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 var box = document.getElementById('zk-card-body');
                 var vault = window.zkCardRoomVault();
                 if (!box || !vault) return;
-                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold">' + window.zkCardSay('بنجهز الكارت...', 'Making the card...') + '</p>';
+                /* Two lines, not one. Making a card registers a new key with the
+                   sign-in service, which on a slow connection takes long enough
+                   that a single static line reads as a dead button - the first
+                   one on a real vault took twelve seconds. Say what it is doing
+                   and that it is working, not just that it is "making". */
+                box.innerHTML = '<p class="text-[11px] text-slate-500 font-bold leading-relaxed">' +
+                        window.zkCardSay('بنجهز الكارت…', 'Making the card…') + '</p>' +
+                    '<p class="mt-1 text-[10px] text-slate-400 font-bold leading-relaxed">' +
+                        window.zkCardSay('بنعمل مفتاح جديد ونحفظ اللينك. ده بياخد كام ثانية، سيب الصفحة مفتوحة.',
+                            'Creating a new key and saving the link. This takes a few seconds - keep this page open.') + '</p>';
                 var fail = function (msg) {
                     box.innerHTML = '<p class="text-[11px] text-red-600 font-bold leading-relaxed">' + msg + '</p>' +
                         '<button type="button" onclick="window.zkRenderCardBlock()" class="mt-3 bg-slate-900 text-white rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-widest">' + window.zkCardSay('حاول تاني', 'Try again') + '</button>';
@@ -14703,7 +15548,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch (e) {
                     fail(window.zkCardSay('حصل خطأ: ', 'Something failed: ') + esc2((e && e.message) || 'unknown'));
                 }
-                function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+                function esc2(v) { return window.zkEsc(v); }
             };
 
             window.zkCardRoomKill = async function (slot) {
@@ -15154,11 +15999,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            function auEsc(v) {
-                return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-                });
-            }
+            function auEsc(v) { return window.zkEsc(v); }
             function auWhen(ms) {
                 const n = Number(ms) || 0;
                 if (!n) return 'never';
@@ -15378,8 +16219,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     <div class="absolute -right-4 -bottom-4 opacity-5 text-[60px] pointer-events-none">🛍️</div>
                                     <div class="flex justify-between items-center z-10">
                                         <div>
-                                            <h4 class="text-white font-black text-[10px] uppercase tracking-widest">${r.customerName}</h4>
-                                            <p class="text-blue-400 text-[11px] font-bold">${r.action}</p>
+                                            <h4 class="text-white font-black text-[10px] uppercase tracking-widest">${zkEsc(r.customerName)}</h4>
+                                            <p class="text-blue-400 text-[11px] font-bold">${zkEsc(r.action)}</p>
                                             ${vaultLine(r)}
                                         </div>
                                         <button onclick="rejectOrder('${r.id}')" class="text-gray-500 hover:text-red-500 transition-colors"><i class="ri-delete-bin-line"></i></button>
@@ -15392,10 +16233,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="bg-[#1C1821] p-5 rounded-2xl border border-white/5 flex flex-col gap-3 relative overflow-hidden shadow-lg mb-4">
                                 <div class="absolute -right-4 -bottom-4 opacity-5 text-[80px] pointer-events-none">📦</div>
                                 <div class="w-full">
-                                    <h4 class="text-white font-black text-sm mb-1">${r.customerName}</h4>
+                                    <h4 class="text-white font-black text-sm mb-1">${zkEsc(r.customerName)}</h4>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-green-400 text-[9px] font-black bg-green-400/10 border border-green-400/20 px-2 py-1 rounded-lg">${r.customerPhone || 'N/A'}</span>
-                                        <span class="text-blue-400 text-[8px] font-bold uppercase tracking-widest bg-blue-400/10 px-2 py-1 rounded-lg">${r.channel || 'web'}</span>
+                                        <span class="text-green-400 text-[9px] font-black bg-green-400/10 border border-green-400/20 px-2 py-1 rounded-lg">${zkEsc(r.customerPhone || 'N/A')}</span>
+                                        <span class="text-blue-400 text-[8px] font-bold uppercase tracking-widest bg-blue-400/10 px-2 py-1 rounded-lg">${zkEsc(r.channel || 'web')}</span>
                                     </div>
                                     ${vaultLine(r)}
                                     <div class="grid grid-cols-2 gap-2 mt-4">
@@ -15508,7 +16349,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!window.firebaseData) return alert("Firebase connection not active.");
                 if (confirm("Reject this top-up request?")) {
                     await window.firebaseData.ref(`zekra_orders/${reqId}`).remove();
-                    if (userId) { try { await window.firebaseData.ref(`users/${userId}/shop_orders/${reqId}`).remove(); } catch (mirrorErr) {} }
+                    if (userId) { try { await zkAdminDestroy(window.firebaseData, `users/${userId}/shop_orders/${reqId}`); } catch (mirrorErr) {} }
                 }
             };
 
@@ -15740,6 +16581,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                resetNoteData is the separate one he asked for: the room's own
                writing, cleared so he can start it from scratch. It touches
                notes only, and it asks first. */
+            /* Every path below is a deliberate destruction, and a remove is a
+               set(null): without the intent the safety layer holds the write,
+               resolves anyway, and the alert claims a wipe that never happened.
+               One intent per path, immediately before the remove that uses it -
+               the same thing deleteVaultNode already does for a whole vault. */
+            function zkAdminDestroy(db, path) {
+                try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
+                return db.ref(path).remove();
+            }
+
             window.wipeVault = async function () {
                 if (!superAdminTarget) return alert('Pick a vault first.');
                 const label = superAdminTarget;
@@ -15747,9 +16598,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const db = window.firebaseData;
                 if (!db) return alert('Not connected.');
                 const results = await Promise.allSettled([
-                    db.ref(`users/${label}/data/g`).remove(),
-                    db.ref(`users/${label}/gallery`).remove(),
-                    db.ref(`cards/${label}/gallery`).remove()
+                    zkAdminDestroy(db, `users/${label}/data/g`),
+                    zkAdminDestroy(db, `users/${label}/gallery`),
+                    zkAdminDestroy(db, `cards/${label}/gallery`)
                 ]);
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed ? `Gallery wiped, ${failed} path(s) refused by the database rules.` : 'Gallery and cards wiped.');
@@ -15775,7 +16626,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const db = window.firebaseData;
                 if (!db) return alert('Not connected.');
                 await Promise.allSettled([
-                    db.ref(`users/${label}/companions/lightLedger`).remove(),
+                    zkAdminDestroy(db, `users/${label}/companions/lightLedger`),
                     db.ref(`users/${label}/companions/lightPoints`).set(0),
                     db.ref(`users/${label}/companions/bestScore`).set(0)
                 ]);
@@ -15806,7 +16657,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     `cards/${label}/journal`,
                     `dq/${label}`
                 ];
-                const results = await Promise.allSettled(paths.map(p => db.ref(p).remove()));
+                const results = await Promise.allSettled(paths.map(p => zkAdminDestroy(db, p)));
                 const failed = results.filter(r => r.status === 'rejected').length;
                 alert(failed
                     ? `Notes cleared, ${failed} path(s) refused by the database rules.`
@@ -15888,7 +16739,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 document.getElementById('m-top-msg').value = data.w || "";
                 document.getElementById('m-big-story').value = data.longMessage || data.dm_large || "";
                 const wMsg = document.getElementById('welcome-msg-input');
-                if (wMsg) wMsg.innerHTML = data.longMessage || data.dm_large || "";
+                if (wMsg) wMsg.innerHTML = (typeof window.zkSanitizeHtml === 'function') ? window.zkSanitizeHtml(data.longMessage || data.dm_large || "") : "";
                 document.getElementById('m-date').value = data.sd || "";
 
                 document.getElementById('m-bg-url').value = data.bg || "";
@@ -16065,6 +16916,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!superAdminTarget) return;
                 if (!confirm("⚠️ DANGER: This will delete ALL content (Gallery, Cards, Journal) for this user. Continue?")) return;
                 try {
+                    if (window.ZKSafety) {
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/data`);
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/cards`);
+                        ZKSafety.allowDestroy(`users/${superAdminTarget}/messages`);
+                    }
                     await window.firebaseData.ref(`users/${superAdminTarget}/data`).set(DEF); // Reset to defaults
                     await window.firebaseData.ref(`users/${superAdminTarget}/cards`).remove();
                     await window.firebaseData.ref(`users/${superAdminTarget}/messages`).remove();
@@ -16101,6 +16957,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!superAdminTarget) return;
                 if (confirm("DANGER: Are you absolutely sure you want to PERMANENTLY DELETE " + superAdminTarget + "'s Vault? This cannot be undone.")) {
                     try {
+                        if (window.ZKSafety) ZKSafety.allowDestroy('users/' + superAdminTarget);
                         await window.firebaseData.ref(`users/${superAdminTarget}`).remove();
                         alert("Vault deleted.");
                         closeSuperPanel();
@@ -16133,6 +16990,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 try {
                     const combinedName = (pa && pb) ? `${pa} & ${pb}` : (pa || pb || superAdminTarget);
+                    /* the room shows one name per person: the first word of what
+                       was typed here. The whole name stays the identity below. */
+                    const N2 = window.AthrNames;
+                    const paFirst = N2 ? N2.first(pa) : pa;
+                    const pbFirst = N2 ? N2.first(pb) : pb;
                     const userUpdates = {};
 
                     if (newRole) userUpdates['role'] = newRole;
@@ -16143,8 +17005,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     userUpdates['settings/dualAuth/b_u'] = pb;
                     userUpdates['settings/dualAuth/b_pv'] = passB ? await SanctuaryEngine.hashSecret(passB) : null;
                     userUpdates['settings/dualAuth/b_p'] = null;
-                    if (pa) userUpdates['settings/partnerA'] = pa;
-                    if (pb) userUpdates['settings/partnerB'] = pb;
+                    if (pa) userUpdates['settings/partnerA'] = paFirst;
+                    if (pb) userUpdates['settings/partnerB'] = pbFirst;
                     userUpdates['p'] = null;
 
                     // Update Data Object
@@ -16154,13 +17016,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (bg !== '') userUpdates['data/bg'] = bg;
                     if (bud !== '') userUpdates['data/bud'] = bud;
                     userUpdates['data/n'] = combinedName;
-                    userUpdates['data/parentA_name'] = pa;
-                    userUpdates['data/parentB_name'] = pb;
+                    userUpdates['data/parentA_name'] = paFirst;
+                    userUpdates['data/parentB_name'] = pbFirst;
 
                     // Identity & Config
                     userUpdates['config/mainTitle'] = combinedName;
-                    userUpdates['identity/parentA'] = pa;
-                    userUpdates['identity/parentB'] = pb;
+                    userUpdates['identity/parentA'] = paFirst;
+                    userUpdates['identity/parentB'] = pbFirst;
                     userUpdates['identity/mainTitle'] = combinedName;
 
                     // Write directly to user folder
@@ -16249,8 +17111,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <div class="flex items-center gap-4">
                                 <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-lg">${l.role === 'master' ? '👑' : '👤'}</div>
                                 <div>
-                                    <h5 class="text-white font-black text-[11px] uppercase tracking-widest">${l.u}</h5>
-                                    <p class="text-[9px] text-gray-500 font-bold">${date} • ${l.ip || 'Remote-Port'}</p>
+                                    <h5 class="text-white font-black text-[11px] uppercase tracking-widest">${zkEsc(l.u)}</h5>
+                                    <p class="text-[9px] text-gray-500 font-bold">${zkEsc(date)} • ${zkEsc(l.ip || 'Remote-Port')}</p>
                                 </div>
                             </div>
                             <div class="text-right">
@@ -16383,20 +17245,25 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const updates = {};
                     const newPv = await SanctuaryEngine.hashSecret(newPass);
                     if (!newPv) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                    /* The whole name is the identity that signs in; the room keeps
+                       showing one name per person, the first one. Renaming used to
+                       write the same string into both, so typing "يوسف رضوان" here
+                       put the whole line back on the cover. */
+                    const shownName = window.AthrNames ? window.AthrNames.first(newName) : newName;
                     if (side === 'A') {
                         updates[`users/${cardId}/settings/dualAuth/a_u`] = newName;
                         updates[`users/${cardId}/settings/dualAuth/a_pv`] = newPv;
                         updates[`users/${cardId}/settings/dualAuth/a_p`] = null;
-                        updates[`users/${cardId}/settings/partnerA`] = newName;
-                        updates[`users/${cardId}/identity/parentA`] = newName;
-                        updates[`users/${cardId}/data/parentA_name`] = newName;
+                        updates[`users/${cardId}/settings/partnerA`] = shownName;
+                        updates[`users/${cardId}/identity/parentA`] = shownName;
+                        updates[`users/${cardId}/data/parentA_name`] = shownName;
                     } else {
                         updates[`users/${cardId}/settings/dualAuth/b_u`] = newName;
                         updates[`users/${cardId}/settings/dualAuth/b_pv`] = newPv;
                         updates[`users/${cardId}/settings/dualAuth/b_p`] = null;
-                        updates[`users/${cardId}/settings/partnerB`] = newName;
-                        updates[`users/${cardId}/identity/parentB`] = newName;
-                        updates[`users/${cardId}/data/parentB_name`] = newName;
+                        updates[`users/${cardId}/settings/partnerB`] = shownName;
+                        updates[`users/${cardId}/identity/parentB`] = shownName;
+                        updates[`users/${cardId}/data/parentB_name`] = shownName;
                     }
 
                     const newEmail = SanctuaryEngine.toSafeAuthEmail(newName + '_' + cardId);
@@ -17104,7 +17971,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <div class="mb-5">
                 <label for="new-note-content" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Your Message:</label>
-                <textarea id="new-note-content" dir="auto" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
+                <textarea id="new-note-content" data-zk-draft="note" dir="auto" rows="4" placeholder="Pour your heart out here... ✨" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
             </div>
 
             <div class="mb-5">
@@ -17309,24 +18176,31 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         async function safeFbWrite(cardId, subPath, payload, method = 'set') {
             if (!window.firebaseData) return null;
+            let anyOk = false;
+            let lastError = null;
+            const write = async (path, data) => {
+                try { await window.firebaseData.ref(path).set(data); anyOk = true; }
+                catch (e) { lastError = e; console.warn(`Firebase ${path} write note:`, e?.message || e); }
+            };
+            let sharedKey = null;
             if (method === 'push') {
-                const sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
+                sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
                 const itemPayload = (payload && typeof payload === 'object') ? { ...payload, id: sharedKey } : payload;
-                try {
-                    await window.firebaseData.ref(`users/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
-                } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-                try {
-                    await window.firebaseData.ref(`cards/${cardId}/${subPath}/${sharedKey}`).set(itemPayload);
-                } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
-                return sharedKey;
+                await write(`users/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+                await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+            } else {
+                await write(`users/${cardId}/${subPath}`, payload);
+                await write(`cards/${cardId}/${subPath}`, payload);
             }
-            try {
-                await window.firebaseData.ref(`users/${cardId}/${subPath}`).set(payload);
-            } catch (e) { console.warn(`Firebase users/ ${subPath} write note:`, e?.message || e); }
-            try {
-                await window.firebaseData.ref(`cards/${cardId}/${subPath}`).set(payload);
-            } catch (e) { console.warn(`Firebase cards/ ${subPath} write note:`, e?.message || e); }
-            return null;
+            /* A refused write used to come back looking like a good one, so the
+               screen said "saved" over words that were never stored. */
+            if (!anyOk) {
+                if (window.zkSaveState) window.zkSaveState.fail('Not saved yet: the vault refused the write. Your words are still on this device.');
+                window.zkLastWrite = { ok: false, path: subPath, error: lastError };
+                return null;
+            }
+            window.zkLastWrite = { ok: true, path: subPath };
+            return method === 'push' ? sharedKey : null;
         }
 
         async function safeFbDeleteItem(cardId, subPath, item) {
@@ -17349,8 +18223,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {}
                 for (const k of keySet) {
                     if (!k || String(k).startsWith('local_')) continue;
+                    const path = `${root}/${cardId}/${subPath}/${k}`;
+                    /* deliberate, and asked for: without this the safety layer
+                       holds the removal and it resolves while the value stays */
+                    try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
                     try {
-                        await window.firebaseData.ref(`${root}/${cardId}/${subPath}/${k}`).remove();
+                        await window.firebaseData.ref(path).remove();
                     } catch (e) { console.warn(`Firebase delete ${root}/${subPath}/${k} note:`, e?.message || e); }
                 }
             };
@@ -17405,7 +18283,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const cur = storyCache.A || {};
             if (!legacy || String(cur.text || '').trim()) return;
             const at = storyMirrorStamp(vs) || Date.now();
-            const payload = { text: String(legacy), side: 'A', by: getStoryPartnerNames().a, updatedAt: at };
+            const payload = { text: String(legacy), side: 'A', by: (getStoryPartnerNames().aFull || getStoryPartnerNames().a), updatedAt: at };
             storyCache.A = payload;
             saveLocalStories();
             if (window.__zkStoryMigrated) return;
@@ -17413,6 +18291,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set');
         }
         window.migrateMirrorStory = migrateMirrorStory;
+
+        /* The name the room shows. A room made before today kept the whole
+           typed name, so a partner read "Jana W" beside "Yahya". name-guard.js
+           already holds the rule for one name (it keeps عبد الرحمن and
+           أم كلثوم whole and never cuts at a hyphen); this is where the room
+           asks it. Display only - the sign-in identity is never touched. */
+        function zkShownName(raw) {
+            const s = String(raw == null ? '' : raw).trim();
+            if (!s) return s;
+            try {
+                if (window.AthrNames && typeof window.AthrNames.first === 'function') {
+                    const one = window.AthrNames.first(s);
+                    if (one) return one;
+                }
+            } catch (e) { }
+            return s;
+        }
+        window.zkShownName = zkShownName;
 
         function cleanStoryName(val) {
             if (!val) return '';
@@ -17452,7 +18348,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!a) a = cleanStoryName(window.__zkPartnerNames && window.__zkPartnerNames.a) || cleanStoryName(vs.parentA_name) || cleanStoryName(vs.y_n) || 'My Love';
             if (!b) b = cleanStoryName(window.__zkPartnerNames && window.__zkPartnerNames.b) || cleanStoryName(vs.parentB_name) || cleanStoryName(vs.m_n) || 'Beloved';
 
-            return { a, b };
+            /* a and b are what the room prints; aFull and bFull are what the
+               person actually typed, for anything that compares identities */
+            return { a: zkShownName(a), b: zkShownName(b), aFull: a, bFull: b };
         }
 
             window.applySmartPartnerNames = function(vaultData) {
@@ -17498,7 +18396,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const sSide = session && session.side ? String(session.side).trim().toUpperCase() : '';
             if (sSide === 'A' || sSide === 'B') return sSide;
             const myName = cleanStoryName(window.currentPartnerName || (session && (session.displayName || session.username)));
-            const { a, b } = getStoryPartnerNames();
+            const pn = getStoryPartnerNames();
+            const a = pn.aFull || pn.a, b = pn.bFull || pn.b;
             if (myName) {
                 if (b && myName.toLowerCase() === b.toLowerCase()) return 'B';
                 if (a && myName.toLowerCase() === a.toLowerCase()) return 'A';
@@ -17671,10 +18570,55 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        where the sentence expects it, in either page direction. */
                     const isoName = '\u2068' + activeAuthorName + '\u2069';
                     const emptyHint = `${isoName} hasn't written a story yet ✨`;
-                    msgEl.innerHTML = `<span class="opacity-60 italic">${emptyHint}</span>`;
+                    msgEl.innerHTML = `<span class="opacity-60 italic">${zkEsc(emptyHint)}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
                 }
+                if (typeof window.zkSyncStoryCta === 'function') window.zkSyncStoryCta(shownText);
+            }
+        };
+
+        /* The empty story used to be faint grey words and nothing to press, so
+           nobody could tell it was a place to write. This keeps its button in
+           step with the card on screen: it shows only when the card on screen
+           is your own and has no words in it yet. Your partner's empty card
+           keeps its plain hint, because you cannot write that one. */
+        window.zkSyncStoryCta = function(shownText) {
+            const cta = document.getElementById('zk-story-write-cta');
+            if (!cta) return;
+            const text = (shownText == null) ? window.getStoryTextForSide(activeStorySide) : shownText;
+            const empty = !String(text || '').trim();
+            const mine = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A';
+            const show = empty && activeStorySide === mine && !window.ATHAR_PREVIEW;
+            cta.style.display = show ? 'inline-flex' : 'none';
+        };
+
+        /* It opens the same story field the settings panel uses, for your own
+           side. If the card on screen is your partner's, the room turns to
+           yours first, so what you write lands on the card you were reading. */
+        window.zkOpenStoryWriter = function() {
+            if (window.ATHAR_PREVIEW) return;
+            const openEditor = function() {
+                if (typeof window.openAdminSheet !== 'function') return;
+                const focusField = function() {
+                    if (typeof window.selectStoryEditSide === 'function') window.selectStoryEditSide();
+                    const field = document.getElementById('welcome-msg-input');
+                    if (!field) return;
+                    if (field.offsetParent === null) {
+                        const tab = [].slice.call(document.querySelectorAll('.t-btn')).filter(function(b) { return b.dataset.t === '1'; })[0];
+                        if (tab) tab.click();
+                    }
+                    try { field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); } catch (e) { }
+                };
+                const p = openAdminSheet();
+                if (p && p.then) { p.then(focusField); } else { setTimeout(focusField, 60); }
+            };
+            const mine = (typeof getMyStorySide === 'function') ? getMyStorySide() : 'A';
+            if (activeStorySide !== mine && typeof window.toggleStorySide === 'function') {
+                window.toggleStorySide();
+                setTimeout(openEditor, 220);
+            } else {
+                openEditor();
             }
         };
 
@@ -17770,7 +18714,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const lbl = document.getElementById('gender-role-label');
             if (lbl) {
                 const { a, b } = getStoryPartnerNames();
-                lbl.innerText = currentGender === 'male' ? `👦 ${a}` : `👧 ${b}`;
+                /* the name alone: the little boy/girl face next to it was
+                   wrong as often as it was right - a couple's sides are not
+                   their genders - and the customer circled it. */
+                lbl.innerText = currentGender === 'male' ? a : b;
             }
         }
 
@@ -17807,7 +18754,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 btn.type = 'button';
                 btn.className = `vibe-btn relative z-20 hover:bg-pink-50 border rounded-[20px] p-2.5 text-xs font-bold font-quicksand shadow-2xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer ${m._isCustom ? 'pr-6' : ''} ${isSel ? 'bg-pink-100 border-pink-400 text-pink-600' : 'bg-white border-pink-100 hover:border-pink-300 text-gray-700'}`;
                 btn.setAttribute('data-text', m.text);
-                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${m.emoji}</span> <span class="whitespace-nowrap pointer-events-none">${m.text}</span>`;
+                btn.innerHTML = `<span class="text-base select-none pointer-events-none">${zkEsc(m.emoji)}</span> <span class="whitespace-nowrap pointer-events-none">${zkEsc(m.text)}</span>`;
                 btn.onclick = () => window.selectMyVibe(m.emoji, m.text);
 
                 if (m._isCustom) {
@@ -18023,8 +18970,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (note && note.author) {
                 const author = String(note.author).trim().toLowerCase();
                 const names = window.__zkPartnerNames || {};
-                if (names.a && author.indexOf(String(names.a).toLowerCase()) > -1) return 'A';
-                if (names.b && author.indexOf(String(names.b).toLowerCase()) > -1) return 'B';
+                const hit = function (v) { return v && author.indexOf(String(v).toLowerCase()) > -1; };
+                /* a letter can carry the name as typed ("Jana W") or the one
+                   the room shows ("Jana"); both are the same person */
+                if (hit(names.a) || hit(names.aFull)) return 'A';
+                if (hit(names.b) || hit(names.bFull)) return 'B';
             }
             return null;
         }
@@ -18048,6 +18998,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const el = document.getElementById(map[k]);
                 if (!el) return;
                 const on = (noteFilter === k);
+                /* the segmented control in the letters header reads this */
+                el.classList.toggle('is-on', on);
                 el.classList.toggle('bg-pink-100/70', on);
                 el.classList.toggle('text-pink-600', on);
                 el.classList.toggle('border-pink-200/70', on);
@@ -18068,11 +19020,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const prev = resolveSmartPartnerNames(window.__latestVaultMeta);
             const aName = cleanStoryName(rawA) || prev.a;
             const bName = cleanStoryName(rawB) || prev.b;
-            window.__zkPartnerNames = { a: aName, b: bName };
+            /* the chips and the letter badges show one name per person, the
+               same one the title shows; the name as typed stays alongside it so
+               a letter written under the old name still finds its own side */
+            const aShown = zkShownName(aName);
+            const bShown = zkShownName(bName);
+            window.__zkPartnerNames = { a: aShown, b: bShown, aFull: aName, bFull: bName };
             const elA = document.getElementById('nf-a-name');
             const elB = document.getElementById('nf-b-name');
-            if (elA && aName) elA.innerText = String(aName).substring(0, 12);
-            if (elB && bName) elB.innerText = String(bName).substring(0, 12);
+            if (elA && aShown) elA.innerText = String(aShown).substring(0, 12);
+            if (elB && bShown) elB.innerText = String(bShown).substring(0, 12);
             updateGenderLabel();
             if (typeof window.renderDualStory === 'function') window.renderDualStory();
             if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
@@ -18103,11 +19060,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         let draftNoteTasks = [];
 
-        function noteEsc(t) {
-            return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
-                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
-            });
-        }
+        function noteEsc(t) { return window.zkEsc(t); }
 
         function renderDraftNoteTasks() {
             const box = document.getElementById('new-note-task-list');
@@ -18196,6 +19149,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             document.getElementById('new-note-content').value = '';
+            if (window.ZKDrafts) window.ZKDrafts.clear('note');
             draftNoteTasks = [];
             renderDraftNoteTasks();
             toggleNewNoteModal(false);
@@ -18209,15 +19163,103 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!note) return;
 
             const cardId = getFeatureCardId();
+            /* The removal has to reach the shared record before the card leaves
+               the screen. This used to drop the card locally and fire the delete
+               into the void: the write was refused, the card came back on the
+               next load, and the partner's page never heard about it at all. A
+               note that stays with an honest message is better than one that
+               vanishes here and returns tomorrow. */
+            const gone = await deleteNoteEverywhere(cardId, note);
+            if (!gone) {
+                if (window.zkSay) window.zkSay('Could not delete this letter. It is still here, for both of you.',
+                    'مقدرناش نمسح الرسالة دي. لسه موجودة عندكم الاتنين.');
+                return;
+            }
             loveNotesList = loveNotesList.filter(n => n !== note && n.id !== note.id);
             if (currentNoteIndex >= currentFilteredNotes().length) {
                 currentNoteIndex = Math.max(0, currentFilteredNotes().length - 1);
             }
             renderCurrentNote();
-
-            await safeFbDeleteItem(cardId, 'notes', note);
             if (navigator.vibrate) navigator.vibrate(10);
         };
+
+        /* A refusal has to be readable by the person who tapped, in the language
+           the room is in, and it must not be a browser dialog: an alert is
+           English-only and covers the room. This is one quiet line at the top,
+           where nothing else sits at 390. */
+        window.zkSay = function (en, ar) {
+            try {
+                var el = document.getElementById('zk-say-line');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'zk-say-line';
+                    el.setAttribute('role', 'status');
+                    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:100080;'
+                        + 'max-width:340px;text-align:center;font:700 12px/1.5 "Quicksand",system-ui,sans-serif;'
+                        + 'color:#6B574E;background:#FFFCF6;border:1px solid #F1DCD2;border-radius:14px;'
+                        + 'padding:8px 12px;box-shadow:0 8px 22px rgba(74,52,60,.14);opacity:0;transition:opacity .18s';
+                    document.body.appendChild(el);
+                }
+                var isAr = false;
+                try { isAr = String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { }
+                el.textContent = isAr ? (ar || en) : en;
+                el.style.opacity = '1';
+                clearTimeout(window.__zkSayTimer);
+                window.__zkSayTimer = setTimeout(function () { try { el.style.opacity = '0'; } catch (e) { } }, 3600);
+            } catch (e) { /* the card staying is what matters */ }
+        };
+
+        /* Delete a letter from the shared record and prove it is gone before the
+           screen changes: the keys that hold it are removed from both roots, then
+           both roots are read back and searched again. False means nothing was
+           deleted and the card must stay. */
+        async function deleteNoteEverywhere(cardId, note) {
+            if (!window.firebaseData || !note) return false;
+            const matches = (val) => {
+                if (!val || typeof val !== 'object') return false;
+                if (note.id && val.id && val.id === note.id) return true;
+                if (note.timestamp && val.timestamp && val.timestamp === note.timestamp && val.text === note.text) return true;
+                return false;
+            };
+            const keysFor = async (root) => {
+                const keys = new Set();
+                [].concat(note._userKeys || [], note._cardKeys || [], note.id ? [note.id] : []).forEach(k => {
+                    if (k && !String(k).startsWith('local_')) keys.add(k);
+                });
+                try {
+                    const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
+                    const obj = snap.val() || {};
+                    Object.keys(obj).forEach(k => { if (matches(obj[k])) keys.add(k); });
+                } catch (e) { /* a refused read is not a failed delete yet */ }
+                return keys;
+            };
+            /* Only the vault's own node. `cards/<id>` is keyed by card token, not
+               by vault id, so a couple's account cannot reach `cards/<vault>` at
+               all: writing there was always refused, and reading it back to prove
+               the delete failed every time - which turned a working delete into a
+               refusal. The vault node is the record; it is the one that is read
+               back. */
+            const root = 'users';
+            const keys = await keysFor(root);
+            for (const k of keys) {
+                const path = `${root}/${cardId}/notes/${k}`;
+                /* A remove is a set(null), and the safety layer holds a write that
+                   would erase a value it can see - which is why the delete resolved
+                   and nothing left the server. A person asked for this one, twice:
+                   the sheet, then Delete. Say so for that exact path, once. */
+                try { if (window.ZKSafety && ZKSafety.allowDestroy) ZKSafety.allowDestroy(path); } catch (e) { }
+                try { await window.firebaseData.ref(path).remove(); }
+                catch (e) { /* reported by the read-back below */ }
+            }
+            /* the read-back is the truth: a write can be accepted and refused, and
+               a refused write is exactly what made this look done */
+            try {
+                const snap = await window.firebaseData.ref(`${root}/${cardId}/notes`).once('value');
+                const obj = snap.val() || {};
+                if (Object.keys(obj).some(k => matches(obj[k]))) return false;
+            } catch (e) { return false; /* cannot prove it is gone, so it is not gone */ }
+            return true;
+        }
 
         window.navigateNotes = function(dir) {
             const list = currentFilteredNotes();
@@ -18248,9 +19290,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const list = currentFilteredNotes();
 
             if (!list.length) {
-                if (textEl) textEl.innerText = loveNotesList.length
-                    ? "No letters in this view yet."
-                    : "No letters yet. Leave a quiet note here.";
+                /* On a cold open the server has not answered yet, and saying "No
+                   letters yet" to a couple who has letters reads as a loss. Until
+                   the first snapshot has come back, the card says nothing. */
+                if (textEl) textEl.innerText = !notesLoaded
+                    ? ''
+                    : (loveNotesList.length
+                        ? "No letters in this view yet."
+                        : "No letters yet. Leave a quiet note here.");
                 if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>Our Memories</span>`;
                 if (dateBadge) dateBadge.innerText = "Today";
                 if (counterEl) counterEl.innerText = "0 / 0";
@@ -18264,7 +19311,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (textEl) textEl.innerText = note.text || '';
             renderNoteItems(note);
             /* the name as written: an uppercase transform turned QaA into QAA */
-            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${note.author || 'Sweetheart'}</span>`;
+            /* a letter kept the whole typed name ("Jana W"); the room shows one
+               name per person, here as everywhere else */
+            const shownAuthor = (typeof window.zkShownName === 'function') ? window.zkShownName(note.author) : note.author;
+            if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${noteEsc(shownAuthor || 'Sweetheart')}</span>`;
             if (dateBadge) dateBadge.innerText = note.date || '';
             if (counterEl) counterEl.innerText = `${currentNoteIndex + 1} / ${list.length}`;
             if (delBtn) { delBtn.classList.remove('hidden'); delBtn.style.display = 'flex'; }
@@ -18311,6 +19361,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* no motor */ } }
         });
 
+        /* false until the server has answered once: a card must not claim the
+           room is empty before it knows */
+        let notesLoaded = false;
+        let plansLoaded = false;
+
         function initNotesListener() {
             if (!window.firebaseData) return;
             const cardId = getFeatureCardId();
@@ -18339,6 +19394,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/notes`).on('value', snap => {
                 sources.users = snap.val() || {};
+                notesLoaded = true;
                 mergeNotes();
             }, () => {});
             window.firebaseData.ref(`cards/${cardId}/notes`).on('value', snap => {
@@ -18800,6 +19856,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             if (inp) inp.value = '';
+            if (window.ZKDrafts) window.ZKDrafts.clear('plan');
             togglePlanForm();
         };
 
@@ -18837,7 +19894,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const container = document.getElementById('plans-list-container');
             if (!container) return;
             if (!futurePlansList.length) {
-                container.innerHTML = `<div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>`;
+                /* nothing until the server has answered once: an empty line on a
+                   cold open reads as "our plans are gone" */
+                container.innerHTML = plansLoaded
+                    ? `<div class="text-center py-4 text-xs text-gray-400 f-qs">No plans added yet.</div>`
+                    : '';
                 if (window.ZekraCompanion && typeof window.ZekraCompanion.refresh === 'function') window.ZekraCompanion.refresh();
                 return;
             }
@@ -18855,7 +19916,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <span class="text-sm w-6 h-6 rounded-full flex items-center justify-center ${p.completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}">
                         ${p.completed ? '✔️' : '○'}
                     </span>
-                    <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded-full font-bold font-quicksand">${p.icon || '🚗'} ${p.category || 'Plan'}</span>
+                    <span class="text-[10px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded-full font-bold font-quicksand">${zkEsc(p.icon || '🚗')} ${zkEsc(p.category || 'Plan')}</span>
                 `;
 
                 const right = document.createElement('div');
@@ -18923,6 +19984,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.firebaseData.ref(`users/${cardId}/future_plans`).on('value', snap => {
                 sources.users = snap.val() || {};
+                plansLoaded = true;
                 mergePlans();
             }, () => {});
             window.firebaseData.ref(`cards/${cardId}/future_plans`).on('value', snap => {
@@ -19194,7 +20256,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     })();
     </script>
 
-    <script src="zekra-companion.js?v=2d1999a"></script>
+    <script src="zekra-companion.js?v=2f49aff"></script>
     <!-- Arabic in the room. Quicksand carries no Arabic glyphs, so every Arabic
          run fell through to the browser's generic sans and its metrics collided
          with themselves - in the composer while typing, and on the cards once
@@ -19237,17 +20299,110 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             text-align: start;
         }
     </style>
-    <script src="zk-notes.js?v=2d1999a"></script>
-    <script src="plant-streak.js?v=2d1999a"></script>
-    <script src="together-bank.js?v=2d1999a"></script>
-    <script src="together.js?v=2d1999a"></script>
-    <script src="know-me-bank.js?v=2d1999a"></script>
-    <script src="know-me.js?v=2d1999a"></script>
-    <script src="plant-bank.js?v=2d1999a"></script>
-    <script src="plant.js?v=2d1999a"></script>
-    <script src="cover-names.js?v=2d1999a"></script>
-    <script src="guest-voice.js?v=2d1999a"></script>
-<script src="badges.js?v=2d1999a"></script>
+    <script src="zk-notes.js?v=2f49aff"></script>
+    <script src="drafts.js?v=2f49aff"></script>
+<script>
+/* One tap on the letter's trash used to be final: her note, gone from his screen
+   because a thumb was in the wrong place, with no undo. The room already has a
+   sheet that asks this question in both of the room's languages - holding the
+   card opens it - so the button opens the same one now. Who may delete is
+   unchanged; this only makes a mis-tap stop being permanent. */
+(function () {
+    'use strict';
+    function guard(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('#btn-delete-note') : null;
+        if (!btn) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var run = function () {
+            if (typeof window.deleteCurrentNote === 'function') window.deleteCurrentNote();
+        };
+        if (window.ZKNotes && typeof window.ZKNotes.open === 'function') {
+            window.ZKNotes.open('letter', run);
+        }
+        /* no sheet on this page: nothing is deleted, rather than deleting on one tap */
+    }
+    document.addEventListener('click', guard, true);
+})();
+</script>
+    <script src="zk-presence.js?v=2f49aff"></script>
+    <!-- The plant's own modules are not on the room's critical path any more:
+         the room was heavy because all of the companion arrived with the page,
+         whether or not anyone opened it. They load on the first touch of the
+         plant or the Together tab, and each one boots itself when it arrives. -->
+    <script>
+    (function () {
+        var started = {};
+        window.__zkLazy = function (url) {
+            if (started[url]) return;
+            started[url] = true;
+            var s = document.createElement('script');
+            s.src = url; s.async = true;
+            s.onload = function () { (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            document.head.appendChild(s);
+        };
+        var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=7'); }
+        /* A tap must never be a no-op. If the script it needs is still on its
+           way, the tap waits for it and then does what it was asked to do. */
+        var waiters = {};
+        window.__zkWhenReady = function (urls, fn) {
+            var left = urls.length, failed = false;
+            urls.forEach(function (u) {
+                if (waiters[u]) { waiters[u].push(done); window.__zkLazy(u); return; }
+                waiters[u] = [done];
+                window.__zkLazy(u);
+            });
+            function done() { if (failed) return; if (--left <= 0) { try { fn(); } catch (e) { } } }
+        };
+        /* the deferred modules are fetched as soon as the room is interactive
+           and the browser is idle: nothing blocks the first paint, and nothing
+           is missing by the time a finger reaches the plant */
+        function idleWarm() {
+            try {
+                if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 2500 });
+                else setTimeout(warm, 1200);
+            } catch (e) { setTimeout(warm, 1200); }
+        }
+        /* not before the room is on screen: the point of the deferral is a
+           lighter first paint, so the fetch starts once the cover is gone */
+        function whenCoverGone(fn) {
+            var t = setInterval(function () {
+                var g = document.getElementById('global-loading');
+                if (!g || getComputedStyle(g).display === 'none') { clearInterval(t); fn(); }
+            }, 200);
+            setTimeout(function () { clearInterval(t); fn(); }, 7000);
+        }
+        whenCoverGone(function () { setTimeout(idleWarm, 400); });
+        function hit(e) {
+            var t = e.target;
+            while (t && t !== document) {
+                if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
+                    window.__zkLazy('together.js?v=7'); return;
+                }
+                if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
+                t = t.parentNode;
+            }
+        }
+        document.addEventListener('pointerdown', hit, true);
+        document.addEventListener('click', hit, true);
+        document.addEventListener('touchstart', hit, true);
+    })();
+    </script>
+    <script src="plant-streak.js?v=2f49aff"></script>
+    <script src="together-bank.js?v=2f49aff"></script>
+    <script src="know-me-bank.js?v=2f49aff"></script>
+    <script src="plant.js?v=2f49aff"></script>
+    <script src="our-feeling.js?v=2f49aff"></script>
+<script src="feel-state.js?v=2f49aff"></script>
+<script src="state-sheet.js?v=2f49aff"></script>
+<script src="memory-page.js?v=2f49aff"></script>
+<script src="room-lang.js?v=2f49aff"></script>
+    <script src="plant-name.js?v=2f49aff"></script>
+    <script src="cover-names.js?v=2f49aff"></script>
+    <script src="guest-voice.js?v=2f49aff"></script>
+<script src="badges.js?v=2f49aff"></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
@@ -19479,6 +20634,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         db.ref(base + "/" + me).set({ t: text, at: Date.now() }).then(function () {
             // Our own answer is in, so the other side is readable now.
             dqWatch(true);
+            // answering the question is one of the five: the plant moves now
+            try { if (window.ZekraCompanion && window.ZekraCompanion.syncGrowth) window.ZekraCompanion.syncGrowth(); } catch (e) { }
         }).catch(function (e) {
             console.warn("ZEKRA: daily answer kept in the shared document:", e && e.message);
             dqLegacySave(text);
@@ -19508,7 +20665,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     var shape = "situation";
     function side() { return (window.currentSide === "B") ? "B" : "A"; }
     function bag() { if (!window.vaultState) return null; if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = []; return window.vaultState.ow; }
-    function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]; }); }
+    function esc(t) { return window.zkEsc(t); }
     function shapes() {
         var box = document.getElementById("zk-ow-shapes");
         if (!box) return;
@@ -19706,6 +20863,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var all = bag(); if (!all) return;
             all.push(rec);
             var tx = document.getElementById("zk-ow-text"); if (tx) tx.value = "";
+            if (window.ZKDrafts) window.ZKDrafts.clear('letter');
             var s3 = document.getElementById("zk-ow-state"); if (s3) s3.textContent = "Sealed.";
             try { if (typeof window.svDB === "function") window.svDB(); } catch (err) {}
             render();
@@ -19759,7 +20917,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
 })();
 </script>
-<!-- The intervention: she opens To talk about to write a reason, and one sealed
+<!-- The intervention: she opens Talk to write a reason, and one sealed
      letter written for that moment comes out to her before she sends anything.
      It fires on the first keystroke or focus in the field, not on a save. A letter
      that has had its moment does not come out again. It is never deleted or softened. -->
@@ -19803,7 +20961,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         return pop.classList.contains('is-topics') || pop.querySelector('.zk-branch-card.is-topics') !== null;
     }
     // ---- the intervention, derived from state ---------------------------------
-    // She opens To talk about, taps add, and one sealed letter written for that
+    // She opens Talk, taps add, and one sealed letter written for that
     // moment comes out before she sends anything. The panel redraws itself, so the
     // letter is not a node we hold: it is read from this state on every render.
     var showing = null, dismissed = false;
@@ -19827,7 +20985,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var t = e.target;
         if (t && t.closest && t.closest('[data-topic-addrow]')) arm();
     }, true);
-    /* Whether what he just touched belongs to "To talk about": the two fields of
+    /* Whether what he just touched belongs to "Talk": the two fields of
        its composer, or anything he types inside that panel while it is open. It
        was called in the two listeners below and defined nowhere, so every focus
        and every keystroke on the page threw a ReferenceError before the letter
@@ -19950,8 +21108,29 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         text-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 30px rgba(255, 255, 255, 0.85);
     }
 
-    #ui-msg.zk-msg-long { font-size: 14px; line-height: 1.75; }
-    #ui-msg.zk-msg-xlong { font-size: 13px; line-height: 1.7; }
+    #ui-msg.zk-msg-long { font-size: 15px; line-height: 1.85; }
+    #ui-msg.zk-msg-xlong { font-size: 14px; line-height: 1.8; }
+
+    /* ---- the story reads like the couple's own words ----
+       It sat in a pale grey (#8F8F8F, and a thin brown under a theme) at 15px,
+       so the words came out faint, and the lines sat closer together than the
+       letters like. The section also carried 96px of empty padding under the
+       last line, which read as a hole between the story and the song. Same
+       panel, same shape, same place: the words take the room's ink, a little
+       more air between the lines, and no empty band underneath.
+       The ink is set on the page's own ground only: over a wallpaper the room
+       already paints its own dark ink with a halo, and that stays as it is. */
+    #app-v #sec-story #ui-msg {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+    #app-v #sec-story #ui-msg[data-zk-ar-major] {
+        line-height: 1.95 !important;
+    }
+    body:not(.zk-has-wall):not(.zk-glass):not(.zk-photo-bg) #app-v #sec-story #ui-msg {
+        color: #46362F !important;
+    }
+    #app-v #sec-story { padding-bottom: 16px; }
 
     /* a long story in Arabic or in Franco: the lines get room, the words wrap */
     #ui-story-text, #ui-msg, #ui-n { overflow-wrap: anywhere; word-break: break-word; }
@@ -20513,6 +21692,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         mc.src = 'master-console.js?v=1';
                         document.body.appendChild(mc);
                     }
+                    /* the console's second half - rooms, access, integrity,
+                       repair - loaded the same way and nowhere else, so a
+                       couple's page still carries none of it */
+                    if (!document.getElementById('zk-console-ops-js')) {
+                        var co = document.createElement('script');
+                        co.id = 'zk-console-ops-js';
+                        co.src = 'console-ops.js?v=1';
+                        document.body.appendChild(co);
+                    }
                 } catch (e) { }
                 try { if (window.initMasterHQValues) window.initMasterHQValues(); } catch (e) { }
                 try { if (window.loadMasterInvites) window.loadMasterInvites(); } catch (e) { }
@@ -20624,7 +21812,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <p id="support-msg" class="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-2"></p>
         </div>
     </div>
-    <script src="error-collector.js?v=2d1999a" defer></script>
+    <script src="error-collector.js?v=2f49aff" defer></script>
 <script>
 /* One language per person, stored per side. Existing vaults are asked once on
    their next open; a vault that already carries a choice is never asked again. */
@@ -20723,7 +21911,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     });
 })();
 </script>
-<script src="error-collector.js?v=2d1999a" defer></script>
+
 <script>
 /* the chat button: one tap, at the bottom, always in the same place */
 (function () {
@@ -20746,26 +21934,81 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
    state exists where the room is ready and the cover is still up. */
 (function () {
     var lifted = false;
-    function lift() {
-        if (lifted) return;
-        var g = document.getElementById('global-loading');
-        if (!g) return;
+    var startedAt = Date.now();
+    /* A cover that never lifts is worse than an ugly page, so there is a cap.
+       It is a backstop, not the usual way out: the cover leaves when the room
+       is painted, and only a hang ever reaches this. */
+    var MAX_WAIT_MS = 9000;
+    /* the shortest time the cover is allowed to be on screen */
+    var MIN_COVER_MS = 900;
+    function fontsPainted() {
+        try { return !document.fonts || document.fonts.status === 'loaded'; } catch (e) { return true; }
+    }
+    /* "Painted" is not "the wrapper exists". It is: the gate is gone, the room
+       has real height, the data for this room has landed, and the fonts that
+       the names are drawn in are ready - the half-painted arrival was the cover
+       leaving on the first child instead of on the first real frame. */
+    function roomPainted() {
         var gate = document.getElementById('vault-load-gate');
         var gateGone = !gate || getComputedStyle(gate).display === 'none' || parseFloat(getComputedStyle(gate).opacity) === 0;
+        if (!gateGone) return false;
         var app = document.getElementById('app-v');
-        var appReady = !!app && app.children.length > 0 && app.getBoundingClientRect().height > 200;
-        if (!gateGone || !appReady) return;
-        lifted = true;
-        g.style.opacity = '0';
-        g.style.pointerEvents = 'none';
-        g.style.display = 'none';
-        try { obs.disconnect(); } catch (e) { }
+        if (!app || !app.children.length) return false;
+        if (app.getBoundingClientRect().height < 200) return false;
+        if (window.currentRole !== 'master' && window.__zkVaultLoaded !== true) return false;
+        if (!fontsPainted()) return false;
+        /* The cover was lifting with pictures still arriving - fourteen of
+           eighteen on a slow phone - which is the half-drawn page he sees. The
+           pictures above the fold have to be there before the cover leaves. */
+        if (!firstScreenPainted()) return false;
+        return true;
     }
-    var obs = new MutationObserver(lift);
+    function firstScreenPainted() {
+        try {
+            var imgs = document.querySelectorAll('#app-v img');
+            for (var i = 0; i < imgs.length; i++) {
+                var im = imgs[i];
+                var r = im.getBoundingClientRect();
+                if (r.top > window.innerHeight * 1.2) continue;   /* below the fold: not waited for */
+                if (r.width === 0 && r.height === 0) continue;     /* not shown: not waited for */
+                if (!im.complete || !im.naturalWidth) return false;
+            }
+            return true;
+        } catch (e) { return true; }
+    }
+    function lift(force) {
+        if (lifted) return;
+        if (!force && !roomPainted()) return;
+        var g = document.getElementById('global-loading');
+        if (!g) return;
+        lifted = true;
+        try { obs.disconnect(); } catch (e) { }
+        try { clearInterval(tick); } catch (e) { }
+        /* A cover that flashes for a quarter of a second reads as a glitch, so
+           it stays a moment longer than the page needs - never longer than the
+           cap above. Then it fades instead of cutting. */
+        var elapsed = Date.now() - startedAt;
+        var wait = force ? 0 : Math.max(0, MIN_COVER_MS - elapsed);
+        setTimeout(function () {
+            g.style.transition = 'opacity .32s ease';
+            g.style.pointerEvents = 'none';
+            requestAnimationFrame(function () {
+                g.style.opacity = '0';
+                setTimeout(function () { g.style.display = 'none'; }, 340);
+            });
+        }, wait);
+    }
+    var obs = new MutationObserver(function () { lift(false); });
     try {
         obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     } catch (e) { }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lift); else lift();
+    /* fonts and the vault data land without a DOM mutation, so the cover also
+       asks on a slow beat instead of waiting for a change that never comes */
+    var tick = setInterval(function () {
+        lift(false);
+        if (!lifted && Date.now() - startedAt > MAX_WAIT_MS) lift(true);
+    }, 120);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { lift(false); }); else lift(false);
 })();
 </script>
 <script>
@@ -21200,10 +22443,18 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 }
 /* the room's ground, and the plant bled into it behind the words */
 #profile-overlay .soul-card{background:var(--zk-pink)!important;color:var(--zk-ink)}
-#profile-overlay .soul-card::before{
+/* The plant behind the chat bleeds 56px past the right edge, and that bleed
+   used to widen the card's scroll area to 446 against a 390 card. In a
+   right-to-left room the scroll origin sits on the right, so those 56px pulled
+   the settings pane to left:-56 and cut the label column ("hared space").
+   A transform did not help - a transform counts towards the scrollable
+   overflow. The plant has its own layer that clips it, so the card never sees
+   the extra 56px, and it is drawn in exactly the same place. */
+#profile-overlay .zk-room-plant{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#profile-overlay .zk-room-plant::after{
   content:"";position:absolute;right:-56px;bottom:110px;width:232px;height:310px;
   background:url(plant/7-full.webp) center bottom/contain no-repeat;
-  opacity:.05;pointer-events:none;z-index:0;
+  opacity:.05;
 }
 /* the head of the room: his mark, the name, the hand-written line under it */
 #profile-overlay .msg-header{background:transparent!important;border-bottom:0!important;padding:16px 18px 12px;gap:13px;position:relative;z-index:3}
@@ -21283,9 +22534,9 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     [1500, 4000, 8000].forEach(function (ms) { setTimeout(once, ms); });
 })();
 </script>
-<script src="apple-emoji.js?v=2d1999a" defer></script>
-<script src="preview-lock.js?v=2d1999a" defer></script>
-<script src="password-gate.js?v=2d1999a" defer></script>
+<script src="apple-emoji.js?v=2f49aff" defer></script>
+<script src="preview-lock.js?v=2f49aff" defer></script>
+<script src="password-gate.js?v=2f49aff" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
@@ -21322,6 +22573,42 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
         setInterval(sync, 1500);
         window.zkGlassSync = sync;
     })();
+</script>
+
+<!-- the plant's answers: a written guide, not a model (wod/) -->
+<link rel="stylesheet" href="wod/wod.css?v=2f49aff">
+<script src="wod/wod-engine.js?v=2f49aff" defer></script>
+<script src="wod/wod.js?v=2f49aff" defer></script>
+
+<!-- zekra-companion.js is the whole rose: the tabs, the doors, the feel card.
+     A slow or failed fetch leaves it out and the pot does nothing at all, with
+     no way back in but a reload. Ask for it once more, from a fresh address, so
+     a customer's first minute is never the dead one. -->
+<script>
+(function () {
+    var asked = false;
+    function again() {
+        if (asked || window.ZekraCompanion) return;
+        asked = true;
+        try {
+            var s = document.createElement('script');
+            s.src = 'zekra-companion.js?again=' + Date.now();
+            s.onload = function () {
+                try {
+                    if (window.ZekraCompanion && !window.ZekraCompanion.__roomOpened) {
+                        window.ZekraCompanion.refresh && window.ZekraCompanion.refresh();
+                    }
+                } catch (e) {}
+            };
+            document.head.appendChild(s);
+        } catch (e) {}
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(again, 1200); });
+    } else {
+        setTimeout(again, 1200);
+    }
+})();
 </script>
 </body>
 </html>

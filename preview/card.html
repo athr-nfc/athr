@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="55e8e16-v14">
 <head>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
@@ -93,7 +93,7 @@
 </style>
 </head>
 <body>
-<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · main · this is a branch, not the live room</div>
+<div id="zk-preview-label" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#1a1a1a;color:#fff;font:600 12px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em;padding:8px 14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.3)">Preview · fix/music-iphone-theme · this is a branch, not the live room</div>
 <style>body{padding-top:34px !important}</style>
 <div class="wrap">
     <div class="cover">
@@ -124,7 +124,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script src="firebase-config.js?v=2d1999a"></script>
+<script src="firebase-config.js?v=2f49aff"></script>
 <script>
 /* ==========================================================================
    The card is the key.
@@ -144,7 +144,20 @@
     'use strict';
 
     var CARD_DOMAIN = '@cards.athar.app';
-    var LANG = (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+    /* The language the person already picked on the site wins; the phone's own
+       language is only the fallback. A phone set to English used to turn a dead
+       card into an English page for a customer who reads Arabic. */
+    var LANG = (function () {
+        try {
+            var s = localStorage.getItem('zk_lang');
+            if (s) {
+                s = String(s).replace(/"/g, '').toLowerCase();
+                if (s.indexOf('en') === 0) return 'en';
+                if (s.indexOf('ar') === 0) return 'ar';
+            }
+        } catch (e) { }
+        return (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+    })();
     var COPY = {
         ar: {
             opening: 'بنفتح صفحتكم...',
@@ -265,6 +278,11 @@
     })();
 })();
 </script>
-<script src="apple-emoji.js?v=2d1999a" defer></script>
+<script src="apple-emoji.js?v=2f49aff" defer></script>
+
+<!-- the plant's answers: a written guide, not a model (wod/) -->
+<link rel="stylesheet" href="wod/wod.css?v=2f49aff">
+<script src="wod/wod-engine.js?v=2f49aff" defer></script>
+<script src="wod/wod.js?v=2f49aff" defer></script>
 </body>
 </html>

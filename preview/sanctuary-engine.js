@@ -325,9 +325,27 @@
            sign-in page and this engine all use this, so the address an account
            is made with is the address the vault expects. Spaces, dots,
            underscores and Arabic letters all land somewhere valid and the same
-           every time. Do not write a second copy of this rule anywhere. */
+           every time. Do not write a second copy of this rule anywhere.
+
+           The name is cleaned before the address is derived, through the same
+           rule name-guard.js holds: NFC, Arabic diacritics and tatweel out,
+           single spaces. Without that, "نور" and "نُور" were two addresses,
+           so one person could make two accounts and two vaults and never see
+           why. Every name already in the database has no diacritics, so every
+           address already in the database is unchanged by this. */
+        static cleanName(value) {
+            const s0 = String(value == null ? '' : value);
+            if (window.AthrNames && typeof window.AthrNames.clean === 'function') return window.AthrNames.clean(s0);
+            /* the same rule, for a page that has not loaded name-guard.js */
+            let s = s0;
+            try { s = s.normalize('NFC'); } catch (e) { /* no normalize: leave it */ }
+            s = s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+                 .replace(/[\u200B-\u200D\uFEFF]/g, '');
+            return s.replace(/\s+/g, ' ').trim();
+        }
+
         static authEmailFor(name) {
-            const raw = String(name == null ? '' : name);
+            const raw = Engine.cleanName(name);
             let slug = raw.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!slug) {
                 let hex = '';
@@ -343,6 +361,18 @@
             const out = [];
             const add = function (v) { if (v && out.indexOf(v) === -1) out.push(v); };
             add(Engine.authEmailFor(name));
+            /* the address the same name produced before names were cleaned:
+               an account made with a diacritic in its name still signs in */
+            const rawName = String(name == null ? '' : name);
+            if (rawName !== Engine.cleanName(rawName)) {
+                let legacySlug = rawName.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!legacySlug) {
+                    let hex = '';
+                    for (let i = 0; i < rawName.length && hex.length < 16; i++) hex += rawName.charCodeAt(i).toString(16);
+                    legacySlug = 'u_' + (hex || 'user');
+                }
+                add(legacySlug.slice(0, 32) + '@zekra.app');
+            }
             const raw = String(name == null ? '' : name).trim().toLowerCase();
             let clean = raw.replace(/[^a-z0-9]/g, '_');
             if (clean.replace(/_/g, '')) add('zekra_' + clean.slice(0, 32) + '@zekra.app');
@@ -501,17 +531,64 @@
             const lowerFolder = (folderName || "").toLowerCase();
             const snap = await firebase.database().ref('users').once('value');
             const users = snap.val() || {};
+            /* The comparison the console makes before it writes a vault. It used
+               to compare lowercased strings only, which let two vaults exist for
+               one person spelled a little differently ("Jana" / "Jana W"), and
+               never looked at the sign-in address at all, so a vault could be
+               written onto an address another vault already owns. */
+            const N = (window.AthrNames && typeof window.AthrNames.key === 'function') ? window.AthrNames : null;
+            const k = function (v) { return N ? N.key(v) : String(v || '').trim().toLowerCase(); };
+            const near = function (a, b) { return N ? N.near(a, b) : false; };
+            const addressesOf = function (name) {
+                return Engine.authEmailCandidates(name).map(function (v) { return String(v).toLowerCase(); });
+            };
+            const typed = [userA, userB].filter(Boolean);
+            const typedAddresses = [];
+            typed.forEach(function (n) {
+                addressesOf(n).forEach(function (a) { if (typedAddresses.indexOf(a) === -1) typedAddresses.push(a); });
+            });
+            let nearMatch = null;
             for (const [f, data] of Object.entries(users)) {
                 if (f.toLowerCase() === lowerFolder) return "folder";
-                const auth = data?.settings?.dualAuth || {};
-                const existingA = (auth.a_u || "").toLowerCase();
-                const existingB = (auth.b_u || "").toLowerCase();
-                const ua = (userA || "").toLowerCase();
-                const ub = (userB || "").toLowerCase();
-                if (ua && (existingA === ua || existingB === ua)) return "username";
-                if (ub && (existingA === ub || existingB === ub)) return "username";
+                const st = (data && data.settings) || {};
+                const auth = st.dualAuth || {};
+                const existing = [auth.a_u, auth.b_u, st.partnerA, st.partnerB, st.partnerAFull, st.partnerBFull].filter(Boolean);
+                for (const typedName of typed) {
+                    const tk = k(typedName);
+                    for (const name of existing) {
+                        if (tk && k(name) === tk) return "username";
+                        if (!nearMatch && near(typedName, name)) nearMatch = { typed: typedName, existing: name, folder: f };
+                    }
+                }
+                /* the address this vault already signs in with */
+                const mails = Object.values(st.authEmails || {}).map(function (v) { return String(v || '').toLowerCase(); });
+                for (const addr of typedAddresses) {
+                    if (addr && mails.indexOf(addr) !== -1) return "address";
+                }
+            }
+            if (nearMatch) {
+                const err = new Error('near');
+                err.near = nearMatch;
+                Engine._lastIdentityConflict = nearMatch;
+                return "near";
             }
             return false;
+        }
+
+        /* One place for what the console says when it refuses to write a second
+           vault for a name it can already see. */
+        static identityTakenMessage(taken, typedName) {
+            const who = String(typedName || '').trim();
+            if (taken === 'folder') return 'A vault with that id already exists. Choose another id.';
+            if (taken === 'username') return 'There is already a vault with the name "' + who + '". If that is the same person, they should sign in with it instead of making a second vault. If it is someone else, give them a name of their own.';
+            if (taken === 'address') return 'That name already belongs to a vault: its sign-in address is in use. Sign in with it instead of writing a second vault onto it.';
+            if (taken === 'near') {
+                const c = Engine._lastIdentityConflict || {};
+                const existing = String(c.existing || '').trim();
+                const typedNow = String(c.typed || who).trim();
+                return 'There is already a vault with a partner called "' + existing + '". "' + typedNow + '" is too close to it to be a different person: if it is the same person, sign in as them instead; if it is someone else, add a second name so the two can be told apart.';
+            }
+            return '';
         }
 
         /**
@@ -670,6 +747,12 @@
             const missing = new Error('No vault with that name yet.');
             missing.noVault = true;
             missing.noAccount = true;
+            /* The folder itself is not there. That is a routing fault, not a fact
+               about the couple: the room may exist under another spelling, and it
+               may be full of their memories. Callers use this flag to look for the
+               real room instead of telling a customer their partner has not
+               joined. */
+            missing.noRoom = true;
             if (!name) throw missing;
             const notMine = new Error('That account is not on this vault.');
             notMine.wrongVault = true;
@@ -1041,7 +1124,41 @@
 
                     /* Nothing opens until the vault is confirmed to exist and
                        to be this account's. See _requireVault. */
-                    targetFolder = await Engine._requireVault(targetFolder);
+                    /* The lookup row can name a folder that does not exist - a
+                       spelling that was typed once against a room made with
+                       another. A missing folder is not the customer's answer, so
+                       before refusing them, find the room that actually holds
+                       this name: first by the vault's own name on the row, then
+                       by this name's own row. */
+                    try {
+                        targetFolder = await Engine._requireVault(targetFolder);
+                    } catch (roomErr) {
+                        if (!roomErr || !roomErr.noRoom) throw roomErr;
+                        const seen = [String(targetFolder)];
+                        const rooms = [];
+                        const consider = function (v) {
+                            const n = String(v == null ? '' : v).trim();
+                            if (n && seen.indexOf(n) === -1) { seen.push(n); rooms.push(n); }
+                        };
+                        const rowFolderFor = async function (name) {
+                            try {
+                                const k = Engine.toLookupKey(name);
+                                if (!k) return;
+                                const snap = await firebase.database().ref(`admin_recovery/partner_lookup/${k}`).once('value');
+                                const r = snap.val();
+                                if (r && r.folder) consider(r.folder);
+                            } catch (e) { /* the row is a hint, never a blocker */ }
+                        };
+                        if (rec && rec.aname) await rowFolderFor(rec.aname);
+                        await rowFolderFor(username);
+                        if (rec && rec.name) await rowFolderFor(rec.name);
+                        for (let ri = 0; ri < rooms.length; ri++) {
+                            try { targetFolder = await Engine._requireVault(rooms[ri]); break; }
+                            catch (nextErr) { if (!nextErr || !nextErr.noRoom) throw nextErr; }
+                        }
+                        if (!rooms.length) throw roomErr;
+                        try { await Engine._requireVault(targetFolder); } catch (finalErr) { throw roomErr; }
+                    }
 
                     /* Two different people live in one vault, and this session used
                        to keep only one name, under the field called partnerName:
@@ -1285,28 +1402,58 @@
                 if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
                 const u = firebase.auth().currentUser;
                 if (!u) return Promise.resolve(false);
-                const ua = navigator.userAgent || '';
-                const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
-                    : (/Android/.test(ua) ? 'Android'
-                    : (/Macintosh/.test(ua) ? 'Mac'
-                    : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
-                const platform = /iPhone|iPad|iPod/.test(ua) ? 'iOS'
-                    : (/Android/.test(ua) ? 'Android'
-                    : (/Macintosh|Mac OS X/.test(ua) ? 'macOS'
-                    : (/Windows/.test(ua) ? 'Windows'
-                    : (/Linux/.test(ua) ? 'Linux' : 'unknown'))));
-                const now = Date.now();
-                const sideKey = String(side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-                return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
-                    at: now,
-                    lastSeen: now,
-                    side: sideKey,
-                    device: device,
-                    platform: platform,
-                    ua: ua.slice(0, 120),
-                    email: u.email || ''
-                }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
-                  .then(function () { return true; }).catch(function () { return false; });
+
+                /* One row per device, written by whoever is signed in. */
+                const write = function () {
+                    const ua = navigator.userAgent || '';
+                    const device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
+                        : (/Android/.test(ua) ? 'Android'
+                        : (/Macintosh/.test(ua) ? 'Mac'
+                        : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
+                    const platform = /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+                        : (/Android/.test(ua) ? 'Android'
+                        : (/Macintosh|Mac OS X/.test(ua) ? 'macOS'
+                        : (/Windows/.test(ua) ? 'Windows'
+                        : (/Linux/.test(ua) ? 'Linux' : 'unknown'))));
+                    const now = Date.now();
+                    const sideKey = String(side || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+                    return firebase.database().ref('users/' + folder + '/sessions/' + Engine.deviceId()).update({
+                        at: now,
+                        lastSeen: now,
+                        side: sideKey,
+                        device: device,
+                        platform: platform,
+                        ua: ua.slice(0, 120),
+                        email: u.email || ''
+                    }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
+                      .then(function () { return true; }).catch(function () { return false; });
+                };
+
+                /* A master session belongs in a room only if that room lists the
+                   master's address. Reading a customer's room as the master is
+                   not one of the couple's devices, and it left
+                   admin_zekra_9454@zekra.com in their device list, where they
+                   read it on their own Account page - device, side and address.
+                   But the master is also a partner in his own room, and that
+                   room lists his address, so his own phone keeps being recorded
+                   there: a man looking at his own devices must see his own
+                   phone. An unreadable list means no row, because the only way
+                   to be sure it is his room is to read it. The fallback address
+                   is checked too, since MASTER_EMAIL is read from the database
+                   and may not have arrived yet when this runs. */
+                if (u.email && (u.email === Engine.MASTER_EMAIL || u.email === Engine.MASTER_EMAIL_FALLBACK)) {
+                    return firebase.database().ref('users/' + folder + '/settings/authEmails').once('value')
+                        .then(function (snap) {
+                            const em = snap.val() || {};
+                            const me = String(u.email).toLowerCase();
+                            const listed = Object.keys(em).some(function (k) {
+                                return String(em[k] || '').toLowerCase() === me;
+                            });
+                            return listed ? write() : false;
+                        })
+                        .catch(function () { return false; });
+                }
+                return write();
             } catch (e) { return Promise.resolve(false); }
         }
 
@@ -1530,15 +1677,20 @@
             const d = v.data || {};
             const cfg = v.config || {};
 
+            /* The room shows one name per person. settings.partnerA/B is that
+               name; dualAuth.a_u/b_u is the full name the person typed, which
+               is their identity and what signs them in. Vaults made before the
+               two were split stored the same string in both, so preferring the
+               display field changes nothing for them. */
             let p1 = Engine._cleanPartnerName(idn.parentA)
-                || Engine._cleanPartnerName(auth.a_u)
                 || Engine._cleanPartnerName(s.partnerA)
+                || Engine._cleanPartnerName(auth.a_u)
                 || Engine._cleanPartnerName(d.parentA_name)
                 || Engine._cleanPartnerName(d.y_n);
 
             let p2 = Engine._cleanPartnerName(idn.parentB)
-                || Engine._cleanPartnerName(auth.b_u)
                 || Engine._cleanPartnerName(s.partnerB)
+                || Engine._cleanPartnerName(auth.b_u)
                 || Engine._cleanPartnerName(d.parentB_name)
                 || Engine._cleanPartnerName(d.m_n);
 
@@ -1641,9 +1793,17 @@
             const attach = () => {
                 const ref = firebase.database().ref(`users/${uid}`);
                 ref.on('value', snap => {
-                    callback(snap.val() || {});
+                    /* an empty snapshot and a failed read are two different
+                       things, and the room has to tell them apart: it passes
+                       what it saw and whether the read itself went through */
+                    callback(snap.val(), { exists: snap.exists(), error: null });
                 }, err => {
                     console.warn("listenToVault error:", err && err.message);
+                    /* A refused or failed read used to stop at this line, and
+                       the page went on to draw a default room over a vault it
+                       had never seen. The caller hears about it now and shows
+                       a calm retry instead. */
+                    callback(null, { exists: false, error: (err && err.code) || 'read-failed' });
                 });
             };
             Engine.ensureAuth(uid).then(attach).catch(attach);
@@ -1819,8 +1979,7 @@
         static async provisionPair(u1, p1, u2, p2, linkAuth, startDate) {
             if (!Engine.isMaster()) throw new Error("Denied");
             const taken = await Engine.isIdentityTaken(u1, u1, u2);
-            if (taken === "folder") throw new Error(`Folder "${u1}" already exists. Choose a different folder name.`);
-            if (taken === "username") throw new Error(`Username "${u2 || u1}" is already taken. Use a unique username.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, u1 + ' / ' + u2));
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary");
             try {
                 const email = u1.toLowerCase() + "@zekra.app";
@@ -1906,13 +2065,20 @@
             if (!a.pv || !b.pv) throw new Error('One of the two has not chosen a password yet.');
 
             const folder = 'v' + key;
-            const vaultName = nameA + ' and ' + nameB;
-            const mailOf = function (n) {
-                return String(n || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '').slice(0, 40) + '@zekra.app';
-            };
+            /* The room shows one name per person, the first name; the full name
+               stays the identity in dualAuth. Same rule as the invite page, so a
+               vault built by the console and a vault built by the two of them
+               look the same in the room. */
+            const firstA = Engine.cleanName(nameA).split(' ')[0] || nameA;
+            const firstB = Engine.cleanName(nameB).split(' ')[0] || nameB;
+            const vaultName = firstA + ' and ' + firstB;
+            /* the address rule every other page uses; the local copy here used
+               to keep Arabic letters, which is not an address Firebase accepts */
+            const mailOf = function (n) { return Engine.authEmailFor(n); };
 
             const taken = await Engine.isIdentityTaken(folder, nameA, nameB);
             if (taken === 'folder') throw new Error('That vault already exists (' + folder + ').');
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, nameA + ' / ' + nameB));
 
             /* Both people already made their own Firebase Auth account and left
                only a verifier behind, so no password is written here or anywhere
@@ -1931,8 +2097,10 @@
                 settings: {
                     ownerUid: b.uid || a.uid,
                     vaultName: vaultName,
-                    partnerA: nameA,
-                    partnerB: nameB,
+                    partnerA: firstA,
+                    partnerB: firstB,
+                    partnerAFull: nameA,
+                    partnerBFull: nameB,
                     locked: false,
                     sd: '',
                     dualAuth: { a_u: nameA, b_u: nameB },
@@ -1955,8 +2123,7 @@
         static async createNewUser(username, password) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const taken = await Engine.isIdentityTaken(username, username, "");
-            if (taken === "folder") throw new Error(`User "${username}" already exists.`);
-            if (taken === "username") throw new Error(`Username "${username}" is already taken.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, username));
             const lowerUser = username.toLowerCase();
             const email = lowerUser.includes('@') ? lowerUser : `${lowerUser}@zekra.app`;
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
@@ -2013,8 +2180,7 @@
         static async createNewFolderAccount(folderName, userA, passA, userB, passB) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const taken = await Engine.isIdentityTaken(folderName, userA, userB);
-            if (taken === "folder") throw new Error(`Folder "${folderName}" already exists. Choose a different folder name.`);
-            if (taken === "username") throw new Error(`One of the usernames "${userA}" or "${userB}" is already taken. Use unique usernames.`);
+            if (taken) throw new Error(Engine.identityTakenMessage(taken, userA + ' / ' + userB));
             const lowerFolder = folderName.toLowerCase();
             const email = Engine.toSafeAuthEmail(folderName);
             const secondary = firebase.initializeApp(firebaseConfig, "Secondary_" + Date.now());
@@ -2129,6 +2295,19 @@
                     existingLookup = lookupSnap.val() || {};
                 } catch (lookupErr) { /* index not readable: build fresh */ }
 
+                /* Who owns a name. This used to be decided by the walk order:
+                   every room wrote its own names unconditionally, so with two
+                   rooms claiming one name the last one won, and Firebase hands
+                   keys back sorted. A real couple's name opened an empty second
+                   signup because of the alphabet. lookup-sync.js is the rule
+                   now - it writes only names nobody else holds, and reports a
+                   clash instead of settling it. Without that file the walk
+                   behaves exactly as it did before, so a missing script cannot
+                   stop a master's console from loading. */
+                const lookupGuard = (typeof window !== 'undefined' && window.ZKLookupSync && window.ZKLookupSync.plan)
+                    ? window.ZKLookupSync.plan(users, existingLookup)
+                    : null;
+
                 const updates = {};
                 const emailUpdates = {};
                 const ownerEmail = (firebase.auth().currentUser && firebase.auth().currentUser.email) || null;
@@ -2155,13 +2334,23 @@
 
                     /* the name each side's Firebase Auth account was made under:
                        dualAuth carries it even when the room shows another one */
-                    if (keyA) {
+                    /* The guard names the room that owns each key, not just the
+                       key: asking "may this key be written?" let the second room
+                       that claims a name overwrite the first one's record inside
+                       the same update. A room writes a key only when the guard
+                       says that key is this room's. */
+                    const ownsKey = function (key) {
+                        if (!lookupGuard) return true;
+                        const owner = lookupGuard.write[key];
+                        return !!(owner && owner.folder === folderName);
+                    };
+                    if (keyA && ownsKey(keyA)) {
                         updates[keyA] = await buildRecord(keyA, { folder: folderName, side: 'A', name: userA, aname: auth.a_u || userA });
                     }
-                    if (keyB) {
+                    if (keyB && ownsKey(keyB)) {
                         updates[keyB] = await buildRecord(keyB, { folder: folderName, side: 'B', name: userB, aname: auth.b_u || userB });
                     }
-                    if (keyFolder) {
+                    if (keyFolder && ownsKey(keyFolder)) {
                         updates[keyFolder] = await buildRecord(keyFolder, { folder: folderName, side: 'A', name: folderName, aname: auth.a_u || userA });
                     }
 
@@ -2285,6 +2474,29 @@
                 if (Object.keys(updates).length > 0) {
                     await firebase.database().ref('admin_recovery/partner_lookup').update(updates);
                     console.log('🔁 Partner lookup synced:', Object.keys(updates).length, 'keys', purged ? '(' + purged + ' plaintext records purged)' : '');
+                }
+
+                /* A clash is a person's decision, not the alphabet's: two rooms
+                   claim one name and one of them has to be chosen. It is logged
+                   here and written to the repair history, which is master-only
+                   and create-only, so it stays reviewable. If that node's rules
+                   are not published yet the write is refused and nothing else is
+                   affected. */
+                if (lookupGuard && lookupGuard.conflicts.length) {
+                    Engine.lookupSync = { at: Date.now(), written: Object.keys(updates).length, conflicts: lookupGuard.conflicts };
+                    lookupGuard.conflicts.forEach(function (c) {
+                        console.warn('lookup clash - left as it is:', window.ZKLookupSync.describe(c));
+                        try {
+                            firebase.database().ref('repairs').push({
+                                at: Date.now(),
+                                kind: 'lookup:conflict',
+                                target: String(c.key).slice(0, 200),
+                                actor: (firebase.auth().currentUser && firebase.auth().currentUser.email) || 'master',
+                                plan: JSON.stringify({ kept: c.kept, rooms: c.rooms, devices: c.devices }).slice(0, 4000),
+                                result: 'conflict'
+                            }).catch(function () { });
+                        } catch (e) { /* the log line above is enough */ }
+                    });
                 }
                 if (Object.keys(emailUpdates).length > 0) {
                     try {
