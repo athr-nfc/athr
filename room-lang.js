@@ -186,6 +186,14 @@
         "Hide": "غطّيها",
         "Ask the plant": "اسأل النبتة",
         "TODAY TASK": "مهامك",
+        /* The chat and the task sheet build these in markup, and two of them
+           live in an attribute rather than in text (a placeholder and an
+           aria-label), so the text passes never reached them: an Arabic room
+           still asked "What's on your mind" and announced "Chat settings" in
+           English to a screen reader. */
+        "What's on your mind": "على بالك إيه؟",
+        "Open our chat": "افتحوا الشات",
+        "Open TODAY TASK": "افتح مهمة النهارده",
         "How we feel": "إحساسنا",
         "What the plant keeps": "النبتة حافظة إيه",
         "What the room knows": "الأوضة عارفة إيه",
@@ -555,6 +563,88 @@
         });
     }
 
+    /* Two of the room's labels are attributes, not text: the chat box's
+       placeholder and the gear's aria-label. Only a value that is exactly a
+       table entry is touched, and a couple's own editing areas are skipped, so
+       nothing anybody typed is ever translated. */
+    var ATTRS = ['placeholder', 'aria-label', 'title'];
+    var ATTRMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function attrSkipped(el) {
+        try { return !!(el.closest && el.closest(SKIP_SUBTREE)); } catch (e) { return false; }
+    }
+    function attrPass(el, lang) {
+        if (!ATTRMARK || !el.getAttribute) return;
+        var held = ATTRMARK.get(el) || null;
+        ATTRS.forEach(function (name) {
+            if (!el.hasAttribute(name)) return;
+            var now = el.getAttribute(name);
+            var key = (held && held[name]) ? held[name] : now;
+            if (lang === 'ar') {
+                var hit = arabicFor(key);
+                if (!hit) return;
+                if (!held) { held = {}; ATTRMARK.set(el, held); }
+                held[name] = key;
+                if (now !== hit.value) el.setAttribute(name, hit.value);
+            } else if (held && held[name]) {
+                el.setAttribute(name, held[name]);
+                delete held[name];
+            }
+        });
+    }
+
+    /* Three things in the room are seeded by the site, not typed by the couple:
+       the Daily Msg a new vault starts with, and the three Our Words cards. They
+       stayed English inside an Arabic room. The rule that nothing a couple typed
+       is ever translated still holds, so these are matched exactly and only
+       inside their own containers: a note that happens to say the same words is
+       a different element and is never touched. */
+    var SEEDED = {
+        'You make my heart smile perfectly ❤️': 'قلبي بيضحك لما بتكلمني ❤️',
+        /* the room draws the heart as its own image, so the text node is
+           left without it - the same sentence has to match both ways */
+        'You make my heart smile perfectly': 'قلبي بيضحك لما بتكلمني',
+        'always': 'دايمًا',
+        "I'm always with you": 'أنا معاك على طول',
+        'forever': 'للأبد',
+        'I never stop loving you': 'مش بطلت أحبك ولا هبطل',
+        'eternally': 'لآخر العمر',
+        "IT'S YOU,": 'إنت،',
+        'ONLY YOU': 'وإنت بس'
+    };
+    var SEEDED_IDS = ['ui-dm', 'sec-qts'];
+    var SEEDMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function seededWalk(el, lang) {
+        Array.prototype.forEach.call(el.childNodes || [], function (node) {
+            if (node.nodeType === 1) { seededWalk(node, lang); return; }
+            if (node.nodeType !== 3) return;
+            var raw = String(node.nodeValue == null ? '' : node.nodeValue);
+            var now = raw.trim();
+            if (!now) return;
+            var held = SEEDMARK.get(node) || null;
+            if (lang === 'ar') {
+                if (held && now !== held.value) { SEEDMARK.delete(node); held = null; }
+                var key = held ? held.key : now;
+                if (!Object.prototype.hasOwnProperty.call(SEEDED, key)) return;
+                var value = SEEDED[key];
+                if (now === value) return;
+                node.nodeValue = raw.replace(now, value);
+                if (!held) SEEDMARK.set(node, { key: key, value: value });
+                if (node.parentNode) setDir(node.parentNode);
+            } else if (held) {
+                node.nodeValue = raw.replace(now, held.key);
+                SEEDMARK.delete(node);
+                if (node.parentNode) clearDir(node.parentNode);
+            }
+        });
+    }
+    function seededPass(lang) {
+        if (!SEEDMARK) return;
+        SEEDED_IDS.forEach(function (id) {
+            var box = $(id);
+            if (box) seededWalk(box, lang);
+        });
+    }
+
     function apply(lang) {
         var root = document.documentElement;
         root.setAttribute('data-zk-lang', lang);
@@ -570,7 +660,13 @@
                 if (el.children && el.children.length) { textPass(el, lang); return; }
                 elementPass(el, lang);
             });
+            var labelled = room.querySelectorAll('[placeholder], [aria-label], [title]');
+            Array.prototype.forEach.call(labelled, function (el) {
+                if (attrSkipped(el)) return;
+                attrPass(el, lang);
+            });
         });
+        seededPass(lang);
         var btn = $('zk-lang-switch');
         if (btn) {
             /* written only when it differs: an unconditional write here is a
