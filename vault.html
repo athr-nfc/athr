@@ -8015,6 +8015,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <div id="welcome-msg-input" data-zk-draft="story" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
                     <p class="adm-note" id="adm-partner-note"></p>
+                    <!-- The story had no save of its own: it was only written by
+                         the Save branding button at the bottom of another tab,
+                         so typing it and closing the sheet lost it while the
+                         line at the top said it was kept. This saves it here. -->
+                    <button type="button" id="btn-sv-story"
+                        class="w-full mt-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-[16px] px-5 py-3 font-black uppercase text-[11px] tracking-wider shadow-md active:scale-95 transition-all cursor-pointer">
+                        Save
+                    </button>
+                    <p class="adm-note" id="adm-story-state" aria-live="polite"></p>
                 </div>
 
 
@@ -9219,7 +9228,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.zkPaintNameFont = function () {
                 try {
                     var st = window.vaultState || null;
-                    var v = (st && st.userNameFont) || '';
+                    var v = window.zkFontChoice ? window.zkFontChoice('userNameFont', st && st.userNameFont) : ((st && st.userNameFont) || '');
                     var root = document.documentElement;
                     if (window.zkNameFontChosen(v)) root.style.setProperty('--zk-name-font', v);
                     else root.style.removeProperty('--zk-name-font');
@@ -9256,8 +9265,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (Date.now() - started > 180000) { try { clearInterval(window.__zkHoldT); } catch (e) { } return; }
                     var nf = '', mf = '';
                     try {
-                        nf = localStorage.getItem('zk_font_userNameFont') || '';
-                        mf = localStorage.getItem('zk_font_bigFont') || '';
+                        nf = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey('userNameFont') : 'zk_font_userNameFont') || '';
+                        mf = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey('bigFont') : 'zk_font_bigFont') || '';
                     } catch (e) { }
                     if (nf) {
                         var n = document.getElementById('ui-n');
@@ -9286,10 +9295,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try { if (window.zkHoldFonts) window.zkHoldFonts(); } catch (e) { }
             });
 
+            /* The device's copy of a pick belongs to one room, not to the whole
+               device. It used to be a single key for every vault, so a face
+               picked in one room followed the person into the next room they
+               opened and beat that room's own saved face. That is the report:
+               the picker was set, saved, reloaded, and the names came back in
+               the other face - the reload was showing another room's pick.
+               Now the key carries the room, and the room's own saved value is
+               used when this device has nothing newer for this room. */
+            window.zkFontDeviceKey = function (vaultKey) {
+                var v = '';
+                try {
+                    v = String((window.SanctuaryEngine && SanctuaryEngine.getActiveUID && SanctuaryEngine.getActiveUID())
+                        || window.currentUser || window.currentUserFolder || '');
+                } catch (e) { v = ''; }
+                if (!v || v === 'undefined' || v === 'null') v = 'room';
+                return 'zk_font_' + v + '_' + vaultKey;
+            };
             window.zkFontChoice = function (vaultKey, fallback) {
                 var d = '';
-                try { d = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { d = ''; }
-                return d || fallback || '';
+                try { d = localStorage.getItem(window.zkFontDeviceKey(vaultKey)) || ''; } catch (e) { d = ''; }
+                if (d) return d;
+                var st = window.vaultState || null;
+                var inVault = st ? String(st[vaultKey] || '') : '';
+                return inVault || fallback || '';
             };
             window.zkPaintChosenFonts = function () {
                 try {
@@ -9331,7 +9360,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // 1. Save strictly to the targeted key
                 if (vaultKey) {
                     vaultState[vaultKey] = fontVal;
-                    try { localStorage.setItem('zk_font_' + vaultKey, fontVal); } catch (e) { }
+                    try { localStorage.setItem(window.zkFontDeviceKey ? window.zkFontDeviceKey(vaultKey) : ('zk_font_' + vaultKey), fontVal); } catch (e) { }
                 }
                 // 2. Apply font directly to matching target
                 var markChoice = function (el) {
@@ -9386,7 +9415,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     var zkRepaintFont = function () {
                         var face = '';
-                        try { face = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { face = ''; }
+                        try { face = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey(vaultKey) : ('zk_font_' + vaultKey)) || ''; } catch (e) { face = ''; }
                         if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
@@ -13605,6 +13634,53 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
                 };
             });
+
+            /* The story's own save. The two lines it can print are the two this
+               product already uses for the same two states, so no new wording is
+               invented in either language. */
+            (function () {
+                const btn = document.getElementById('btn-sv-story');
+                const state = document.getElementById('adm-story-state');
+                if (!btn) return;
+                const isAr = function () {
+                    try { return String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { return false; }
+                };
+                const say = function (kind) {
+                    if (!state) return;
+                    if (kind === 'saved') state.textContent = isAr() ? 'اتحفظ' : 'Saved';
+                    else if (kind === 'device') state.textContent = isAr()
+                        ? 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.'
+                        : 'Not saved yet: this is still on this device only, and will be sent again on its own.';
+                    else state.textContent = '';
+                };
+                btn.onclick = async function () {
+                    const el = document.getElementById('welcome-msg-input');
+                    if (!el) return;
+                    const side = (typeof window.getMyStorySide === 'function') ? window.getMyStorySide() : 'A';
+                    const text = (typeof cleanStoryInputHtml === 'function') ? cleanStoryInputHtml(el.innerHTML) : String(el.innerHTML || '');
+                    if (side === 'A') {
+                        vaultState.storyA = text;
+                        vaultState.longMessage = text;
+                        vaultState.dm_large = text;
+                        vaultState.longMessageAt = Date.now();
+                    } else {
+                        vaultState.storyB = text;
+                    }
+                    try { svDB(true); } catch (e) { }
+                    try { if (typeof window.saveAdminStoriesToCloud === 'function') await window.saveAdminStoriesToCloud(text, side); } catch (e) { }
+                    let landed = false;
+                    try { const res = await pushToCloud(); landed = !!(res && res.ok); } catch (e) { landed = false; }
+                    /* the draft is cleared only once the room has the words */
+                    if (landed) { try { if (window.ZKDrafts) window.ZKDrafts.clear('story'); } catch (e) { } }
+                    if (typeof window.renderDualStory === 'function') { try { window.renderDualStory(); } catch (e) { } }
+                    say(landed ? 'saved' : 'device');
+                    if (window.zkUploadNotice) {
+                        window.zkUploadNotice(landed ? 'ok' : 'bad', landed
+                            ? 'اتحفظ'
+                            : 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.');
+                    }
+                };
+            })();
 
             // TARGETED TIME CAPSULE SENDING
             const btnSeal = document.getElementById('btn-seal-capsule');
