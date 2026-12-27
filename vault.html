@@ -19834,7 +19834,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             return 'yoyo&jojo';
         }
 
-        async function safeFbWrite(cardId, subPath, payload, method = 'set') {
+        async function safeFbWrite(cardId, subPath, payload, method = 'set', opts) {
+            /* The cards/ tree is the public card row, keyed by a card token, and
+               the rules refuse anything else under it. Some things used to be
+               written to both trees, and for a story the second write was
+               refused every single time while the first one landed - a
+               permission_denied in the console on every save, over a copy
+               nothing reads. A caller whose real home is users/ can say so. */
+            const mirror = !(opts && opts.mirror === false);
             if (!window.firebaseData) return null;
             let anyOk = false;
             let lastError = null;
@@ -19847,10 +19854,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
                 const itemPayload = (payload && typeof payload === 'object') ? { ...payload, id: sharedKey } : payload;
                 await write(`users/${cardId}/${subPath}/${sharedKey}`, itemPayload);
-                await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+                if (mirror) await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
             } else {
                 await write(`users/${cardId}/${subPath}`, payload);
-                await write(`cards/${cardId}/${subPath}`, payload);
+                if (mirror) await write(`cards/${cardId}/${subPath}`, payload);
             }
             /* A refused write used to come back looking like a good one, so the
                screen said "saved" over words that were never stored. */
@@ -19948,7 +19955,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             saveLocalStories();
             if (window.__zkStoryMigrated) return;
             window.__zkStoryMigrated = true;
-            safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set');
+            safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set', { mirror: false });
         }
         window.migrateMirrorStory = migrateMirrorStory;
 
@@ -20190,7 +20197,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             window.renderDualStory();
-            await safeFbWrite(cardId, 'stories/' + ownSide, payload, 'set');
+            await safeFbWrite(cardId, 'stories/' + ownSide, payload, 'set', { mirror: false });
         };
 
         window.renderDualStory = function() {
