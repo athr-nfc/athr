@@ -21101,14 +21101,74 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 })();
 </script>
     <script src="zk-presence.js?v=1"></script>
+    <!-- The plant's own modules are not on the room's critical path any more:
+         the room was heavy because all of the companion arrived with the page,
+         whether or not anyone opened it. They load on the first touch of the
+         plant or the Together tab, and each one boots itself when it arrives. -->
+    <script>
+    (function () {
+        var started = {};
+        window.__zkLazy = function (url) {
+            if (started[url]) return;
+            started[url] = true;
+            var s = document.createElement('script');
+            s.src = url; s.async = true;
+            s.onload = function () { (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            document.head.appendChild(s);
+        };
+        var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=7'); }
+        /* A tap must never be a no-op. If the script it needs is still on its
+           way, the tap waits for it and then does what it was asked to do. */
+        var waiters = {};
+        window.__zkWhenReady = function (urls, fn) {
+            var left = urls.length, failed = false;
+            urls.forEach(function (u) {
+                if (waiters[u]) { waiters[u].push(done); window.__zkLazy(u); return; }
+                waiters[u] = [done];
+                window.__zkLazy(u);
+            });
+            function done() { if (failed) return; if (--left <= 0) { try { fn(); } catch (e) { } } }
+        };
+        /* the deferred modules are fetched as soon as the room is interactive
+           and the browser is idle: nothing blocks the first paint, and nothing
+           is missing by the time a finger reaches the plant */
+        function idleWarm() {
+            try {
+                if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 2500 });
+                else setTimeout(warm, 1200);
+            } catch (e) { setTimeout(warm, 1200); }
+        }
+        /* not before the room is on screen: the point of the deferral is a
+           lighter first paint, so the fetch starts once the cover is gone */
+        function whenCoverGone(fn) {
+            var t = setInterval(function () {
+                var g = document.getElementById('global-loading');
+                if (!g || getComputedStyle(g).display === 'none') { clearInterval(t); fn(); }
+            }, 200);
+            setTimeout(function () { clearInterval(t); fn(); }, 7000);
+        }
+        whenCoverGone(function () { setTimeout(idleWarm, 400); });
+        function hit(e) {
+            var t = e.target;
+            while (t && t !== document) {
+                if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
+                    window.__zkLazy('together.js?v=7'); return;
+                }
+                if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
+                t = t.parentNode;
+            }
+        }
+        document.addEventListener('pointerdown', hit, true);
+        document.addEventListener('click', hit, true);
+        document.addEventListener('touchstart', hit, true);
+    })();
+    </script>
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2"></script>
-    <script src="together.js?v=7"></script>
     <script src="know-me-bank.js?v=1"></script>
-    <script src="know-me.js?v=1"></script>
-    <script src="plant-bank.js?v=1"></script>
     <script src="plant.js?v=2"></script>
-    <script src="plant-today.js?v=2"></script>
     <script src="our-feeling.js?v=1"></script>
 <script src="feel-state.js?v=1"></script>
 <script src="state-sheet.js?v=1"></script>
