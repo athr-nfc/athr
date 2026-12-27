@@ -143,7 +143,7 @@
         'Vibrant Glow': 'لمعة قوية',
         'Deep Noir': 'أسود غامق',
         'Retro Frosted': 'قديم مطفي',
-        'iPhone': 'آيفون',
+        'Now Playing': 'شكل المشغّل',
         'Lyrics': 'الكلمات',
         'Paste lyrics here if auto-fetch fails...': 'الصق الكلمات هنا لو مجابتش لوحدها...',
         '& fetch music': 'وهات الأغنية',
