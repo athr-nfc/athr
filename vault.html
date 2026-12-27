@@ -8202,12 +8202,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>
 
                     <label for="gal-cap" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-4 mb-2 block">Memory Caption / Note</label>
-                    <input id="gal-cap" class="w-full bg-[#151319] border border-white/5 rounded-2xl px-5 py-4 text-white text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all mb-4" placeholder="Add a short note...">
+                    <input id="gal-cap" dir="auto" class="w-full bg-[#151319] border border-white/5 rounded-2xl px-5 py-4 text-white text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all mb-4" placeholder="Add a short note...">
 
                     <div class="grid grid-cols-2 gap-3 mb-6">
                         <div>
                             <label for="gal-place" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-2 mb-1.5 block">Place (Optional)</label>
-                            <input id="gal-place" class="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all" placeholder="e.g. Zamalek">
+                            <input id="gal-place" dir="auto" class="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all" placeholder="e.g. Zamalek">
                         </div>
                         <div>
                             <label for="gal-date" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-2 mb-1.5 block">Date (Optional)</label>
@@ -10951,7 +10951,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                             <div class="scard-face scard-front">
                                                 ${media}
                                                 <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                                                    <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold f-qs truncate max-w-[68%]">${capText}</span>
+                                                    <span dir="auto" class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold f-qs truncate max-w-[68%]">${capText}</span>
                                                     <span class="px-2 py-1 rounded-full bg-white/85 text-rose-500 text-[9px] font-bold f-nun uppercase tracking-wider">${idx + 1}/${items.length}</span>
                                                 </div>
                                             </div>
@@ -10961,7 +10961,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     <span class="text-[10px] font-bold text-gray-400 f-qs">${idx + 1} of ${items.length}</span>
                                                 </div>
                                                 <div class="my-auto py-3 space-y-3">
-                                                    <p class="f-ser text-[20px] font-bold text-[#2b2427] leading-snug break-words">${capText}</p>
+                                                    <p dir="auto" class="f-ser text-[20px] font-bold text-[#2b2427] leading-snug break-words">${capText}</p>
                                                     <div class="space-y-1.5 pt-2">
                                                         <div class="flex items-center gap-2 text-xs text-gray-600 f-qs">
                                                             <i class="ri-calendar-line text-rose-400"></i>
@@ -10969,7 +10969,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                         </div>
                                                         <div class="flex items-center gap-2 text-xs text-gray-600 f-qs">
                                                             <i class="ri-map-pin-line text-rose-400"></i>
-                                                            <span class="font-semibold">${placeText}</span>
+                                                            <span dir="auto" class="font-semibold">${placeText}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -11248,8 +11248,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             ${mediaTag}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
-                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
+                            <p dir="auto" class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
+                            <p dir="auto" class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
                         </div>
                         <button onclick="delPhoto(${i})" class="text-red-400 p-2 hover:bg-red-400/10 rounded-xl transition-all"><i class="ri-delete-bin-line"></i></button>
                     </div>`;
@@ -11324,8 +11324,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <span class="zk-pm-num">${i + 1}</span>
                             ${isCopy ? '<span class="zk-pm-copy-flag">copy</span>' : ''}
                         </div>
-                        <p class="zk-pm-cap">${cap}</p>
-                        ${meta ? `<p class="zk-pm-meta">${meta}</p>` : ''}
+                        <p class="zk-pm-cap" dir="auto">${cap}</p>
+                        ${meta ? `<p class="zk-pm-meta" dir="auto">${meta}</p>` : ''}
                         <button type="button" class="zk-pm-del" onclick="zkPmDelete(${i})">
                             <i class="ri-delete-bin-line"></i> Delete
                         </button>
@@ -21902,6 +21902,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
            Arabic. No string is changed and nothing is reordered by hand. */
         #vaultState-at, #vaultState-aa, #v-title, #v-artist,
         .zk-song-card-title, .zk-song-card-artist {
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
+
+        /* The same rule for a memory's caption and place. A couple pasting a
+           video's name into the caption of a photo got it laid out as Arabic,
+           so the Latin and Arabic halves changed places and the name read
+           wrong. Each of these takes its direction from its own first strong
+           letter, and nothing about the string itself changes. */
+        #gal-cap, #gal-place, .zk-pm-cap, .zk-pm-meta {
             unicode-bidi: plaintext;
             text-align: start;
         }
