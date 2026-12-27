@@ -3,10 +3,17 @@ document.documentElement.classList.remove('zk-waiting');
 
 // --- [CRITICAL] SESSION GUARD & DATA ISOLATION ---
         (function () {
-            if (!sessionStorage.getItem('ZEKRA_SESSION_ID')) {
-                sessionStorage.setItem('ZEKRA_SESSION_ID', 'SESS_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9));
-            }
-            window.ZEKRA_SESSION_ID = sessionStorage.getItem('ZEKRA_SESSION_ID');
+            /* Storage can be refused outright (privacy browser, embed, sandboxed
+               frame). That used to throw here and stop the room before it drew;
+               a session id that lives only for this page is still a session id. */
+            var id = 'SESS_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            try {
+                if (!sessionStorage.getItem('ZEKRA_SESSION_ID')) {
+                    sessionStorage.setItem('ZEKRA_SESSION_ID', id);
+                }
+                id = sessionStorage.getItem('ZEKRA_SESSION_ID') || id;
+            } catch (e) { }
+            window.ZEKRA_SESSION_ID = id;
             console.log("🛡️ ZEKRA SESSION ACTIVE: " + window.ZEKRA_SESSION_ID);
         })();
 

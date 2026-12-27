@@ -153,7 +153,12 @@
 
         static getActiveUID() {
             if (typeof window !== 'undefined' && window.superAdminTarget) return window.superAdminTarget;
-            const override = sessionStorage.getItem('zekra_master_view_uid');
+            /* A browser that refuses storage (privacy settings, an embed, a
+               sandboxed frame) throws on this read, and the throw took the whole
+               room down before it could draw. No override is the same answer as
+               an empty store, so a refusal is answered with "none". */
+            let override = null;
+            try { override = sessionStorage.getItem('zekra_master_view_uid'); } catch (e) { override = null; }
             if (override && Engine.isOverride()) return override;
 
             const local = Engine.getCurrentUser();
