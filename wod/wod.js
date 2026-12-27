@@ -35,6 +35,7 @@
         placeholder: 'How do I invite my partner?',
         placeholderAr: 'اكتب سؤالك هنا',
         ask: 'Ask',
+        askAr: 'اسأل',
         unsure: 'I am not sure about that one.',
         unsureAr: 'مش متأكد من ده، ومش هخمّن.',
         unsureLead: 'It is not in the written guide to this site, so I will not guess.',
@@ -55,7 +56,9 @@
         supportAr: 'ابعت للدعم بدل كده',
         nothing: 'Nothing you type here is saved.',
         footer: 'Answers come from a written guide to this site. No model is used, and your question does not leave the phone.',
+        footerAr: 'الإجابات من قائمة مكتوبة عن الموقع ده. مفيش موديل مستخدم، وسؤالك مش بيخرج من الموبايل.',
         examples: ['How do I invite my partner?', 'How does the plant grow?', 'Why is a feature not working?'],
+        examplesAr: ['إزاي أدعو شريكي؟', 'النبتة بتكبر إزاي؟', 'ليه حاجة مش شغالة؟'],
         suggestions: 'You can ask',
         kbMissing: 'The guide did not load. Open the page again on a network once, and it will be kept on the phone.'
     };
@@ -134,6 +137,10 @@
 
     function build() {
         if (dom.wrap) return;
+        /* the sheet is built on the first tap, so the room has already said
+           which language it is in: an Arabic room gets an Arabic sheet, not
+           Arabic answers inside English chrome */
+        var ar0 = roomIsArabic();
 
         var wrap = el('div', 'wod-wrap');
         wrap.hidden = true;
@@ -145,9 +152,10 @@
 
         var head = el('header', 'wod-head');
         var titles = el('div', 'wod-titles');
-        var h = el('h2', 'wod-title', COPY.title);
+        var h = el('h2', 'wod-title', ar0 ? COPY.titleAr : COPY.title);
         h.id = 'wod-title';
-        var ar = el('p', 'wod-title-ar', COPY.titleAr);
+        if (ar0) { h.setAttribute('dir', 'rtl'); h.setAttribute('lang', 'ar'); }
+        var ar = el('p', 'wod-title-ar', ar0 ? COPY.title : COPY.titleAr);
         ar.setAttribute('dir', 'rtl');
         ar.setAttribute('lang', 'ar');
         titles.appendChild(h);
@@ -168,9 +176,10 @@
         var input = el('input', 'wod-input');
         input.type = 'text';
         input.autocomplete = 'off';
-        input.setAttribute('placeholder', COPY.placeholder);
-        input.setAttribute('aria-label', COPY.placeholder);
-        var send = el('button', 'wod-ask', COPY.ask);
+        input.setAttribute('placeholder', ar0 ? COPY.placeholderAr : COPY.placeholder);
+        input.setAttribute('aria-label', ar0 ? COPY.placeholderAr : COPY.placeholder);
+        if (ar0) { input.setAttribute('dir', 'rtl'); input.setAttribute('lang', 'ar'); }
+        var send = el('button', 'wod-ask', ar0 ? COPY.askAr : COPY.ask);
         send.type = 'submit';
         form.appendChild(input);
         form.appendChild(send);
@@ -180,7 +189,7 @@
         hint.setAttribute('lang', 'ar');
 
         var chips = el('div', 'wod-chips');
-        COPY.examples.forEach(function (q) {
+        (ar0 ? COPY.examplesAr : COPY.examples).forEach(function (q) {
             var c = el('button', 'wod-chip', q);
             c.type = 'button';
             c.addEventListener('click', function () { input.value = q; ask(q); });
@@ -190,10 +199,11 @@
         var answer = el('div', 'wod-answer');
         answer.setAttribute('aria-live', 'polite');
 
-        var foot = el('p', 'wod-foot', COPY.footer);
+        var foot = el('p', 'wod-foot', ar0 ? COPY.footerAr : COPY.footer);
+        if (ar0) { foot.setAttribute('dir', 'rtl'); foot.setAttribute('lang', 'ar'); }
 
         body.appendChild(form);
-        body.appendChild(hint);
+        if (!ar0) body.appendChild(hint);
         body.appendChild(chips);
         body.appendChild(answer);
         body.appendChild(foot);

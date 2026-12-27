@@ -1768,7 +1768,7 @@
     "لينك الكارت"
    ],
    "where": "master-hq.html, the console, per vault row",
-   "whereAr": "master-hq.html، الكونسول، لكل صف خزنة",
+   "whereAr": "الكونسول master-hq.html، لكل صف خزنة",
    "steps": [
     "Open the console and find the vault.",
     "Copy the card link for the partner you want.",
@@ -2223,7 +2223,7 @@
     "ازاي الشريك يدخل"
    ],
    "where": "master-hq.html creates the two links; invite.html is where they land",
-   "whereAr": "master-hq.html بيعمل اللينكين؛ invite.html هي اللي بيفتحوها",
+   "whereAr": "اللينكين بتيجوا من master-hq.html، و invite.html هي الصفحة اللي بيفتحوها",
    "steps": [
     "The room's owner creates two invite links from the console, one for each partner.",
     "Send each link to its person.",
