@@ -19,7 +19,10 @@
 
     var DEBOUNCE = 1200;
     var PREFIX = 'zk_draft_';
-    var T = { en: 'Kept on this device', ar: 'محفوظ على الجهاز' };
+    /* It said "Kept on this device", which reads as saved. It is not: the
+       room's own save still owns the words, and a field with no save button of
+       its own was being lost. Say draft, and say it is not saved yet. */
+    var T = { en: 'Draft on this device - not saved yet', ar: 'التغيير لسه على الجهاز' };
 
     function vaultId() {
         try {
