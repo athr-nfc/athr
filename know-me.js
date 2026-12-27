@@ -1,7 +1,7 @@
 /* ==========================================================================
    ATHAR · Know Me
 
-   The first introduction: fifty questions in five small groups, asked by the
+   The first introduction: the questions in the bank, in five small groups, asked by the
    plant, one at a time. Every answer can be skipped and every answer can be
    changed later, and none of them is ever shown to the other side.
 
@@ -33,7 +33,7 @@
             cardTitleGo: 'كمّل من حيث ما وقفت',
             cardTitleDone: 'النبتة بقت تعرفك',
             cardEyebrow: 'التعارف',
-            cardNew: 'خمسين سؤال، خمس مجموعات صغيرة، وأي سؤال ينفع يتخطى.',
+            cardNew: '{total} سؤال، خمس مجموعات صغيرة، وأي سؤال ينفع يتخطى.',
             cardStarted: 'بدأت التعارف · {n} من {total}',
             cardDone: 'النبتة بقت تعرفك · {n} من {total}',
             cardBtnNew: 'نبدأ',
@@ -44,7 +44,7 @@
             introEyebrow: 'التعارف',
             ofTotal: '{n} من {total}',
             introTitle: 'قبل ما نبدأ',
-            introLine1: 'عشرين سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكل استمارة.',
+            introLine1: '{total} سؤال، مقسومين على خمس مجموعات صغيرة، عشان ميبقاش شكل استمارة.',
             introLine2: 'إجاباتك مش هتظهر للطرف التاني. مفيش حاجة منها هتوصله، وأنا مش هحكي.',
             introLine3: 'أي سؤال ينفع يتخطى، وأي إجابة ينفع تتعدّل بعدين.',
             introStart: 'يلا نبدأ',
@@ -111,7 +111,7 @@
             introEyebrow: 'Know me',
             ofTotal: '{n} of {total}',
             introTitle: 'Before we start',
-            introLine1: 'Twenty questions, split into five small groups, so it never feels like a form.',
+            introLine1: '{total} questions, split into five small groups, so it never feels like a form.',
             introLine2: 'Your answers are not shown to the other side. They will not learn anything from them, and I will not tell them.',
             introLine3: 'You can skip any question, and change any answer later.',
             introStart: "Let's start",
@@ -435,7 +435,7 @@
         var n = answeredCount();
         var done = n >= TOTAL;
         var started = n > 0;
-        var line = !started ? t('cardNew') : (done ? t('cardDone', { n: n, total: TOTAL }) : t('cardStarted', { n: n, total: TOTAL }));
+        var line = !started ? t('cardNew', { total: TOTAL }) : (done ? t('cardDone', { n: n, total: TOTAL }) : t('cardStarted', { n: n, total: TOTAL }));
         /* The heading has to say the same thing as the line under it. It used
            to say "Let the plant get to know you" over "The plant knows you now
            · 50 of 50" - a card that argues with itself. Three states, the same
@@ -584,7 +584,7 @@
             '<span class="zk-eyebrow">' + esc(t('introEyebrow')) + '</span>' +
             '<h2 class="zk-km-title" id="zk-km-title">' + esc(t('introTitle')) + '</h2>' +
             '<ul class="zk-km-points">' +
-            '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine1')) + '>' + esc(t('introLine1')) + '</p></li>' +
+            '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine1')) + '>' + esc(t('introLine1', { total: TOTAL })) + '</p></li>' +
             '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine2')) + '>' + esc(t('introLine2')) + '</p></li>' +
             '<li><span class="zk-km-dot"></span><p' + dirAttr(t('introLine3')) + '>' + esc(t('introLine3')) + '</p></li>' +
             '</ul>' +
