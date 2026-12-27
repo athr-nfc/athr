@@ -250,6 +250,7 @@
             } catch (e) { /* older browsers: keep the default */ }
             try {
                 var cred = await a.signInWithPopup(provider);
+                try { sessionStorage.removeItem('zk_google_redirect_try'); } catch (e) { /* storage off */ }
                 return await adopt(cred.user);
             } catch (err) {
                 var code = (err && err.code) || '';
@@ -268,6 +269,19 @@
                     code === 'auth/operation-not-supported-in-this-environment' ||
                     code === 'auth/web-storage-unsupported' ||
                     helperBlocked;
+                /* An in-app browser - Instagram, TikTok, Facebook, the phone's own
+                   viewer - shuts the Google popup the moment it opens and reports
+                   it as "the person closed the window". The customer was told they
+                   had closed something they never saw, and had no way in at all.
+                   The redirect never opens a popup, so try that instead. Once per
+                   tab only: somebody who really did cancel is not sent round again. */
+                var popupShut = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+                var alreadyTried = false;
+                try { alreadyTried = sessionStorage.getItem('zk_google_redirect_try') === '1'; } catch (e) { /* storage off */ }
+                if (popupShut && !alreadyTried) {
+                    try { sessionStorage.setItem('zk_google_redirect_try', '1'); } catch (e) { /* storage off */ }
+                    retryWithRedirect = true;
+                }
                 if (!retryWithRedirect) throw new Error(friendlyError(err));
                 await a.signInWithRedirect(provider);
                 return null; // the page is leaving; getRedirectResult picks it up
