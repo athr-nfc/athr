@@ -22,6 +22,14 @@
     'use strict';
 
     var P = window.ATHAR_PLANT || {};
+
+    /* The bank is a deferred script: this file can be on the page before it is,
+       and a copy taken at load time would stay empty for the whole visit. Every
+       screen that reads it asks for it here first. */
+    function refreshBank() {
+        if (window.ATHAR_PLANT && window.ATHAR_PLANT !== P) P = window.ATHAR_PLANT;
+        return P;
+    }
     var GROUPS = window.ATHAR_KNOWME_GROUPS || [];
     var BANK = window.ATHAR_KNOWME_BANK || [];
 
@@ -294,6 +302,7 @@
     }
 
     function loadProfile() {
+        refreshBank();
         var answers = (window.KnowMe && window.KnowMe.answers) ? window.KnowMe.answers() : {};
         state.traits = deriveTraits(answers || {});
         /* The traits are derived from the answers on every load and nothing ever
@@ -436,14 +445,23 @@
            that module loads on demand. Waiting for it is what keeps this from
            saying "nothing yet" to someone who answered everything. */
         var reread = function () {
-            if (window.KnowMe && window.KnowMe.load) {
-                window.KnowMe.load().then(function () { loadProfile(); paint(); }).catch(function () { loadProfile(); paint(); });
-            } else {
-                loadProfile();
-                paint();
-            }
+            refreshBank();
+            var done = function () { loadProfile(); paint(); };
+            /* load() may hand back a promise or nothing at all, depending on
+               whether there is a database to read: both are fine, but only one
+               of them can be waited on */
+            try {
+                if (window.KnowMe && window.KnowMe.load) {
+                    var p = window.KnowMe.load();
+                    if (p && typeof p.then === 'function') { p.then(done).catch(done); return; }
+                }
+            } catch (e) { }
+            done();
         };
-        if (!window.KnowMe && window.__zkWhenReady) window.__zkWhenReady(['know-me.js?v=1'], reread);
+        var need = [];
+        if (!window.ATHAR_PLANT) need.push('plant-bank.js?v=1');
+        if (!window.KnowMe) need.push('know-me.js?v=1');
+        if (need.length && window.__zkWhenReady) window.__zkWhenReady(need, reread);
         loadAll().then(paint);
     }
     function close() { if (el.wrap) el.wrap.hidden = true; if (window.KnowMe && window.KnowMe.refresh) window.KnowMe.refresh(); }
@@ -551,6 +569,7 @@
        rather than filled in. The two dimensions that are the person's own
        words quote their answer. */
     function buildSummary() {
+        refreshBank();
         var S = P.summary || [];
         if (!S.length || !state.traits.length) return [];
         var byTrait = {};
