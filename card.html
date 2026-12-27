@@ -271,6 +271,16 @@
                the session still opens, only the greeting falls back. */
             window.__zkCardFull = (card.w === true);
             if (window.__zkCardFull) {
+                /* A card that writes is a real sign-in: keep it on this device
+                   the way a partner's own session is kept, so a reload in the
+                   middle of editing does not throw it away. The persistence has
+                   to be changed and the sign-in repeated, because it can only be
+                   chosen before the first sign-in and the card's own row is what
+                   tells us which kind of card this is. */
+                try {
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                    await auth.signInWithEmailAndPassword(email, password);
+                } catch (e) { }
                 try {
                     var stSnap = await db.ref('users/' + vault + '/settings').once('value');
                     var st = (stSnap && stSnap.val()) || {};

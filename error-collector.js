@@ -118,9 +118,35 @@
         build: BUILD
       };
       var wasNew = false;
+      /* Give the SDK a moment to restore the session that is already on this
+         device before deciding there is none. Without this wait an error caught
+         in the first second of a page - a broken image is enough - signed in
+         anonymously over the top of a real session (a couple's, or a card's),
+         and the room was left as a visitor with every read refused. A visitor
+         with nothing stored still gets an anonymous identity, exactly as
+         before, just a moment later. */
+      var authSettled = function () {
+        if (!firebase.auth) return Promise.resolve();
+        if (firebase.auth().currentUser) return Promise.resolve();
+        return new Promise(function (resolve) {
+          var done = false;
+          var finish = function () {
+            if (done) return;
+            done = true;
+            try { firebase.auth().off('authStateChanged', onUser); } catch (e) { }
+            resolve();
+          };
+          var onUser = function (u) { if (u) finish(); };
+          try { firebase.auth().onAuthStateChanged(onUser); } catch (e) { return finish(); }
+          setTimeout(finish, 2500);
+        });
+      };
       var ready = (window.firebase && firebase.database)
-        ? (firebase.auth && firebase.auth().currentUser ? Promise.resolve()
-            : (firebase.auth ? firebase.auth().signInAnonymously().catch(function () { }) : Promise.resolve()))
+        ? authSettled().then(function () {
+            if (firebase.auth && firebase.auth().currentUser) return;
+            if (!firebase.auth) return;
+            return firebase.auth().signInAnonymously().catch(function () { });
+          })
         : Promise.reject(new Error('no database'));
       /* A transaction cannot be used here. It reads errors/<fingerprint> first,
          and only master may read that path, so on every other device the read
