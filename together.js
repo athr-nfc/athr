@@ -171,6 +171,15 @@
             verdictNoMatch: 'The guess and the answer are not the same, so nobody takes a point today.',
             guessHidden: 'Your guess stays hidden from {answerer} until {answerer} writes the true answer. Hand the phone over.',
             bothSealed: 'Both answers are sealed. Opening them now.',
+            guessSealedNote: '{guesser} sealed a guess. Write your true answer without seeing it.',
+            errToday: 'Part of today did not answer just now.',
+            errRound: 'The round did not answer just now.',
+            errFive: "Today's five could not be saved just now.",
+            errGuess: 'Your guess did not reach the vault just now.',
+            errScore: 'The score did not update just now.',
+            nothingLost: 'Nothing is lost - try again in a moment.',
+            sameQuestionEn: 'Same question in English (optional)',
+            roundsSoFar: 'Rounds so far',
             doneOf: '{done} of {total} done'
         },
         ar: {
@@ -202,6 +211,15 @@
             verdictNoMatch: 'التخمين والإجابة مش زي بعض، فمفيش حد واخد نقطة النهاردة.',
             guessHidden: 'تخمينك مخفي عن {answerer} لحد ما يكتب الإجابة الصح. سلّم الموبايل.',
             bothSealed: 'الإجابتين اتقفلوا. بنفتحهم دلوقتي.',
+            guessSealedNote: '{guesser} قفل تخمينه. اكتب إجابتك الصح من غير ما تشوفه.',
+            errToday: 'حاجة من النهاردة ماردتش دلوقتي.',
+            errRound: 'الدورة ماردتش دلوقتي.',
+            errFive: 'الخمسة مش اتحفظوا دلوقتي.',
+            errGuess: 'تخمينك موصلش للخزنة دلوقتي.',
+            errScore: 'النقاط متحدّثتش دلوقتي.',
+            nothingLost: 'مفيش حاجة ضاعت، جرّب تاني بعد شوية.',
+            sameQuestionEn: 'نفس السؤال بالإنجليزي (اختياري)',
+            roundsSoFar: 'الجولات اللي فاتت',
             doneOf: '{done} من {total} خلصوا',
             eyebrowToday: 'النهاردة',
             titleFive: 'خمسة للنهاردة',
@@ -327,7 +345,7 @@
     function watch(path, cb) {
         var ref = root().child(path);
         var fn = ref.on('value', function (snap) { cb(snap.val()); }, function (err) {
-            failed('Part of today did not answer just now.', err);
+            failed(tr('errToday'), err);
         });
         listeners.push(function () { ref.off('value', fn); });
         return ref;
@@ -390,7 +408,7 @@
             }
             render();
         }, function (err) {
-            failed('The round did not answer just now.', err);
+            failed(tr('errRound'), err);
         });
         listeners.push(function () { ref.off('value', fn); });
     }
@@ -430,7 +448,7 @@
         writes.push(root().child('day/' + state.day + '/set').set(set));
         writes.push(root().child('deck/used').update(used));
         Promise.all(writes).catch(function (err) {
-            failed('Today\'s five could not be saved just now.', err);
+            failed(tr('errFive'), err);
         }).then(function () {
             state.busy = false;
             render();
@@ -475,7 +493,7 @@
         writes.push(mine.child('answers/' + round.id + '/' + guessSide).set({ text: textValue.trim(), at: Date.now() }));
         writes.push(mine.child('rounds/' + round.id + '/flags/' + guessSide).set(true));
         Promise.all(writes).catch(function (err) {
-            failed('Your guess did not reach the vault just now.', err);
+            failed(tr('errGuess'), err);
         });
     }
 
@@ -513,7 +531,7 @@
                 });
             })
             .catch(function (err) {
-                failed('The score did not update just now.', err);
+                failed(tr('errScore'), err);
             });
     }
 
@@ -556,7 +574,7 @@
         }
 
         if (state.error) {
-            rootEl.appendChild(el('p', 'tg-note tg-error', state.error + ' Nothing is lost - try again in a moment.'));
+            rootEl.appendChild(el('p', 'tg-note tg-error', state.error + ' ' + tr('nothingLost')));
         }
 
         rootEl.appendChild(todayCard());
@@ -713,7 +731,7 @@
                 card.appendChild(sealed);
                 return card;
             }
-            card.appendChild(el('p', 'tg-note', guesser + ' sealed a guess. Write your true answer without seeing it.'));
+            card.appendChild(el('p', 'tg-note', tr('guessSealedNote', { guesser: guesser })));
             card.appendChild(field(tr('yourTrueAnswer'), 'tg-answer', tr('yourTrueAnswer'), sealAnswer));
             return card;
         }
@@ -794,7 +812,7 @@
         form.appendChild(ar);
         var en = el('input', 'tg-input');
         en.type = 'text';
-        en.placeholder = 'Same question in English (optional)';
+        en.placeholder = tr('sameQuestionEn');
         form.appendChild(en);
         var add = el('button', 'tg-btn tg-btn-soft', tr('addToBank'));
         add.type = 'button';
@@ -808,7 +826,7 @@
         card.appendChild(form);
 
         if (state.history.length) {
-            card.appendChild(el('span', 'zk-eyebrow tg-gap', 'Rounds so far'));
+            card.appendChild(el('span', 'zk-eyebrow tg-gap', tr('roundsSoFar')));
             state.history.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, 5).forEach(function (h) {
                 var row = el('div', 'tg-history');
                 row.appendChild(el('b', '', h.match ? 'A point' : 'No point'));
