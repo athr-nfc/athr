@@ -907,6 +907,12 @@
                 }
             } catch (preOuter) { /* the lookup below still has its own fallbacks */ }
             let targetFolder = null;
+            /* Declared here, not inside the lookup's try block: the address
+               step below the catch reads it, and a name whose lookup throws -
+               a vault that is not this account's, a refused read - used to
+               reach that line with no recRows at all and die on
+               "recRows is not defined" instead of trying the next address. */
+            const recRows = [];
             let side = 'A';
             let matchedPassword = null;
             let folderAuthEmail = null;
@@ -923,7 +929,7 @@
                    one row (a second room, a mirror spelling, an older build),
                    and the row whose owner authenticates is the one that says
                    which room the password belongs to. */
-                const recRows = [];
+                recRows.length = 0;
                 try {
                     const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
                     rec = lookupSnap.val();
