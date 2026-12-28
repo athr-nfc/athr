@@ -1,0 +1,81 @@
+/* ==========================================================================
+   ATHAR · the two pickers in Admin settings that changed nothing
+
+   Additions only. Nothing here removes a rule or changes a room that has not
+   used one of the pickers.
+
+   1. The player styles. Four of the five styles differ only in their surface,
+      and the glass frame a room wears over a wallpaper strips that surface
+      with !important, so all four drew as the same empty frame. A style the
+      couple picked keeps its own surface; the glass frame stays the default.
+   2. The story line's face. #ui-story-text carries .f-cur, a class the page
+      never defines, so the line under the names was drawn in the browser's
+      default serif instead of the face the cover was designed with.
+      admin-picks.js paints the chosen face on it; this rule keeps the Arabic
+      letters shaped when the chosen face has none of its own.
+   ========================================================================== */
+
+/* ---- 1. a player style the couple picked ---------------------------------
+   The glass rule that has to be beaten comes in two shapes - with #app-v and
+   without - and carries two ids, so each of these carries the same two ids
+   plus the style class and the picked attribute. */
+
+body.zk-has-wall #app-v #smart-player-container[data-zk-music-pick="1"].spot-style-1,
+body.zk-glass #app-v #smart-player-container[data-zk-music-pick="1"].spot-style-1,
+body.zk-has-wall #smart-player-container[data-zk-music-pick="1"].spot-style-1,
+body.zk-glass #smart-player-container[data-zk-music-pick="1"].spot-style-1 {
+    background: rgba(255, 255, 255, 0.8) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    border-radius: 30px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+}
+
+body.zk-has-wall #app-v #smart-player-container[data-zk-music-pick="1"].spot-vibrant,
+body.zk-glass #app-v #smart-player-container[data-zk-music-pick="1"].spot-vibrant,
+body.zk-has-wall #smart-player-container[data-zk-music-pick="1"].spot-vibrant,
+body.zk-glass #smart-player-container[data-zk-music-pick="1"].spot-vibrant {
+    background: rgba(255, 255, 255, 0.15) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.5) !important;
+    backdrop-filter: blur(12px) saturate(1.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    border-radius: 35px !important;
+    box-shadow: 0 8px 32px 0 rgba(236, 72, 153, 0.3) !important;
+}
+
+body.zk-has-wall #app-v #smart-player-container[data-zk-music-pick="1"].spot-minimal,
+body.zk-glass #app-v #smart-player-container[data-zk-music-pick="1"].spot-minimal,
+body.zk-has-wall #smart-player-container[data-zk-music-pick="1"].spot-minimal,
+body.zk-glass #smart-player-container[data-zk-music-pick="1"].spot-minimal {
+    background: rgba(0, 0, 0, 0.7) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 20px !important;
+    color: #fff !important;
+}
+
+body.zk-has-wall #app-v #smart-player-container[data-zk-music-pick="1"].spot-retro,
+body.zk-glass #app-v #smart-player-container[data-zk-music-pick="1"].spot-retro,
+body.zk-has-wall #smart-player-container[data-zk-music-pick="1"].spot-retro,
+body.zk-glass #smart-player-container[data-zk-music-pick="1"].spot-retro {
+    background: rgba(255, 255, 255, 0.4) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 30px !important;
+    box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Deep Noir puts a dark ground under words written for a light one: the song's
+   own title and artist are the lines that would sink into it. */
+#smart-player-container.spot-minimal #vinyl-player,
+#smart-player-container.spot-minimal #vinyl-player * {
+    color: #fff !important;
+}
+
+/* ---- 2. the face of the line under the names ----------------------------- */
+#ui-story-text[data-zk-choice-font] {
+    font-family: var(--zk-choice-font), "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif !important;
+}
