@@ -13740,7 +13740,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try { svDB(true); } catch (e) { }
                     try { if (typeof window.saveAdminStoriesToCloud === 'function') await window.saveAdminStoriesToCloud(text, side); } catch (e) { }
                     let landed = false;
-                    try { const res = await pushToCloud(); landed = !!(res && res.ok); } catch (e) { landed = false; }
+                    try {
+                        let res = await pushToCloud();
+                        landed = !!(res && res.ok);
+                        /* A push is refused while the room is applying an echo
+                           from the cloud - which is most of the second after a
+                           save - so the Save button used to answer "not saved
+                           yet" for a change that was on its way. That is not a
+                           failure: wait for the echo to finish and send it. */
+                        for (let tries = 0; !landed && tries < 8 && res && res.reason === 'syncing'; tries++) {
+                            await new Promise(function (r) { setTimeout(r, 300); });
+                            try { res = await pushToCloud(); landed = !!(res && res.ok); } catch (e) { res = null; }
+                        }
+                    } catch (e) { landed = false; }
                     /* the draft is cleared only once the room has the words */
                     if (landed) { try { if (window.ZKDrafts) window.ZKDrafts.clear('story'); } catch (e) { } }
                     if (typeof window.renderDualStory === 'function') { try { window.renderDualStory(); } catch (e) { } }
