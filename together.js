@@ -11,7 +11,7 @@
     'use strict';
 
     var BANK = window.ATHAR_TOGETHER_BANK || [];
-    var TYPE_AR = { photo: 'Photo', writing: 'Writing', guessing: 'Guessing', memory: 'Memory', music: 'Song', creative: 'Creative', question: 'Question' };
+    var TYPE_AR = { photo: 'Photo', writing: 'Writing', guessing: 'Guessing', memory: 'Memory', music: 'Music', creative: 'Creative', question: 'Question' };
 
     /* The five slots, and which kinds of item can fill each one. */
     var SLOTS = [
@@ -190,7 +190,13 @@
             yourTrueAnswer: 'إجابتك الصح', yourGuess: 'تخمينك',
             guessSealed: 'التخمين اتقفل', theBank: 'البنك', addToBank: 'ضيفه للبنك',
             waiting: 'مستني', todayRound: 'دور النهاردة',
-            doneOf: '{done} من {total} خلصوا'
+            doneOf: '{done} من {total} خلصوا',
+            eyebrowToday: 'النهاردة',
+            titleFive: 'خمسة للنهاردة',
+            titleWhoKnows: 'مين يعرف مين',
+            aboutName: 'عن {name}',
+            sealedHint: 'مقفول يعني محدش بيقراه غير لما انتوا الاتنين تكتبوا.',
+            roundOpens: 'الدور بيفتح بسؤال النهاردة.'
         }
     };
 
@@ -551,8 +557,8 @@
         var card = el('div', 'tg-card');
         var head = el('div', 'tg-head');
         var left = el('div', '');
-        left.appendChild(el('span', 'zk-eyebrow', 'Today'));
-        left.appendChild(el('h3', 'tg-title', 'Five for today'));
+        left.appendChild(el('span', 'zk-eyebrow', tr('eyebrowToday')));
+        left.appendChild(el('h3', 'tg-title', tr('titleFive')));
         head.appendChild(left);
 
         /* The card lists five things, so the number on it counts five things.
@@ -636,12 +642,12 @@
         var head = el('div', 'tg-head');
         var left = el('div', '');
         left.appendChild(el('span', 'zk-eyebrow', tr('quickGame')));
-        left.appendChild(el('h3', 'tg-title', 'Who knows who'));
+        left.appendChild(el('h3', 'tg-title', tr('titleWhoKnows')));
         head.appendChild(left);
         var round = state.round || { id: '', q: null, guessSide: 'A', flags: {}, result: null };
         var guessSide = round.guessSide;
         var answerSide = guessSide === 'A' ? 'B' : 'A';
-        head.appendChild(el('span', 'tg-pill', 'About ' + nm(answerSide)));
+        head.appendChild(el('span', 'tg-pill', tr('aboutName', { name: nm(answerSide) })));
         card.appendChild(head);
         var item = itemById(round.q || state.set.game);
         var guesser = nm(guessSide);
@@ -653,7 +659,7 @@
         card.appendChild(intro);
 
         var q = el('p', 'tg-question');
-        q.textContent = item ? text(item, answerSide) : 'The round opens with today\'s question.';
+        q.textContent = item ? text(item, answerSide) : tr('roundOpens');
         q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
         card.appendChild(q);
 
@@ -746,7 +752,7 @@
             }
         });
         wrap.appendChild(btn);
-        wrap.appendChild(el('p', 'tg-note', 'Sealed means nobody reads it until both of you have written yours.'));
+        wrap.appendChild(el('p', 'tg-note', tr('sealedHint')));
         return wrap;
     }
 
