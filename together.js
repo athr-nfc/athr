@@ -11,15 +11,15 @@
     'use strict';
 
     var BANK = window.ATHAR_TOGETHER_BANK || [];
-    var TYPE_AR = { photo: 'Photo', writing: 'Writing', guessing: 'Guessing', memory: 'Memory', music: 'Song', creative: 'Creative', question: 'Question' };
+    var TYPE_AR = { photo: 'Photo', writing: 'Writing', guessing: 'Guessing', memory: 'Memory', music: 'Music', creative: 'Creative', question: 'Question' };
 
     /* The five slots, and which kinds of item can fill each one. */
     var SLOTS = [
-        { key: 'challenge', label: 'Main challenge', hint: 'One thing to make today', types: ['creative', 'photo'] },
-        { key: 'game', label: 'Quick game', hint: 'Who knows who, one round', types: ['guessing'] },
-        { key: 'question', label: 'Daily question', hint: 'Each of you answers alone', types: ['question'] },
-        { key: 'surprise', label: 'Surprise', hint: 'One extra, not from the five', types: ['music', 'memory', 'writing'] },
-        { key: 'bonus', label: 'Bonus', hint: 'If you still have a minute', types: ['photo', 'music', 'memory', 'creative'] }
+        { key: 'challenge', label: 'slotChallenge', hint: 'slotChallengeHint', types: ['creative', 'photo'] },
+        { key: 'game', label: 'slotGame', hint: 'slotGameHint', types: ['guessing'] },
+        { key: 'question', label: 'slotQuestion', hint: 'slotQuestionHint', types: ['question'] },
+        { key: 'surprise', label: 'slotSurprise', hint: 'slotSurpriseHint', types: ['music', 'memory', 'writing'] },
+        { key: 'bonus', label: 'slotBonus', hint: 'slotBonusHint', types: ['photo', 'music', 'memory', 'creative'] }
     ];
 
     var state = {
@@ -132,6 +132,95 @@
        Arabic name right-to-left inside an English one. */
     function isolate(s) {
         return '\u2068' + s + '\u2069';
+    }
+
+    /* ---------- the block's own words ---------- */
+    /* Only these labels are ours. Everything a couple types - the question they
+       write, their guess, their true answer - is theirs and is never touched.
+       The room's language decides, and athar:lang says when it changed; that is
+       the route Know Me already takes. A label used to be built by gluing an
+       English prefix to a name, so no exact-match table could ever reach it and
+       it stayed English in an Arabic room. */
+    var LBL = {
+        en: {
+            quickGame: 'Quick game · one round',
+            usedOf: '{used} of {total} used · this vault has its own order · nothing repeats until the bank is empty',
+            guessWrittenBy: 'Guess written by {name}',
+            trueAnswerFrom: 'True answer from {name}',
+            pointTo: 'The point goes to {name}',
+            noPoint: 'No point this round',
+            points: 'Points · {a} {pa} · {b} {pb}',
+            yourGuessAbout: 'Your guess about {name}',
+            intro: '{guesser} writes a guess about {answerer}, and {answerer} writes the true answer. Neither of you sees the other\'s words until both are sealed.',
+            byHand: 'Written by hand, in Arabic and English. Each vault gets its own order, and nothing repeats until the bank is empty.',
+            questionsTypes: '{n} questions · 7 types',
+            slotChallenge: 'Main challenge', slotChallengeHint: 'One thing to make today',
+            slotGame: 'Quick game', slotGameHint: 'Who knows who, one round',
+            slotQuestion: 'Daily question', slotQuestionHint: 'Each of you answers alone',
+            slotSurprise: 'Surprise', slotSurpriseHint: 'One extra, not from the five',
+            slotBonus: 'Bonus', slotBonusHint: 'If you still have a minute',
+            typePhoto: 'Photo', typeWriting: 'Writing', typeGuessing: 'Guessing',
+            typeMemory: 'Memory', typeMusic: 'Song', typeCreative: 'Creative', typeQuestion: 'Question',
+            surpriseMe: 'Surprise me', openRound: 'Open the round', sealIt: 'Seal it',
+            yourTrueAnswer: 'Your true answer', yourGuess: 'Your guess',
+            guessSealed: 'Guess sealed', theBank: 'The bank', addToBank: 'Add to the bank',
+            waiting: 'Waiting', todayRound: "Today's round",
+            doneOf: '{done} of {total} done'
+        },
+        ar: {
+            quickGame: 'لعبة سريعة · دور واحد',
+            usedOf: 'اتعمل {used} من {total} · كل أوضة ليها ترتيبها · ومفيش حاجة بتتكرر غير لما البنك يخلص',
+            guessWrittenBy: 'التخمين من {name}',
+            trueAnswerFrom: 'الإجابة الصح من {name}',
+            pointTo: 'النقطة راحت لـ{name}',
+            noPoint: 'مفيش نقطة الدور ده',
+            points: 'النقط · {a} {pa} · {b} {pb}',
+            yourGuessAbout: 'تخمينك عن {name}',
+            intro: '{guesser} بيكتب تخمين عن {answerer}، و{answerer} بتكتب الإجابة الصح. محدش فيكم هيشوف كلام التاني غير لما الاتنين يقفلوا.',
+            byHand: 'مكتوب بالإيد، بالعربي والإنجليزي. كل أوضة ليها ترتيبها، ومفيش حاجة بتتكرر غير لما البنك يخلص.',
+            questionsTypes: '{n} سؤال · ٧ أنواع',
+            slotChallenge: 'التحدي الأساسي', slotChallengeHint: 'حاجة تعملها النهاردة',
+            slotGame: 'لعبة سريعة', slotGameHint: 'مين يعرف مين، دور واحد',
+            slotQuestion: 'سؤال النهاردة', slotQuestionHint: 'كل واحد يجاوب لوحده',
+            slotSurprise: 'مفاجأة', slotSurpriseHint: 'حاجة زيادة، مش من الخمسة',
+            slotBonus: 'بونس', slotBonusHint: 'لو لسه عندك دقيقة',
+            typePhoto: 'صورة', typeWriting: 'كتابة', typeGuessing: 'تخمين',
+            typeMemory: 'ذكرى', typeMusic: 'أغنية', typeCreative: 'إبداع', typeQuestion: 'سؤال',
+            surpriseMe: 'فاجئني', openRound: 'افتح', sealIt: 'اقفله',
+            yourTrueAnswer: 'إجابتك الصح', yourGuess: 'تخمينك',
+            guessSealed: 'التخمين اتقفل', theBank: 'البنك', addToBank: 'ضيفه للبنك',
+            waiting: 'مستني', todayRound: 'دور النهاردة',
+            doneOf: '{done} من {total} خلصوا',
+            eyebrowToday: 'النهاردة',
+            titleFive: 'خمسة للنهاردة',
+            titleWhoKnows: 'مين يعرف مين',
+            aboutName: 'عن {name}',
+            sealedHint: 'مقفول يعني محدش بيقراه غير لما انتوا الاتنين تكتبوا.',
+            roundOpens: 'الدور بيفتح بسؤال النهاردة.'
+        }
+    };
+
+    function roomIsArabic() {
+        try {
+            var root = document.documentElement;
+            var attr = root.getAttribute('data-zk-lang');
+            if (attr === 'ar' || attr === 'en') return attr === 'ar';
+            var lang = String(root.getAttribute('lang') || '').toLowerCase();
+            if (lang.indexOf('ar') === 0) return true;
+            var tab = document.getElementById('zk-tab-btn-space');
+            return !!(tab && /[\u0600-\u06FF]/.test(tab.textContent || ''));
+        } catch (e) { return false; }
+    }
+
+    function tr(key, vars) {
+        var lang = roomIsArabic() ? 'ar' : 'en';
+        var s = LBL[lang][key];
+        if (s == null) s = LBL.en[key];
+        if (s == null) return key;
+        if (vars) {
+            Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+        }
+        return s;
     }
 
     function text(item, who) {
@@ -468,8 +557,8 @@
         var card = el('div', 'tg-card');
         var head = el('div', 'tg-head');
         var left = el('div', '');
-        left.appendChild(el('span', 'zk-eyebrow', 'Today'));
-        left.appendChild(el('h3', 'tg-title', 'Five for today'));
+        left.appendChild(el('span', 'zk-eyebrow', tr('eyebrowToday')));
+        left.appendChild(el('h3', 'tg-title', tr('titleFive')));
         head.appendChild(left);
 
         /* The card lists five things, so the number on it counts five things.
@@ -482,7 +571,7 @@
             var d = state.done[s.key] || {};
             if (d.A && d.B) thingsDone++;
         });
-        head.appendChild(el('span', 'tg-pill', thingsDone + ' of ' + SLOTS.length + ' done'));
+        head.appendChild(el('span', 'tg-pill', tr('doneOf', { done: thingsDone, total: SLOTS.length })));
         var badge = $('tg-tab-count');
         if (badge) badge.textContent = thingsDone + '/' + SLOTS.length;
         card.appendChild(head);
@@ -499,9 +588,9 @@
             var row = el('div', 'tg-row');
             var head2 = el('div', 'tg-rowhead');
             var textWrap = el('div', 'tg-rowtext');
-            textWrap.appendChild(el('b', '', slot.label));
+            textWrap.appendChild(el('b', '', tr(slot.label)));
             var answerSide = (state.round && state.round.guessSide === 'A') ? 'B' : 'A';
-            var q = el('em', '', item ? text(item, slot.key === 'game' ? answerSide : 'B') : slot.hint);
+            var q = el('em', '', item ? text(item, slot.key === 'game' ? answerSide : 'B') : tr(slot.hint));
             q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
             q.setAttribute('dir', 'rtl');
             textWrap.appendChild(q);
@@ -524,7 +613,7 @@
                 /* once the round is played there is nothing left to open: the
                    button only takes you to today's round and its verdict */
                 var roundDone = state.round && state.round.result;
-                var play = el('button', 'tg-btn tg-btn-soft', roundDone ? "Today's round" : 'Open the round');
+                var play = el('button', 'tg-btn tg-btn-soft', roundDone ? tr('todayRound') : tr('openRound'));
                 play.type = 'button';
                 play.addEventListener('click', function () {
                     var panel = document.querySelector('[data-zk-panel="together"]');
@@ -537,13 +626,13 @@
         });
         card.appendChild(list);
 
-        var surprise = el('button', 'tg-btn tg-btn-rose tg-btn-wide', 'Surprise me');
+        var surprise = el('button', 'tg-btn tg-btn-rose tg-btn-wide', tr('surpriseMe'));
         surprise.type = 'button';
         surprise.addEventListener('click', drawSurprise);
         card.appendChild(surprise);
 
         var used = Object.keys(state.used).length;
-        card.appendChild(el('p', 'tg-note', used + ' of ' + allItems().length + ' used · this vault has its own order · nothing repeats until the bank is empty'));
+        card.appendChild(el('p', 'tg-note', tr('usedOf', { used: used, total: allItems().length })));
         return card;
     }
 
@@ -552,25 +641,25 @@
         card.id = 'tg-round';
         var head = el('div', 'tg-head');
         var left = el('div', '');
-        left.appendChild(el('span', 'zk-eyebrow', 'Quick game · one round'));
-        left.appendChild(el('h3', 'tg-title', 'Who knows who'));
+        left.appendChild(el('span', 'zk-eyebrow', tr('quickGame')));
+        left.appendChild(el('h3', 'tg-title', tr('titleWhoKnows')));
         head.appendChild(left);
         var round = state.round || { id: '', q: null, guessSide: 'A', flags: {}, result: null };
         var guessSide = round.guessSide;
         var answerSide = guessSide === 'A' ? 'B' : 'A';
-        head.appendChild(el('span', 'tg-pill', 'About ' + nm(answerSide)));
+        head.appendChild(el('span', 'tg-pill', tr('aboutName', { name: nm(answerSide) })));
         card.appendChild(head);
         var item = itemById(round.q || state.set.game);
         var guesser = nm(guessSide);
         var answerer = nm(answerSide);
 
         var intro = el('p', 'tg-who');
-        intro.textContent = tidy(guesser + ' writes a guess about ' + answerer + ', and ' + answerer + ' writes the true answer. Neither of you sees the other\'s words until both are sealed.');
+        intro.textContent = tidy(tr('intro', { guesser: guesser, answerer: answerer }));
         intro.setAttribute('dir', 'ltr');
         card.appendChild(intro);
 
         var q = el('p', 'tg-question');
-        q.textContent = item ? text(item, answerSide) : 'The round opens with today\'s question.';
+        q.textContent = item ? text(item, answerSide) : tr('roundOpens');
         q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
         card.appendChild(q);
 
@@ -578,15 +667,15 @@
         var sealedB = round.flags && round.flags[answerSide] === true;
 
         if (round.result) {
-            card.appendChild(answerBlock('Guess written by ' + guesser, round.result.a));
-            card.appendChild(answerBlock('True answer from ' + answerer, round.result.b));
+            card.appendChild(answerBlock(tr('guessWrittenBy', { name: guesser }), round.result.a));
+            card.appendChild(answerBlock(tr('trueAnswerFrom', { name: answerer }), round.result.b));
             var verdict = el('div', 'tg-verdict' + (round.result.match ? ' is-match' : ''));
-            verdict.appendChild(el('b', '', round.result.match ? 'The point goes to ' + guesser : 'No point this round'));
+            verdict.appendChild(el('b', '', round.result.match ? tr('pointTo', { name: guesser }) : tr('noPoint')));
             verdict.appendChild(el('p', '', round.result.match
                 ? guesser + ' guessed exactly what ' + answerer + ' answered, so the point is theirs.'
                 : 'The guess and the answer are not the same, so nobody takes a point today.'));
             card.appendChild(verdict);
-            card.appendChild(el('p', 'tg-score', 'Points · ' + nm('A') + ' ' + state.points.A + ' · ' + nm('B') + ' ' + state.points.B));
+            card.appendChild(el('p', 'tg-score', tr('points', { a: nm('A'), pa: state.points.A, b: nm('B'), pb: state.points.B })));
             return card;
         }
 
@@ -597,23 +686,23 @@
                    The box is drawn where it will open, closed until it is this
                    side's turn, so nobody has to hunt for it or guess. */
                 card.appendChild(el('p', 'tg-note', 'Waiting for ' + guesser + ' to write a guess. Your box opens here the moment it is sealed.'));
-                card.appendChild(field('Your true answer', 'tg-answer-waiting', 'Your true answer', sealAnswer, { locked: true }));
+                card.appendChild(field(tr('yourTrueAnswer'), 'tg-answer-waiting', tr('yourTrueAnswer'), sealAnswer, { locked: true }));
                 return card;
             }
-            card.appendChild(field('Your guess about ' + answerer, 'tg-guess', 'Your guess', sealGuess));
+            card.appendChild(field(tr('yourGuessAbout', { name: answerer }), 'tg-guess', tr('yourGuess'), sealGuess));
             return card;
         }
 
         if (!sealedB) {
             if (state.side !== answerSide) {
                 var sealed = el('div', 'tg-sealed');
-                sealed.appendChild(el('b', '', 'Guess sealed'));
+                sealed.appendChild(el('b', '', tr('guessSealed')));
                 sealed.appendChild(el('p', '', 'Your guess stays hidden from ' + answerer + ' until ' + answerer + ' writes the true answer. Hand the phone over.'));
                 card.appendChild(sealed);
                 return card;
             }
             card.appendChild(el('p', 'tg-note', guesser + ' sealed a guess. Write your true answer without seeing it.'));
-            card.appendChild(field('Your true answer', 'tg-answer', 'Your true answer', sealAnswer));
+            card.appendChild(field(tr('yourTrueAnswer'), 'tg-answer', tr('yourTrueAnswer'), sealAnswer));
             return card;
         }
 
@@ -645,7 +734,7 @@
             input.setAttribute('aria-disabled', 'true');
         }
         wrap.appendChild(input);
-        var btn = el('button', 'tg-btn tg-btn-rose tg-btn-wide', locked ? 'Waiting' : 'Seal it');
+        var btn = el('button', 'tg-btn tg-btn-rose tg-btn-wide', locked ? tr('waiting') : tr('sealIt'));
         btn.type = 'button';
         if (locked) {
             btn.disabled = true;
@@ -663,7 +752,7 @@
             }
         });
         wrap.appendChild(btn);
-        wrap.appendChild(el('p', 'tg-note', 'Sealed means nobody reads it until both of you have written yours.'));
+        wrap.appendChild(el('p', 'tg-note', tr('sealedHint')));
         return wrap;
     }
 
@@ -671,16 +760,16 @@
         var card = el('div', 'tg-card');
         var head = el('div', 'tg-head');
         var left = el('div', '');
-        left.appendChild(el('span', 'zk-eyebrow', 'The bank'));
-        left.appendChild(el('h3', 'tg-title', allItems().length + ' questions · 7 types'));
+        left.appendChild(el('span', 'zk-eyebrow', tr('theBank')));
+        left.appendChild(el('h3', 'tg-title', tr('questionsTypes', { n: allItems().length })));
         head.appendChild(left);
         card.appendChild(head);
-        card.appendChild(el('p', 'tg-note', 'Written by hand, in Arabic and English. Each vault gets its own order, and nothing repeats until the bank is empty.'));
+        card.appendChild(el('p', 'tg-note', tr('byHand')));
 
         var form = el('div', 'tg-form');
         var select = el('select', 'tg-input');
         Object.keys(TYPE_AR).forEach(function (t) {
-            var opt = el('option', '', TYPE_AR[t]);
+            var opt = el('option', '', tr('type' + TYPE_AR[t]));
             opt.value = t;
             if (t === 'question') opt.selected = true;
             select.appendChild(opt);
@@ -695,7 +784,7 @@
         en.type = 'text';
         en.placeholder = 'Same question in English (optional)';
         form.appendChild(en);
-        var add = el('button', 'tg-btn tg-btn-soft', 'Add to the bank');
+        var add = el('button', 'tg-btn tg-btn-soft', tr('addToBank'));
         add.type = 'button';
         add.addEventListener('click', function () {
             if (!ar.value.trim()) return;
@@ -746,6 +835,11 @@
     }, 500);
 
     document.addEventListener('DOMContentLoaded', boot);
+    /* the room's language changed: our labels follow it at once, without
+       waiting for the next open */
+    document.addEventListener('athar:lang', function () {
+        try { render(); } catch (e) { }
+    });
     window.addEventListener('athar:names', function () {
         state.names = currentNames();
         render();
