@@ -166,6 +166,11 @@
             guessSealed: 'Guess sealed', theBank: 'The bank', addToBank: 'Add to the bank',
             waiting: 'Waiting', todayRound: "Today's round",
             waitingForGuess: 'Waiting for {name} to write a guess. Your box opens here the moment it is sealed.',
+            signInToOpen: 'Sign in to the vault to open today.',
+            verdictMatch: '{guesser} guessed exactly what {answerer} answered, so the point is theirs.',
+            verdictNoMatch: 'The guess and the answer are not the same, so nobody takes a point today.',
+            guessHidden: 'Your guess stays hidden from {answerer} until {answerer} writes the true answer. Hand the phone over.',
+            bothSealed: 'Both answers are sealed. Opening them now.',
             doneOf: '{done} of {total} done'
         },
         ar: {
@@ -192,6 +197,11 @@
             guessSealed: 'التخمين اتقفل', theBank: 'البنك', addToBank: 'ضيفه للبنك',
             waiting: 'مستني', todayRound: 'دور النهاردة',
             waitingForGuess: 'مستنيين {name} يكتب تخمين. صندوقك هيفتح هنا أول ما يتقفل',
+            signInToOpen: 'سجّل دخول للخزنة عشان تفتح النهاردة.',
+            verdictMatch: '{guesser} عرف نفس إجابة {answerer} بالظبط، فالنقطة ليه.',
+            verdictNoMatch: 'التخمين والإجابة مش زي بعض، فمفيش حد واخد نقطة النهاردة.',
+            guessHidden: 'تخمينك مخفي عن {answerer} لحد ما يكتب الإجابة الصح. سلّم الموبايل.',
+            bothSealed: 'الإجابتين اتقفلوا. بنفتحهم دلوقتي.',
             doneOf: '{done} من {total} خلصوا',
             eyebrowToday: 'النهاردة',
             titleFive: 'خمسة للنهاردة',
@@ -541,7 +551,7 @@
         rootEl.textContent = '';
 
         if (!state.vault) {
-            rootEl.appendChild(el('p', 'tg-note', 'Sign in to the vault to open today.'));
+            rootEl.appendChild(el('p', 'tg-note', tr('signInToOpen')));
             return;
         }
 
@@ -674,8 +684,8 @@
             var verdict = el('div', 'tg-verdict' + (round.result.match ? ' is-match' : ''));
             verdict.appendChild(el('b', '', round.result.match ? tr('pointTo', { name: guesser }) : tr('noPoint')));
             verdict.appendChild(el('p', '', round.result.match
-                ? guesser + ' guessed exactly what ' + answerer + ' answered, so the point is theirs.'
-                : 'The guess and the answer are not the same, so nobody takes a point today.'));
+                ? tr('verdictMatch', { guesser: guesser, answerer: answerer })
+                : tr('verdictNoMatch')));
             card.appendChild(verdict);
             card.appendChild(el('p', 'tg-score', tr('points', { a: nm('A'), pa: state.points.A, b: nm('B'), pb: state.points.B })));
             return card;
@@ -699,7 +709,7 @@
             if (state.side !== answerSide) {
                 var sealed = el('div', 'tg-sealed');
                 sealed.appendChild(el('b', '', tr('guessSealed')));
-                sealed.appendChild(el('p', '', 'Your guess stays hidden from ' + answerer + ' until ' + answerer + ' writes the true answer. Hand the phone over.'));
+                sealed.appendChild(el('p', '', tr('guessHidden', { answerer: answerer })));
                 card.appendChild(sealed);
                 return card;
             }
@@ -708,7 +718,7 @@
             return card;
         }
 
-        card.appendChild(el('p', 'tg-note', 'Both answers are sealed. Opening them now.'));
+        card.appendChild(el('p', 'tg-note', tr('bothSealed')));
         return card;
     }
 
