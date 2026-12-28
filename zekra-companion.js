@@ -26,10 +26,10 @@
             { id: 'mist', label: 'Lavender', color: '#C2B3DA', fill: '#F3EFFA', pot: '#D6CBE8', potShade: '#B9AAD2' }
         ],
         mood: [
-            { id: 'cozy', label: 'Calm', whisper: 'soaking in warm light' },
-            { id: 'playful', label: 'Breezy', whisper: 'leaves swaying gently' },
-            { id: 'sleepy', label: 'Sleepy', whisper: 'resting by the window' },
-            { id: 'missing', label: 'Warm', whisper: 'keeping your corner bright' }
+            { id: 'cozy', label: 'Calm', whisper: 'soaking in warm light', whisperAr: 'بتاخد شمس دافية' },
+            { id: 'playful', label: 'Breezy', whisper: 'leaves swaying gently', whisperAr: 'الورق بيتمرجح بهدوء' },
+            { id: 'sleepy', label: 'Sleepy', whisper: 'resting by the window', whisperAr: 'بترتاح جنب الشباك' },
+            { id: 'missing', label: 'Warm', whisper: 'keeping your corner bright', whisperAr: 'منوّرة ركنتك' }
         ]
     };
 
@@ -217,6 +217,90 @@
         return false;
     }
 
+    /* ---------- the plant's voice ----------
+
+       Every line the plant says lives here, both languages in one row, so a
+       line cannot be added in one language only.
+
+       Which one is spoken is the guide's own rule (wod/wod.js): the room
+       decides first, then the words the plant is answering. An Arabic room
+       reads Arabic even when it is handed an English word; and an Arabic
+       sentence typed in an English room is answered in Arabic, which is what
+       he asked for - the plant answers Arabic too - without moving the room's
+       own language, its chrome, or anything the couple wrote. */
+    const ARABIC_TEXT = /[\u0600-\u06FF]/;
+
+    function plantSpeaksArabic(text) {
+        if (pageIsArabic()) return true;
+        return ARABIC_TEXT.test(String(text == null ? '' : text));
+    }
+
+    const PET_VOICE = {
+        /* a sweet note, and a topic moved into sweet notes */
+        noteTender: { en: 'held gently between you', ar: 'مسكتها بهدوء وحطّيتها بينكم' },
+        noteAdded: { en: 'added to sweet notes', ar: 'راحت في الكلام الحلو' },
+        topicClosed: { en: 'closed, and the branch rests', ar: 'اتقفلت، والغصن ارتاح' },
+        /* a write the database refused */
+        notSaved: { en: 'not saved - this tab may be signed out', ar: 'مش اتحفظ · يمكن مش مسجلين دخول' },
+        /* the daily rituals */
+        voiceSaved: { en: 'listening to your voice 🌷', ar: 'بسمع صوتك 🌷' },
+        doodleSaved: { en: 'new doodle added ✨', ar: 'رسمة جديدة وصلت ✨' },
+        photoSaved: { en: 'snapshot saved 🌱', ar: 'الصورة اتحفظت 🌱' },
+        dailyNote: { en: 'sweet note pinned! 📌', ar: 'الكلام الحلو اتعلّق 📌' },
+        voiceHello: { en: 'morning voice hello saved! 🎧', ar: 'صوت الصباح اتحفظ 🎧' },
+        /* touching the plant, with the partner's name in it */
+        sway: { en: 'it sways, happy you are here 🌱', ar: 'بتتمرجح، مبسوطة إنك هنا 🌱' },
+        feelsThat: {
+            en: (name) => `${name} feels that 🌱`,
+            ar: (name) => `لمستك وصلت لـ${name} 🌱`
+        },
+        /* the microphone, said inside the voice card. The quoted label stays in
+           English on purpose: the button is the room's, and a line that points
+           at a label is useless if it points at the wrong words. */
+        noMic: { en: 'this browser has no microphone. Try "Try Hello" instead.', ar: 'المتصفح ده مفيهوش مايك. جرّب "Try Hello" بدالها.' },
+        micSilent: { en: 'the mic did not answer. Try "Try Hello" instead.', ar: 'المايك مردّش. جرّب "Try Hello" بدالها.' },
+        micBlocked: { en: 'the mic needs permission. Try "Try Hello" instead.', ar: 'المايك محتاج إذن. جرّب "Try Hello" بدالها.' }
+    };
+
+    /* one line, chosen and formatted. `text` is what the plant is answering,
+       when something typed is behind it. */
+    function petVoice(key, text, arg) {
+        const line = PET_VOICE[key];
+        if (!line) return '';
+        const pick = plantSpeaksArabic(text) ? line.ar : line.en;
+        return typeof pick === 'function' ? pick(arg == null ? '' : arg) : pick;
+    }
+
+    /* an Arabic line in a Quicksand bubble takes whatever the phone falls back
+       to, and a left-to-right bubble reads it wrong. The direction goes on the
+       node that gets the text, and comes off with it. */
+    function speechDirection(el, arabic) {
+        if (!el || !el.setAttribute) return;
+        if (arabic) {
+            el.setAttribute('dir', 'rtl');
+            el.setAttribute('lang', 'ar');
+        } else {
+            el.removeAttribute('dir');
+            el.removeAttribute('lang');
+            /* arabic-runs.js marks a node that holds Arabic and takes the mark
+               off only while that node still holds some: a node that once spoke
+               Arabic would keep the Arabic face for a line that is now English.
+               The marks come off with the words that earned them. */
+            el.removeAttribute('data-zk-ar');
+            el.removeAttribute('data-zk-ar-major');
+        }
+    }
+
+    /* said in the bubble */
+    function petSpeak(key, text, arg) {
+        showPetSpeech(petVoice(key, text, arg), plantSpeaksArabic(text));
+    }
+
+    /* said in the voice card, which falls back to the bubble when it is closed */
+    function petSpeakNote(key, text) {
+        showVoiceRecNote(petVoice(key, text), plantSpeaksArabic(text));
+    }
+
     let listenersAttachedFor = null;
     let activeAudio = null;
     let activeAudioBtn = null;
@@ -316,7 +400,7 @@
         if (saveFailing) return;
         saveFailing = true;
         renderSaveNotice();
-        showPetSpeech('not saved - this tab may be signed out');
+        petSpeak('notSaved');
     }
 
     function renderSaveNotice() {
@@ -881,11 +965,16 @@
         return pairObj.A || pairObj.B || null;
     }
 
-    function showPetSpeech(msg) {
+    /* `arabic` is optional: when it is not passed, the line itself decides.
+       A caller that hands over a ready sentence - the guest's notice - is then
+       still laid out in the right direction without knowing this table. */
+    function showPetSpeech(msg, arabic) {
+        const rtl = (arabic === undefined) ? ARABIC_TEXT.test(String(msg == null ? '' : msg)) : !!arabic;
         if (localState.modalOpen) {
             const whisperEl = document.getElementById('zk-modal-whisper');
             if (whisperEl) {
                 whisperEl.textContent = msg;
+                speechDirection(whisperEl, rtl);
                 whisperEl.classList.remove('hidden');
                 clearTimeout(modalWhisperTimer);
                 modalWhisperTimer = setTimeout(() => whisperEl.classList.add('hidden'), 2400);
@@ -896,6 +985,7 @@
         const textEl = document.getElementById('zk-floating-pet-speech');
         if (!bubble || !textEl) return;
         textEl.textContent = msg;
+        speechDirection(textEl, rtl);
         bubble.classList.remove('hidden');
         clearTimeout(speechTimer);
         speechTimer = setTimeout(() => bubble.classList.add('hidden'), 2800);
@@ -1640,7 +1730,7 @@
         localState.moments = [entry, ...localState.moments];
         renderAll();
         renderBranchPopover();
-        showPetSpeech(entry.tone === 'tender' ? 'held gently between you' : 'added to sweet notes');
+        petSpeak(entry.tone === 'tender' ? 'noteTender' : 'noteAdded', text);
         const key = await writeNode('moments_log', entry, 'push');
         if (key) entry.id = key;
         await reconcileLightLedger(true);
@@ -1691,7 +1781,7 @@
                 renderMomentsLog();
                 renderBranchPopover();
                 renderSpaceBoard();          // the count on the card drops with it
-                showPetSpeech('closed, and the branch rests');
+                petSpeak('topicClosed', entry.text);
                 await writeNode(`moments_log/${entry.id}`, entry);
                 return;
             }
@@ -1738,7 +1828,7 @@
                 localState.topicComposerOpen = false;
                 renderBranchPopover();
                 renderSpaceBoard();
-                showPetSpeech('held gently between you');
+                petSpeak('noteTender', details || title);
                 const key = await writeNode('moments_log', entry, 'push');
                 if (key) entry.id = key;
                 await reconcileLightLedger(true);
@@ -2262,10 +2352,11 @@
 
     /* said inside the voice card, under the Record button: a message at the
        top of the room is a message nobody reads */
-    function showVoiceRecNote(msg) {
+    function showVoiceRecNote(msg, arabic) {
         const note = document.getElementById('zk-voice-rec-note');
-        if (!note) { showPetSpeech(msg); return; }
+        if (!note) { showPetSpeech(msg, arabic); return; }
         note.textContent = msg;
+        speechDirection(note, (arabic === undefined) ? ARABIC_TEXT.test(String(msg == null ? '' : msg)) : !!arabic);
         note.classList.remove('hidden');
         clearTimeout(voiceRecNoteTimer);
         voiceRecNoteTimer = setTimeout(() => note.classList.add('hidden'), 6000);
@@ -2279,7 +2370,7 @@
 
     async function startMicRecording() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-            showVoiceRecNote('this browser has no microphone. Try "Try Hello" instead.');
+            petSpeakNote('noMic');
             return;
         }
         hideVoiceRecNote();
@@ -2327,7 +2418,7 @@
                     localState.rituals.voice[side] = payload;
                     localState.companions[side].lastActiveDate = getTodayKey();
                     renderAll();
-                    showPetSpeech('listening to your voice 🌷');
+                    petSpeak('voiceSaved');
                     await writeNode(`daily_rituals/${getTodayKey()}/voice/${side}`, payload);
                     await writeNode(`companions/${side}`, localState.companions[side]);
                 };
@@ -2346,9 +2437,7 @@
                 if (recordingSeconds >= 15) stopMicRecording();
             }, 1000);
         } catch (err) {
-            showVoiceRecNote((err && err.message === 'mic-timeout')
-                ? 'the mic did not answer. Try "Try Hello" instead.'
-                : 'the mic needs permission. Try "Try Hello" instead.');
+            petSpeakNote((err && err.message === 'mic-timeout') ? 'micSilent' : 'micBlocked');
         }
     }
 
@@ -2433,7 +2522,7 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 hasStrokes = false;
                 renderAll();
-                showPetSpeech('new doodle added ✨');
+                petSpeak('doodleSaved');
                 await writeNode(`daily_rituals/${getTodayKey()}/doodle/${side}`, payload);
                 await writeNode(`companions/${side}`, localState.companions[side]);
             });
@@ -2544,9 +2633,8 @@
         // touching the plant is a hello, not a payment: it sways, it says a
         // line, and the number does not move
         renderAll();
-        showPetSpeech(targetOther
-            ? `${names[targetSide]} feels that 🌱`
-            : 'it sways, happy you are here 🌱');
+        if (targetOther) petSpeak('feelsThat', '', names[targetSide]);
+        else petSpeak('sway');
         await writeNode(`companions/${targetSide}`, targetPet);
     }
 
@@ -2639,7 +2727,7 @@
                 renderAll();
                 if (prop === 'mood') {
                     const m = PET_OPTIONS.mood.find(x => x.id === val);
-                    if (m) showPetSpeech(m.whisper);
+                    if (m) showPetSpeech(pageIsArabic() && m.whisperAr ? m.whisperAr : m.whisper, pageIsArabic());
                 }
                 await writeNode(`companions/${side}`, localState.companions[side]);
             });
@@ -2764,7 +2852,7 @@
                     localState.rituals.photo[side] = payload;
                     localState.companions[side].lastActiveDate = getTodayKey();
                     renderAll();
-                    showPetSpeech('snapshot saved 🌱');
+                    petSpeak('photoSaved');
                     await writeNode(`daily_rituals/${getTodayKey()}/photo/${side}`, payload);
                     await writeNode(`companions/${side}`, localState.companions[side]);
                 });
@@ -2784,7 +2872,7 @@
             localState.companions[side].lastActiveDate = getTodayKey();
             noteInp.value = '';
             renderAll();
-            showPetSpeech('sweet note pinned! 📌');
+            petSpeak('dailyNote', text);
             await writeNode(`daily_rituals/${getTodayKey()}/note/${side}`, payload);
             await writeNode(`companions/${side}`, localState.companions[side]);
         };
@@ -2816,7 +2904,7 @@
                 localState.rituals.voice[side] = payload;
                 localState.companions[side].lastActiveDate = getTodayKey();
                 renderAll();
-                showPetSpeech('morning voice hello saved! 🎧');
+                petSpeak('voiceHello');
                 await writeNode(`daily_rituals/${getTodayKey()}/voice/${side}`, payload);
                 await writeNode(`companions/${side}`, localState.companions[side]);
             });
@@ -3025,6 +3113,9 @@
         /* the plant's own speech bubble, so a guest can be told why a button
            did nothing instead of hearing silence */
         say: showPetSpeech,
+        /* a line by key, in the room's language or the language of the words
+           being answered; `say` above takes a ready sentence */
+        sayKey: (key, text, arg) => petVoice(key, text, arg),
         today: todayStatus,
         lightTable: () => ({ ...LIGHT })
     };

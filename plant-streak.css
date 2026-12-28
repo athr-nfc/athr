@@ -11,12 +11,27 @@
 
 /* --- the floating plant ------------------------------------------------ */
 
-/* the speech bubble, the touch badge, the sleep badge and the unread dot */
-.zk-pet-speech,
+/* the touch badge, the sleep badge and the unread dot */
 .zk-pet-touch-badge,
 .zk-pet-sleep-badge,
 .zk-pet-dot {
     display: none !important;
+}
+
+/* The speech bubble used to be hidden outright, so every line the plant said
+   while its sheet was closed was said into nothing - the room showed no answer
+   at all. It is hidden while it is empty now, and shown for the few seconds a
+   line lives, in the place and the styling it always had: nothing else about
+   the plant moves.
+
+   To leave it off, put data-zk-plant-quiet="1" on the <html> element (one
+   line in vault.html); the bubble then stays silent again, and every other
+   part of this change still works. */
+.zk-pet-speech {
+    display: none !important;
+}
+html:not([data-zk-plant-quiet="1"]) .zk-pet-speech:not(.hidden) {
+    display: block !important;
 }
 
 /* nothing is written beside the orb: the streak is on the pot, inside the
