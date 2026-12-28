@@ -165,6 +165,7 @@
             yourTrueAnswer: 'Your true answer', yourGuess: 'Your guess',
             guessSealed: 'Guess sealed', theBank: 'The bank', addToBank: 'Add to the bank',
             waiting: 'Waiting', todayRound: "Today's round",
+            waitingForGuess: 'Waiting for {name} to write a guess. Your box opens here the moment it is sealed.',
             doneOf: '{done} of {total} done'
         },
         ar: {
@@ -190,6 +191,7 @@
             yourTrueAnswer: 'إجابتك الصح', yourGuess: 'تخمينك',
             guessSealed: 'التخمين اتقفل', theBank: 'البنك', addToBank: 'ضيفه للبنك',
             waiting: 'مستني', todayRound: 'دور النهاردة',
+            waitingForGuess: 'مستنيين {name} يكتب تخمين. صندوقك هيفتح هنا أول ما يتقفل',
             doneOf: '{done} من {total} خلصوا',
             eyebrowToday: 'النهاردة',
             titleFive: 'خمسة للنهاردة',
@@ -685,7 +687,7 @@
                    loud instead of leaving a sentence where a field should be.
                    The box is drawn where it will open, closed until it is this
                    side's turn, so nobody has to hunt for it or guess. */
-                card.appendChild(el('p', 'tg-note', 'Waiting for ' + guesser + ' to write a guess. Your box opens here the moment it is sealed.'));
+                card.appendChild(el('p', 'tg-note', tr('waitingForGuess', { name: guesser })));
                 card.appendChild(field(tr('yourTrueAnswer'), 'tg-answer-waiting', tr('yourTrueAnswer'), sealAnswer, { locked: true }));
                 return card;
             }
