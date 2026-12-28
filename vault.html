@@ -4015,6 +4015,21 @@ function zkVideoRetry(el) {
         text-overflow: ellipsis;
     }
 
+    /* The plant's bubble and the sheet's whisper are Quicksand, which carries
+       no Arabic: an Arabic line would take whatever face the phone falls back
+       to, keep the Latin letter-spacing, and lay out left to right. When the
+       line is Arabic the node says so (dir="rtl", set with the words), and it
+       takes the room's own Arabic face - the same one the rest of the room's
+       Arabic uses, so nothing looks like a different font in the same room. */
+    .zk-pet-speech[dir="rtl"],
+    .zk-modal-whisper[dir="rtl"],
+    #zk-voice-rec-note[dir="rtl"] {
+        font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Geeza Pro', sans-serif;
+        letter-spacing: 0;
+        word-spacing: 0;
+        text-transform: none;
+    }
+
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(26px, calc(50% - 335px));
