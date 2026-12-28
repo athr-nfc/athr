@@ -747,6 +747,32 @@
             } catch (e) { /* never blocks a sign-in that already worked */ }
         }
 
+        /* The addresses the lookup rows already carry. Each row records, in
+           `owner`, the address its room's account was made with - the one
+           address that cannot have drifted. Pure, so it can be tested without
+           a database: see tools/owner-address.test.mjs. */
+        static ownerAddresses(rows) {
+            const out = [];
+            (rows || []).forEach(function (r) {
+                const v = r && r.owner ? String(r.owner).trim() : '';
+                if (v && out.indexOf(v) === -1) out.push(v);
+            });
+            return out;
+        }
+
+        /* Which row's account this address belongs to. The row that answers is
+           the row whose room the password opens. */
+        static rowForEmail(rows, email) {
+            const want = String(email || '').trim().toLowerCase();
+            if (!want) return null;
+            const list = rows || [];
+            for (let i = 0; i < list.length; i++) {
+                const r = list[i];
+                if (r && r.owner && String(r.owner).trim().toLowerCase() === want) return r;
+            }
+            return null;
+        }
+
         static async _requireVault(folder) {
             const name = String(folder == null ? '' : folder).trim();
             const missing = new Error('No vault with that name yet.');
@@ -893,9 +919,15 @@
                    name that arrived in another shape lands on a key this account
                    has no row under. The fallbacks below are the whole point. */
                 let rec = null;
+                /* Every row this name resolved to. A name can carry more than
+                   one row (a second room, a mirror spelling, an older build),
+                   and the row whose owner authenticates is the one that says
+                   which room the password belongs to. */
+                const recRows = [];
                 try {
                     const lookupSnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + lookupKey).once('value'), 2000, 'partner lookup');
                     rec = lookupSnap.val();
+                    if (rec) recRows.push(rec);
                 } catch (directErr) { /* try the shapes below */ }
                 
                 // If direct key not found, search the lookup table. Reading the whole
@@ -910,6 +942,7 @@
                         if (legacyKey && legacyKey !== lookupKey) {
                             const legacySnap = await Engine.withDeadline(firebase.database().ref('admin_recovery/partner_lookup/' + legacyKey).once('value'), 2000, 'legacy lookup');
                             rec = legacySnap.val();
+                            if (rec) recRows.push(rec);
                         }
                     } catch (legacyErr) {
                         console.debug('Legacy lookup skipped:', legacyErr && legacyErr.message);
@@ -926,7 +959,7 @@
                             if (!k || k === lookupKey) continue;
                             try {
                                 const altSnap = await firebase.database().ref('admin_recovery/partner_lookup/' + k).once('value');
-                                if (altSnap.val()) { rec = altSnap.val(); break; }
+                                if (altSnap.val()) { rec = altSnap.val(); recRows.push(rec); break; }
                             } catch (altErr) { /* try the next shape */ }
                         }
                     }
@@ -938,9 +971,13 @@
                         const allRecs = allLookupSnap.val() || {};
                         const cleanU = username.trim().toLowerCase();
                         for (const [k, v] of Object.entries(allRecs)) {
+                            if (!v || typeof v !== 'object') continue;
                             if (k.toLowerCase() === cleanU || (v.name && v.name.toLowerCase() === cleanU) || (v.aname && v.aname.toLowerCase() === cleanU) || (v.folder && v.folder.toLowerCase() === cleanU)) {
-                                rec = v;
-                                break;
+                                /* collect all of them: one name, more than one row,
+                                   is exactly the case where the wrong row locks a
+                                   correct password out */
+                                if (recRows.indexOf(v) === -1) recRows.push(v);
+                                if (!rec) rec = v;
                             }
                         }
                     } catch (scanErr) {
@@ -1043,6 +1080,11 @@
                        recorded. The address is a rule, not a stored secret. */
                     const candidates = [];
                     const addEmail = function (v) { if (v && candidates.indexOf(v) === -1) candidates.push(v); };
+                    /* The row already carries the address the account was made
+                       with, in `owner`. It is the only address that cannot have
+                       drifted, so it is tried before every derived shape. */
+                    const ownerRowFor = function (em) { return Engine.rowForEmail(recRows, em); };
+                    Engine.ownerAddresses(recRows).forEach(addEmail);
                     Engine.authEmailCandidates(partnerDisplayName || username).forEach(addEmail);
                     Engine.authEmailCandidates((partnerDisplayName || username) + '_' + targetFolder).forEach(addEmail);
                     Engine.authEmailCandidates(targetFolder).forEach(addEmail);
@@ -1102,6 +1144,16 @@
                         authUid = attempt.user.uid;
                         usedAuthEmail = attempt.email;
                         usedAuthPass = attempt.pass;
+                        /* The password decides the room. If the address that
+                           authenticated belongs to another row this name
+                           resolved to, that row's folder is the room - not the
+                           one this build happened to read first. */
+                        const ownerRow = ownerRowFor(attempt.email);
+                        if (ownerRow && ownerRow.folder && ownerRow.folder !== targetFolder) {
+                            targetFolder = ownerRow.folder;
+                            side = ownerRow.side || side;
+                            partnerDisplayName = ownerRow.name || partnerDisplayName;
+                        }
                     } else {
                         try {
                             const anon = await firebase.auth().signInAnonymously();
@@ -1267,6 +1319,9 @@
                made by any earlier build still signs in. */
             const emailCandidates = [];
             const pushEmail = function (v) { if (v && emailCandidates.indexOf(v) === -1) emailCandidates.push(v); };
+            /* any row this name resolved to carries the address it was made
+               with; that address goes first, before every derived shape */
+            Engine.ownerAddresses(recRows).forEach(pushEmail);
             if (typeof folderAuthEmail === 'string' && folderAuthEmail) pushEmail(folderAuthEmail);
             if (lowerUser.includes('@')) pushEmail(lowerUser);
             Engine.authEmailCandidates(lowerUser).forEach(pushEmail);
