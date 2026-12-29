@@ -831,7 +831,15 @@ document.documentElement.classList.remove('zk-waiting');
                 headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                 body: JSON.stringify({ params: { upload_preset: 'zekra_vault_media' } })
             });
-            if (!res || !res.ok) throw new Error('The upload signer refused it (' + (res ? res.status : 'no answer') + ').');
+            if (!res || !res.ok) {
+                /* A refusal is not one thing. The signer refuses an anonymous
+                   session on purpose, and "check your internet" for that is a
+                   lie to a customer whose internet is fine. The sentence that
+                   reaches them has to say the true one. */
+                var refusal = new Error('The upload signer refused it (' + (res ? res.status : 'no answer') + ').');
+                refusal.zkNeedsSignIn = !!(res && res.status === 401);
+                throw refusal;
+            }
             var out = await res.json();
             if (!out || !out.signature || !out.timestamp || !out.api_key) throw new Error('The upload signer returned no signature.');
             return out;
@@ -912,7 +920,9 @@ document.documentElement.classList.remove('zk-waiting');
                     triggerAutoSave();
                 } catch (e) {
                     console.error("Cloudinary Sync Failed:", e);
-                    alert("Upload Failed. Please check your internet or Cloudinary settings.");
+                    alert((e && e.zkNeedsSignIn)
+                        ? "Sign in to upload your photo."
+                        : "Upload Failed. Please check your internet or Cloudinary settings.");
                 } finally {
                     if (uploadBtn) uploadBtn.innerHTML = originalContent;
                 }
@@ -977,7 +987,9 @@ document.documentElement.classList.remove('zk-waiting');
                     triggerAutoSave();
                 } catch (e) {
                     console.error("Cloudinary Sync Failed:", e);
-                    alert("Upload Failed. Please check your internet or Cloudinary settings.");
+                    alert((e && e.zkNeedsSignIn)
+                        ? "Sign in to upload your photo."
+                        : "Upload Failed. Please check your internet or Cloudinary settings.");
                 } finally {
                     if (uploadBtn) uploadBtn.innerHTML = originalContent;
                 }
