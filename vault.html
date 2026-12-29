@@ -22655,9 +22655,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     function dqStartedOn() {
         try {
+            /* sd is the couple's start date - the one the room's own day counter
+               counts from, "Start Date / Days" in his settings. It is only the
+               floor for how far back to look; the list never shows it. */
             var v = window.vaultState || {};
-            var raw = v.started || v.startedAt || v.createdAt || v.since || null;
-            if (raw) { var d = new Date(typeof raw === "number" ? raw : String(raw)); if (!isNaN(d.getTime())) return d; }
+            var raw = v.sd || (v.settings && v.settings.sd) || v.started || v.createdAt || null;
+            if (raw) {
+                var d = new Date(String(raw).length <= 10 ? (String(raw) + "T00:00:00") : raw);
+                if (!isNaN(d.getTime())) return d;
+            }
         } catch (e) { }
         var back = new Date();
         back.setDate(back.getDate() - 89);
