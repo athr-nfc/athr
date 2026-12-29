@@ -56,8 +56,8 @@
         whereAr: 'فين',
         limits: 'What it does not do',
         limitsAr: 'اللي مش بيعمله',
-        source: 'guide entry',
-        sourceAr: 'من القائمة',
+        source: 'From what we have written',
+        sourceAr: 'من المكتوب عندنا',
         closeTo: 'Close to',
         closeToAr: 'قريب من',
         supportAr: 'ابعت للدعم بدل كده',
@@ -356,9 +356,11 @@
         }
 
         var src = el('p', 'wod-source');
-        src.appendChild(el('span', null, (ar ? COPY.sourceAr : COPY.source) + ' '));
-        var code = el('code', null, entry.id);
-        src.appendChild(code);
+        /* Where the answer came from, in the couple's words. The entry's id is
+           ours - it names a file in our guide - and it was printed under every
+           answer as "من القائمة room-open", which is a name only we use. The
+           card says "from what we have written" and nothing else. */
+        src.appendChild(el('span', null, ar ? COPY.sourceAr : COPY.source));
         box.appendChild(src);
 
         return box;

@@ -253,7 +253,9 @@
         } catch (e) { return false; }
     }
 
-    function tr(key, vars) {
+        var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function arDigits(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; }); }
+function tr(key, vars) {
         var lang = roomIsArabic() ? 'ar' : 'en';
         var s = LBL[lang][key];
         if (s == null) s = LBL.en[key];
@@ -264,6 +266,7 @@
         if (vars) {
             Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
         }
+        if (roomIsArabic()) s = arDigits(s);
         return s;
     }
 

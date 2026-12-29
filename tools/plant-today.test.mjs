@@ -337,7 +337,7 @@ test('the Arabic line follows how many are waiting, not how many are done', () =
     /* one page per state: a rising count would (correctly) put the reward line
        there instead, and this test is about the waiting line itself */
     const cases = [
-        [status(0, NONE), '5 مهام مستنياكم النهارده 🌱'],
+        [status(0, NONE), '٥ مهام مستنياكم النهارده 🌱'],   /* the room counts in its own numerals */
         [status(4, FIVE), 'مهمة واحدة مستنياكم النهارده 🌱'],
         [status(3, THREE), 'مهمتين مستنياكم النهارده 🌱']
     ];

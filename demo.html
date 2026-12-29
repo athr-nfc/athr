@@ -1,5 +1,8 @@
 ﻿<!DOCTYPE html>
 <html lang="en" data-build="55e8e16-v14" data-zk-plant-quiet="1">
+<script>/* Is the room speaking Arabic right now? room-lang sets the flag; this is
+   the one-line reader for the scripts that write text before it loads. */
+window.zkAr = function () { try { return String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { return false; } };</script>
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
 <!-- Content Security Policy.
@@ -8155,6 +8158,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
                 </select>
+                <p class="adm-note zk-face-note">These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.</p>
 
                 <label for="big-msg-font" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Header
                     Font (Message)</label>
@@ -8181,6 +8185,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
                 </select>
+                <p class="adm-note zk-face-note">These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.</p>
 
                 <!-- The line under the names ("Our Story") had no picker of its
                      own, so its face could not be changed at all. Same list, its
@@ -8209,6 +8214,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
                     <option value="'Reem Kufi'">Reem Kufi</option>
                 </select>
+                <p class="adm-note zk-face-note">These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.</p>
 
                 <label for="motion-style-select" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Photo Motion & Performance</label>
                 <select id="motion-style-select"
@@ -9413,20 +9419,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     } catch (e) { }
                     if (nf) {
                         var n = document.getElementById('ui-n');
-                        if (n) n.style.setProperty('font-family', nf, 'important');
+                        if (n) window.zkSetFace(n, nf);
                         var pl = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name');
                         for (var i = 0; i < pl.length; i++) {
                             pl[i].setAttribute('data-zk-choice-font', '');
                             pl[i].style.setProperty('--zk-choice-font', nf);
-                            pl[i].style.setProperty('font-family', nf, 'important');
+                            window.zkSetFace(pl[i], nf);
                         }
                     }
                     if (mf) {
                         var m = document.getElementById('ui-msg');
                         if (m) {
-                            m.style.setProperty('font-family', mf, 'important');
-                            m.setAttribute('data-zk-choice-font', '');
-                            m.style.setProperty('--zk-choice-font', mf);
+                            window.zkSetFace(m, mf);
                         }
                     }
                 };
@@ -9474,7 +9478,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         /* the room's own class rules carry the default face; an
                            inline declaration without !important lost to them on
                            #ui-n, which is why the big names kept the old font */
-                        el.style.setProperty('font-family', family, 'important');
+                        window.zkSetFace(el, family);
                         /* the names at the top of the room are painted by the
                            two plate spans, not by #ui-n - they carried the
                            default face and ignored the pick */
@@ -9483,7 +9487,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         for (var i = 0; i < plates.length; i++) {
                             plates[i].setAttribute('data-zk-choice-font', '');
                             plates[i].style.setProperty('--zk-choice-font', family);
-                            plates[i].style.setProperty('font-family', family, 'important');
+                            window.zkSetFace(plates[i], family);
                         }
                     };
                     var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
@@ -9498,6 +9502,33 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // ★ FONT DROPDOWN FIX: Dynamically inject Google Font + apply to preview elements immediately
+            /* The Arabic faces that go behind a chosen face.
+
+               A face picked for a name or a story that is written in Arabic
+               has to keep Arabic faces behind it: a display face picked for
+               Latin letters has no Arabic of its own, and without a face
+               behind it the Arabic words drop to whatever the phone calls its
+               default - which is the "it comes out English" complaint.
+
+               arabic-runs.js already builds that chain for anything it marks,
+               but this handler wrote the bare face with !important, which beat
+               the chain and left the Arabic with nothing behind it. Every
+               write in this handler goes through here now, so a pick is always
+               the face plus the Arabic faces behind it. */
+            window.zkFaceStack = function (face) {
+                var f = String(face || '').trim();
+                if (!f) return '';
+                return f + ', "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif';
+            };
+            window.zkSetFace = function (el, face) {
+                if (!el || !face) return;
+                try {
+                    el.style.setProperty('font-family', window.zkFaceStack(face), 'important');
+                    el.setAttribute('data-zk-choice-font', '');
+                    el.style.setProperty('--zk-choice-font', String(face).trim());
+                } catch (e) { }
+            };
+
             window.handleFontSelect = function(selectEl, vaultKey, targetElId) {
                 const fontVal = selectEl.value;
                 // 1. Save strictly to the targeted key
@@ -9516,21 +9547,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     // it through instead of holding the names in Cairo
                     vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
-                    if (elN) elN.style.setProperty('font-family', fontVal, 'important');
+                    if (elN) window.zkSetFace(elN, fontVal);
                     /* The two names on the couple plate are the ones he actually
                        sees: #ui-n is hidden behind them in this style, and it was
                        the only element this handler touched, so picking a face
                        looked like nothing happened. Paint the plate too. */
                     ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                         var e = document.getElementById(id);
-                        if (e) { e.style.setProperty('font-family', fontVal, 'important'); markChoice(e); }
+                        if (e) { window.zkSetFace(e, fontVal); markChoice(e); }
                     });
                     markChoice(elN);
                     if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
                     const elMsg = document.getElementById('ui-msg');
-                    if (elMsg) { elMsg.style.setProperty('font-family', fontVal, 'important'); markChoice(elMsg); }
+                    if (elMsg) { window.zkSetFace(elMsg, fontVal); markChoice(elMsg); }
                     const wInput = document.getElementById('welcome-msg-input');
                     if (wInput) { wInput.style.fontFamily = fontVal; markChoice(wInput); }
                 } else if (targetElId) {
@@ -9562,23 +9593,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
-                            if (n) n.style.setProperty('font-family', face || "'Nunito'", 'important');
+                            if (n) window.zkSetFace(n, face || "'Nunito'");
                             if (face) {
                                 var pl = document.querySelectorAll('.zk-name-a,.zk-name-b');
                                 for (var pi = 0; pi < pl.length; pi++) {
                                     pl[pi].setAttribute('data-zk-choice-font', '');
                                     pl[pi].style.setProperty('--zk-choice-font', face);
-                                    pl[pi].style.setProperty('font-family', face, 'important');
+                                    window.zkSetFace(pl[pi], face);
                                 }
                             }
                             ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                                 var e = document.getElementById(id);
-                                if (e) { e.style.setProperty('font-family', face || '', 'important'); e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
+                                if (e) { window.zkSetFace(e, face); }
                             });
                             if (window.zkPaintNameFont) window.zkPaintNameFont();
                         } else if (vaultKey === 'bigFont') {
                             var m = document.getElementById('ui-msg');
-                            if (m) { m.style.setProperty('font-family', face || "'Poppins'", 'important'); m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', face || ''); }
+                            if (m) { window.zkSetFace(m, face || "'Poppins'"); }
                         }
                     };
                     requestAnimationFrame(zkRepaintFont);
@@ -11114,7 +11145,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
-                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Timeless'));
+                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString(window.zkAr && window.zkAr() ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : (window.zkAr && window.zkAr() ? 'ذكرى' : 'Timeless')));
 
                                     const card = document.createElement('div');
                                     card.className = 'scard';
@@ -11488,7 +11519,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         ? `<video src="${esc(typeof zkPlayableVideo === 'function' ? zkPlayableVideo(url) : url)}" poster="${esc(typeof zkVideoPoster === 'function' ? zkVideoPoster(url) : '')}" muted playsinline preload="metadata"></video>`
                         : `<img src="${esc(url)}" loading="lazy" alt="">`;
                     const cap = esc(obj.cap || 'Saved Memory');
-                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
+                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString(window.zkAr && window.zkAr() ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
                     const isCopy = copySet.has(i);
                     return `<div class="zk-pm-item${isCopy ? ' is-copy' : ''}">
                         <div class="zk-pm-thumb">
@@ -13533,7 +13564,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const nextHundred = (Math.floor(days / 100) + 1) * 100;
                         const daysToHundred = nextHundred - days;
                         if (daysToHundred > 0) {
-                            candidates.push({ diff: daysToHundred, label: `${nextHundred} days in ${daysToHundred}d` });
+                            candidates.push({ diff: daysToHundred, label: (window.zkAr && window.zkAr())
+                                ? `${nextHundred} يوم في ${daysToHundred} يوم`
+                                : `${nextHundred} days in ${daysToHundred}d` });
                         }
                         // Next annual anniversary
                         let nextAnniv = new Date(todayLocal.getFullYear(), sDt.getMonth(), sDt.getDate());
@@ -17635,8 +17668,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // A verifier is the only thing stored now, so if this browser cannot
                         // make one, say so instead of saving nothing.
                         if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                        /* The sign-in name is not touched here. Writing a new
+                           a_u made the room derive a sign-in address that has no
+                           Auth account, so the partner was locked out while this
+                           said "synced". The verifier is all this field sets. */
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
-                            a_u: username,
                             a_pv: pvA,
                             a_p: null
                         });
@@ -17646,8 +17682,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // A verifier is the only thing stored now, so if this browser cannot
                         // make one, say so instead of saving nothing.
                         if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                        /* See partner A: the sign-in name stays as it is. */
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
-                            b_u: username,
                             b_pv: pvA,
                             b_p: null
                         });
@@ -21507,8 +21543,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
             document.head.appendChild(s);
         };
-        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=3', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=11'); }
+        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=4', 'know-me.js?v=2'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=12'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
         var waiters = {};
@@ -21544,7 +21580,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var t = e.target;
             while (t && t !== document) {
                 if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
-                    window.__zkLazy('together.js?v=11'); return;
+                    window.__zkLazy('together.js?v=12'); return;
                 }
                 if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
                 t = t.parentNode;

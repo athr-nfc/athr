@@ -82,7 +82,9 @@
         return false;
     }
 
-    function t(key, vars) {
+        var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function arDigits(v) { return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; }); }
+function t(key, vars) {
         var table = isArabic() ? T.ar : T.en;
         /* never the key: a field name on screen is worse than a gap */
         var s = table[key] != null ? table[key] : (T.en[key] != null ? T.en[key] : '');
@@ -91,6 +93,7 @@
                 s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
             });
         }
+        if (isArabic()) s = arDigits(s);
         return s;
     }
 

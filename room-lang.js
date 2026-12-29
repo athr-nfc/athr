@@ -331,6 +331,25 @@
             "ده اللي النبتة حافظاه. أي حاجة عملتوها سوا موجودة هنا. وأي حاجة بتاعتك انت بس بتفضل على صفك انت، ومكتوبة لك لوحدك.",
         "Write something sweet...": "اكتب حاجة حلوة...",
 
+        /* The room seeded these card titles itself, in English, and they were
+           saved into a couple's own data - so a room made back then still
+           carries them and no amount of new code changes what is stored. They
+           are the room's words, not the couple's: a title someone wrote
+           themselves is not in this table and is never matched. Translated
+           here, in place, so flipping the room back to English restores them. */
+        "When we are sad": "لما نبقى زعلانين",
+        "When you need me": "لما تحتاجني",
+        "When you miss me": "لما توحشني",
+        "When it is your birthday": "لما ييجي عيد ميلادك",
+        "For a hard day": "ليوم صعب",
+        "When we are far apart": "لما نبقى بعيد",
+        "When we fight": "لما نتخانق",
+        "When you are tired": "لما تكون تعبان",
+        "Sealed.": "مقفول.",
+        "Opened.": "اتفتح.",
+        "Open now.": "افتحه دلوقتي.",
+        "Sealed. Waiting for its moment.": "مقفول. مستني لحظته.",
+
         /* The room's input placeholders. They are attributes, not text, and the
            walk already translates those - but only when the exact string is in
            this table, which is why they stayed English. Nothing here is a
@@ -503,6 +522,12 @@
         { re: /^(\d+) questions · (\d+) types$/, make: function (m) { return 'الأسئلة: ' + arDigits(m[1]) + ' — الأنواع: ' + arDigits(m[2]); } },
         { re: /^Recording (\d+):(\d+)$/, make: function (m) { return 'بنسجل ' + arDigits(m[1]) + ':' + arDigits(m[2]); } },
         { re: /^(\d+):(\d+) · Today only$/, make: function (m) { return arDigits(m[1]) + ':' + arDigits(m[2]) + ' · النهاردة بس'; } },
+        /* the gallery's own counter: "1 of 1" is the room counting its memories,
+           not a line anyone wrote */
+        { re: /^(\d+) of (\d+)$/, make: function (m) { return arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        { re: /^Opens on (.+)$/, make: function (m) { return 'بتفتح يوم ' + m[1]; } },
+        { re: /^Opens at (.+)$/, make: function (m) { return 'بتفتح الساعة ' + m[1]; } },
+        { re: /^Every (.+), every year$/, make: function (m) { return 'كل ' + m[1] + '، كل سنة'; } },
         { re: /^You are at (\d+) of (\d+)\. Rest if you want to, there is no hurry\.$/,
           make: function (m) { return 'إنت عند ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '. ارتاح لو حابب، مفيش استعجال.'; } }
     ];
@@ -750,7 +775,10 @@
         var scope = roots();
         var seen = [];
         scope.forEach(function (room) {
-            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a');
+            /* b and strong are in the list for a reason: the open-when card puts
+               its title in a <b>, so the one string the room seeds itself was
+               never walked at all. */
+            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a, b, strong, em, small');
             Array.prototype.forEach.call(nodes, function (el) {
                 if (seen.indexOf(el) !== -1) return;
                 seen.push(el);

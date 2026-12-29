@@ -190,12 +190,22 @@
     /* ---------- small helpers ---------- */
 
     function $(id) { return document.getElementById(id); }
+    /* The room counts in its own numerals: "٢٠ من ٢٠", never "20 من 20" beside
+       an Arabic ٧ in the line above. Applied to the finished sentence, so every
+       number that lands inside an Arabic one is converted, not only the ones a
+       string happens to spell out. */
+    var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    function arDigits(v) {
+        return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; });
+    }
     function t(key, vars) {
-        var table = T[state.lang] || T.ar;
+        var lang = state.lang === 'en' ? 'en' : 'ar';
+        var table = T[lang] || T.ar;
         var s = table[key] != null ? table[key] : (T.ar[key] != null ? T.ar[key] : key);
         if (vars) {
             Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
         }
+        if (lang === 'ar') s = arDigits(s);
         return s;
     }
     function esc(v) {

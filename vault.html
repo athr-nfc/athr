@@ -1,5 +1,8 @@
 ﻿<!DOCTYPE html>
 <html lang="en" data-build="55e8e16-v14" data-zk-plant-quiet="1">
+<script>/* Is the room speaking Arabic right now? room-lang sets the flag; this is
+   the one-line reader for the scripts that write text before it loads. */
+window.zkAr = function () { try { return String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { return false; } };</script>
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
 <!-- Content Security Policy.
@@ -11136,7 +11139,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                                     const capText = esc(obj.cap || 'Saved Memory');
                                     const placeText = esc(obj.place || 'Our Special Place');
-                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Timeless'));
+                                    const dateText = esc(obj.date || (obj.at ? new Date(obj.at).toLocaleDateString(window.zkAr && window.zkAr() ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : (window.zkAr && window.zkAr() ? 'ذكرى' : 'Timeless')));
 
                                     const card = document.createElement('div');
                                     card.className = 'scard';
@@ -11510,7 +11513,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         ? `<video src="${esc(typeof zkPlayableVideo === 'function' ? zkPlayableVideo(url) : url)}" poster="${esc(typeof zkVideoPoster === 'function' ? zkVideoPoster(url) : '')}" muted playsinline preload="metadata"></video>`
                         : `<img src="${esc(url)}" loading="lazy" alt="">`;
                     const cap = esc(obj.cap || 'Saved Memory');
-                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
+                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString(window.zkAr && window.zkAr() ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
                     const isCopy = copySet.has(i);
                     return `<div class="zk-pm-item${isCopy ? ' is-copy' : ''}">
                         <div class="zk-pm-thumb">
@@ -13555,7 +13558,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         const nextHundred = (Math.floor(days / 100) + 1) * 100;
                         const daysToHundred = nextHundred - days;
                         if (daysToHundred > 0) {
-                            candidates.push({ diff: daysToHundred, label: `${nextHundred} days in ${daysToHundred}d` });
+                            candidates.push({ diff: daysToHundred, label: (window.zkAr && window.zkAr())
+                                ? `${nextHundred} يوم في ${daysToHundred} يوم`
+                                : `${nextHundred} days in ${daysToHundred}d` });
                         }
                         // Next annual anniversary
                         let nextAnniv = new Date(todayLocal.getFullYear(), sDt.getMonth(), sDt.getDate());
@@ -22315,8 +22320,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
             document.head.appendChild(s);
         };
-        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=3', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=11'); }
+        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=4', 'know-me.js?v=2'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=12'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
         var waiters = {};
@@ -22352,7 +22357,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var t = e.target;
             while (t && t !== document) {
                 if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
-                    window.__zkLazy('together.js?v=11'); return;
+                    window.__zkLazy('together.js?v=12'); return;
                 }
                 if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
                 t = t.parentNode;
