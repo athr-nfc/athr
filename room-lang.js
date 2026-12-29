@@ -352,6 +352,12 @@
            words, 29 Dec: the title is the same word the plant tab's card
            already uses, so the panel and the card match. */
         "Letters": "جوابات",
+        /* the question history panel. His words, 29 Dec. */
+        "Questions you were asked": "الأسئلة اللي اتسألتوها",
+        "Every day behind you, with what each of you wrote.": "كل يوم عدّى، وكل واحد كتب إيه.",
+        "No answer that day": "محدش جاوب اليوم ده",
+        "Show older days": "هات أيام أقدم",
+        "Sealed until you answer": "مقفول لحد ما تجاوب",
         "Write the letter": "اكتب الجواب",
         "For a hard day": "ليوم صعب",
         "When we are far apart": "لما نبقى بعيد",
