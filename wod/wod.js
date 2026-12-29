@@ -551,20 +551,53 @@
         return b;
     }
 
+    /* One chat in the room, and the plant behind a long press.
+
+       The room used to carry two chat buttons side by side - the couple's and
+       the plant's - and a third way into the plant's chat from the sheet's
+       header, so the same room offered the same kind of thing three times.
+       In the room the plant now has no button of its own: it opens when the
+       plant is held, which is the gesture that means "ask the plant" rather
+       than "open the room". Outside the room nothing changes. */
+    function armLongPress() {
+        var pet = document.getElementById('zk-floating-pet');
+        if (!pet || pet.__wodHold) return;
+        pet.__wodHold = true;
+        var timer = null, held = false, release = null;
+        var start = function () {
+            held = false;
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                held = true;
+                show();
+                /* the tail of the same gesture must not also open the room */
+                clearTimeout(release);
+                release = setTimeout(function () { held = false; }, 900);
+            }, 520);
+        };
+        var stop = function () { clearTimeout(timer); };
+        var block = function (e) {
+            if (!held) return;
+            e.stopPropagation();
+            e.preventDefault();
+        };
+        pet.addEventListener('pointerdown', start);
+        pet.addEventListener('touchstart', start, { passive: true });
+        ['pointerup', 'pointerleave', 'pointercancel', 'touchend', 'touchcancel', 'scroll'].forEach(function (ev) {
+            pet.addEventListener(ev, stop, { passive: true });
+        });
+        ['pointerup', 'mouseup', 'touchend', 'click'].forEach(function (ev) {
+            pet.addEventListener(ev, block, true);
+        });
+    }
+
     function mount() {
         var inRoom = !!document.getElementById('zk-corner-modal');
 
-        var head = document.querySelector('#zk-corner-modal .zk-modal-head');
-        if (inRoom && head && !head.querySelector('.wod-head-btn')) {
-            var hb = launcherButton('wod-head-btn');
-            var close = head.querySelector('#zk-btn-close-modal');
-            if (close && close.parentNode === head) head.insertBefore(hb, close);
-            else head.appendChild(hb);
+        if (!inRoom && !document.querySelector('.wod-fab')) {
+            document.body.appendChild(launcherButton('wod-fab'));
         }
-
-        if (!document.querySelector('.wod-fab')) {
-            document.body.appendChild(launcherButton('wod-fab' + (inRoom ? ' is-room' : '')));
-        }
+        if (inRoom) armLongPress();
     }
 
     function start() { mount(); watchLang(); }

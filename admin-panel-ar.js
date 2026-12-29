@@ -38,6 +38,7 @@
         'The two names at the top of the room.': 'الاسمين اللي فوق في أول الأوضة.',
         'is where the rose from your room stands in place of the &, because it is the one the two of you grow. Both of you see the choice.': 'هنا بتبقى الوردة اللي من أوضتكم بدل الـ &، لأنها اللي بتنموها سوا. انتوا الاتنين بتشوفوا الاختيار.',
         'Text style': 'شكل الخط',
+        "These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.": "الخطوط دي فيها حروف عربي: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. الباقي لاتيني بس، فالكلام العربي هيفضل بشكله.",
         'Subtitle': 'سطر تحت',
         'Write a message for your partner to find later...': 'اكتب رسالة لشريكك يلاقيها بعدين...',
 
