@@ -161,7 +161,14 @@ const SEED = `<script>/* demo: a session, seeded before the room's own scripts r
   localStorage.setItem('zekra_partner_name','\u0622\u062f\u0645');
 }catch(e){}})();</script>`;
 
-html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + SEED);
+/* the seed has to exist before the room's top-of-page guard reads storage:
+   that guard runs in the head, so a seed injected at <body> arrives too late
+   and the demo redirects itself to the login page. */
+/* there is no <head> tag in this document, so the seed goes in right after
+   the opening <html>: before any script the page runs, and before the
+   top-of-page guard that reads storage. */
+if (!/<html[^>]*>/i.test(html)) throw new Error('build-demo: no html tag to seed from');
+html = html.replace(/<html([^>]*)>/i, '<html$1>\n' + SEED);
 
 const SESSION_READ = 'const currentUserSession = SanctuaryEngine.getCurrentUser();';
 if (!html.includes(SESSION_READ)) throw new Error('build-demo: session read missing');

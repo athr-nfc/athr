@@ -1,5 +1,14 @@
 ﻿<!DOCTYPE html>
 <html lang="en" data-build="55e8e16-v14" data-zk-plant-quiet="1">
+<script>/* demo: a session, seeded before the room's own scripts run, so the room's
+   session guard finds a signed-in couple and nothing ever asks for a password */
+(function(){try{
+  if(!localStorage.getItem('zekra_session_id')){
+    localStorage.setItem('zekra_session_id', JSON.stringify(Object.assign({ id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' }, { lastLogin: Date.now() })));
+  }
+  localStorage.setItem('zekra_partner_side','A');
+  localStorage.setItem('zekra_partner_name','آدم');
+}catch(e){}})();</script>
 <script>/* Is the room speaking Arabic right now? room-lang sets the flag; this is
    the one-line reader for the scripts that write text before it loads. */
 window.zkAr = function () { try { return String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { return false; } };</script>
@@ -6355,15 +6364,6 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
 </head>
 
 <body id="b-wrap" style="display: block !important;">
-<script>/* demo: a session, seeded before the room's own scripts run, so the room's
-   session guard finds a signed-in couple and nothing ever asks for a password */
-(function(){try{
-  if(!localStorage.getItem('zekra_session_id')){
-    localStorage.setItem('zekra_session_id', JSON.stringify(Object.assign({ id: 'demo', uid: 'demo', role: 'user', side: 'A', displayName: 'نور', partnerName: 'آدم' }, { lastLogin: Date.now() })));
-  }
-  localStorage.setItem('zekra_partner_side','A');
-  localStorage.setItem('zekra_partner_name','آدم');
-}catch(e){}})();</script>
     <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <script>
     /* The gate is the first thing painted, so the code that lifts it lives here,
