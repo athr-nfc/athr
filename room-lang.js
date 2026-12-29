@@ -778,11 +778,7 @@
             /* b and strong are in the list for a reason: the open-when card puts
                its title in a <b>, so the one string the room seeds itself was
                never walked at all. */
-            /* option is in the list for the same reason b and strong are: the
-               letter composer's situation list is a <select>, and its four
-               lines were in this table all along but were never walked, so an
-               Arabic room offered them in English. */
-            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a, b, strong, em, small, option');
+            var nodes = room.querySelectorAll('span, button, div, h1, h2, h3, h4, p, li, label, a, b, strong, em, small');
             Array.prototype.forEach.call(nodes, function (el) {
                 if (seen.indexOf(el) !== -1) return;
                 seen.push(el);
