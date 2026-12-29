@@ -116,14 +116,18 @@
 
     /* ---- 2b. the door a partner should use ----------------------------- */
     /* A card opens the page to look at, and the person holding it is usually
-       the partner: they have no account on this page yet, and nothing in the
-       room says that signing in with Google and typing the page code is the
-       way in. One quiet line under the chip says it. A couple's own session
-       never reaches this file, so they never see it, and a preview is a demo
-       room rather than a partner's, so it stays quiet there too. */
+       the partner: they have no session on this page yet, and nothing in the
+       room says there is a door for them. One quiet line under the chip says
+       it, and the line is the link to that door. It used to promise Google
+       and a page code: Google came off the login page, and the code field
+       only ever appeared inside the account that Google made, so both halves
+       pointed at a door that no longer exists. The line now claims nothing
+       the login page cannot do. A couple's own session never reaches this
+       file, so they never see it, and a preview is a demo room rather than a
+       partner's, so it stays quiet there too. */
     var DOOR = {
-        ar: 'لو انت الشريك، ادخل بجوجل واكتب كود الصفحة',
-        en: 'If you are the partner, sign in with Google and type the page code.'
+        ar: 'لو انت الشريك، ادخل',
+        en: 'If you are the partner, sign in here.'
     };
     function door() {
         if (session.preview) return;
