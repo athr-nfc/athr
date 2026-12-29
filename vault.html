@@ -17169,6 +17169,32 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     if (window.ZKSafety) ZKSafety.allowDestroy('users/' + folder);
                     await firebase.database().ref('users/' + folder).remove();
+                    /* A clean erase. The card tokens are keyed by token and the
+                       room keeps a few nodes outside users/, so removing the
+                       vault on its own left every card link pointing at a folder
+                       that no longer existed. The vault is already gone, so each
+                       of these is best effort: what is refused is reported, not
+                       swallowed. */
+                    var eraseLeft = [];
+                    var eraseStep = async function (label, fn) {
+                        try { await fn(); } catch (e) { eraseLeft.push(label + ' (' + ((e && (e.code || e.message)) || 'refused') + ')'); }
+                    };
+                    await eraseStep('card links', async function () {
+                        var db0 = firebase.database();
+                        var cSnap = await db0.ref('cards').once('value');
+                        var kill = [];
+                        cSnap.forEach(function (c) { var v = c.val() || {}; if (String(v.v || '') === String(folder)) kill.push(c.key); });
+                        await Promise.all(kill.map(function (k) { return db0.ref('cards/' + k).remove(); }));
+                    });
+                    var erasePaths = ['presence', 'dq', 'together', 'knowme', 'knowme_meta', 'plant_meta', 'safety_audit'];
+                    var eraseJobs = [];
+                    for (var eraseI = 0; eraseI < erasePaths.length; eraseI++) {
+                        (function (p) { eraseJobs.push(eraseStep(p, function () { return firebase.database().ref(p + '/' + folder).remove(); })); })(erasePaths[eraseI]);
+                    }
+                    /* waited for, not fired and forgotten: the report below is
+                       only true if every attempt has already answered */
+                    await Promise.all(eraseJobs);
+                    if (eraseLeft.length) alert('Erased ' + folder + '. These could not be cleared: ' + eraseLeft.join('; '));
                     try { await firebase.database().ref('admin_recovery/partner_lookup').once('value').then(function (sn) {
                         const all = sn.val() || {}, kill = [];
                         Object.keys(all).forEach(function (k) { if (all[k] && all[k].folder === folder) kill.push(k); });

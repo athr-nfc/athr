@@ -811,6 +811,32 @@ document.documentElement.classList.remove('zk-waiting');
             });
         }
 
+        /* ---- signing an upload ------------------------------------------
+           Cloudinary refuses an unsigned POST now, so every upload on this
+           page asks the signer for a signature first. The proof is the tab's
+           own Firebase session; a visitor who has not signed in yet is given
+           an anonymous one, which is what the studio already runs on. */
+        var ZK_SIGNER = 'https://athr-upload-signer.pages.dev/sign';
+        async function zkSignUpload() {
+            if (!window.firebase || !firebase.auth) throw new Error('Signing an upload needs the page sign-in.');
+            var user = firebase.auth().currentUser;
+            if (!user) {
+                try { await firebase.auth().signInAnonymously(); } catch (e) { }
+                user = firebase.auth().currentUser;
+            }
+            if (!user) throw new Error('Signing an upload needs the page sign-in.');
+            var token = await user.getIdToken();
+            var res = await fetch(ZK_SIGNER, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ params: { upload_preset: 'zekra_vault_media' } })
+            });
+            if (!res || !res.ok) throw new Error('The upload signer refused it (' + (res ? res.status : 'no answer') + ').');
+            var out = await res.json();
+            if (!out || !out.signature || !out.timestamp || !out.api_key) throw new Error('The upload signer returned no signature.');
+            return out;
+        }
+
         async function uploadLocalImage(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -860,7 +886,17 @@ document.documentElement.classList.remove('zk-waiting');
                 try {
                     const formData = new FormData();
                     formData.append('file', finalFile);
-                    formData.append('upload_preset', 'zekra_vault_media');
+                    /* the preset is signed from now on: an unsigned POST is
+                       refused by Cloudinary (the preset is not whitelisted for
+                       unsigned uploads). The signature comes from the same
+                       signer the room uses, with this tab's own Firebase token,
+                       and a visitor who has not signed in yet gets an anonymous
+                       one first. No unsigned fallback: a fallback is the hole. */
+                    const signed = await zkSignUpload();
+                    formData.append('upload_preset', signed.upload_preset || 'zekra_vault_media');
+                    formData.append('timestamp', signed.timestamp);
+                    formData.append('api_key', signed.api_key);
+                    formData.append('signature', signed.signature);
 
                     const response = await fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload', {
                         method: 'POST',
@@ -915,7 +951,17 @@ document.documentElement.classList.remove('zk-waiting');
                 try {
                     const formData = new FormData();
                     formData.append('file', finalFile);
-                    formData.append('upload_preset', 'zekra_vault_media');
+                    /* the preset is signed from now on: an unsigned POST is
+                       refused by Cloudinary (the preset is not whitelisted for
+                       unsigned uploads). The signature comes from the same
+                       signer the room uses, with this tab's own Firebase token,
+                       and a visitor who has not signed in yet gets an anonymous
+                       one first. No unsigned fallback: a fallback is the hole. */
+                    const signed = await zkSignUpload();
+                    formData.append('upload_preset', signed.upload_preset || 'zekra_vault_media');
+                    formData.append('timestamp', signed.timestamp);
+                    formData.append('api_key', signed.api_key);
+                    formData.append('signature', signed.signature);
 
                     const response = await fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload', {
                         method: 'POST',
