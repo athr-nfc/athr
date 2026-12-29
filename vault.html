@@ -24685,5 +24685,39 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     }
 </style>
 
+<script>
+/* The room puts its own two names into the public index the create page reads,
+   so a room made before that index existed is protected the first time either
+   partner opens it. Once per browser session per room; every failure is
+   ignored, because a room must open whether or not this lands. */
+(function () {
+    'use strict';
+    function run() {
+        try {
+            if (!window.AthrNames || !window.AthrNames.indexHashes) return;
+            if (!window.firebase || !firebase.database) return;
+            var v = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID && SanctuaryEngine.getActiveUID()) || '';
+            if (!v || v === 'undefined' || v === 'guest') return;
+            var flag = 'zk_name_index_' + v;
+            try { if (sessionStorage.getItem(flag)) return; } catch (e) { }
+            firebase.database().ref('users/' + v + '/settings').once('value').then(function (snap) {
+                var st = snap.val() || {};
+                var names = [st.partnerAFull || st.partnerA, st.partnerBFull || st.partnerB].filter(Boolean);
+                if (!names.length) return;
+                return window.AthrNames.indexHashes(names).then(function (hs) {
+                    if (!hs || !hs.length) return;
+                    var upd = {};
+                    for (var i = 0; i < hs.length; i++) upd['name_index/' + hs[i]] = { at: Date.now(), folder: v };
+                    return firebase.database().ref('/').update(upd).then(function () {
+                        try { sessionStorage.setItem(flag, '1'); } catch (e) { }
+                    });
+                });
+            }).catch(function () { });
+        } catch (e) { }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 2500); });
+    else setTimeout(run, 2500);
+})();
+</script>
 </body>
 </html>

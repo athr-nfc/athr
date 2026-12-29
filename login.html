@@ -560,6 +560,25 @@ window.addEventListener('load',function(){
                 aliasKey=_lk(alias);
             }
         }
+        /* A name that is already somebody's, in any spelling, is refused here -
+           before an account is made for it. The page is signed out, so it
+           cannot read the rooms; it asks the public index instead, which holds
+           one row per taken name keyed by a hash of the name with the spelling
+           differences folded out. If the index cannot be read (an older
+           ruleset, no network) the create goes ahead exactly as it always did:
+           this check can add a refusal, never block a signup. */
+        try{
+            if(window.AthrNames&&window.AthrNames.indexHashes){
+                var _hs=await window.AthrNames.indexHashes([him,partner]);
+                for(var _i=0;_i<_hs.length;_i++){
+                    var _snap=await firebase.database().ref('name_index/'+_hs[_i]).once('value');
+                    var _row=_snap.val();
+                    if(_row&&String(_row.folder||'').toLowerCase()!==him.toLowerCase()){
+                        return say('That name is taken. Pick another name, or sign in if it is yours.',true);
+                    }
+                }
+            }
+        }catch(e){}
         btn.disabled=true; btn.textContent='Creating...'; say('',false);
         var email=(window.SanctuaryEngine&&SanctuaryEngine.authEmailFor)?SanctuaryEngine.authEmailFor(him):(him.toLowerCase().replace(/[^a-z0-9]/g,'')+'@zekra.app');
         var folder=him.toLowerCase();
@@ -704,6 +723,21 @@ window.addEventListener('load',function(){
                and carries the vault's own name so the address is derived from
                it, never from the spelling that was typed */
             if(aliasKey) writes.push(firebase.database().ref('admin_recovery/partner_lookup/'+aliasKey).set(rec(him,'A')));
+            /* The room's two names go into the public index as well: the hash
+               of each, so the next person who tries the same name in another
+               spelling is refused before an account is made for it. Written
+               last and never fatal - the room exists whether or not this
+               lands, and an older ruleset refuses it without harm. */
+            try{
+                if(window.AthrNames&&window.AthrNames.indexHashes){
+                    var _ih=await window.AthrNames.indexHashes([him,partner]);
+                    if(_ih.length){
+                        var _iupd={};
+                        for(var _ij=0;_ij<_ih.length;_ij++) _iupd['name_index/'+_ih[_ij]]={at:Date.now(), folder: folder};
+                        await firebase.database().ref('/').update(_iupd);
+                    }
+                }
+            }catch(e){}
             /* A row is written only when the name is ours: the rules refuse a row
                that already belongs to somebody else, and that refusal is the one
                true "this name is taken" answer this page can get. It is marked

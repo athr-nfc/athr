@@ -1,5 +1,12 @@
 {
   "rules": {
+    "name_index": {
+      ".read": true,
+      "$key": {
+        ".write": "auth != null && auth.token.email != null && newData.exists() && newData.child('folder').isString() && (root.child('users').child(newData.child('folder').val()).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child(newData.child('folder').val()).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child(newData.child('folder').val()).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child(newData.child('folder').val()).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child(newData.child('folder').val()).child('settings').child('authEmails').child('f').val() === auth.token.email))",
+        ".validate": "newData.hasChildren(['at','folder']) && newData.child('at').isNumber() && newData.child('folder').isString()"
+      }
+    },
     ".read": false,
     ".write": false,
     "safety_audit": {

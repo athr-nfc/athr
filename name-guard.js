@@ -230,9 +230,32 @@
         return { action: 'create', reason: 'new', folder: current };
     }
 
+    /* ---- the public index of taken names --------------------------------
+       The create page is signed out, so it cannot read the rooms and cannot
+       see that a name is already somebody's. What it can read is name_index:
+       one row per taken name, keyed by SHA-256 of key(name), so two spellings
+       of one name are one row and the name itself is never stored. */
+    function indexHashes(names) {
+        var list = [];
+        for (var i = 0; i < names.length; i++) {
+            var k = key(names[i]);
+            if (k && list.indexOf(k) === -1) list.push(k);
+        }
+        var c = (typeof window !== 'undefined' && window.crypto) ? window.crypto : null;
+        if (!c || !c.subtle || typeof TextEncoder === 'undefined') return Promise.resolve([]);
+        return Promise.all(list.map(function (k) {
+            return c.subtle.digest('SHA-256', new TextEncoder().encode(k)).then(function (buf) {
+                return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+                    return ('0' + b.toString(16)).slice(-2);
+                }).join('');
+            });
+        }));
+    }
+
     var API = {
         clean: clean, key: key, address: address, first: first, same: same, near: near, conflict: conflict,
-        roomNames: roomNames, roomFor: roomFor, ownerRoom: ownerRoom, planRoom: planRoom
+        roomNames: roomNames, roomFor: roomFor, ownerRoom: ownerRoom, planRoom: planRoom,
+        indexHashes: indexHashes
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
     if (root) root.AthrNames = API;
