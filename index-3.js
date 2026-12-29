@@ -95,7 +95,14 @@
                button is never gated either: it carries no form choice. */
             var field = document.getElementById('zk-order-phone');
             var fieldShown = !!(field && field.offsetParent !== null);
-            if (!fieldShown || (a.closest && a.closest('#global-header'))) {
+            /* Only the main ticket asks for the number. Every other way into
+               WhatsApp - the header, the secondary link under the ticket, the
+               closing call to action - opens it directly. A secondary link that
+               refuses to work is not a prompt, it is a broken link: it looked
+               dead on a phone whenever the shop was open and the field was on
+               screen, because the gate swallowed the tap and scrolled instead. */
+            var isMainTicket = !!(a.classList && a.classList.contains('zr-ticket') && !a.classList.contains('zr-ticket--light'));
+            if (!fieldShown || !isMainTicket) {
                 if (hint) hint.hidden = true;
                 if (bad) bad.hidden = true;
                 return;
