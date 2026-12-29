@@ -13,7 +13,10 @@
       how-to, it opens the plant's own flows instead of answering with advice
       it cannot stand behind.
 
-   There is no model here and no network call beyond the knowledge file. The
+   There is no model in the written answers. The model is asked only when the
+   written guide is not sure, through the Worker in MODEL_URL, and it is sent
+   nothing but the question you typed and the public guide entries closest to
+   it. Know Me answers are never read from this file and never sent. The
    knowledge file is fetched once, cached on the phone, and used again when
    the network is gone.
    ========================================================================== */
@@ -55,8 +58,14 @@
         closeToAr: 'قريب من',
         supportAr: 'ابعت للدعم بدل كده',
         nothing: 'Nothing you type here is saved.',
-        footer: 'Answers come from a written guide to this site. No model is used, and your question does not leave the phone.',
-        footerAr: 'الإجابات من قائمة مكتوبة عن الموقع ده. مفيش موديل مستخدم، وسؤالك مش بيخرج من الموبايل.',
+        footer: 'Answers come from a written guide to this site. When the guide is not sure, a model answers, and only the words you typed are sent.',
+        footerAr: 'الإجابات من قائمة مكتوبة عن الموقع ده. لو القائمة مش متأكدة، موديل بيجاوب، واللي كتبته انت بس هو اللي بيتبعت.',
+        modelTitle: 'An answer from the model',
+        modelTitleAr: 'إجابة من الموديل',
+        modelNote: 'Written by a model from the written guide to this site. Only what you typed was sent. Your Know Me answers are never sent.',
+        modelNoteAr: 'مكتوبة بموديل من الدليل المكتوب عن الموقع. اللي كتبته انت بس هو اللي اتبعت. إجابات اعرفني مش بتتبعت أبداً.',
+        modelWaiting: 'Asking the model...',
+        modelWaitingAr: 'بسأل الموديل...',
         examples: ['How do I invite my partner?', 'How does the plant grow?', 'Why is a feature not working?'],
         examplesAr: ['إزاي أدعو شريكي؟', 'النبتة بتكبر إزاي؟', 'ليه حاجة مش شغالة؟'],
         suggestions: 'You can ask',
@@ -359,6 +368,62 @@
         return box;
     }
 
+    /* ---------- the model, only when the guide is not sure ---------- */
+
+    /* The proxy. The key lives in the Worker, never here. */
+    var MODEL_URL = 'https://athr-companion.yossifahmed94542.workers.dev';
+
+    /* Only public guide entries travel as context. Nothing from the room,
+       and never anything from Know Me. */
+    function ctxFor(route) {
+        var ranked = (route && route.ranked) || [];
+        var out = [];
+        ranked.slice(0, 3).forEach(function (r) {
+            var e = r && r.entry;
+            if (!e) return;
+            var steps = (e.steps || []).slice(0, 3).join(' ');
+            out.push('[' + e.id + '] ' + e.title + ' :: ' + steps + (e.where ? ' (where: ' + e.where + ')' : ''));
+        });
+        return out.join('\n').slice(0, 2400);
+    }
+
+    function renderModel(text, arabic) {
+        var ar = !!arabic;
+        var box = el('article', 'wod-card is-warm');
+        box.appendChild(el('h3', 'wod-card-title', ar ? COPY.modelTitleAr : COPY.modelTitle));
+        var p = el('p', 'wod-p', text);
+        if (ar) { p.setAttribute('dir', 'rtl'); p.setAttribute('lang', 'ar'); }
+        box.appendChild(p);
+        var note = el('p', 'wod-source', ar ? COPY.modelNoteAr : COPY.modelNote);
+        box.appendChild(note);
+        return box;
+    }
+
+    function askModel(text, arabic, route) {
+        if (typeof fetch !== 'function') return;
+        var ar = !!arabic;
+        var waiting = el('p', 'wod-note', ar ? COPY.modelWaitingAr : COPY.modelWaiting);
+        dom.answer.appendChild(waiting);
+        function done() { if (waiting.parentNode) waiting.parentNode.removeChild(waiting); }
+        var body;
+        try {
+            body = JSON.stringify({ q: text, lang: ar ? 'ar' : 'en', ctx: ctxFor(route) });
+        } catch (e) { done(); return; }
+        fetch(MODEL_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: body
+        }).then(function (r) {
+            return r.json();
+        }).then(function (data) {
+            done();
+            if (!data || data.unsure || !data.text) return;
+            dom.answer.appendChild(renderModel(String(data.text), ar));
+        }).catch(function () {
+            done();
+        });
+    }
+
     function renderPersonal() {
         var box = el('article', 'wod-card is-warm');
         box.appendChild(el('h3', 'wod-card-title', COPY.personalLead));
@@ -407,7 +472,10 @@
         var ar = wantsArabic(text);
         if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry, ar));
         else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal());
-        else dom.answer.appendChild(renderUnsure(route, ar));
+        else {
+            dom.answer.appendChild(renderUnsure(route, ar));
+            askModel(text, ar, route);
+        }
     }
 
     /* ---------- the launcher ---------- */

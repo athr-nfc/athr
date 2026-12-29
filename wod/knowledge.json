@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "note": "What the site actually does, written from the code. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
  "areas": {
   "room": "The room",
@@ -845,7 +845,7 @@
    "whereAr": "vault.html، تاب اللي بنحسه، كارت ذاكرة النبتة",
    "steps": [
     "Open the room and tap OUR FEELING.",
-    "In Plant memory choose Sweet notes for something good, or To talk about for something heavy.",
+    "In the plant room tap Sweet notes for something good, or Talk for something heavy.",
     "Write one line and tap Send."
    ],
    "stepsAr": [
@@ -892,7 +892,7 @@
    "where": "vault.html, OUR FEELING tab, the chips above the list",
    "whereAr": "vault.html، تاب اللي بنحسه، الشرائح اللي فوق القائمة",
    "steps": [
-    "Tap All, Sweet notes, To talk about, or For me to narrow the list."
+    "Tap All, Sweet notes, Talk, or For me to narrow the list."
    ],
    "stepsAr": [
     "دوس الكل، أو كلام حلو، أو موضوع نتكلم فيه، أو ليّا عشان تضيّق القائمة."
@@ -934,7 +934,7 @@
    "steps": [
     "Open the moment that was sent to you.",
     "Tap Acknowledge to say you saw it, or write a reply.",
-    "On a To talk about topic, your reply is what moves it to discussing."
+    "On a Talk topic, your reply is what moves it to discussing."
    ],
    "stepsAr": [
     "افتح اللحظة اللي اتبعتتلك.",
@@ -1019,7 +1019,7 @@
   {
    "id": "topic-add",
    "area": "feeling",
-   "title": "Open something in To talk about",
+   "title": "Open something in Talk",
    "ar": "افتح موضوع نتكلم فيه",
    "phrases": [
     "to talk about",
@@ -1029,14 +1029,14 @@
     "موضوع نتكلم فيه",
     "الغصن"
    ],
-   "where": "vault.html, OUR FEELING tab, the To talk about tone",
-   "whereAr": "vault.html، تاب اللي بنحسه، نغمة موضوع نتكلم فيه",
+   "where": "vault.html, the plant room, the Talk branch",
+   "whereAr": "vault.html، غرفة النبتة، غصن الكلام",
    "steps": [
-    "In Plant memory choose To talk about and write the thing.",
+    "In the plant room tap Talk and write the thing.",
     "It lands on the tender branch and counts as an open problem until the other one answers."
    ],
    "stepsAr": [
-    "في ذاكرة النبتة اختار موضوع نتكلم فيه واكتب الحاجة.",
+    "في غرفة النبتة دوس على غصن الكلام واكتب الحاجة.",
     "بتنزل على الغصن الطري وبتتحسب مشكلة مفتوحة لحد ما الطرف التاني يرد."
    ],
    "limits": [
@@ -1049,8 +1049,8 @@
     {
      "file": "vault.html",
      "has": [
-      "data-tone=\"tender\"",
-      "To talk about"
+      "data-zk-branch=\"tender\"",
+      "id=\"zk-branch-talk\""
      ]
     },
     {
@@ -1422,7 +1422,7 @@
    "ar": "اعرفني",
    "phrases": [
     "know me",
-    "fifty questions",
+    "twenty questions",
     "know me quiz",
     "اعرفني",
     "الاسئلة"
@@ -1430,12 +1430,12 @@
    "where": "vault.html, Plant tab, the Know Me entry",
    "whereAr": "vault.html، تاب النبتة، مدخل اعرفني",
    "steps": [
-    "Fifty questions in five groups: you, love, jealousy and fights, memory, and dreams.",
+    "Twenty questions in five groups: you, your feelings, love, relationships, and taste.",
     "Answer one at a time; every question can be skipped.",
     "The plant uses your answers to choose small suggestions for you."
    ],
    "stepsAr": [
-    "خمسين سؤال في خمس مجموعات: انت، والحب، والغيرة والخلافات، والذكرى، والأحلام.",
+    "عشرين سؤال في خمس مجموعات: انت، ومشاعرك، والحب، والعلاقات، وذوقك.",
     "جاوب واحد ورا التاني؛ وكل سؤال ينفع تعدّيه.",
     "النبتة بتستخدم إجاباتك عشان تختارلك اقتراحات صغيرة."
    ],
@@ -1456,11 +1456,11 @@
     {
      "file": "know-me-bank.js",
      "has": [
-      "g: 'self'",
+      "g: 'me'",
+      "g: 'feel'",
       "g: 'love'",
-      "g: 'fight'",
-      "g: 'memory'",
-      "g: 'dream'"
+      "g: 'rel'",
+      "g: 'taste'"
      ]
     }
    ],
