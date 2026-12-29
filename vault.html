@@ -22731,11 +22731,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!base) return;
                 return Promise.all([dqReadSide(db, base, me), dqReadSide(db, base, other)]).then(function (r) {
                     var mineT = r[0], theirsT = r[1];
-                    /* both reads came back and both were empty: nothing was
-                       written that day, so it is not a row. A refused read is
-                       null, not empty - that day may hold something of theirs,
-                       so the row stays and says sealed. */
-                    if (mineT === "" && theirsT === "") return;
+                    /* A day is a row only when I answered it. A refused read of
+                       their side is not evidence that anything is there - the
+                       rules refuse it on every day I did not answer - so a day
+                       with nothing of mine is left out rather than shown as an
+                       empty row, and a day I answered keeps its row even when
+                       their side is still sealed. */
+                    if (!mineT) return;
                     var row = document.createElement("div");
                     row.className = "zk-dq-history-row";
                     var q = dqQuestionFor(key);
