@@ -84,7 +84,8 @@
 
     function t(key, vars) {
         var table = isArabic() ? T.ar : T.en;
-        var s = table[key] != null ? table[key] : (T.en[key] != null ? T.en[key] : key);
+        /* never the key: a field name on screen is worse than a gap */
+        var s = table[key] != null ? table[key] : (T.en[key] != null ? T.en[key] : '');
         if (vars) {
             Object.keys(vars).forEach(function (k) {
                 s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));

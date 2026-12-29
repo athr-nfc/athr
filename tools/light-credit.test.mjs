@@ -77,6 +77,6 @@ test('a changed badge reaches a browser that has the old one cached', () => {
     ['vault.html', 'demo.html'].forEach((page) => {
         const html = read(page);
         assert.ok(html.indexOf('plant-today.css?v=2') !== -1, page + ' asks for the new stylesheet');
-        assert.ok(html.indexOf('plant-today.js?v=2') !== -1, page + ' asks for the new script');
+        assert.ok(html.indexOf('plant-today.js?v=3') !== -1, page + ' asks for the new script');
     });
 });

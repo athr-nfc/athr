@@ -88,9 +88,21 @@ const anchor = '<script src="sanctuary-engine.js"></script>';
 if (!html.includes(anchor)) throw new Error('build-demo: sanctuary-engine tag missing');
 html = html.replace(anchor, SHIM + '\n' + anchor);
 
+/* A tag is matched by its src/href, not by the whole string: a `defer` or a
+   bumped ?v= is not a reason for the demo to fall behind the room again. */
+function dropTag(html, tag) {
+    if (html.includes(tag)) return html.replace(tag, '');
+    const m = tag.match(/^(<script src="|<link rel="stylesheet" href=")([^"?]+)/);
+    if (!m) throw new Error('build-demo: expected tag missing: ' + tag);
+    const head = m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const file = m[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(head + file + '(\\?[^"]*)?("\\s*(defer|async)?\\s*>|">)');
+    if (!re.test(html)) throw new Error('build-demo: expected tag missing: ' + tag);
+    return html.replace(re, '');
+}
+
 for (const tag of DROP_TAGS) {
-    if (!html.includes(tag)) throw new Error('build-demo: expected tag missing: ' + tag);
-    html = html.replace(tag, '');
+    html = dropTag(html, tag);
 }
 
 /* ---------- 4. delete a top-level function by its indentation ----------
@@ -166,7 +178,10 @@ html = html.replace(GUARD, '/* demo build: there is no door here, so there is no
 
 const EXITS = [
     "window.location.href = 'vault.html?inspect=1';",
-    "window.location.href = 'login.html' + (window.location.search || '');"
+    "window.location.href = 'login.html' + (window.location.search || '');",
+    /* the same door, moved to the top of the document so a stranger never
+       downloads the room: it fires before the demo's seed can run */
+    "window.location.replace('login.html' + (window.location.search || ''));"
 ];
 let exitsCut = 0;
 for (const e of EXITS) {

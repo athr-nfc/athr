@@ -16,6 +16,12 @@
 
     function $(id) { return document.getElementById(id); }
 
+    /* the words are the room's: room-words.js holds them in both languages */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
+    }
+
     function todayState() {
         try {
             if (window.ZekraCompanion && typeof window.ZekraCompanion.today === 'function') {
@@ -28,9 +34,9 @@
     }
 
     function waitingLine(n) {
-        if (n === 1) return 'One thing is waiting for you today 🌱';
-        if (n === 2) return 'Two things are waiting for you today 🌱';
-        return n + ' things are waiting for you today 🌱';
+        if (n === 1) return t('of.oneWaiting');
+        if (n === 2) return t('of.twoWaiting');
+        return t('of.manyWaiting', { n: n });
     }
 
     function dotsHtml(s) {
@@ -48,17 +54,17 @@
         var dots = $('of-tasks-dots');
         var door = $('of-door-state-tasks');
         if (!s) {
-            if (line) line.textContent = 'Five small check-ins, waiting for you.';
-            if (door) door.textContent = 'Five small check-ins';
+            if (line) line.textContent = t('of.fiveWaiting');
+            if (door) door.textContent = t('of.five');
             return;
         }
         var total = s.total || 5;
         var done = Math.max(0, Math.min(total, s.done || 0));
         var remaining = total - done;
-        if (line) line.textContent = remaining > 0 ? waitingLine(remaining) : 'Everything is done for today · ' + total + ' of ' + total + ' 🤍';
-        if (note) note.textContent = done + ' of ' + total + ' done';
+        if (line) line.textContent = remaining > 0 ? waitingLine(remaining) : t('of.allDone', { total: total });
+        if (note) note.textContent = t('of.doneNote', { done: done, total: total });
         if (dots) dots.innerHTML = dotsHtml(s);
-        if (door) door.textContent = done + ' of ' + total + ' done today';
+        if (door) door.textContent = t('of.doneToday', { done: done, total: total });
     }
 
     function paintMemory() {
@@ -67,8 +73,8 @@
         var badge = $('zk-moments-count-badge');
         var n = badge ? parseInt(String(badge.textContent || '').trim(), 10) : NaN;
         door.textContent = (isFinite(n) && n > 0)
-            ? n + ' kept'
-            : 'Nothing kept yet · start it';
+            ? t('of.kept', { n: n })
+            : t('of.nothingKept');
     }
 
     function paint() { paintTasks(); paintMemory(); }
@@ -105,6 +111,7 @@
         wireToday();
         paint();
         document.addEventListener('athar:today', paint);
+        document.addEventListener('athar:lang', paint);
         var tab = $('zk-tab-btn-moments');
         if (tab) tab.addEventListener('click', function () { setTimeout(paint, 60); });
         /* the moments count is written by the room's own render, so it is

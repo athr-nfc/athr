@@ -14,7 +14,14 @@
 
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
-    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+    /* The words are the room's, not this file's: room-words.js holds them in
+       both languages and athar:lang says when the room changed language. */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
+    }
+    function plural(n, one, many) { return t(n === 1 ? one : many, { n: n }); }
 
     function db() { return window.firebaseData || null; }
     function vaultId() {
@@ -46,16 +53,16 @@
         var shared = [];
         shared.push({
             key: 'moments',
-            label: 'Moments',
-            value: moments > 0 ? plural(moments, 'moment kept', 'moments kept') : 'Nothing kept yet · add the first in Together',
-            who: 'both of you can see this',
+            label: t('mem.moments'),
+            value: moments > 0 ? plural(moments, 'mem.momentOne', 'mem.momentsMany') : t('mem.nothingKept'),
+            who: t('mem.bothSee'),
             filled: moments > 0
         });
         shared.push({
             key: 'name',
-            label: 'The room\'s name',
-            value: name || 'Not named yet · set it in the plant settings',
-            who: 'both of you can see this',
+            label: t('mem.roomName'),
+            value: name || t('mem.notNamed'),
+            who: t('mem.bothSee'),
             filled: !!name
         });
 
@@ -63,17 +70,17 @@
         var answers = knowme && knowme.answers ? Object.keys(knowme.answers).length : 0;
         mine.push({
             key: 'knowme',
-            label: 'Your Know Me answers',
-            value: answers > 0 ? plural(answers, 'answer kept', 'answers kept') : 'Nothing kept yet · open Know Me to answer',
-            who: 'only you can see this',
+            label: t('mem.knowMe'),
+            value: answers > 0 ? plural(answers, 'mem.answerOne', 'mem.answers') : t('mem.nothingAnswered'),
+            who: t('mem.onlyYou'),
             canRemove: answers > 0,
             filled: answers > 0
         });
         mine.push({
             key: 'dq',
-            label: "Your answer to today's question",
-            value: dq ? 'Answered today' : 'Not answered yet · open TODAY TASK',
-            who: 'only you can see this',
+            label: t('mem.dqLabel'),
+            value: dq ? t('mem.answeredToday') : t('mem.notAnswered'),
+            who: t('mem.onlyYou'),
             canRemove: false,
             filled: !!dq
         });
@@ -83,10 +90,10 @@
         var sharedFilled = shared.filter(function (r) { return r.filled; }).length;
         var mineFilled = mine.filter(function (r) { return r.filled; }).length;
         var head;
-        if (!sharedFilled && !mineFilled) head = 'Nothing kept yet';
-        else if (sharedFilled && mineFilled) head = sharedFilled + ' shared · ' + mineFilled + ' yours alone';
-        else if (sharedFilled) head = sharedFilled + ' shared';
-        else head = mineFilled + ' yours alone';
+        if (!sharedFilled && !mineFilled) head = t('mem.headNothing');
+        else if (sharedFilled && mineFilled) head = t('mem.headBoth', { shared: sharedFilled, mine: mineFilled });
+        else if (sharedFilled) head = t('mem.headShared', { shared: sharedFilled });
+        else head = t('mem.headMine', { mine: mineFilled });
         return { shared: shared, mine: mine, head: head, counts: { shared: sharedFilled, mine: mineFilled, answers: answers, moments: moments } };
     }
 
@@ -98,7 +105,7 @@
                     '<div class="zk-mem-main"><span class="zk-mem-label">' + esc(r.label) + '</span>' +
                     '<span class="zk-mem-value">' + esc(r.value) + '</span></div>' +
                     '<div class="zk-mem-foot"><span class="zk-mem-who">' + esc(r.who) + '</span>' +
-                    (r.canRemove && extra ? '<button type="button" class="zk-mem-remove" data-remove="' + r.key + '">Take it back</button>' : '') +
+                    (r.canRemove && extra ? '<button type="button" class="zk-mem-remove" data-remove="' + r.key + '">' + esc(t('mem.takeBack')) + '</button>' : '') +
                     '</div></div>';
             }).join('');
         }
@@ -155,6 +162,16 @@
         } catch (e) { return false; }
     }
 
+    /* the one sentence a browser dialog shows: it is asked in the room's
+       language like every other line */
+    function langConfirm() {
+        var ar = false;
+        try { ar = (window.RoomWords ? RoomWords.lang() : 'en') === 'ar'; } catch (e) { ar = false; }
+        return ar
+            ? 'ده بيشيل إجابات التعارف بتاعتك من النبتة. إنت بس اللي شايفها، فمحدش تاني هيخسر حاجة.'
+            : 'This removes your Know Me answers from the plant. Only you can see them, so nobody else loses anything.';
+    }
+
     function boot() {
         try { load(); } catch (e) { /* the rows still paint from what is known */ }
         var host = $('zk-mem-mine');
@@ -162,11 +179,12 @@
             host.addEventListener('click', function (ev) {
                 var btn = ev.target && ev.target.closest ? ev.target.closest('[data-remove]') : null;
                 if (!btn) return;
-                if (!window.confirm('This removes your Know Me answers from the plant. Only you can see them, so nobody else loses anything.')) return;
+                if (!window.confirm(langConfirm())) return;
                 takeBack();
             });
         }
         document.addEventListener('athar:today', function () { load(); });
+        document.addEventListener('athar:lang', function () { load(); });
         setInterval(function () { load(); }, 30000);
     }
 

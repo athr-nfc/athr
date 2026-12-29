@@ -19,6 +19,13 @@
 
     function $(id) { return document.getElementById(id); }
 
+    /* The words are the room's, not this file's: room-words.js holds them in
+       both languages and athar:lang says when the room changed language. */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
+    }
+
     function dayOf(ts) {
         try {
             var d = new Date(Number(ts));
@@ -82,44 +89,44 @@
         if (!anythingYet) {
             state = {
                 key: 'new',
-                name: 'A quiet start',
-                why: 'Nothing has happened here yet. The first line is yours.'
+                name: t('feel.newName'),
+                why: t('feel.newWhy')
             };
         } else if (theyWereHereToday) {
             state = {
                 key: 'together',
-                name: 'Both here today',
-                why: 'You have both been in the room today.'
+                name: t('feel.togetherName'),
+                why: t('feel.togetherWhy')
             };
         } else if (theirDays !== null && theirDays >= 2) {
             state = {
                 key: 'quiet',
-                name: 'Quiet for ' + plural(theirDays, 'day', 'days'),
-                why: 'The last time they were here was ' + plural(theirDays, 'day', 'days') + ' ago.'
+                name: t('feel.quietName', { n: theirDays }),
+                why: t('feel.quietWhy', { n: theirDays })
             };
         } else if (done > 0 || mine > 0) {
             state = {
                 key: 'waiting',
-                name: 'Waiting on them',
-                why: 'You have already done something today. They have not been here yet.'
+                name: t('feel.waitingName'),
+                why: t('feel.waitingWhy')
             };
         } else {
             state = {
                 key: 'you-first',
-                name: 'You are first today',
-                why: 'Nobody has been here yet today. Whatever you do now, they will find it.'
+                name: t('feel.firstName'),
+                why: t('feel.firstWhy')
             };
         }
 
         var chips = [];
-        if (state.key === 'together') chips.push(theirToday ? 'both here today' : 'they did something today');
-        else if (theirDays !== null && theirDays === 1) chips.push('they were here yesterday');
-        else if (theirDays !== null && theirDays >= 2) chips.push('they were last here ' + plural(theirDays, 'day', 'days') + ' ago');
-        else chips.push('they have not been here yet');
+        if (state.key === 'together') chips.push(theirToday ? t('feel.chipBoth') : t('feel.chipTheirs'));
+        else if (theirDays !== null && theirDays === 1) chips.push(t('feel.chipYesterday'));
+        else if (theirDays !== null && theirDays >= 2) chips.push(t('feel.chipDaysAgo', { n: theirDays }));
+        else chips.push(t('feel.chipNotYet'));
 
-        chips.push(done + ' of ' + total + ' done today');
-        if (mine || theirs) chips.push(mine + ' by you · ' + theirs + ' by them');
-        chips.push(moments > 0 ? plural(moments, 'moment kept', 'moments kept') : 'nothing kept yet');
+        chips.push(t('feel.chipDone', { done: done, total: total }));
+        if (mine || theirs) chips.push(t('feel.chipBy', { mine: mine, theirs: theirs }));
+        chips.push(moments > 0 ? t(moments === 1 ? 'feel.chipMomentOne' : 'feel.chipMoments', { n: moments }) : t('feel.chipNone'));
 
         return {
             key: state.key,
@@ -181,6 +188,7 @@
     function boot() {
         paint();
         document.addEventListener('athar:today', refresh);
+        document.addEventListener('athar:lang', refresh);
         try {
             if (window.ZekraPresence && typeof window.ZekraPresence.on === 'function') {
                 window.ZekraPresence.on(refresh);

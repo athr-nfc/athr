@@ -17,6 +17,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = read('feel-state.js');
+/* the words come from room-words.js now: the panel asks for them by name */
+const WORDS = read('room-words.js');
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse('2026-12-26T12:00:00Z');
@@ -58,6 +60,7 @@ function makePage() {
 
 function loadFeel(page) {
     const ctx = vm.createContext(page);
+    vm.runInContext(WORDS, ctx);
     vm.runInContext(SRC, ctx);
     return page;
 }

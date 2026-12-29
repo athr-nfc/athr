@@ -281,18 +281,69 @@
         "Your answers sit somewhere the other side has no way into.": "إجاباتك في مكان الطرف التاني مش قادر يوصله.",
         "Your answers are saved on this device. They still need the database switched on to be kept in their place.":
             "إجاباتك محفوظة على الجهاز ده. ولسه محتاجة قاعدة البيانات تكون شغالة عشان تتحفظ في مكانها.",
+
+        /* The rest of the room's own chrome, added Dec 29 after his eight
+           screenshots: the plant's head, the five tasks, the feeling panel and
+           the repair card were still English inside an Arabic room. Anything a
+           couple wrote is still theirs and is not in here. */
+        "Morning": "الصبح",
+        "Open the letter": "افتح الجواب",
+        "Today's photo": "صورة النهاردة",
+        "Your turn for a snap": "دورك في الصورة",
+        "Say hello back": "ردّ السلام",
+        "Answer first, then you both see each other's.": "جاوب الأول، وبعدين تشوفوا إجابات بعض.",
+        "Everything that belongs to the two of you, in one place.": "كل حاجة بتاعتكم انتوا الاتنين، في مكان واحد.",
+        "Repair session": "جلسة الصلح",
+        "Not open yet": "لسه مقفولة",
+        "Today's tasks": "مهام النهاردة",
+        "Plant memory": "ذاكرة النبتة",
+        "Soon": "قريب",
+        "How does it feel between you?": "اللي بينكم حاسس بإيه؟",
+        "A quiet place to say it before it gets heavy. One line each, kept to yourself until you both choose to open it.":
+            "مكان هادي تقول فيه قبل ما الحاجة تتقل. سطر من كل واحد، محفوظ لنفسك لحد ما انتوا الاتنين تقرروا تفتحوه.",
+        "No check-in yet": "لسه مفيش",
+        "Nothing has been said here": "لسه مفيش حاجة اتقالت هنا",
+        "Your line for today": "سطرك النهاردة",
+        "Keep": "احفظ",
+        "Nobody sees this until you both answer. Nothing is ever shared by accident.":
+            "محدش بيشوف ده غير لما انتوا الاتنين تجاوبوا. مفيش حاجة بتتشارك بالغلط.",
+        "Ask to talk": "اطلب نتكلم",
+        "Open a repair session": "افتح جلسة صلح",
+        "Not open yet. It opens here when it is ready.": "لسه مقفولة. هتفتح هنا أول ما تبقى جاهزة.",
+        "WHEN IT IS HEAVY": "لما الدنيا تبقى تقيلة",
+        "A few quiet minutes, one step at a time": "كام دقيقة هادية، خطوة خطوة",
+        "Say what happened, without the blame.": "قول حصل إيه، من غير لوم.",
+        "Hear it back before you answer.": "اسمعها تاني قبل ما ترد.",
+        "One small thing each of you will do.": "حاجة صغيرة كل واحد فيكم هيعملها.",
+        "Start a session": "ابدأ جلسة",
+        "No session open": "مفيش جلسة مفتوحة",
+        "THE FIVE": "الخمسة",
+        "photo · note · doodle · voice · the question": "صورة · ورقة · رسمة · صوت · السؤال",
+        "Nothing here yet — share a little moment above.": "لسه مفيش حاجة هنا — شارك لحظة فوق.",
+        "Her name": "اسمها",
+        "One name for the room. Whoever arrives first sets it, and you can change it later from the plant settings.":
+            "اسم واحد للأوضة. اللي يوصل الأول يحطه، وتقدروا تغيروه بعدين من إعدادات النبتة.",
+        "I will stay here with you both. Name me.": "هفضل هنا معاكم انتوا الاتنين. سمّوني.",
+        "Is there something between us?": "في حاجة بيننا؟",
+        "Open TODAY TASK": "افتح مهام النهاردة",
+        "Take it back": "شيله",
+        "This is what the plant keeps. Anything you both made is here. Anything that is only yours stays behind your own side and is listed only for you.":
+            "ده اللي النبتة حافظاه. أي حاجة عملتوها سوا موجودة هنا. وأي حاجة بتاعتك انت بس بتفضل على صفك انت، ومكتوبة لك لوحدك.",
+        "Write something sweet...": "اكتب حاجة حلوة...",
     };
 
-    /* OFF unless asked for. With the flag off this module does nothing at all -
-       it does not even mount the switch - so merging it changes nothing a
-       customer sees. The sweep turns it on to take the proof. */
+    /* ON. The room speaks the language its couple chose, and the switch in the
+       room is how they choose it. It is off only when something asks it to be
+       off, so a room that misbehaves can be spared without a deploy:
+       window.ATHR_ROOM_LANG = false, ?zk_lang_off=1, or zk_lang_off in storage.
+       The old ?zk_lang_on=1 flag is still accepted; it is the default now. */
     function enabled() {
         try {
-            if (window.ATHR_ROOM_LANG === true) return true;
-            if (localStorage.getItem('zk_lang_on') === '1') return true;
-            if (/[?&]zk_lang_on=1/.test(location.search)) return true;
-        } catch (e) { /* no storage, no location: stays off */ }
-        return false;
+            if (window.ATHR_ROOM_LANG === false) return false;
+            if (localStorage.getItem('zk_lang_off') === '1') return false;
+            if (/[?&]zk_lang_off=1/.test(location.search)) return false;
+        } catch (e) { /* no storage, no location: stays on */ }
+        return true;
     }
 
     var KEEP = '[data-zk-keep], input, textarea, select, option, script, style';
@@ -300,14 +351,29 @@
     var CHOICE = 'zk_lang';
 
     function $(id) { return document.getElementById(id); }
+    /* The same room id the rest of the page uses, in the same order, so the
+       stored choice is read back under the key it was written with. A key
+       built from a different id is a choice that never comes back. */
     function vaultId() {
+        var id = '';
         try {
-            if (window.SanctuaryEngine && typeof SanctuaryEngine.getActiveUID === 'function') return String(SanctuaryEngine.getActiveUID() || '');
+            if (window.SanctuaryEngine && typeof SanctuaryEngine.getActiveUID === 'function') id = String(SanctuaryEngine.getActiveUID() || '');
         } catch (e) { /* fall through */ }
-        return '';
+        if (!id) { try { id = String(window.currentUser || ''); } catch (e) { id = ''; } }
+        if (!id) {
+            try {
+                var sess = JSON.parse(localStorage.getItem('zekra_session_id') || '{}');
+                id = String((sess && sess.id) || '');
+            } catch (e) { id = ''; }
+        }
+        if (!id || id === 'undefined' || id === 'null' || id === 'guest') return '';
+        return id;
     }
     function side() {
-        try { return localStorage.getItem('zekra_partner_side') === 'B' ? 'B' : 'A'; } catch (e) { return 'A'; }
+        try {
+            var s = String(window.currentSide || localStorage.getItem('zekra_partner_side') || '').toUpperCase();
+            return s === 'B' ? 'B' : 'A';
+        } catch (e) { return 'A'; }
     }
 
     function stored() {
@@ -410,6 +476,8 @@
         { re: /^(\d+) of (\d+) done$/, make: function (m) { return 'خلصت ' + arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
         { re: /^About (.+)$/, make: function (m) { return 'عن ' + m[1]; } },
         { re: /^(\d+) questions · (\d+) types$/, make: function (m) { return 'الأسئلة: ' + arDigits(m[1]) + ' — الأنواع: ' + arDigits(m[2]); } },
+        { re: /^Recording (\d+):(\d+)$/, make: function (m) { return 'بنسجل ' + arDigits(m[1]) + ':' + arDigits(m[2]); } },
+        { re: /^(\d+):(\d+) · Today only$/, make: function (m) { return arDigits(m[1]) + ':' + arDigits(m[2]) + ' · النهاردة بس'; } },
         { re: /^You are at (\d+) of (\d+)\. Rest if you want to, there is no hurry\.$/,
           make: function (m) { return 'إنت عند ' + arDigits(m[1]) + ' من ' + arDigits(m[2]) + '. ارتاح لو حابب، مفيش استعجال.'; } }
     ];
@@ -433,8 +501,13 @@
        couple typed is excluded outright rather than trusted to the exact-match
        rule alone. */
     var SCOPE = ['body'];
+    /* What the couple wrote is excluded outright. The story, the moments feed and
+       a pinned note are containers of their own words, and a table entry as short
+       as "Keep" or "Done" must never reach one of them: exact match is not enough
+       when the whole note is one common word. */
     var SKIP_SUBTREE = '[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user], ' +
-        '#new-note-content, #journal-main, #journal-typearea, #g-msg, [id^="new-note"], [id^="msg-"]';
+        '#new-note-content, #journal-main, #journal-typearea, #g-msg, [id^="new-note"], [id^="msg-"], ' +
+        '#ui-msg, #zk-moments-feed';
 
     function roots() {
         var out = [];
@@ -669,14 +742,33 @@
         seededPass(lang);
         var btn = $('zk-lang-switch');
         if (btn) {
-            /* written only when it differs: an unconditional write here is a
-               mutation on every pass, and an observer that reacts to its own
-               writes never stops */
-            var want = lang === 'ar' ? 'EN' : 'ع';
-            if ((btn.textContent || '') !== want) btn.textContent = want;
-            var label = lang === 'ar' ? 'Switch to English' : 'التبديل للعربي';
+            /* both languages are on the switch and the one in use is filled, so
+               it says what the room is now as well as what it can become. Every
+               write is guarded: an unconditional write here is a mutation on
+               every pass, and an observer that reacts to its own writes never
+               stops. */
+            if (!btn.querySelectorAll('.zk-lang-opt').length) paintSwitch(btn);
+            Array.prototype.forEach.call(btn.querySelectorAll('.zk-lang-opt'), function (opt) {
+                var on = opt.getAttribute('data-lang') === lang;
+                if (opt.classList && opt.classList.contains('is-on') !== on) opt.classList.toggle('is-on', on);
+                if (opt.getAttribute('aria-pressed') !== String(on)) opt.setAttribute('aria-pressed', String(on));
+            });
+            var label = lang === 'ar' ? 'اللغة: عربي. اضغط EN للإنجليزي' : 'Language: English. Tap ع for Arabic';
             if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
         }
+    }
+
+    /* The choice follows the person, not the phone: the room keeps a language
+       per side in the vault, which is what the page already reads when it
+       loads. This device's copy is written first and stays right even when the
+       database is unreachable. */
+    function persist(next) {
+        try {
+            var id = vaultId();
+            if (!id || !window.firebase || !firebase.database) return;
+            var write = firebase.database().ref('users/' + id + '/settings/lang/' + side()).set(next);
+            if (write && write.catch) write.catch(function () { /* the device keeps it */ });
+        } catch (e) { /* the choice is kept on this device either way */ }
     }
 
     function choose(lang) {
@@ -687,7 +779,8 @@
             localStorage.setItem(CHOICE, next);
         } catch (e) { /* the page still switches for this visit */ }
         apply(next);
-        try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: next } })); } catch (e) { /* older browser */ }
+        announce(next);
+        persist(next);
         return next;
     }
 
@@ -702,15 +795,31 @@
         return choose(shown === 'ar' ? 'en' : 'ar');
     }
 
+    function paintSwitch(btn) {
+        btn.innerHTML = '';
+        [['ar', 'ع'], ['en', 'EN']].forEach(function (pair) {
+            var opt = document.createElement('span');
+            opt.className = 'zk-lang-opt';
+            opt.setAttribute('data-lang', pair[0]);
+            opt.textContent = pair[1];
+            btn.appendChild(opt);
+        });
+    }
+
+    /* In the room's own head, beside the close button, so it is there on every
+       tab of the room and not buried in a settings sheet. */
     function mountSwitch() {
         if ($('zk-lang-switch')) return;
-        var host = document.querySelector('#zk-corner-modal .zk-modal-head') || $('zk-corner-modal');
-        if (!host) return;
+        var head = $('zk-modal-head') || document.querySelector('#zk-corner-modal .zk-modal-head');
+        if (!head) return;
         var b = document.createElement('button');
         b.type = 'button';
         b.id = 'zk-lang-switch';
         b.className = 'zk-lang-switch';
-        host.appendChild(b);
+        b.setAttribute('data-zk-keep', '');
+        var close = $('zk-btn-close-modal');
+        if (close && close.parentNode === head) head.insertBefore(b, close);
+        else head.appendChild(b);
     }
 
     function bindSwitch() {
@@ -722,7 +831,9 @@
             if (!hit) return;
             if (e.preventDefault) e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
-            toggle();
+            var opt = (t && t.closest) ? t.closest('#zk-lang-switch .zk-lang-opt') : null;
+            if (opt && opt.getAttribute('data-lang')) choose(opt.getAttribute('data-lang'));
+            else toggle();
         }, true);
     }
 
@@ -821,9 +932,20 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 
+    /* The vault reads the couple's stored language after the room has already
+       painted (the database answers late). When that happens the page sets the
+       attribute; this is what makes the text follow it. */
+    function reapply() {
+        if (!enabled()) return;
+        try {
+            pass(true);
+            announce(current());
+        } catch (e) { /* the room keeps running in the language it had */ }
+    }
+
     window.RoomLang = {
         table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang,
-        enabled: enabled, toggle: toggle, patternFor: patternFor,
+        enabled: enabled, toggle: toggle, patternFor: patternFor, reapply: reapply,
         lastPassMs: function () { return lastPassMs; },
         pass: function (force) { pass(force); }
     };

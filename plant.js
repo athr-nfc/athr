@@ -1043,13 +1043,24 @@
        never show two different questions on the same day */
     window.ATHAR_DAILY = {
         today: function () {
-            var bank = P.daily || [];
+            /* the bank is a deferred script, so the copy taken at load time can
+               be empty for the whole visit: ask for it again, the way every
+               other screen in this file does */
+            var bank = refreshBank().daily || [];
             if (!bank.length) return null;
             var n = Math.floor(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) / 86400000);
             var item = bank[(n + currentSkip()) % bank.length];
             return roomLang() === 'ar' ? item.ar : item.en;
         }
     };
+
+    /* The page's question-of-the-day card may have painted before this file
+       loaded, from its own English list: the bank that knows both languages was
+       not there yet. Ask it again now, and again whenever the room changes
+       language. Without this the card kept the fallback for the life of the
+       room - an English question in an Arabic room. */
+    try { [0, 300, 1200, 3000].forEach(function (ms) { setTimeout(rerenderDaily, ms); }); } catch (e) { /* the card keeps what it has */ }
+    try { document.addEventListener('athar:lang', rerenderDaily); } catch (e) { }
 
     /* ---------- boot ---------- */
 

@@ -242,7 +242,15 @@ test('the switch is written only when it differs', () => {
     f.sandbox.RoomLang.apply('ar');
     const btn = f.document.getElementById('zk-lang-switch');
     assert.ok(btn, 'the switch was mounted');
-    assert.equal(btn.textContent, 'EN', 'it offers English when the room is Arabic');
+    /* both languages are on it, and the one the room is in is the filled one:
+       a switch that only shows the other language does not say where you are */
+    assert.equal(btn.textContent, 'عEN', 'it carries both languages');
+    const halves = btn.querySelectorAll('.zk-lang-opt');
+    assert.equal(halves.length, 2, 'two halves');
+    assert.equal(halves[0].getAttribute('data-lang'), 'ar');
+    assert.equal(halves[1].getAttribute('data-lang'), 'en');
+    assert.equal(halves[0].getAttribute('aria-pressed'), 'true', 'Arabic is the one in use');
+    assert.equal(halves[1].getAttribute('aria-pressed'), 'false');
     writes = 0;
     f.sandbox.RoomLang.apply('ar');
     assert.equal(writes, 0, 'no write to the switch either');

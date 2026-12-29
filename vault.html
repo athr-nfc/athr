@@ -5360,6 +5360,55 @@ function zkVideoRetry(el) {
         color: #C45173;
     }
 
+    /* The room's language switch. Two words, the one in use filled: it says
+       what the room is in now as well as what it can become, and it is the only
+       control added to the room's head for the couple's own language. */
+    #zk-corner-modal .zk-lang-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 34px;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.2);
+        background: #FFFFFF;
+        cursor: pointer;
+        flex-shrink: 0;
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    #zk-corner-modal .zk-lang-switch .zk-lang-opt {
+        min-width: 30px;
+        padding: 0 8px;
+        line-height: 26px;
+        border-radius: 999px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: #9A8A85;
+        text-align: center;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    #zk-corner-modal .zk-lang-switch .zk-lang-opt.is-on {
+        background: #FBE9EE;
+        color: #C45173;
+    }
+
+    /* A few headings were written as a pair: the English line with the Arabic
+       under it, for a room that was English. In an Arabic room the heading is
+       already Arabic, so the line under it would say the same thing twice. */
+    /* keyed on the document's language, which only room-lang sets: the vault
+       also writes data-zk-lang from the stored choice, and if the layer is ever
+       switched off those Arabic lines must stay on the page */
+    html[lang="ar"] .of-door-ar,
+    html[lang="ar"] .of-knows-ar,
+    html[lang="ar"] .zk-naming-ar {
+        display: none;
+    }
+
     .zk-modal-tabs {
         flex-shrink: 0;
         display: grid;
@@ -6473,7 +6522,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
     <!-- Wide Calm Room Modal opened from Floating Memory Plant -->
     <div id="zk-corner-modal" class="zk-corner-modal" role="dialog" aria-modal="true" aria-labelledby="zk-modal-title" hidden>
         <div class="zk-corner-sheet" id="zk-corner-sheet">
-            <header class="zk-modal-head">
+            <header class="zk-modal-head" id="zk-modal-head">
                 <div class="zk-modal-brand">
                     <div class="zk-mini-orb zk-modal-orb" id="zk-modal-head-orb">
                         <span id="zk-modal-head-emoji">🌱</span>
@@ -22240,8 +22289,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
             document.head.appendChild(s);
         };
-        var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=10'); }
+        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=3', 'know-me.js?v=1'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=11'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
         var waiters = {};
@@ -22277,7 +22326,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var t = e.target;
             while (t && t !== document) {
                 if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
-                    window.__zkLazy('together.js?v=10'); return;
+                    window.__zkLazy('together.js?v=11'); return;
                 }
                 if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
                 t = t.parentNode;
@@ -22291,12 +22340,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2" defer></script>
     <script src="know-me-bank.js?v=1" defer></script>
-    <script src="plant.js?v=2"></script>
-    <script src="our-feeling.js?v=1" defer></script>
-<script src="feel-state.js?v=1" defer></script>
-<script src="state-sheet.js?v=1" defer></script>
-<script src="memory-page.js?v=1" defer></script>
-<script src="room-lang.js?v=2"></script>
+    <script src="plant.js?v=3"></script>
+    <script src="our-feeling.js?v=2" defer></script>
+<script src="room-words.js?v=1" defer></script>
+<script src="feel-state.js?v=2" defer></script>
+<script src="state-sheet.js?v=2" defer></script>
+<script src="memory-page.js?v=2" defer></script>
+<script src="room-lang.js?v=3"></script>
     <script src="plant-name.js?v=1" defer></script>
     <script src="cover-names.js?v=6" defer></script>
     <script src="guest-voice.js?v=3" defer></script>
@@ -22546,6 +22596,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) dqWatch(true);
     });
+    /* The plant's own bank is the source of the question, and plant.js loads
+       after this block. Until it arrives the card can only show the English
+       list below, and nothing asked it again - so an Arabic room answered an
+       English question. This is the door plant.js knocks on. */
+    window.zkRenderDailyQuestion = render;
     setInterval(render, 4000);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(); dqWatch(); });
     else { render(); dqWatch(); }
@@ -23791,6 +23846,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         try { localStorage.setItem(cachedKey(), v); } catch (e) { }
         try { document.documentElement.setAttribute('data-zk-lang', v); } catch (e) { }
         try { if (window.zkAdminArabic) window.zkAdminArabic(); } catch (e) { }
+        /* the vault's stored language can arrive after the room has painted;
+           room-lang owns the room's text, so it is told to walk it again */
+        try { if (window.RoomLang && window.RoomLang.reapply) window.RoomLang.reapply(); } catch (e) { }
     };
 
     window.zkApplyLang = function (lang, save) {

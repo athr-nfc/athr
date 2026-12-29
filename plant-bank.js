@@ -561,3 +561,12 @@ window.ATHAR_PLANT.summary = [
         from: ['wantsDetails', 'wantsPresence', 'asksForCare', 'waitsForNotice', 'happyNoticed', 'needsToBeHeard']
     }
 ];
+
+/* The question-of-the-day card is painted by the room, and it can only paint
+   the English fallback until this bank is here: this file is a deferred script
+   and the room is on the page before it. Tell the card once, now that the
+   questions in both languages exist. Without this the card kept the fallback
+   for as long as the room stayed open. */
+try {
+    if (typeof window.zkRenderDailyQuestion === 'function') window.zkRenderDailyQuestion();
+} catch (e) { /* the card keeps what it has */ }

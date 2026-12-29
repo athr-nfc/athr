@@ -133,7 +133,7 @@ test('the page loads the tab and its script', () => {
     /* any cache-busting version is fine: what matters is that the tab's own
        stylesheet is linked, not which ?v= the page happens to carry */
     assert.ok(/href="our-feeling\.css\?v=\d+"/.test(PAGE), 'the stylesheet is linked');
-    assert.ok(PAGE.indexOf('src="our-feeling.js?v=1"') !== -1, 'the script is loaded');
+    assert.ok(/src="our-feeling\.js\?v=\d+"/.test(PAGE), 'the script is loaded, at whatever version the page carries');
     assert.ok(STYLE.indexOf('.of-doors') !== -1, 'the doors are styled');
     assert.ok(STYLE.indexOf('#zk-today-mount .zk-today-card-open') !== -1,
         'the card does not offer a way into the tab it is already in');

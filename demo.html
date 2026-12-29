@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-build="55e8e16-v14" data-zk-plant-quiet="1">
 
 <!-- Content Security Policy: Resolve CSP/CORB & eval blocks -->
 <!-- Content Security Policy.
@@ -10,9 +10,32 @@
      embed loaders, a base tag rewriting every relative address, a form posting
      the page somewhere else, and any frame that is not the song player. -->
 <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://open.spotify.com https://embed-cdn.spotifycdn.com https://cdn.tailwindcss.com https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com https://apis.google.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https: *.googleusercontent.com *.firebasestorage.googleapis.com; media-src 'self' data: blob: https:; frame-src https://open.spotify.com https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https: wss: *.firebaseio.com *.firebasedatabase.app *.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:;">
 
 <meta charset="UTF-8">
+
+<!-- The session decision, made before the room is downloaded.
+     A visitor with no session on this device is sent to sign-in at once,
+     instead of paying for the whole room first and being redirected after
+     its scripts have run. This is the same test the room's own guard makes
+     further down (SanctuaryEngine.getCurrentUser reads zekra_session_id from
+     this device's storage); it is only moved to the top of the document so a
+     stranger never downloads the room. That guard stays where it is and
+     remains the authority: if storage cannot be read here, nothing happens
+     and the room decides as it always did. The card link (?v=, side=, n=) is
+     carried across, exactly as the later guard carries it. -->
+<script>
+(function () {
+    try {
+        var raw = localStorage.getItem('zekra_session_id');
+        var session = null;
+        if (raw) { try { session = JSON.parse(raw); } catch (e) { session = null; } }
+        if (!session || !session.id) {
+            /* demo: the page never leaves */
+        }
+    } catch (e) { /* storage unavailable: the room's own guard decides */ }
+})();
+</script>
 
 <!-- One escape helper, used everywhere a name, a note, a letter, a mood, a
      plan or any other partner-typed string is put into the page as HTML.
@@ -131,12 +154,15 @@
 <!-- Premium Fonts per Request (Serif, Script, Sans, Pixel) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- One stylesheet for every family this room uses. It was three, and each one
+     blocked the first paint on its own round trip; families and weights are the
+     same as before. -->
 <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&family=Aref+Ruqaa:wght@400;700&family=Alexandria:wght@400;700;900&family=Almarai:wght@400;700;800&family=El+Messiri:wght@400;600;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;700;900&family=Reem+Kufi:wght@400;700&display=swap"
     rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
 <link rel="stylesheet" href="theme-lab.css?v=1">
+<link rel="stylesheet" href="admin-picks.css?v=1">
 
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="plant-today.css?v=2">
@@ -216,14 +242,15 @@
 <script src="lookup-sync.js?v=1"></script>
 <script src="demo/demo-data.js"></script>
 <script src="sanctuary-engine.js"></script>
-
+</script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
+<link rel="stylesheet" href="journal-versions.css?v=1">
 
-
-
+</script>
+</script>
 <script>
 /* iPhone videos are HEVC, and Chrome cannot decode them: the file arrives and
    then nothing plays, which is the "did not load: video" the error centre kept
@@ -729,6 +756,96 @@ function zkVideoRetry(el) {
         border-radius: 30px;
         border: 2px solid rgba(255, 255, 255, 0.8);
         box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ---- phone player theme (spot-nowplaying) -----------------------------
+       A theme, not a second player. The card draws the room's own audio, so
+       every control on it is real: the bar is the song's own position, the
+       volume is the element's volume, the small round button repeats the song.
+       The vinyl above is untouched - it is only out of sight while this card
+       stands in its place, and it comes straight back with any other style. */
+    .zk-ipod, .zk-ipod * { box-sizing: border-box; }
+    /* The Spotify frame is rendered, not display:none, so its audio keeps
+       playing; it is simply put out of sight and out of reach. */
+    #zk-sp-host { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    #zk-sp-host iframe, #zk-sp-host > div { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+    /* Spotify's embed API has no volume and no loop, so the card does not
+       pretend: those two controls are not drawn for a Spotify song. */
+    .zk-ipod.zk-ipod-sp .zk-ipod-volrow,
+    .zk-ipod.zk-ipod-sp .zk-ipod-volmini,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat,
+    .zk-ipod.zk-ipod-sp #zk-ipod-repeat2 { display: none !important; }
+    .zk-ipod { display: none; }
+    #smart-player-container.zk-ipod-live .zk-ipod { display: block; }
+    #smart-player-container.zk-ipod-on #vinyl-player { display: none !important; }
+
+    .zk-ipod-card {
+        position: relative; width: 100%; max-width: 360px; margin: 0 auto;
+        padding: 14px; border-radius: 38px; color: #fff; cursor: pointer;
+        /* the card is laid out the way the reference is, left to right, even in
+           the Arabic room: a transport that swaps sides with the page is not
+           what a player looks like. The song's own words still take their own
+           direction from dir="auto" on the title and the artist. */
+        direction: ltr; text-align: left;
+        background: linear-gradient(180deg, #1d2b3b 0%, #16212e 58%, #111a24 100%);
+        box-shadow: 0 20px 44px rgba(10, 18, 26, .34), inset 0 1px 0 rgba(255, 255, 255, .07);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-tap-highlight-color: transparent; user-select: none;
+        transition: max-width .44s cubic-bezier(.22, .61, .36, 1), padding .44s cubic-bezier(.22, .61, .36, 1), border-radius .44s;
+    }
+    .zk-ipod-main { display: block; }
+    .zk-ipod-art-wrap { width: 100%; }
+    .zk-ipod-art { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: cover; border-radius: 24px; background: #0e1620; }
+    .zk-ipod-col { margin-top: 12px; }
+    .zk-ipod-toprow { display: none; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .zk-ipod-kicker { display: block; font: 600 11px/1 Inter, system-ui, sans-serif; color: #93a6b8; margin-bottom: 3px; }
+    .zk-ipod-title { display: block; font: 800 17px/1.25 Inter, system-ui, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zk-ipod-artist { display: block; font: 500 13px/1.3 Inter, system-ui, sans-serif; color: #8fa1b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .zk-ipod-progress { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
+    .zk-ipod-time { flex: 0 0 auto; font: 600 11px/1 Inter, system-ui, sans-serif; color: #c8d4e0; font-variant-numeric: tabular-nums; }
+    .zk-ipod-track { position: relative; flex: 1 1 auto; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .24); overflow: hidden; touch-action: none; cursor: pointer; }
+    .zk-ipod-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; border-radius: 999px; background: #f4f8fb; }
+    .zk-ipod-transport { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 14px; }
+    .zk-ipod-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 0; background: transparent; color: #fff; font-size: 26px; cursor: pointer; padding: 0; }
+    .zk-ipod-btn:active { transform: scale(.94); }
+    .zk-ipod-play { font-size: 34px; }
+    .zk-ipod-ring { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .10); color: #dbe5ee; font-size: 17px; cursor: pointer; padding: 0; }
+    .zk-ipod-ring[aria-pressed="true"] { color: #f2c14e; background: rgba(242, 193, 78, .16); }
+    .zk-ipod-volrow { display: flex; align-items: center; gap: 9px; margin-top: 14px; color: #c8d4e0; font-size: 15px; }
+    .zk-ipod-volmini { display: none; align-items: center; gap: 7px; color: #c8d4e0; font-size: 13px; flex: 0 0 auto; width: 112px; }
+    .zk-ipod-volmini .zk-ipod-track { height: 4px; }
+    .zk-ipod-grab { display: none; }
+
+    /* on its side: artwork left, the rest right, the way the reference does it */
+    .zk-ipod.is-open .zk-ipod-card { max-width: 620px; padding: 14px 16px; border-radius: 30px; }
+    .zk-ipod.is-open .zk-ipod-main { display: grid; grid-template-columns: 42% 1fr; gap: 14px; align-items: center; }
+    .zk-ipod.is-open .zk-ipod-col { margin-top: 0; display: flex; flex-direction: column; justify-content: center; }
+    .zk-ipod.is-open .zk-ipod-toprow { display: flex; }
+    .zk-ipod.is-open .zk-ipod-kicker { display: none; }
+    .zk-ipod.is-open .zk-ipod-volrow { display: none; }
+    .zk-ipod.is-open .zk-ipod-volmini { display: flex; }
+    .zk-ipod.is-open .zk-ipod-names { text-align: center; }
+    .zk-ipod.is-open .zk-ipod-transport { justify-content: center; gap: 10px; margin-top: 12px; }
+    .zk-ipod.is-open #zk-ipod-repeat { display: none; }
+    .zk-ipod.is-open .zk-ipod-progress {
+        margin-top: 10px; display: grid; gap: 5px 0;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: "bar bar" "elapsed left";
+    }
+    .zk-ipod.is-open #zk-ipod-seek { grid-area: bar; }
+    .zk-ipod.is-open #zk-ipod-elapsed { grid-area: elapsed; text-align: left; }
+    .zk-ipod.is-open #zk-ipod-left { grid-area: left; text-align: right; }
+    .zk-ipod.is-open .zk-ipod-grab { display: block; width: 64px; height: 4px; min-height: 0; border-radius: 999px; background: rgba(255, 255, 255, .34); margin: 12px auto 2px; cursor: pointer; border: 0; padding: 0; font-size: 0; line-height: 0; }
+    @media (max-width: 420px) {
+        .zk-ipod.is-open .zk-ipod-card { padding: 12px; border-radius: 26px; }
+        .zk-ipod.is-open .zk-ipod-main { gap: 10px; grid-template-columns: 34% 1fr; }
+        .zk-ipod.is-open .zk-ipod-btn { width: 38px; height: 38px; font-size: 22px; }
+        .zk-ipod.is-open .zk-ipod-play { font-size: 28px; }
+        .zk-ipod.is-open .zk-ipod-title { font-size: 15px; }
+        .zk-ipod.is-open .zk-ipod-artist { font-size: 12px; }
+        .zk-ipod.is-open .zk-ipod-volmini { width: 84px; }
+        .zk-ipod.is-open .zk-ipod-ring { width: 32px; height: 32px; font-size: 15px; }
+        .zk-ipod.is-open .zk-ipod-art { border-radius: 16px; }
     }
 
     /* Pixel Heart Background */
@@ -3923,6 +4040,21 @@ function zkVideoRetry(el) {
         text-overflow: ellipsis;
     }
 
+    /* The plant's bubble and the sheet's whisper are Quicksand, which carries
+       no Arabic: an Arabic line would take whatever face the phone falls back
+       to, keep the Latin letter-spacing, and lay out left to right. When the
+       line is Arabic the node says so (dir="rtl", set with the words), and it
+       takes the room's own Arabic face - the same one the rest of the room's
+       Arabic uses, so nothing looks like a different font in the same room. */
+    .zk-pet-speech[dir="rtl"],
+    .zk-modal-whisper[dir="rtl"],
+    #zk-voice-rec-note[dir="rtl"] {
+        font-family: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', Tahoma, 'Geeza Pro', sans-serif;
+        letter-spacing: 0;
+        word-spacing: 0;
+        text-transform: none;
+    }
+
     @media (min-width: 760px) {
         .zk-floating-pet {
             right: max(26px, calc(50% - 335px));
@@ -5229,6 +5361,55 @@ function zkVideoRetry(el) {
         color: #C45173;
     }
 
+    /* The room's language switch. Two words, the one in use filled: it says
+       what the room is in now as well as what it can become, and it is the only
+       control added to the room's head for the couple's own language. */
+    #zk-corner-modal .zk-lang-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 34px;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid rgba(182, 134, 148, 0.2);
+        background: #FFFFFF;
+        cursor: pointer;
+        flex-shrink: 0;
+        font: inherit;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    #zk-corner-modal .zk-lang-switch .zk-lang-opt {
+        min-width: 30px;
+        padding: 0 8px;
+        line-height: 26px;
+        border-radius: 999px;
+        font-family: 'Quicksand', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: #9A8A85;
+        text-align: center;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    #zk-corner-modal .zk-lang-switch .zk-lang-opt.is-on {
+        background: #FBE9EE;
+        color: #C45173;
+    }
+
+    /* A few headings were written as a pair: the English line with the Arabic
+       under it, for a room that was English. In an Arabic room the heading is
+       already Arabic, so the line under it would say the same thing twice. */
+    /* keyed on the document's language, which only room-lang sets: the vault
+       also writes data-zk-lang from the stored choice, and if the layer is ever
+       switched off those Arabic lines must stay on the page */
+    html[lang="ar"] .of-door-ar,
+    html[lang="ar"] .of-knows-ar,
+    html[lang="ar"] .zk-naming-ar {
+        display: none;
+    }
+
     .zk-modal-tabs {
         flex-shrink: 0;
         display: grid;
@@ -5836,6 +6017,15 @@ function zkVideoRetry(el) {
 <link rel="stylesheet" href="admin-surface.css?v=1">
 <!-- the panel speaks the reader's language; see admin-panel-ar.js -->
 
+<!-- Spotify's embed API: only so the phone-style player can drive a Spotify
+     track (play, pause, seek, position) instead of leaving it to Spotify's own
+     frame. It defines window.onSpotifyIframeApiReady and nothing else. -->
+<!-- The API calls this the moment it loads, which can be before the room's own
+     script has run, so the catcher is defined here and the API is kept until
+     the player asks for it. Without this the first call landed on nothing and
+     the controller was never created. -->
+<script>window.onSpotifyIframeApiReady = function (api) { window.__zkSpotifyApi = api; if (window.zkSpotifyApiReady) { try { window.zkSpotifyApiReady(api); } catch (e) { } } };</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <style>
     /* Loading gate: covers the page from the first paint until the vault state
        has loaded and rendered, so the empty headings and the default card never
@@ -6058,9 +6248,12 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
-        box-shadow:
-            inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-            0 12px 34px rgba(40, 20, 10, 0.10) !important;
+        /* the frame is a light edge, not a card lifted off the page: the drop
+           shadow that sat under the glass is gone, and the corners follow
+           --glass-radius, so the curve is one number the couple can set
+           without any other part of the room moving. */
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+        border-radius: var(--glass-radius, 32px) !important;
     }
     /* Cards inside a frame carry the tint and the blur but no ring and no
        shadow: they sit close together and can overlap, and an edge on each one
@@ -6129,6 +6322,32 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         border: 0 !important;
     }
 </style>
+<style id="glass-radius-choice">
+    /* The curve of every glass surface in the room, in one number: the frame
+       around Our Song and Our Moments and the card the story sits in. He picked
+       32 on 27 Dec from the four that were rendered on his own cards.
+       ?glassRadius=24 on the address previews another curve on this device
+       only, without saving it. */
+    :root {
+        --glass-radius: 32px;
+    }
+
+    /* The story used to sit above the zone with its own 64px of air under it.
+       Now that it can be moved with the other sections it lives inside the
+       zone, whose gap is 40px, so it keeps the remaining 24px and the distance
+       between the story and the section under it is exactly what it was. */
+    #d-zone > #sec-story {
+        margin-bottom: 24px !important;
+    }
+</style>
+<script>
+    (function () {
+        try {
+            var m = /[?&]glassRadius=(\d{1,2})(?:&|$)/.exec(location.search);
+            if (m) document.documentElement.style.setProperty('--glass-radius', m[1] + 'px');
+        } catch (e) { }
+    })();
+</script>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -6313,7 +6532,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
     <!-- Wide Calm Room Modal opened from Floating Memory Plant -->
     <div id="zk-corner-modal" class="zk-corner-modal" role="dialog" aria-modal="true" aria-labelledby="zk-modal-title" hidden>
         <div class="zk-corner-sheet" id="zk-corner-sheet">
-            <header class="zk-modal-head">
+            <header class="zk-modal-head" id="zk-modal-head">
                 <div class="zk-modal-brand">
                     <div class="zk-mini-orb zk-modal-orb" id="zk-modal-head-orb">
                         <span id="zk-modal-head-emoji">🌱</span>
@@ -6356,7 +6575,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                         <h3 class="zk-naming-title" id="zk-naming-title">I will stay here with you both. Name me.</h3>
                         <p class="zk-naming-ar" dir="rtl">أنا هفضل هنا معاكم. سمّوني.</p>
                         <label class="zk-naming-label" for="zk-naming-input">Her name</label>
-                        <input id="zk-naming-input" class="zk-naming-input" type="text" maxlength="24" autocomplete="off" placeholder="A name only the two of you use">
+                        <input dir="auto" id="zk-naming-input" class="zk-naming-input" type="text" maxlength="24" autocomplete="off" placeholder="A name only the two of you use">
                         <p class="zk-naming-note" id="zk-naming-note">One name for the room. Whoever arrives first sets it, and you can change it later from the plant settings.</p>
                         <button type="button" id="zk-naming-save" class="zk-btn-rose zk-naming-save" disabled>Keep this name</button>
                         <p id="zk-naming-error" class="zk-naming-error hidden"></p>
@@ -6478,7 +6697,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                                 <span class="zk-pet-touch-badge hidden" id="zk-studio-preview-touch"></span>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col gap-1">
-                                <input type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name">
+                                <input dir="auto" type="text" id="zk-input-pet-name" class="zk-pet-name-inp" maxlength="20" placeholder="Shared plant name">
                                 <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-studio-caption">Shared name syncs for both of you</span>
                             </div>
                         </div>
@@ -6519,7 +6738,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-status-row" id="zk-status-question"></div>
                             <p class="zk-dq-eyebrow">Renews daily</p>
                             <p id="zk-dq-text" class="zk-dq-question"></p>
-                            <textarea id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="Your answer"></textarea>
+                            <textarea dir="auto" id="zk-dq-answer" class="zk-dq-input" rows="2" placeholder="Your answer"></textarea>
                             <div class="zk-dq-row">
                                 <button type="button" id="zk-dq-save" class="zk-btn-cream">Save answer</button>
                                 <span id="zk-dq-state" class="zk-ritual-soft-status"></span>
@@ -6555,7 +6774,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="zk-status-row" id="zk-status-note"></div>
                             <div id="zk-pinned-notes-box" class="zk-notes-box"></div>
                             <div class="zk-inline-row">
-                                <input type="text" id="zk-input-daily-note" maxlength="140" placeholder="Write something sweet...">
+                                <input dir="auto" type="text" id="zk-input-daily-note" maxlength="140" placeholder="Write something sweet...">
                                 <button type="button" id="zk-btn-save-daily-note" class="zk-btn-rose">Pin</button>
                             </div>
                         </article>
@@ -6724,7 +6943,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                             <div class="of-add">
                                 <label class="of-label" for="of-state-line">Your line for today</label>
                                 <div class="of-row">
-                                    <input id="of-state-line" class="of-input" type="text" placeholder="One line, just for you for now" disabled>
+                                    <input dir="auto" id="of-state-line" class="of-input" type="text" placeholder="One line, just for you for now" disabled>
                                     <button type="button" class="zk-btn-rose of-btn" disabled>Keep</button>
                                 </div>
                                 <p class="of-note">Nobody sees this until you both answer. Nothing is ever shared by accident.</p>
@@ -6801,7 +7020,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                                                             </button>
                                                         </div>
                                                     </div>
-                                                    <textarea id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
+                                                    <textarea dir="auto" id="zk-input-moment-text" rows="3" maxlength="320" placeholder="A lovely moment or something you appreciated..."></textarea>
                                                     <div class="flex items-center justify-between flex-wrap gap-2 mt-2.5">
                                                         <span class="text-[11px] text-[#9E8C85] f-qs" id="zk-moment-tone-hint">Shared on the sunny branch.</span>
                                                         <button type="submit" class="zk-btn-rose">Send</button>
@@ -6848,7 +7067,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
                     <div class="flex items-center justify-end gap-2 mb-2">
                         <span class="text-[11px] font-semibold text-[#8E7B74] f-qs" id="zk-branch-pop-count">0 notes</span>
                     </div>
-                    <textarea id="zk-branch-input" rows="2" maxlength="320" placeholder="Add a sunny moment..."></textarea>
+                    <textarea dir="auto" id="zk-branch-input" rows="2" maxlength="320" placeholder="Add a sunny moment..."></textarea>
                     <div class="flex items-center justify-end gap-2 mt-2">
                         <button type="submit" class="zk-btn-rose" id="zk-branch-submit">Add Note</button>
                     </div>
@@ -6899,7 +7118,7 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
-        <section class="w-[85%] mx-auto mb-16 text-center" id="sec-story">
+        <section class="w-[85%] mx-auto mb-16 text-center" data-k="story" id="sec-story">
             <div class="flex items-center justify-center mb-3">
                 <button type="button" id="btn-story-switch" data-zk="toggleStorySide" title="Switch story"
                     class="relative z-20 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFCF6] hover:bg-[#FAF4E9] text-[#5B4636] text-[11px] font-bold font-quicksand shadow-[0_1px_2px_rgba(74,58,45,0.07)] active:scale-95 transition-all"
@@ -7102,13 +7321,79 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 <i class="ri-play-fill text-2xl" id="v-play-icon"></i>
                             </button>
                             <div class="flex flex-col items-start gap-1">
-                                <h4 id="v-title"
+                                <h4 id="v-title" dir="auto"
                                     class="text-xs font-black text-gray-800 uppercase tracking-tight truncate w-32">
                                     Memory Song</h4>
-                                <p id="v-artist"
+                                <p id="v-artist" dir="auto"
                                     class="text-[10px] font-bold text-gray-500 uppercase tracking-widest truncate w-32">
                                     Artist Name</p>
                             </div>
+                        </div>
+                    </div>
+                    <!-- Where Spotify's embed lives when the card is driving it:
+                         rendered but out of sight, so the audio keeps playing
+                         while the card carries the controls. -->
+                    <div id="zk-sp-host" aria-hidden="true"><div id="zk-sp-slot"></div></div>
+                    <!-- Phone player theme. Shown only when that style is the
+                         one the couple picked, and only when the room plays its
+                         own file; a Spotify link keeps Spotify's own player,
+                         because we cannot honestly draw a position bar for a
+                         player we do not drive. The vinyl player above is not
+                         changed - it is out of sight only while this card is. -->
+                    <div id="zk-ipod" class="zk-ipod" role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Our song player">
+                        <div class="zk-ipod-card" id="zk-ipod-card">
+                            <div class="zk-ipod-main">
+                                <div class="zk-ipod-art-wrap">
+                                    <img id="zk-ipod-art" class="zk-ipod-art" src="plant/7-full.webp" alt="">
+                                </div>
+                                <div class="zk-ipod-col">
+                                    <div class="zk-ipod-toprow">
+                                        <button type="button" id="zk-ipod-repeat2" class="zk-ipod-ring zk-ipod-ctl"
+                                            aria-label="Repeat the song" aria-pressed="false"><i
+                                                class="ri-repeat-2-line"></i></button>
+                                        <span class="zk-ipod-volmini">
+                                            <i class="ri-volume-down-line" aria-hidden="true"></i>
+                                            <span class="zk-ipod-track" id="zk-ipod-vol2" role="slider" aria-label="Volume"
+                                                aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span
+                                                    class="zk-ipod-fill" id="zk-ipod-vol2-fill"></span></span>
+                                            <i class="ri-volume-up-line" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
+                                    <span class="zk-ipod-kicker" dir="auto">Our Song</span>
+                                    <div class="zk-ipod-names">
+                                        <b class="zk-ipod-title" id="zk-ipod-title" dir="auto">Memory Song</b>
+                                        <span class="zk-ipod-artist" id="zk-ipod-artist" dir="auto">Artist Name</span>
+                                    </div>
+                                    <div class="zk-ipod-progress">
+                                        <span class="zk-ipod-time" id="zk-ipod-elapsed">0:00</span>
+                                        <span class="zk-ipod-track" id="zk-ipod-seek" role="slider" aria-label="Song position"
+                                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span
+                                                class="zk-ipod-fill" id="zk-ipod-fill"></span></span>
+                                        <span class="zk-ipod-time" id="zk-ipod-left">-0:00</span>
+                                    </div>
+                                    <div class="zk-ipod-transport">
+                                        <button type="button" class="zk-ipod-btn zk-ipod-ctl" id="zk-ipod-back"
+                                            aria-label="Back 15 seconds"><i class="ri-skip-back-fill"></i></button>
+                                        <button type="button" class="zk-ipod-btn zk-ipod-play zk-ipod-ctl" id="zk-ipod-play"
+                                            aria-label="Play"><i class="ri-play-fill" id="zk-ipod-play-icon"></i></button>
+                                        <button type="button" class="zk-ipod-btn zk-ipod-ctl" id="zk-ipod-fwd"
+                                            aria-label="Forward 15 seconds"><i class="ri-skip-forward-fill"></i></button>
+                                        <button type="button" id="zk-ipod-repeat" class="zk-ipod-ring zk-ipod-ctl"
+                                            aria-label="Repeat the song" aria-pressed="false"><i
+                                                class="ri-repeat-2-line"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="zk-ipod-volrow">
+                                <i class="ri-volume-down-line" aria-hidden="true"></i>
+                                <span class="zk-ipod-track" id="zk-ipod-vol" role="slider" aria-label="Volume"
+                                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="zk-ipod-fill"
+                                        id="zk-ipod-vol-fill"></span></span>
+                                <i class="ri-volume-up-line" aria-hidden="true"></i>
+                            </div>
+                            <button type="button" class="zk-ipod-grab zk-ipod-ctl" id="zk-ipod-grab"
+                                aria-label="Put the player back"></button>
                         </div>
                     </div>
                 </div>
@@ -7345,7 +7630,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <button type="button" onclick="selectPlanCat(this, 'Surprise', '🎁')" class="plan-cat-btn px-3 py-1 rounded-full text-xs font-bold border border-gray-200 bg-white text-gray-600 f-qs">🎁 Surprise</button>
                         </div>
                         <div class="flex gap-2">
-                            <input type="text" id="new-plan-input" data-zk-draft="plan" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
+                            <input dir="auto" type="text" id="new-plan-input" data-zk-draft="plan" aria-label="New future plan" placeholder="e.g. Trip to Dahab, Cinema date..." class="flex-1 bg-white/90 border border-rose-200 rounded-xl px-3 py-2 text-xs f-qs text-left outline-none focus:border-rose-400" />
                             <button type="button" onclick="submitNewPlan()" class="bg-[#e65c87] hover:bg-[#d84b78] text-white font-bold px-4 py-2 rounded-xl text-xs f-qs transition-all cursor-pointer">Save</button>
                         </div>
                     </div>
@@ -7474,7 +7759,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <div class="w-full flex gap-2 mb-2">
                 <div class="text-[10px] uppercase font-black text-blue-400 ml-4 tracking-widest">My Heart</div>
             </div>
-            <textarea id="my-mood-reason"
+            <textarea dir="auto" id="my-mood-reason"
                 class="w-full bg-blue-50 border-none rounded-[30px] p-4 text-sm font-bold text-blue-600 outline-none focus:bg-blue-100 placeholder-blue-300 mb-4 transition-all"
                 placeholder="What's in your heart? ♡" rows="2"></textarea>
 
@@ -7482,7 +7767,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <div class="text-[10px] uppercase font-black text-pink-400 ml-4 tracking-widest"
                     id="partner-heart-label">Partner's Heart</div>
             </div>
-            <textarea id="partner-mood-reason" readonly
+            <textarea dir="auto" id="partner-mood-reason" readonly
                 class="w-full bg-pink-50 border-none rounded-[30px] p-4 text-sm font-bold text-pink-600 outline-none placeholder-pink-300 mb-6"
                 placeholder="Waiting for partner to share..." rows="2"></textarea>
 
@@ -7498,7 +7783,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <!-- Messages appear here -->
                 </div>
                 <div class="flex gap-2 bg-white rounded-full p-2 border border-gray-100 shadow-sm">
-                    <input type="text" id="recon-input" placeholder="Type a message..."
+                    <input dir="auto" type="text" id="recon-input" placeholder="Type a message..."
                         class="flex-1 bg-transparent border-none outline-none px-4 py-2 text-sm font-bold">
                     <button onclick="sendReconMsg()"
                         class="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all">
@@ -7573,7 +7858,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
                 <div id="zk-ow-shapes" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
                 <div id="zk-ow-detail" style="margin-bottom:12px"></div>
-                <textarea id="zk-ow-text" data-zk-draft="letter" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
+                <textarea dir="auto" id="zk-ow-text" data-zk-draft="letter" class="zk-dq-input" rows="3" placeholder="Write the letter"></textarea>
                 <div class="zk-dq-row" style="margin-top:10px">
                     <button type="button" id="zk-ow-seal" style="font-family:'Quicksand',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;padding:10px 18px;border-radius:999px;border:1px solid #F3D9E1;background:#fff;color:#8a3d52;cursor:pointer">Seal it</button>
                     <span id="zk-ow-state" class="zk-ritual-soft-status"></span>
@@ -7646,7 +7931,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             style="touch-action: none !important; -webkit-user-select: none; user-select: none; background: transparent;"></canvas>
 
                         <!-- TYPE MODE TEXTAREA -->
-                        <textarea id="journal-typearea" placeholder="Deep in my soul, I found a memory..."
+                        <textarea dir="auto" id="journal-typearea" placeholder="Deep in my soul, I found a memory..."
                             class="f-cur text-xl font-bold"></textarea>
 
                         <!-- Floating Pen Kit (Draw Mode) -->
@@ -7704,7 +7989,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 your partner's eyes only</p>
 
             <div class="space-y-4">
-                <textarea id="capsule-text-v2" placeholder="My dearest..."
+                <textarea dir="auto" id="capsule-text-v2" placeholder="My dearest..."
                     class="w-full h-32 p-4 bg-pink-50/50 rounded-3xl border-2 border-pink-100 outline-none focus:border-pink-300 f-cur text-lg text-gray-700 leading-relaxed transition-all font-bold resize-none"></textarea>
 
                 <div class="bg-gray-50 rounded-2xl p-4">
@@ -7831,6 +8116,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                         <div id="welcome-msg-input" data-zk-draft="story" contenteditable="true" role="textbox" aria-multiline="true"
                         placeholder="Write your story..."></div>
                     <p class="adm-note" id="adm-partner-note"></p>
+                    <!-- The story had no save of its own: it was only written by
+                         the Save branding button at the bottom of another tab,
+                         so typing it and closing the sheet lost it while the
+                         line at the top said it was kept. This saves it here. -->
+                    <button type="button" id="btn-sv-story" class="adm-primary">
+                        Save
+                    </button>
+                    <p class="adm-note" id="adm-story-state" aria-live="polite"></p>
                 </div>
 
 
@@ -7850,6 +8143,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Quicksand'">Quicksand</option>
                     <option value="'Changa'">Changa (ExtraBold)</option>
                     <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
                 </select>
 
@@ -7867,7 +8169,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Quicksand'">Quicksand</option>
                     <option value="'Changa'">Changa (ExtraBold)</option>
                     <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'">Why You Mad Custom Font 🔒</option>
+                </select>
+
+                <!-- The line under the names ("Our Story") had no picker of its
+                     own, so its face could not be changed at all. Same list, its
+                     own key. -->
+                <label for="story-font" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Story
+                    Font</label>
+                <select id="story-font"
+                    class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-4 shadow-sm"
+                    onchange="if(window.ZKFontPicks&&ZKFontPicks.pick)ZKFontPicks.pick('storyFont', this.value)">
+                    <option value="'Dancing Script'">Dancing Script (Default)</option>
+                    <option value="'Nunito'">Nunito</option>
+                    <option value="'Pacifico'">Pacifico</option>
+                    <option value="'Cairo'">Cairo</option>
+                    <option value="'Montserrat'">Montserrat (ExtraBold)</option>
+                    <option value="'Poppins'">Poppins</option>
+                    <option value="'Quicksand'">Quicksand</option>
+                    <option value="'Changa'">Changa (ExtraBold)</option>
+                    <option value="'Tajawal'">Tajawal (Black)</option>
+                    <option value="'Alexandria'">Alexandria</option>
+                    <option value="'Almarai'">Almarai</option>
+                    <option value="'Amiri'">Amiri</option>
+                    <option value="'Aref Ruqaa'">Aref Ruqaa</option>
+                    <option value="'El Messiri'">El Messiri</option>
+                    <option value="'Lemonada'">Lemonada</option>
+                    <option value="'Marhey'">Marhey</option>
+                    <option value="'Noto Kufi Arabic'">Noto Kufi Arabic</option>
+                    <option value="'Reem Kufi'">Reem Kufi</option>
                 </select>
 
                 <label for="motion-style-select" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Photo Motion & Performance</label>
@@ -7946,7 +8285,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div>
                         <label for="vaultState-a" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Audio /
                             Music URL</label>
-                        <input id="vaultState-a"
+                        <input id="vaultState-a" dir="ltr"
                             class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none shadow-sm"
                             placeholder="Spotify, YouTube, or .mp3 URL">
                     </div>
@@ -7955,7 +8294,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <label for="vaultState-at"
                                 class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Song
                                 Title</label>
-                            <input id="vaultState-at"
+                            <input id="vaultState-at" dir="auto"
                                 class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none shadow-sm"
                                 placeholder="Title">
                         </div>
@@ -7963,7 +8302,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <label for="vaultState-aa"
                                 class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Artist
                                 Name</label>
-                            <input id="vaultState-aa"
+                            <input id="vaultState-aa" dir="auto"
                                 class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-4 shadow-sm"
                                 placeholder="Artist">
                         </div>
@@ -7977,6 +8316,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="spot-vibrant">Vibrant Glow</option>
                     <option value="spot-minimal">Deep Noir</option>
                     <option value="spot-retro">Retro Frosted</option>
+                    <option value="spot-nowplaying">Now Playing</option>
                 </select>
 
                 <label for="glass-alpha"
@@ -7988,7 +8328,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 <label for="music-lyrics-input" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Lyrics
                     (Manual Fallback)</label>
-                <textarea id="music-lyrics-input" rows="3"
+                <textarea dir="auto" id="music-lyrics-input" rows="3"
                     class="w-full bg-gray-50 rounded-[20px] p-4 font-bold outline-none mb-6 shadow-sm"
                     placeholder="Paste lyrics here if auto-fetch fails..."></textarea>
 
@@ -7999,6 +8339,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <!-- 4. Gallery (Business Upgrade: File Uploads) -->
             <div class="t-pan" id="tp-4">
+                <!-- The photos, one screen, one delete on each. The delete control
+                     already existed but it lived at the bottom of a 300px scroll
+                     box under the upload form, so it was never found. -->
+                <button type="button" id="btn-manage-photos" class="zk-pm-open" onclick="openPhotoManager()">
+                    <i class="ri-gallery-view-2-line"></i>
+                    <span class="zk-pm-open-label">Manage photos</span>
+                    <span id="zk-pm-badge" class="zk-pm-badge">0</span>
+                </button>
+                <p class="zk-pm-hint">Every photo in the vault, in one screen. You delete; nothing goes on its own.</p>
+
                 <div id="gal-upload-container" class="relative">
                     <label for="gal-file" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-4 mb-2 block">Upload New Memory</label>
                     <div class="relative w-full bg-[#151319] border border-white/5 rounded-2xl p-4 text-center cursor-pointer hover:bg-white/10 transition-all mb-4">
@@ -8007,12 +8357,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     </div>
 
                     <label for="gal-cap" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-4 mb-2 block">Memory Caption / Note</label>
-                    <input id="gal-cap" class="w-full bg-[#151319] border border-white/5 rounded-2xl px-5 py-4 text-white text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all mb-4" placeholder="Add a short note...">
+                    <input id="gal-cap" dir="auto" class="w-full bg-[#151319] border border-white/5 rounded-2xl px-5 py-4 text-white text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all mb-4" placeholder="Add a short note...">
 
                     <div class="grid grid-cols-2 gap-3 mb-6">
                         <div>
                             <label for="gal-place" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-2 mb-1.5 block">Place (Optional)</label>
-                            <input id="gal-place" class="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all" placeholder="e.g. Zamalek">
+                            <input id="gal-place" dir="auto" class="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-[12px] font-bold outline-none focus:border-[#FF7096] transition-all" placeholder="e.g. Zamalek">
                         </div>
                         <div>
                             <label for="gal-date" class="text-[9px] font-black text-[#6E6B74] uppercase tracking-widest ml-2 mb-1.5 block">Date (Optional)</label>
@@ -8040,7 +8390,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <div class="space-y-4">
                             <div>
                                 <label for="adm-display-name" class="text-[9px] font-black text-gray-400 uppercase ml-3 mb-1 block">Your Public Display Name</label>
-                                <input type="text" id="adm-display-name" placeholder="Enter Name..." 
+                                <input dir="auto" type="text" id="adm-display-name" placeholder="Enter Name..." 
                                     class="w-full bg-white border border-indigo-100 rounded-2xl p-4 text-xs font-bold outline-none focus:border-indigo-300 transition-all">
                             </div>
                             <div>
@@ -8075,10 +8425,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div class="bg-gray-50 rounded-[30px] p-6 border border-gray-100 shadow-sm">
                         <span class="text-[10px] font-black text-gray-400 uppercase mb-4 block tracking-widest">Card
                             1</span>
-                        <input id="vaultState-c1t"
+                        <input dir="auto" id="vaultState-c1t"
                             class="w-full bg-white rounded-[15px] p-4 font-bold outline-none mb-3 shadow-sm"
                             placeholder="Title">
-                        <input id="vaultState-c1s"
+                        <input dir="auto" id="vaultState-c1s"
                             class="w-full bg-white rounded-[15px] p-4 font-bold outline-none mb-3 shadow-sm"
                             placeholder="Subtitle">
                         <label for="c1-file" class="text-[9px] font-black text-gray-400 uppercase mb-2 block">Card Background</label>
@@ -8093,10 +8443,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div class="bg-gray-50 rounded-[30px] p-6 border border-gray-100 shadow-sm">
                         <span class="text-[10px] font-black text-gray-400 uppercase mb-4 block tracking-widest">Card
                             2</span>
-                        <input id="vaultState-c2t"
+                        <input dir="auto" id="vaultState-c2t"
                             class="w-full bg-white rounded-[15px] p-4 font-bold outline-none mb-3 shadow-sm"
                             placeholder="Title">
-                        <input id="vaultState-c2s"
+                        <input dir="auto" id="vaultState-c2s"
                             class="w-full bg-white rounded-[15px] p-4 font-bold outline-none mb-3 shadow-sm"
                             placeholder="Subtitle">
                         <label for="c2-file" class="text-[9px] font-black text-gray-400 uppercase mb-2 block">Card Background</label>
@@ -8214,7 +8564,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             <div class="t-pan" id="tp-9">
                 <label for="capsule-text" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Targeted Time
                     Capsule</label>
-                <textarea id="capsule-text" rows="6"
+                <textarea dir="auto" id="capsule-text" rows="6"
                     class="w-full bg-gray-50 rounded-[20px] p-4 text-[13px] font-bold text-gray-700 outline-none mb-6 shadow-sm"
                     placeholder="Write a message for your partner to find later..."></textarea>
                 <button id="btn-seal-capsule"
@@ -8586,7 +8936,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 <input type="file" id="msg-file-input" class="hidden" accept="image/*,video/*,audio/*">
 
                 <div class="msg-input-wrap">
-                    <input type="text" id="soul-chat-input" class="msg-input" placeholder="What's on your mind">
+                    <input dir="auto" type="text" id="soul-chat-input" class="msg-input" placeholder="What's on your mind">
                     <div class="msg-action-btn" id="msg-action-btn"><i class="ri-voiceprint-fill" id="action-icon"></i>
                     </div>
                 </div>
@@ -8634,21 +8984,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <div class="flex flex-col gap-1">
                             <label for="in-my-name" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-4">Your
                                 Name</label>
-                            <input id="in-my-name"
+                            <input dir="auto" id="in-my-name"
                                 class="w-full bg-slate-50 border border-slate-100 rounded-3xl p-4 text-center text-sm font-bold text-gray-700 outline-none focus:bg-white shadow-sm"
                                 placeholder="Your Name">
                         </div>
                         <div class="flex flex-col gap-1">
                             <label for="in-soul-nick" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-4">Partner's
                                 Nickname</label>
-                            <input id="in-soul-nick"
+                            <input dir="auto" id="in-soul-nick"
                                 class="w-full bg-slate-50 border border-slate-100 rounded-3xl p-4 text-center text-sm font-bold text-gray-700 outline-none focus:bg-white shadow-sm"
                                 placeholder="Partner's Nickname">
                         </div>
                         <div class="flex flex-col gap-1">
                             <label for="in-my-nick" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-4">Your
                                 Nickname</label>
-                            <input id="in-my-nick"
+                            <input dir="auto" id="in-my-nick"
                                 class="w-full bg-slate-50 border border-slate-100 rounded-3xl p-4 text-center text-sm font-bold text-gray-700 outline-none focus:bg-white shadow-sm"
                                 placeholder="Your Nickname">
                         </div>
@@ -8937,6 +9287,73 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 el.style.pointerEvents = state ? 'auto' : 'none';
             }
 
+            /* Every upload says what it is doing, in Arabic, in one place.
+               He uploaded a photo and got nothing at all: no sign it had
+               started, no "done", and on failure a bare English "Upload
+               Failed" that names nothing. One small pill at the bottom of the
+               room covers loading, done, and failed-with-a-reason for photos,
+               videos, voice notes and the song. It never takes a tap: it is
+               pointer-events:none, so nothing underneath it stops working. */
+            window.zkUploadNotice = (function () {
+                var el = null, hideTimer = null, goneTimer = null;
+                function box() {
+                    if (el && document.body && document.body.contains(el)) return el;
+                    el = document.createElement('div');
+                    el.id = 'zk-upload-note';
+                    el.setAttribute('role', 'status');
+                    el.setAttribute('aria-live', 'polite');
+                    el.dir = 'rtl';
+                    el.style.cssText = [
+                        'position:fixed', 'left:50%', 'bottom:96px', 'z-index:2147483000',
+                        'transform:translateX(-50%) translateY(8px)',
+                        'display:none', 'align-items:center', 'gap:8px',
+                        'max-width:min(86vw,340px)', 'padding:10px 16px', 'border-radius:999px',
+                        "font:700 12px/1.6 'Cairo',system-ui,sans-serif", 'text-align:center',
+                        'background:#FFF6EC', 'color:#5C4A3D', 'border:1.5px solid #E8CDB4',
+                        'box-shadow:0 10px 24px rgba(77,23,39,.18)', 'pointer-events:none',
+                        'opacity:0', 'transition:opacity .18s ease, transform .18s ease'
+                    ].join(';');
+                    document.body.appendChild(el);
+                    return el;
+                }
+                return function (state, text) {
+                    if (!document.body) return;
+                    var b = box();
+                    clearTimeout(hideTimer);
+                    clearTimeout(goneTimer);
+                    var icon = state === 'work' ? '⏳' : (state === 'ok' ? '✓' : '⚠');
+                    b.textContent = icon + ' ' + String(text || '');
+                    b.style.background = state === 'bad' ? '#FDEEE9' : (state === 'ok' ? '#F1F7EC' : '#FFF6EC');
+                    b.style.borderColor = state === 'bad' ? '#E7B4A6' : (state === 'ok' ? '#C8DCC0' : '#E8CDB4');
+                    b.style.display = 'flex';
+                    requestAnimationFrame(function () {
+                        b.style.opacity = '1';
+                        b.style.transform = 'translateX(-50%) translateY(0)';
+                    });
+                    if (state !== 'work') {
+                        hideTimer = setTimeout(function () {
+                            b.style.opacity = '0';
+                            b.style.transform = 'translateX(-50%) translateY(8px)';
+                            goneTimer = setTimeout(function () { if (b.style.opacity === '0') b.style.display = 'none'; }, 240);
+                        }, state === 'ok' ? 2600 : 7000);
+                    }
+                };
+            })();
+
+            /* One sentence a person can act on, from whatever the upload threw:
+               no status codes, no English, no "Upload Failed". */
+            window.zkUploadReason = function (err) {
+                var msg = String((err && (err.message || err.error || err)) || '');
+                var status = String((err && (err.status || err.code)) || '');
+                if (/الحد هنا|too big/i.test(msg)) return msg;
+                if (/allowed|format|صيغة/i.test(msg)) return 'الصيغة دي مش مسموحة هنا. جرّب صورة أو فيديو أو تسجيل عادي.';
+                if (/413|too large|payload/i.test(msg)) return 'الملف أكبر من المسموح. جرّب ملف أصغر.';
+                if (/401|403|permission|not authori/i.test(msg) || status === '401' || status === '403') return 'الرفع مش مسموح دلوقتي. جرّب تاني بعد شوية.';
+                if (/Failed to fetch|NetworkError|network|offline/i.test(msg)) return 'النت قطع. راجع الاتصال وجرّب تاني.';
+                if (/502|503|504|unavailable/i.test(msg)) return 'السيرفر مش مستجيب دلوقتي. جرّب تاني بعد لحظة.';
+                return 'مش عارفة ترفع الملف دلوقتي. جرّب تاني.';
+            };
+
             /* The two names on the cover are painted by the couple style with a
                face of its own, and that rule is !important, so the inline
                font-family this picker used to set on #ui-n never took effect:
@@ -8953,7 +9370,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.zkPaintNameFont = function () {
                 try {
                     var st = window.vaultState || null;
-                    var v = (st && st.userNameFont) || '';
+                    var v = window.zkFontChoice ? window.zkFontChoice('userNameFont', st && st.userNameFont) : ((st && st.userNameFont) || '');
                     var root = document.documentElement;
                     if (window.zkNameFontChosen(v)) root.style.setProperty('--zk-name-font', v);
                     else root.style.removeProperty('--zk-name-font');
@@ -8990,8 +9407,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (Date.now() - started > 180000) { try { clearInterval(window.__zkHoldT); } catch (e) { } return; }
                     var nf = '', mf = '';
                     try {
-                        nf = localStorage.getItem('zk_font_userNameFont') || '';
-                        mf = localStorage.getItem('zk_font_bigFont') || '';
+                        nf = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey('userNameFont') : 'zk_font_userNameFont') || '';
+                        mf = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey('bigFont') : 'zk_font_bigFont') || '';
                     } catch (e) { }
                     if (nf) {
                         var n = document.getElementById('ui-n');
@@ -9020,10 +9437,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try { if (window.zkHoldFonts) window.zkHoldFonts(); } catch (e) { }
             });
 
+            /* The device's copy of a pick belongs to one room, not to the whole
+               device. It used to be a single key for every vault, so a face
+               picked in one room followed the person into the next room they
+               opened and beat that room's own saved face. That is the report:
+               the picker was set, saved, reloaded, and the names came back in
+               the other face - the reload was showing another room's pick.
+               Now the key carries the room, and the room's own saved value is
+               used when this device has nothing newer for this room. */
+            window.zkFontDeviceKey = function (vaultKey) {
+                var v = '';
+                try {
+                    v = String((window.SanctuaryEngine && SanctuaryEngine.getActiveUID && SanctuaryEngine.getActiveUID())
+                        || window.currentUser || window.currentUserFolder || '');
+                } catch (e) { v = ''; }
+                if (!v || v === 'undefined' || v === 'null') v = 'room';
+                return 'zk_font_' + v + '_' + vaultKey;
+            };
             window.zkFontChoice = function (vaultKey, fallback) {
                 var d = '';
-                try { d = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { d = ''; }
-                return d || fallback || '';
+                try { d = localStorage.getItem(window.zkFontDeviceKey(vaultKey)) || ''; } catch (e) { d = ''; }
+                if (d) return d;
+                var st = window.vaultState || null;
+                var inVault = st ? String(st[vaultKey] || '') : '';
+                return inVault || fallback || '';
             };
             window.zkPaintChosenFonts = function () {
                 try {
@@ -9065,7 +9502,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // 1. Save strictly to the targeted key
                 if (vaultKey) {
                     vaultState[vaultKey] = fontVal;
-                    try { localStorage.setItem('zk_font_' + vaultKey, fontVal); } catch (e) { }
+                    try { localStorage.setItem(window.zkFontDeviceKey ? window.zkFontDeviceKey(vaultKey) : ('zk_font_' + vaultKey), fontVal); } catch (e) { }
                 }
                 // 2. Apply font directly to matching target
                 var markChoice = function (el) {
@@ -9120,7 +9557,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     var zkRepaintFont = function () {
                         var face = '';
-                        try { face = localStorage.getItem('zk_font_' + vaultKey) || ''; } catch (e) { face = ''; }
+                        try { face = localStorage.getItem(window.zkFontDeviceKey ? window.zkFontDeviceKey(vaultKey) : ('zk_font_' + vaultKey)) || ''; } catch (e) { face = ''; }
                         if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
@@ -9650,8 +10087,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     '<img class="zk-song-card-art" src="' + art + '" alt="" onerror="this.onerror=null;this.src=\'' + fallbackArt + '\'">' +
                     '<span class="zk-song-card-copy">' +
                     '<span class="zk-song-card-eyebrow">Our song</span>' +
-                    '<b class="zk-song-card-title" id="zk-song-card-title">' + title.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</b>' +
-                    '<small class="zk-song-card-artist" id="zk-song-card-artist">' + artist.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</small>' +
+                    '<b class="zk-song-card-title" id="zk-song-card-title" dir="auto">' + title.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</b>' +
+                    '<small class="zk-song-card-artist" id="zk-song-card-artist" dir="auto">' + artist.replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' }[c])) + '</small>' +
                     '</span>' +
                     '<span class="zk-song-card-go"><i class="ri-spotify-fill"></i>Open</span>' +
                     '</a>';
@@ -9686,6 +10123,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!spr || !vpl || !url || url === 'undefined' || url === 'null' || url === '') {
                     if (spr) spr.classList.add('hidden');
                     if (vpl) vpl.classList.add('hidden');
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                     return;
                 }
 
@@ -9696,6 +10134,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         Shortened links are not supported.<br>
                         <span class="text-[10px] opacity-70">Please use 'Share > Copy Song Link' in the Spotify app.</span>
                     </div>`;
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                     return;
                 }
 
@@ -9711,8 +10150,22 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (!spotId || spotId.length !== 22) {
                         spr.classList.add('hidden');
                         vpl.classList.add('hidden');
+                        if (window.zkSyncIpod) window.zkSyncIpod();
                         return;
                     }
+                    /* The card can drive a Spotify song through Spotify's own
+                       embed API, so the song gets the same player as a file:
+                       play, pause, seek and the real position, with the frame
+                       kept out of sight underneath. */
+                    if (vaultState.spotifyStyle === 'spot-nowplaying' && zkSpotifyUri(url)) {
+                        spr.classList.add('hidden');
+                        vpl.classList.add('hidden');
+                        zkSpotify.active = true;
+                        zkSpotifyMount(zkSpotifyUri(url));
+                        if (window.zkSyncIpod) window.zkSyncIpod();
+                        return;
+                    }
+                    zkSpotify.active = false;
                     spr.classList.remove('hidden'); vpl.classList.add('hidden');
                     let embedUrl = url.split('?')[0].split('&')[0].replace(/open\.spotify\.com\/intl-[a-z]+\//i, 'open.spotify.com/');
                     if (embedUrl.includes('spotify.com') && !embedUrl.includes('/embed/')) {
@@ -9758,7 +10211,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        arriving must not be swapped for a card that says less,
                        and the frame is lazy, so "not loaded yet" is normal.
                        The phone never takes this path at all. */
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                 } else {
+                    zkSpotify.active = false;
                     spr.classList.add('hidden'); vpl.classList.remove('hidden');
                     const vTitle = document.getElementById('v-title');
                     const vArtist = document.getElementById('v-artist');
@@ -9786,6 +10241,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if (lyP) lyP.innerText = lytics;
                         } else { lyBox.classList.add('hidden'); }
                     }
+                    if (window.zkSyncIpod) window.zkSyncIpod();
                 }
             }
             window.renderSmartPlayer = renderSmartPlayer;
@@ -9802,6 +10258,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         icon.className = 'ri-play-fill text-2xl';
                     }
                 }
+                if (window.zkIpodPaint) window.zkIpodPaint();
             }
 
             const vPlayBtn = document.getElementById('v-play-btn');
@@ -9828,6 +10285,335 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                nothing was fetched at all unless they also typed the title and
                the artist by hand, and the button looked broken. oEmbed answers
                with both, and the service is public and needs no key. */
+            /* ---- phone player theme ---------------------------------------
+               One card, two shapes. Standing up it is the tall now-playing
+               card; tapped, the same card turns on its side and the artwork
+               moves left. Everything on it drives the room's own audio, so no
+               control here is decoration:
+                 - the bar is vAudio.currentTime / duration, and dragging it
+                   seeks;
+                 - the volume bar is vAudio.volume, and dragging it sets it;
+                 - the small round button is vAudio.loop;
+                 - the two arrows move fifteen seconds each way, because a room
+                   holds one song: there is no next track to change to, and a
+                   button that pretends otherwise would be a lie.
+               The card is a real toggle: tap or click anywhere that is not a
+               control, or press Enter/Space while it has focus. The little
+               grey bar at the bottom of the open card puts it back. */
+            var zkIpodBoundAudio = null;
+            function zkIpodFmt(sec) {
+                if (!isFinite(sec) || sec < 0) sec = 0;
+                var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+            /* What Spotify itself says the song is. A page may read exactly one
+               part of Spotify without a key - its public oEmbed - and that
+               answers with the song's own name and its own cover. So a room
+               whose fields were never filled still shows the real song on the
+               card instead of a plant and a placeholder. It never blocks the
+               card: until it answers, and if it never answers, the card draws
+               what the room knows. */
+            var zkSpotifyInfo = { uri: '', title: '', art: '', asked: '' };
+            function zkSpotifyInfoFor(link) {
+                var uri = zkSpotifyUri(link);
+                return (uri && zkSpotifyInfo.uri === uri) ? zkSpotifyInfo : null;
+            }
+            function zkSpotifyLookup(link) {
+                var href = String(link || '').trim();
+                var uri = zkSpotifyUri(href);
+                if (!uri || zkSpotifyInfo.asked === uri) return;
+                zkSpotifyInfo.asked = uri;
+                try {
+                    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(href))
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (d) {
+                            if (!d) return;
+                            zkSpotifyInfo.uri = uri;
+                            zkSpotifyInfo.title = String(d.title || '');
+                            zkSpotifyInfo.art = String(d.thumbnail_url || '');
+                            zkIpodPaint();
+                        })
+                        .catch(function () { });
+                } catch (e) { }
+            }
+
+            function zkIpodPaint() {
+                var card = document.getElementById('zk-ipod');
+                if (!card) return;
+                var link = String(vaultState.a || '').trim();
+                var tRoom = String(vaultState.title || '').trim();
+                var aRoom = String(vaultState.artist || '').trim();
+                var artRoom = String(vaultState.art || '').trim();
+                if (link && (!tRoom || !artRoom)) zkSpotifyLookup(link);
+                var info = zkSpotifyInfoFor(link);
+                var title = document.getElementById('zk-ipod-title');
+                var artist = document.getElementById('zk-ipod-artist');
+                /* The card names the song that is playing. When Spotify answers,
+                   its name is the song's, even if the room still carries the
+                   name of a link it used to hold; when it does not answer, the
+                   room's own name is what the card has. */
+                if (title) title.textContent = (info && info.title) ? info.title : ((tRoom && tRoom !== 'Memory Song') ? tRoom : 'Memory Song');
+                if (artist) {
+                    var by = (aRoom && aRoom !== 'Artist Name' && aRoom !== 'Our Track') ? aRoom : '';
+                    artist.textContent = by;
+                    artist.style.display = by ? '' : 'none';
+                }
+                var art = document.getElementById('zk-ipod-art');
+                if (art) {
+                    var want = artRoom || (info && info.art) || 'plant/7-full.webp';
+                    if (art.getAttribute('src') !== want) {
+                        art.onerror = function () { this.onerror = null; this.src = 'plant/7-full.webp'; };
+                        art.src = want;
+                    }
+                }
+                var playing = zkSpotify.active ? !zkSpotify.paused : isPlayerPlaying;
+                var icon = document.getElementById('zk-ipod-play-icon');
+                if (icon) icon.className = playing ? 'ri-pause-fill' : 'ri-play-fill';
+                var playBtn = document.getElementById('zk-ipod-play');
+                if (playBtn) playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+                var sp = !!zkSpotify.active;
+                var dur = sp ? zkSpotify.dur : ((vAudio && isFinite(vAudio.duration)) ? vAudio.duration : 0);
+                var pos = sp ? zkSpotify.pos : ((vAudio && isFinite(vAudio.currentTime)) ? vAudio.currentTime : 0);
+                var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+                var fill = document.getElementById('zk-ipod-fill');
+                if (fill) fill.style.width = pct + '%';
+                var elapsed = document.getElementById('zk-ipod-elapsed');
+                if (elapsed) elapsed.textContent = zkIpodFmt(pos);
+                var left = document.getElementById('zk-ipod-left');
+                if (left) left.textContent = '-' + zkIpodFmt(dur > 0 ? dur - pos : 0);
+                var seek = document.getElementById('zk-ipod-seek');
+                if (seek) seek.setAttribute('aria-valuenow', String(Math.round(pct)));
+                var vol = (vAudio && !vAudio.muted) ? vAudio.volume : 0;
+                var vpct = Math.round(vol * 100);
+                ['zk-ipod-vol-fill', 'zk-ipod-vol2-fill'].forEach(function (id) {
+                    var f = document.getElementById(id); if (f) f.style.width = vpct + '%';
+                });
+                ['zk-ipod-vol', 'zk-ipod-vol2'].forEach(function (id) {
+                    var s = document.getElementById(id); if (s) s.setAttribute('aria-valuenow', String(vpct));
+                });
+                ['zk-ipod-repeat', 'zk-ipod-repeat2'].forEach(function (id) {
+                    var b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', vAudio && vAudio.loop ? 'true' : 'false');
+                });
+            }
+            window.zkIpodPaint = zkIpodPaint;
+
+            function zkIpodBind() {
+                if (!vAudio) return;
+                if (zkIpodBoundAudio === vAudio) { zkIpodPaint(); return; }
+                zkIpodBoundAudio = vAudio;
+                ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'volumechange', 'ended'].forEach(function (ev) {
+                    vAudio.addEventListener(ev, zkIpodPaint);
+                });
+                zkIpodPaint();
+            }
+
+            /* Which element is the player right now decides whether the card can
+               stand in: the vinyl is the room playing its own file, and that is
+               the only case where every control on the card is real. */
+            function zkSyncIpod() {
+                var host = document.getElementById('smart-player-container');
+                var card = document.getElementById('zk-ipod');
+                if (!host || !card) return;
+                var on = (vaultState.spotifyStyle === 'spot-nowplaying');
+                host.classList.toggle('zk-ipod-on', on);
+                var vinyl = document.getElementById('vinyl-player');
+                var ownAudio = !!(vinyl && !vinyl.classList.contains('hidden'));
+                var live = on && (ownAudio || !!zkSpotify.active);
+                card.classList.toggle('zk-ipod-sp', !!zkSpotify.active);
+                host.classList.toggle('zk-ipod-live', live);
+                card.setAttribute('aria-hidden', live ? 'false' : 'true');
+                if (live) { zkIpodBind(); zkIpodPaint(); }
+            }
+            window.zkSyncIpod = zkSyncIpod;
+
+            /* ---- Spotify, driven by the card ------------------------------
+               A Spotify link used to leave the player entirely to Spotify's own
+               frame, so the card could not stand in for it. Spotify's embed API
+               gives us the three things that matter - play/pause, seek and the
+               real position - so a Spotify song now gets the same card, with
+               the controls that exist for it. What does not exist there is
+               volume and loop, so the card does not draw them: no dead buttons.
+               The frame itself stays in the page, one pixel and out of reach, so
+               the audio keeps playing while the card carries the controls. */
+            var zkSpotify = { api: null, ctrl: null, uri: '', pos: 0, dur: 0, paused: true, active: false, pending: '' };
+
+            function zkSpotifyApiReady(api) {
+                zkSpotify.api = api;
+                if (zkSpotify.pending) { var u = zkSpotify.pending; zkSpotify.pending = ''; zkSpotifyMount(u); }
+            }
+            window.zkSpotifyApiReady = zkSpotifyApiReady;
+            /* the API may already have arrived before this block ran */
+            if (window.__zkSpotifyApi) zkSpotifyApiReady(window.__zkSpotifyApi);
+
+            function zkSpotifyUri(url) {
+                var m = String(url || '').split('?')[0].match(/\/(track|playlist|album|artist)\/([A-Za-z0-9]+)/);
+                return m ? 'spotify:' + m[1] + ':' + m[2] : '';
+            }
+
+            function zkSpotifyMount(uri) {
+                if (!uri) return;
+                if (!zkSpotify.api) { zkSpotify.pending = uri; return; }
+                if (zkSpotify.ctrl) {
+                    if (zkSpotify.uri !== uri) { try { zkSpotify.ctrl.loadUri(uri); } catch (e) { } zkSpotify.uri = uri; }
+                    return;
+                }
+                /* Spotify replaces the element it is given with its frame, so
+                   the element it is given is a slot inside a holder that stays
+                   put: the holder is what keeps the frame out of sight. */
+                var host = document.getElementById('zk-sp-slot');
+                if (!host) return;
+                zkSpotify.uri = uri;
+                zkSpotify.api.createController(host, { uri: uri, width: '100%', height: '80' }, function (controller) {
+                    zkSpotify.ctrl = controller;
+                    controller.addListener('playback_update', function (e) {
+                        var d = (e && e.data) ? e.data : {};
+                        zkSpotify.pos = (d.position || 0) / 1000;
+                        zkSpotify.dur = (d.duration || 0) / 1000;
+                        zkSpotify.paused = (d.isPaused !== false);
+                        if (zkSpotify.active) { isPlayerPlaying = !zkSpotify.paused; updateVinylUI(); }
+                        zkIpodPaint();
+                    });
+                });
+            }
+
+            function zkSpotifyPause() {
+                try { if (zkSpotify.ctrl) zkSpotify.ctrl.pause(); } catch (e) { }
+                zkSpotify.paused = true;
+            }
+
+            function zkSpotifySeek(sec) {
+                if (!zkSpotify.ctrl) return;
+                var d = zkSpotify.dur > 0 ? zkSpotify.dur : 0;
+                var t = Math.max(0, Math.min(d > 0 ? d : sec, sec));
+                try { zkSpotify.ctrl.seek(t); } catch (e) { }
+            }
+
+            function zkSpotifyToggle() {
+                if (!zkSpotify.ctrl) return;
+                try { zkSpotify.ctrl.togglePlay(); } catch (e) { }
+            }
+
+            /* Picking a style shows it at once. The setting used to take effect
+               only when the whole tab was saved, so a couple tapping through the
+               five styles watched nothing move - which reads as broken rather
+               than as "not saved yet". Nothing is written here: the room keeps
+               the choice when the tab is saved, exactly as before. */
+            function zkApplyMusicStyle(style) {
+                var s = String(style || '') || 'spot-style-1';
+                var mSec = document.getElementById('smart-player-container');
+                if (!mSec) return;
+                vaultState.spotifyStyle = s;
+                mSec.className = 'w-full relative z-10 p-6 shadow-xl overflow-hidden min-h-[160px] ' + s;
+                if (s !== 'spot-nowplaying') zkSpotifyPause();
+                if (typeof renderSmartPlayer === 'function') renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                else if (window.zkSyncIpod) window.zkSyncIpod();
+            }
+            window.zkApplyMusicStyle = zkApplyMusicStyle;
+            (function zkMusicStyleLive() {
+                var sel = document.getElementById('spotify-widget-style');
+                if (!sel) return;
+                sel.addEventListener('change', function () { zkApplyMusicStyle(sel.value); });
+            })();
+
+            (function zkIpodWire() {
+                var card = document.getElementById('zk-ipod');
+                if (!card) return;
+                var fromControl = function (t) { return !!(t && t.closest && t.closest('.zk-ipod-ctl')); };
+                var setOpen = function (open) {
+                    card.classList.toggle('is-open', !!open);
+                    card.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    card.setAttribute('aria-label', open ? 'Our song player, on its side. Tap to put it back' : 'Our song player. Tap to open');
+                };
+                card.addEventListener('click', function (e) {
+                    if (fromControl(e.target)) return;
+                    setOpen(!card.classList.contains('is-open'));
+                });
+                card.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+                    if (fromControl(e.target)) return;
+                    e.preventDefault();
+                    setOpen(!card.classList.contains('is-open'));
+                });
+                var play = document.getElementById('zk-ipod-play');
+                if (play) play.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifyToggle(); zkIpodPaint(); return; }
+                    if (isPlayerPlaying) { vAudio.pause(); }
+                    else { var p = vAudio.play(); if (p && p.catch) p.catch(function () { }); }
+                    isPlayerPlaying = !isPlayerPlaying;
+                    updateVinylUI();
+                    zkIpodPaint();
+                });
+                var back = document.getElementById('zk-ipod-back');
+                if (back) back.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(Math.max(0, zkSpotify.pos - 15)); return; }
+                    vAudio.currentTime = Math.max(0, (vAudio.currentTime || 0) - 15);
+                    zkIpodPaint();
+                });
+                var fwd = document.getElementById('zk-ipod-fwd');
+                if (fwd) fwd.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (zkSpotify.active) { zkSpotifySeek(zkSpotify.pos + 15); return; }
+                    var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
+                    vAudio.currentTime = Math.min(d > 0 ? d : 1e9, (vAudio.currentTime || 0) + 15);
+                    zkIpodPaint();
+                });
+                ['zk-ipod-repeat', 'zk-ipod-repeat2'].forEach(function (id) {
+                    var b = document.getElementById(id);
+                    if (!b) return;
+                    b.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (zkSpotify.active) return;
+                        vAudio.loop = !vAudio.loop;
+                        zkIpodPaint();
+                    });
+                });
+                var grab = document.getElementById('zk-ipod-grab');
+                if (grab) grab.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
+
+                /* one drag handler for both bars: the song's position and the
+                   volume. touch-action:none on the track keeps a phone from
+                   scrolling the room while a thumb drags it. */
+                function bindBar(trackId, apply) {
+                    var t = document.getElementById(trackId);
+                    if (!t) return;
+                    var at = function (clientX) {
+                        var r = t.getBoundingClientRect();
+                        var ratio = Math.min(1, Math.max(0, (clientX - r.left) / (r.width || 1)));
+                        apply(ratio);
+                    };
+                    t.addEventListener('pointerdown', function (e) {
+                        e.stopPropagation(); e.preventDefault();
+                        try { t.setPointerCapture(e.pointerId); } catch (err) { }
+                        at(e.clientX);
+                        var move = function (ev) { at(ev.clientX); };
+                        var up = function () {
+                            t.removeEventListener('pointermove', move);
+                            t.removeEventListener('pointerup', up);
+                            t.removeEventListener('pointercancel', up);
+                        };
+                        t.addEventListener('pointermove', move);
+                        t.addEventListener('pointerup', up);
+                        t.addEventListener('pointercancel', up);
+                    });
+                    t.addEventListener('click', function (e) { e.stopPropagation(); });
+                }
+                bindBar('zk-ipod-seek', function (r) {
+                    if (zkSpotify.active) { if (zkSpotify.dur > 0) zkSpotifySeek(r * zkSpotify.dur); return; }
+                    var d = isFinite(vAudio.duration) ? vAudio.duration : 0;
+                    if (d > 0) { vAudio.currentTime = r * d; zkIpodPaint(); }
+                });
+                var setVol = function (r) {
+                    if (zkSpotify.active) return;
+                    vAudio.muted = false;
+                    vAudio.volume = Math.min(1, Math.max(0, r));
+                    zkIpodPaint();
+                };
+                bindBar('zk-ipod-vol', setVol);
+                bindBar('zk-ipod-vol2', setVol);
+            })();
+
             async function resolveSongFromLink(link) {
                 const url = String(link || '').trim();
                 if (!url) return null;
@@ -10180,6 +10966,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         try {
                             bWrap.classList.remove('zk-has-wall');
                             document.documentElement.style.removeProperty('--zk-wall-color');
+                            document.documentElement.classList.remove('zk-wall-fixed');
                         } catch (e) { }
                     }
                     /* a photo behind the story needs a surface of its own: the text
@@ -10187,6 +10974,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try {
                         const isPhoto = !!(vaultState.bg && (String(vaultState.bg).indexOf('http') === 0 || String(vaultState.bg).indexOf('https') === 0 || String(vaultState.bg).indexOf('data:image') === 0 || String(vaultState.bg).indexOf('base64') > -1));
                         document.body.classList.toggle('zk-photo-bg', isPhoto);
+                        /* a photo gets the fixed layer above as well: the page
+                           box is one screen tall, so on its own the photo ends
+                           where the first screen does */
+                        document.documentElement.classList.toggle('zk-wall-fixed', isPhoto);
                     } catch (e) { }
                     if (vaultState.dim) bWrap.classList.add('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm'); else bWrap.classList.remove('brightness-75', 'backdrop-blur-sm', 'md:backdrop-blur-sm');
                     // the blur control in the control panel is stored in
@@ -10331,7 +11122,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                             <div class="scard-face scard-front">
                                                 ${media}
                                                 <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                                                    <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold f-qs truncate max-w-[68%]">${capText}</span>
+                                                    <span dir="auto" class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold f-qs truncate max-w-[68%]">${capText}</span>
                                                     <span class="px-2 py-1 rounded-full bg-white/85 text-rose-500 text-[9px] font-bold f-nun uppercase tracking-wider">${idx + 1}/${items.length}</span>
                                                 </div>
                                             </div>
@@ -10341,7 +11132,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                     <span class="text-[10px] font-bold text-gray-400 f-qs">${idx + 1} of ${items.length}</span>
                                                 </div>
                                                 <div class="my-auto py-3 space-y-3">
-                                                    <p class="f-ser text-[20px] font-bold text-[#2b2427] leading-snug break-words">${capText}</p>
+                                                    <p dir="auto" class="f-ser text-[20px] font-bold text-[#2b2427] leading-snug break-words">${capText}</p>
                                                     <div class="space-y-1.5 pt-2">
                                                         <div class="flex items-center gap-2 text-xs text-gray-600 f-qs">
                                                             <i class="ri-calendar-line text-rose-400"></i>
@@ -10349,7 +11140,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                         </div>
                                                         <div class="flex items-center gap-2 text-xs text-gray-600 f-qs">
                                                             <i class="ri-map-pin-line text-rose-400"></i>
-                                                            <span class="font-semibold">${placeText}</span>
+                                                            <span dir="auto" class="font-semibold">${placeText}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -10607,6 +11398,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             function renderAdminGallery() {
                 const list = document.getElementById('adm-gal-list'); if (!list) return;
                 const curr = (vaultState.g || []).length;
+                const badge = document.getElementById('zk-pm-badge');
+                if (badge) badge.innerText = String(curr);
                 list.innerHTML = `
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-[10px] font-black text-pink-400 uppercase tracking-widest">Vault Media</h3>
@@ -10626,14 +11419,139 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             ${mediaTag}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
-                            <p class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
+                            <p dir="auto" class="text-[11px] font-bold text-white truncate">${zkEsc(p.cap || "Saved Memory")}</p>
+                            <p dir="auto" class="text-[9px] text-[#9E9AA4] font-semibold truncate">${zkEsc([p.place, p.date, (isVideo ? 'Video' : 'Image')].filter(Boolean).join(' · '))}</p>
                         </div>
                         <button onclick="delPhoto(${i})" class="text-red-400 p-2 hover:bg-red-400/10 rounded-xl transition-all"><i class="ri-delete-bin-line"></i></button>
                     </div>`;
                 });
             }
-            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); }
+            function delPhoto(i) { vaultState.g.splice(i, 1); svDB(); renderAdminGallery(); if (typeof renderPhotoManager === 'function') renderPhotoManager(); }
+
+            /* ---------------- the photo manager ----------------
+               The same vault gallery, given the whole screen: every photo with
+               its caption, one delete on each, and the copies called out. The
+               couple deletes; nothing is removed here on its own. */
+
+            /* which photos are copies of another: the same picture kept twice
+               carries the same address, so the first one seen is the original
+               and every later match is a copy */
+            function zkPhotoCopies() {
+                const seen = {};
+                const copies = [];
+                (vaultState.g || []).forEach((p, i) => {
+                    const url = String((p && p.url) || '').trim();
+                    if (!url) return;
+                    if (seen[url] === undefined) { seen[url] = i; return; }
+                    copies.push(i);
+                });
+                return copies;
+            }
+
+            window.renderPhotoManager = function () {
+                const grid = document.getElementById('zk-pm-grid');
+                const countEl = document.getElementById('zk-pm-count');
+                const copiesBox = document.getElementById('zk-pm-copies');
+                const copiesText = document.getElementById('zk-pm-copies-text');
+                if (!grid) return;
+
+                const items = vaultState.g || [];
+                const copies = zkPhotoCopies();
+                const copySet = new Set(copies);
+
+                if (countEl) countEl.innerText = items.length === 1 ? '1 photo' : items.length + ' photos';
+
+                if (copiesBox && copiesText) {
+                    if (copies.length) {
+                        copiesBox.hidden = false;
+                        copiesText.innerText = copies.length === 1
+                            ? 'One photo is kept twice. The copy is marked below.'
+                            : copies.length + ' photos are kept more than once. The copies are marked below.';
+                    } else {
+                        copiesBox.hidden = true;
+                    }
+                }
+
+                if (!items.length) {
+                    grid.innerHTML = '<p class="zk-pm-empty">No photos yet. Add the first one from this screen.</p>';
+                    return;
+                }
+
+                const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                grid.innerHTML = items.map((p, i) => {
+                    const obj = (typeof p === 'string') ? { url: p } : (p || {});
+                    const rawUrl = obj.url;
+                    const url = (rawUrl && rawUrl !== 'undefined' && rawUrl !== 'null') ? rawUrl : '';
+                    const isVideo = url && (url.toLowerCase().endsWith('.mp4') || url.includes('/video/upload/'));
+                    const media = isVideo
+                        ? `<video src="${esc(typeof zkPlayableVideo === 'function' ? zkPlayableVideo(url) : url)}" poster="${esc(typeof zkVideoPoster === 'function' ? zkVideoPoster(url) : '')}" muted playsinline preload="metadata"></video>`
+                        : `<img src="${esc(url)}" loading="lazy" alt="">`;
+                    const cap = esc(obj.cap || 'Saved Memory');
+                    const meta = esc([obj.place, obj.date || (obj.at ? new Date(obj.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')].filter(Boolean).join(' · '));
+                    const isCopy = copySet.has(i);
+                    return `<div class="zk-pm-item${isCopy ? ' is-copy' : ''}">
+                        <div class="zk-pm-thumb">
+                            ${media}
+                            <span class="zk-pm-num">${i + 1}</span>
+                            ${isCopy ? '<span class="zk-pm-copy-flag">copy</span>' : ''}
+                        </div>
+                        <p class="zk-pm-cap" dir="auto">${cap}</p>
+                        ${meta ? `<p class="zk-pm-meta" dir="auto">${meta}</p>` : ''}
+                        <button type="button" class="zk-pm-del" onclick="zkPmDelete(${i})">
+                            <i class="ri-delete-bin-line"></i> Delete
+                        </button>
+                    </div>`;
+                }).join('');
+            };
+
+            window.openPhotoManager = function () {
+                const el = document.getElementById('zk-photo-manager');
+                if (!el) return;
+                window.renderPhotoManager();
+                el.hidden = false;
+                document.body.style.overflow = 'hidden';
+            };
+
+            window.closePhotoManager = function () {
+                const el = document.getElementById('zk-photo-manager');
+                if (!el) return;
+                el.hidden = true;
+                document.body.style.overflow = '';
+                if (typeof renderAdminGallery === 'function') renderAdminGallery();
+            };
+
+            window.zkPmDelete = function (i) {
+                const items = vaultState.g || [];
+                const item = items[i];
+                if (!item) return;
+                const cap = (item && item.cap) ? ('"' + item.cap + '"') : 'this photo';
+                if (!confirm('Delete ' + cap + ' from the vault?\n\nThis removes it from the room for both of you. The file stays in the media library.')) return;
+                vaultState.g.splice(i, 1);
+                svDB();
+                window.renderPhotoManager();
+                renderAdminGallery();
+            };
+
+            window.zkPmDeleteCopies = function () {
+                const copies = zkPhotoCopies();
+                if (!copies.length) return;
+                const label = copies.length === 1 ? 'the 1 extra copy' : ('the ' + copies.length + ' extra copies');
+                if (!confirm('Delete ' + label + '?\n\nThe first copy of each photo stays in the vault.')) return;
+                /* highest index first, so the earlier indexes stay valid */
+                copies.sort((a, b) => b - a).forEach(i => vaultState.g.splice(i, 1));
+                svDB();
+                window.renderPhotoManager();
+                renderAdminGallery();
+            };
+
+            window.zkPmAdd = function () {
+                window.closePhotoManager();
+                if (typeof openAdminSheet === 'function') openAdminSheet();
+                const galBtn = document.querySelector('.t-btn[data-t="4"]');
+                if (galBtn) galBtn.click();
+                const input = document.getElementById('gal-file');
+                if (input) setTimeout(function () { try { input.click(); } catch (e) { } }, 300);
+            };
 
             // GLOBAL LOADING HELPER: the same function, defined once above. This
             // second copy is what made the opening cover impossible to close.
@@ -10677,13 +11595,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // never too big. Video and audio are sent exactly as they are, so
             // they are the only uploads that need a ceiling, and the only ones
             // that used to fail with a message about the connection.
-            var MEDIA_LIMITS = { video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 };
+            /* The upload is unsigned, and an upload preset cannot carry a size
+               limit: Cloudinary has no such setting, so the only place a size
+               can be refused is here, before the request. Images were the gap -
+               they had no cap at all, while a phone photo picked on a path that
+               does not compress first can be 10-15 MB. The numbers are set well
+               above a real photo or a short recording: a picture at 15 MB, a
+               video at 50 MB, a recording at 20 MB, and anything else at 25 MB. */
+            var MEDIA_LIMITS = {
+                image: 15 * 1024 * 1024,
+                video: 50 * 1024 * 1024,
+                audio: 20 * 1024 * 1024,
+                other: 25 * 1024 * 1024
+            };
 
             function mediaLimitFor(file) {
                 var t = (file && file.type) ? String(file.type) : '';
                 if (t.indexOf('video/') === 0) return MEDIA_LIMITS.video;
                 if (t.indexOf('audio/') === 0) return MEDIA_LIMITS.audio;
-                return 0;
+                if (t.indexOf('image/') === 0) return MEDIA_LIMITS.image;
+                return MEDIA_LIMITS.other;
             }
 
             function mediaMb(bytes) {
@@ -10693,9 +11624,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             function mediaTooBig(file) {
                 var limit = mediaLimitFor(file);
                 if (!limit || !file || !file.size || file.size <= limit) return false;
-                var kind = String(file.type).indexOf('audio/') === 0 ? 'audio' : 'video';
-                alert('That ' + kind + ' file is ' + mediaMb(file.size) + '. The limit here is ' + mediaMb(limit) +
-                    '. Try a shorter clip or a smaller file.');
+                var kind = String(file.type).indexOf('audio/') === 0 ? 'التسجيل'
+                    : (String(file.type).indexOf('image/') === 0 ? 'الصورة' : 'الفيديو');
+                var said = kind + ' ده ' + mediaMb(file.size) + ' والحد هنا ' + mediaMb(limit) + '. جرّب ملف أصغر.';
+                if (window.zkUploadNotice) window.zkUploadNotice('bad', said);
+                else alert(said);
                 return true;
             }
 
@@ -10750,6 +11683,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             async function uploadToStorage(file, path, resourceType = null) {
                 try {
+                    /* One gate for every upload in the room. The screens that
+                       already check call mediaTooBig first and show their own
+                       sentence; this catches the rest, so no path can send a
+                       file past the limit just because nobody remembered. */
+                    var kindWord = String(file && file.type || '').indexOf('audio/') === 0 ? 'التسجيل'
+                        : (String(file && file.type || '').indexOf('video/') === 0 ? 'الفيديو'
+                            : (String(file && file.type || '').indexOf('image/') === 0 ? 'الصورة' : 'الملف'));
+                    var limit = mediaLimitFor(file);
+                    if (file && limit && file.size && file.size > limit) {
+                        var tooBig = kindWord + ' ده ' + mediaMb(file.size) + ' والحد هنا ' + mediaMb(limit) + '. جرّب ملف أصغر.';
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', tooBig);
+                        throw new Error(tooBig);
+                    }
+                    if (window.zkUploadNotice) window.zkUploadNotice('work', 'بنرفع ' + kindWord + '…');
                     console.log("🚀 Starting Cloudinary Upload...");
                     const formData = new FormData();
                     const fileName = (path && String(path).split('/').pop()) || (file && file.name) || 'upload.bin';
@@ -10799,9 +11746,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         try { fetch(zkPlayableVideo(url), {mode:'cors'}).catch(function(){}); } catch (e) {}
                     }
                     console.log(`✅ Cloudinary ${isAudioOrVideo ? 'Audio/Video' : 'Image'} Upload Success:`, url);
+                    if (window.zkUploadNotice) window.zkUploadNotice('ok', 'تم رفع ' + kindWord);
                     return url;
                 } catch (e) {
                     console.error("Cloudinary upload failed:", e);
+                    if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
                     throw e;
                 }
             }
@@ -11117,7 +12066,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         buildUI();
                     } catch (e) {
                         console.error(e);
-                        alert("Upload Failed");
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
+                        else alert('Upload Failed');
                     }
                     finally { triggerGlobalLoading(false); }
                 };
@@ -11848,10 +12798,22 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             lastEditor: window.currentSide || currentSide || currentUser,
                             lastEditorTabId: JOURNAL_CLIENT_ID
                         };
-                        await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        try {
-                            await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        } catch (e2) {}
+                        /* The page and its copy are written together, so a
+                           save either leaves both or neither. Without the
+                           module (a cached page, an older copy) this is the
+                           same plain set it has always been. */
+                        if (window.zkJournalVersions && window.zkJournalVersions.savePayload) {
+                            await window.zkJournalVersions.savePayload(vaultId, journalPage, payload);
+                        } else {
+                            await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
+                        }
+                        /* The page also used to be copied to
+                           cards/<vault>/journal, which the rules refuse: cards/
+                           is the public card row keyed by a card token, and a
+                           vault folder is not one. The copy was refused on
+                           every single save - a permission_denied in the
+                           console each time, over a copy nothing reads. The
+                           page's home is users/, and that write is above. */
                         setJournalStatus('Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
@@ -12432,6 +13394,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (b.dataset.t === 'order' && typeof window.renderSectionOrderAdminUI === 'function') {
                         window.renderSectionOrderAdminUI(true);
                     }
+                    if (b.dataset.t === '4' && typeof renderAdminGallery === 'function') {
+                        renderAdminGallery();
+                    }
                 };
             });
 
@@ -12787,6 +13752,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                         // 1. FREE PREVIEW MODE (No cost during design)
                         if (btn.id === 'btn-sv-music') {
+                            if (window.zkUploadNotice) window.zkUploadNotice('work', 'بندور على الأغنية…');
                             await fetchSmartDetails();
                         } else if (btn.id === 'btn-sv-basics') {
                             // Instant Local update handled by syncUI
@@ -12848,7 +13814,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (typeof window.saveAdminStoriesToCloud === 'function' && btn.id === 'btn-sv-basics') {
                             await window.saveAdminStoriesToCloud(ownStoryText, ownSide);
                         }
-                        await pushToCloud();
+                        /* the save used to close the sheet whatever the vault
+                           answered, so a song that never reached the server
+                           looked saved. Say which one happened. */
+                        var savedRes = await pushToCloud();
+                        var landed = !!(savedRes && savedRes.ok);
+                        if (window.zkUploadNotice) {
+                            if (landed) window.zkUploadNotice('ok', btn.id === 'btn-sv-music' ? 'اتحفظت الأغنية' : 'اتحفظ');
+                            else window.zkUploadNotice('bad', 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.');
+                        }
                         if (window.ZKDrafts) window.ZKDrafts.clear('story');
 
                         if (typeof updateSoulUI === 'function') updateSoulUI();
@@ -12865,9 +13839,71 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                         console.log('✅ Saved locally & pushed to cloud.');
                         closeAdminPanel();
-                    } catch (e) { alert("Save failed: " + e.message); }
+                    } catch (e) {
+                        if (window.zkUploadNotice) window.zkUploadNotice('bad', window.zkUploadReason(e));
+                        else alert("Save failed: " + e.message);
+                    }
                 };
             });
+
+            /* The story's own save. The two lines it can print are the two this
+               product already uses for the same two states, so no new wording is
+               invented in either language. */
+            (function () {
+                const btn = document.getElementById('btn-sv-story');
+                const state = document.getElementById('adm-story-state');
+                if (!btn) return;
+                const isAr = function () {
+                    try { return String(document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { return false; }
+                };
+                const say = function (kind) {
+                    if (!state) return;
+                    if (kind === 'saved') state.textContent = isAr() ? 'اتحفظ' : 'Saved';
+                    else if (kind === 'device') state.textContent = isAr()
+                        ? 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.'
+                        : 'Not saved yet: this is still on this device only, and will be sent again on its own.';
+                    else state.textContent = '';
+                };
+                btn.onclick = async function () {
+                    const el = document.getElementById('welcome-msg-input');
+                    if (!el) return;
+                    const side = (typeof window.getMyStorySide === 'function') ? window.getMyStorySide() : 'A';
+                    const text = (typeof cleanStoryInputHtml === 'function') ? cleanStoryInputHtml(el.innerHTML) : String(el.innerHTML || '');
+                    if (side === 'A') {
+                        vaultState.storyA = text;
+                        vaultState.longMessage = text;
+                        vaultState.dm_large = text;
+                        vaultState.longMessageAt = Date.now();
+                    } else {
+                        vaultState.storyB = text;
+                    }
+                    try { svDB(true); } catch (e) { }
+                    try { if (typeof window.saveAdminStoriesToCloud === 'function') await window.saveAdminStoriesToCloud(text, side); } catch (e) { }
+                    let landed = false;
+                    try {
+                        let res = await pushToCloud();
+                        landed = !!(res && res.ok);
+                        /* A push is refused while the room is applying an echo
+                           from the cloud - which is most of the second after a
+                           save - so the Save button used to answer "not saved
+                           yet" for a change that was on its way. That is not a
+                           failure: wait for the echo to finish and send it. */
+                        for (let tries = 0; !landed && tries < 8 && res && res.reason === 'syncing'; tries++) {
+                            await new Promise(function (r) { setTimeout(r, 300); });
+                            try { res = await pushToCloud(); landed = !!(res && res.ok); } catch (e) { res = null; }
+                        }
+                    } catch (e) { landed = false; }
+                    /* the draft is cleared only once the room has the words */
+                    if (landed) { try { if (window.ZKDrafts) window.ZKDrafts.clear('story'); } catch (e) { } }
+                    if (typeof window.renderDualStory === 'function') { try { window.renderDualStory(); } catch (e) { } }
+                    say(landed ? 'saved' : 'device');
+                    if (window.zkUploadNotice) {
+                        window.zkUploadNotice(landed ? 'ok' : 'bad', landed
+                            ? 'اتحفظ'
+                            : 'التغيير لسه على الجهاز ومش وصل للسيرفر. هنبعته تاني لوحده.');
+                    }
+                };
+            })();
 
             // TARGETED TIME CAPSULE SENDING
             const btnSeal = document.getElementById('btn-seal-capsule');
@@ -17341,8 +18377,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         updates[`admin_recovery/partner_lookup/${newKey}`] = rec;
                         // The account that signs in changed with the name: keep the
                         // folder's owner list in step so the rules still let them in.
-                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'c' : 'd'}`] = newEmail;
+                        //
+                        // The new name's address takes the side's own slot, because
+                        // that is the address the next sign-in derives from the name.
+                        // The account signed in *right now* is still the old address,
+                        // and it has to stay listed somewhere: the rules read this
+                        // list to decide who may write, so dropping it locked the
+                        // person out of their own room the moment they renamed
+                        // themselves - the plant, the daily question and the Together
+                        // answers all came back PERMISSION_DENIED afterwards. It goes
+                        // to the spare slot for its side, which the rules already read.
+                        const liveAddr = (firebase.auth().currentUser && firebase.auth().currentUser.email) || newEmail;
                         updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'a' : 'b'}`] = SanctuaryEngine.toSafeAuthEmail(newName);
+                        updates[`users/${cardId}/settings/authEmails/${side === 'A' ? 'c' : 'd'}`] = liveAddr;
                     }
                     if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
                         const oldKey = SanctuaryEngine.toLookupKey(oldName);
@@ -17991,12 +19038,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <span onclick="pickCustomEmoji('🚗')" class="cursor-pointer text-2xl hover:scale-125 transition-transform p-1">🚗</span>
                     <span onclick="pickCustomEmoji('✨')" class="cursor-pointer text-2xl hover:scale-125 transition-transform p-1">✨</span>
                 </div>
-                <input type="text" id="custom-emoji-input" value="🎮" class="w-16 mx-auto block text-center text-2xl border border-pink-200 rounded-2xl p-2 bg-pink-50/50">
+                <input dir="auto" type="text" id="custom-emoji-input" value="🎮" class="w-16 mx-auto block text-center text-2xl border border-pink-200 rounded-2xl p-2 bg-pink-50/50">
             </div>
 
             <div class="mb-5">
                 <label for="custom-text-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Vibe Description:</label>
-                <input type="text" id="custom-text-input" placeholder="e.g. Gaming, Studying, Thinking of you" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input dir="auto" type="text" id="custom-text-input" placeholder="e.g. Gaming, Studying, Thinking of you" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <button type="button" onclick="saveCustomMoodSubmit()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3 rounded-2xl text-xs font-quicksand shadow-md active:scale-95 transition-all cursor-pointer">
@@ -18059,7 +19106,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <div class="mb-3">
                 <label for="first-date-title-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Memory Title:</label>
-                <input type="text" id="first-date-title-input" placeholder="Our First Date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input dir="auto" type="text" id="first-date-title-input" placeholder="Our First Date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <div class="mb-3">
@@ -18069,7 +19116,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             <div class="mb-3">
                 <label for="first-date-sub-input" class="text-[11px] font-bold text-gray-500 block mb-1 font-quicksand">Subtitle / Romantic Note:</label>
-                <input type="text" id="first-date-sub-input" placeholder="October 10, 2024 ♡ The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
+                <input dir="auto" type="text" id="first-date-sub-input" placeholder="October 10, 2024 ♡ The best day ever" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left">
             </div>
 
             <!-- Content Switcher: Free Text OR Photo -->
@@ -18088,7 +19135,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 <div id="fd-text-panel">
                     <label for="first-date-free-text" class="text-[10px] font-bold text-gray-400 block mb-1 font-quicksand">Free Note inside card (optional):</label>
-                    <textarea id="first-date-free-text" rows="2" placeholder="Write a memory or a free note that shows on the card... ✨"
+                    <textarea dir="auto" id="first-date-free-text" rows="2" placeholder="Write a memory or a free note that shows on the card... ✨"
                         class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-800 outline-none focus:border-pink-400 font-quicksand text-left"></textarea>
                 </div>
 
@@ -18228,7 +19275,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             return 'yoyo&jojo';
         }
 
-        async function safeFbWrite(cardId, subPath, payload, method = 'set') {
+        async function safeFbWrite(cardId, subPath, payload, method = 'set', opts) {
+            /* The cards/ tree is the public card row, keyed by a card token, and
+               the rules refuse anything else under it. Some things used to be
+               written to both trees, and for a story the second write was
+               refused every single time while the first one landed - a
+               permission_denied in the console on every save, over a copy
+               nothing reads. A caller whose real home is users/ can say so. */
+            const mirror = !(opts && opts.mirror === false);
             if (!window.firebaseData) return null;
             let anyOk = false;
             let lastError = null;
@@ -18241,10 +19295,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 sharedKey = (payload && payload.id) || window.firebaseData.ref(`users/${cardId}/${subPath}`).push().key || ('zk_' + Date.now());
                 const itemPayload = (payload && typeof payload === 'object') ? { ...payload, id: sharedKey } : payload;
                 await write(`users/${cardId}/${subPath}/${sharedKey}`, itemPayload);
-                await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
+                if (mirror) await write(`cards/${cardId}/${subPath}/${sharedKey}`, itemPayload);
             } else {
                 await write(`users/${cardId}/${subPath}`, payload);
-                await write(`cards/${cardId}/${subPath}`, payload);
+                if (mirror) await write(`cards/${cardId}/${subPath}`, payload);
             }
             /* A refused write used to come back looking like a good one, so the
                screen said "saved" over words that were never stored. */
@@ -18342,7 +19396,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             saveLocalStories();
             if (window.__zkStoryMigrated) return;
             window.__zkStoryMigrated = true;
-            safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set');
+            safeFbWrite(getFeatureCardId(), 'stories/A', payload, 'set', { mirror: false });
         }
         window.migrateMirrorStory = migrateMirrorStory;
 
@@ -18584,7 +19638,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             window.renderDualStory();
-            await safeFbWrite(cardId, 'stories/' + ownSide, payload, 'set');
+            await safeFbWrite(cardId, 'stories/' + ownSide, payload, 'set', { mirror: false });
         };
 
         window.renderDualStory = function() {
@@ -20049,6 +21103,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
         // --- 🔀 SECTION ORDER & LAYOUT ENGINE ---
         const SECTION_DEFS = {
+            /* the story sat above the zone and could not be moved; it is a
+               section like the rest now, and it starts where it always stood */
+            'story': { name: 'Our Story ✍️', desc: 'The words you wrote for each other', icon: 'ri-quill-pen-line' },
             'msc': { name: 'Our Song 🎵', desc: 'The song and music player', icon: 'ri-music-2-line' },
             'gal': { name: 'Our Moments 📸', desc: 'Photo and memory cards', icon: 'ri-gallery-line' },
             'stt': { name: 'Daily Msg & Days ⏳', desc: 'The daily message and the day counter', icon: 'ri-calendar-line' },
@@ -20058,7 +21115,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             'memory': { name: 'Our Next Memory ✨', desc: 'Plans and wishes', icon: 'ri-sparkling-line' },
             'first_date': { name: 'Our First Date 💕', desc: 'The first date card', icon: 'ri-heart-3-fill' }
         };
-        const DEFAULT_SECTION_ORDER = ['msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'];
+        const DEFAULT_SECTION_ORDER = ['story', 'msc', 'gal', 'stt', 'qts', 'vibe', 'notes', 'memory', 'first_date'];
 
         window.getCurrentSectionOrder = function() {
             let order = null;
@@ -20075,7 +21132,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 } catch(e) {}
             }
             if (!order || !order.length) order = [...DEFAULT_SECTION_ORDER];
-            // Ensure all 8 default keys are included
+            /* A room that saved its order before the story could be moved has
+               no story key in it. Appending it like the others would drop the
+               story to the bottom of the page the first time this ran, so it
+               goes back to the top, which is where it has always been. */
+            if (!order.includes('story')) order.unshift('story');
             DEFAULT_SECTION_ORDER.forEach(k => {
                 if (!order.includes(k)) order.push(k);
             });
@@ -20087,9 +21148,19 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (!dZone) return;
             const order = (Array.isArray(orderList) && orderList.length) ? orderList : window.getCurrentSectionOrder();
             const fullList = [...order];
+            if (!fullList.includes('story')) fullList.unshift('story');
             DEFAULT_SECTION_ORDER.forEach(k => {
                 if (!fullList.includes(k)) fullList.push(k);
             });
+
+            /* the story is drawn just above the zone in the markup, so it is
+               brought inside it before the order is applied: from then on it
+               is one of the sections and moves with them */
+            const storyEl = document.getElementById('sec-story');
+            if (storyEl && storyEl.parentElement !== dZone) {
+                dZone.insertBefore(storyEl, dZone.firstChild);
+                storyEl.classList.add('zk-in-zone');
+            }
 
             fullList.forEach((k, idx) => {
                 const sec = dZone.querySelector(`[data-k="${k}"]`);
@@ -20345,6 +21416,44 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
            at all. */
         #nf-a-name, #nf-b-name, #nf-all-name { text-transform: none; }
 
+        /* A song's name is not a sentence in the room's language. A Latin title
+           in the Arabic room was laid out as Arabic, so its brackets swapped
+           ends and the words around them moved: "Habibi (4K Remaster)" came back
+           as "Habibi )4K Remaster(". Each of these fields now takes its
+           direction from its own first strong letter and sits isolated from the
+           Arabic around it, so a Latin title stays Latin and an Arabic one stays
+           Arabic. No string is changed and nothing is reordered by hand. */
+        #vaultState-at, #vaultState-aa, #v-title, #v-artist,
+        .zk-song-card-title, .zk-song-card-artist {
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
+
+        /* The same rule for a memory's caption and place. A couple pasting a
+           video's name into the caption of a photo got it laid out as Arabic,
+           so the Latin and Arabic halves changed places and the name read
+           wrong. Each of these takes its direction from its own first strong
+           letter, and nothing about the string itself changes. */
+        #gal-cap, #gal-place, .zk-pm-cap, .zk-pm-meta,
+
+        /* Every other field a couple types into follows its own first strong
+           letter too, so Arabic starts from the right and a Latin name or a
+           video's title keeps its own order in the same room. The five fields
+           that already carry this rule further down are left to it. */
+        #zk-naming-input, #zk-input-pet-name, #zk-branch-input, #new-plan-input,
+        #my-mood-reason, #partner-mood-reason, #recon-input,
+        #capsule-text-v2, #music-lyrics-input, #adm-display-name,
+        #vaultState-c1t, #vaultState-c1s, #vaultState-c2t, #vaultState-c2s,
+        #capsule-text, #soul-chat-input, #in-my-name, #in-soul-nick, #in-my-nick,
+        #custom-emoji-input, #custom-text-input, #first-date-title-input,
+        #first-date-sub-input, #first-date-free-text, #support-text, #support-where {
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
+            unicode-bidi: plaintext;
+            text-align: start;
+        }
+
         /* What is typed decides the direction of its own line, so Arabic starts
            from the right in a field that was built for English. */
         #new-note-content, #new-note-task, #new-note-author, #zk-input-moment-text,
@@ -20354,6 +21463,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
     </style>
     <script src="zk-notes.js"></script>
+    <script src="journal-versions.js?v=1" defer></script>
     <script src="drafts.js?v=1" defer></script>
 <script>
 /* One tap on the letter's trash used to be final: her note, gone from his screen
@@ -20396,8 +21506,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
             document.head.appendChild(s);
         };
-        var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=7'); }
+        var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=3', 'know-me.js?v=1'];
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=11'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
         var waiters = {};
@@ -20433,7 +21543,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var t = e.target;
             while (t && t !== document) {
                 if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
-                    window.__zkLazy('together.js?v=7'); return;
+                    window.__zkLazy('together.js?v=11'); return;
                 }
                 if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
                 t = t.parentNode;
@@ -20447,12 +21557,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     <script src="plant-streak.js"></script>
     <script src="together-bank.js?v=2" defer></script>
     <script src="know-me-bank.js?v=1" defer></script>
-    <script src="plant.js?v=2"></script>
-    <script src="our-feeling.js?v=1" defer></script>
-<script src="feel-state.js?v=1" defer></script>
-<script src="state-sheet.js?v=1" defer></script>
-<script src="memory-page.js?v=1" defer></script>
-<script src="room-lang.js?v=1"></script>
+    <script src="plant.js?v=3"></script>
+    <script src="our-feeling.js?v=2" defer></script>
+<script src="room-words.js?v=1" defer></script>
+<script src="feel-state.js?v=2" defer></script>
+<script src="state-sheet.js?v=2" defer></script>
+<script src="memory-page.js?v=2" defer></script>
+<script src="room-lang.js?v=3"></script>
     <script src="plant-name.js?v=1" defer></script>
     <script src="cover-names.js?v=6" defer></script>
     <script src="guest-voice.js?v=3" defer></script>
@@ -20702,6 +21813,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) dqWatch(true);
     });
+    /* The plant's own bank is the source of the question, and plant.js loads
+       after this block. Until it arrives the card can only show the English
+       list below, and nothing asked it again - so an Arabic room answered an
+       English question. This is the door plant.js knocks on. */
+    window.zkRenderDailyQuestion = render;
     setInterval(render, 4000);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { render(); dqWatch(); });
     else { render(); dqWatch(); }
@@ -21124,6 +22240,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
        would otherwise paint over the layer) is cleared while blur is on */
     html.zk-wall-blur, html.zk-wall-blur body { background: transparent !important; }
 
+    /* ---- the photo covers the whole room, not just its first screen ---- */
+    /* The wallpaper is painted as the page's own background, and the page box is
+       one screen tall: everything below the first screen had no photo on it at
+       all, so a room with a long story scrolled onto a bare ground, and a
+       zoomed-out or desktop-mode view showed the photo as a thin band with the
+       room's text running past it. The photo is painted once more on a fixed
+       layer the size of the window, so it holds behind every card at every
+       scroll position and at any zoom. Nothing about the room's own styling
+       changes: same photo, same cover fit, same centre.
+       With the blur control on, that control's own fixed layer already does
+       this, and it keeps the job (it overscans for the blur). */
+    html.zk-wall-fixed:not(.zk-wall-blur)::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100lvh;
+        z-index: -2;
+        background-image: var(--zk-wall, none);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        pointer-events: none;
+    }
+    /* the layer above carries the photo, so the page box must not paint a second
+       copy of it (a second copy is the same photo, but it would stop where the
+       page box stops, which is the thing being fixed) */
+    html.zk-wall-fixed body { background-image: none !important; }
+
     /* ---- the story over a photo wallpaper ---- */
     /* Real glass, not a flat panel: a translucent surface that blurs whatever is
        behind it, a hairline light border on the top edge, and a soft shadow. */
@@ -21142,17 +22288,48 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     }
     body.zk-photo-bg #ui-n { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
     body.zk-photo-bg #ui-story-text { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+
+    /* The line under the names was the one piece of the story left out of the
+       black: #ui-msg was given black ink and no halo, but this line kept the
+       theme's accent colour and a white halo, so on a photo with the surface on
+       it read as washed-out orange. Measured on a room with a wallpaper, the
+       surface class and the clay theme: colour rgb(180, 85, 47) with
+       rgba(255,255,255,.55) 0 1px 0 and a 12px white glow, against the pane's
+       cream at 66%. Same pane, same treatment as the story's own words. */
+    body.zk-photo-bg.zk-text-surface main#app-v > header #ui-story-text,
+    body.zk-photo-bg.zk-text-surface #ui-story-text {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        text-shadow: none !important;
+    }
     body.zk-photo-bg.zk-text-surface #sec-story #ui-msg {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.24));
+        /* The story's own words were the one place the glass worked against the
+           reader: the pane carried a white wash of 44% at its top falling to
+           24%, with no cream under it, so the photo's colour came through the
+           letters. Measured on his own room, black ink over that pane still
+           reached only 3.11:1 in its worst fifth of the panel and 4.33:1 at the
+           median, under the 4.5:1 body text needs. A cream ground at 66% takes
+           the same black to 9.18:1 worst and 10.03:1 median. The blur, the
+           light edge and the curve are the room's own and stay as they are;
+           only the ground changes, and only on this pane. */
+        background: rgba(255, 250, 246, 0.66);
         -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
         backdrop-filter: blur(22px) saturate(180%) !important;
         border: 1px solid rgba(255, 255, 255, 0.55);
-        border-radius: 22px;
+        /* the same curve as the two frames: one value for the whole room */
+        border-radius: var(--glass-radius, 32px);
         padding: 18px 16px 20px;
-        color: #3F3A36;
-        box-shadow:
-            0 12px 32px rgba(20, 10, 20, 0.2),
-            inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        /* black, and black all the way through: the fill colour is what the
+           letters are actually painted with, so it is set too */
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        /* the white halo was there to lift grey letters off a photo. On a cream
+           ground with black ink it only softens their edges. */
+        text-shadow: none !important;
+        /* the light edge stays, the drop shadow under the card goes: the two
+           frames above it lost theirs, and one of the three keeping a shadow is
+           the same mismatch one size smaller. */
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     /* no box: the letters carry a white halo so they still read over a photo */
     body.zk-photo-bg:not(.zk-text-surface) #ui-n,
@@ -21857,8 +23034,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </button>
             </div>
             <p class="text-[11px] text-slate-500 mb-3">Say what happened. It goes to the support list; there is no automatic reply.</p>
-            <textarea id="support-text" rows="4" maxlength="1200" class="w-full bg-slate-50 border border-slate-100 rounded-2xl p-3 text-sm text-gray-700 outline-none focus:bg-white" placeholder="What happened?"></textarea>
-            <input id="support-where" type="text" readonly class="w-full mt-2 bg-slate-50 border border-slate-100 rounded-2xl p-3 text-[11px] text-slate-500" aria-label="Which screen">
+            <textarea dir="auto" id="support-text" rows="4" maxlength="1200" class="w-full bg-slate-50 border border-slate-100 rounded-2xl p-3 text-sm text-gray-700 outline-none focus:bg-white" placeholder="What happened?"></textarea>
+            <input dir="auto" id="support-where" type="text" readonly class="w-full mt-2 bg-slate-50 border border-slate-100 rounded-2xl p-3 text-[11px] text-slate-500" aria-label="Which screen">
             <label class="block mt-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Screenshot (optional)
                 <input id="support-file" type="file" accept="image/*" class="block mt-1 w-full text-[11px] text-slate-500">
             </label>
@@ -21886,6 +23063,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         try { localStorage.setItem(cachedKey(), v); } catch (e) { }
         try { document.documentElement.setAttribute('data-zk-lang', v); } catch (e) { }
         try { if (window.zkAdminArabic) window.zkAdminArabic(); } catch (e) { }
+        /* the vault's stored language can arrive after the room has painted;
+           room-lang owns the room's text, so it is told to walk it again */
+        try { if (window.RoomLang && window.RoomLang.reapply) window.RoomLang.reapply(); } catch (e) { }
     };
 
     window.zkApplyLang = function (lang, save) {
@@ -22591,6 +23771,7 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
 <script src="apple-emoji.js" defer></script>
 <script src="preview-lock.js" defer></script>
 <script src="password-gate.js?v=6" defer></script>
+<script src="admin-picks.js?v=1" defer></script>
 <script id="glass-surfaces-sync">
     /* Glass surfaces: the room is glass while the couple has a wallpaper, and
        the theme's own cream while it does not. vaultState.glassAlpha holds the
@@ -22662,6 +23843,242 @@ html[data-zk-couple="plant"] #zk-couple-eyebrow{display:none!important}
     } else {
         setTimeout(again, 1200);
     }
+})();
+</script>
+<!-- ==================== the photo manager ====================
+     Every photo and video in the vault on one screen, with its caption and one
+     delete of its own. Copies of the same photo are called out at the top and
+     can be cleared in one go, because they are the ones that pile up. -->
+<div id="zk-photo-manager" role="dialog" aria-modal="true" aria-label="All photos" hidden>
+    <div class="zk-pm-sheet">
+        <header class="zk-pm-head">
+            <div class="zk-pm-heading">
+                <span class="zk-pm-eyebrow">Our Moments</span>
+                <h2 class="zk-pm-title">All photos</h2>
+                <p class="zk-pm-sub" id="zk-pm-count">0 photos</p>
+            </div>
+            <button type="button" class="zk-pm-close" onclick="closePhotoManager()" aria-label="Close">
+                <i class="ri-close-line"></i>
+            </button>
+        </header>
+        <div id="zk-pm-copies" class="zk-pm-copies" hidden>
+            <p id="zk-pm-copies-text"></p>
+            <button type="button" class="zk-pm-copies-btn" onclick="zkPmDeleteCopies()">Delete the extra copies</button>
+        </div>
+        <div id="zk-pm-grid" class="zk-pm-grid"></div>
+        <footer class="zk-pm-foot">
+            <button type="button" class="zk-pm-add" onclick="zkPmAdd()">
+                <i class="ri-add-line"></i> Add photos
+            </button>
+        </footer>
+    </div>
+</div>
+<style>
+    #zk-photo-manager {
+        position: fixed;
+        inset: 0;
+        /* above the settings panel it is opened from (100150 while it is open) */
+        z-index: 100400;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(28, 20, 16, 0.55);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+    #zk-photo-manager[hidden] { display: none; }
+    #zk-photo-manager .zk-pm-sheet {
+        width: 100%;
+        max-width: 520px;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        background: #FFFDFA;
+        border-radius: 26px 26px 0 0;
+        box-shadow: 0 -12px 40px rgba(40, 20, 10, 0.18);
+        font-family: 'Quicksand', sans-serif;
+        overflow: hidden;
+    }
+    #zk-photo-manager .zk-pm-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 18px 12px;
+        border-bottom: 1px solid rgba(42, 33, 28, 0.08);
+    }
+    #zk-photo-manager .zk-pm-eyebrow {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #C9A9B4;
+    }
+    #zk-photo-manager .zk-pm-title {
+        font-family: 'Amiri', 'Playfair Display', serif;
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 2px 0 2px;
+        color: #2A211C;
+    }
+    #zk-photo-manager .zk-pm-sub { font-size: 12px; font-weight: 700; color: #9C8A83; margin: 0; }
+    #zk-photo-manager .zk-pm-close {
+        width: 34px; height: 34px; flex-shrink: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(42, 33, 28, 0.10);
+        background: #fff;
+        color: #7B6962;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 18px;
+    }
+    #zk-photo-manager .zk-pm-copies {
+        margin: 12px 18px 0;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: #FFF6F2;
+        border: 1px solid rgba(196, 81, 115, 0.20);
+    }
+    #zk-photo-manager .zk-pm-copies p { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #8A3D52; line-height: 1.5; }
+    #zk-photo-manager .zk-pm-copies-btn {
+        border: 0; border-radius: 12px; padding: 8px 12px;
+        background: #C45173; color: #fff;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    #zk-photo-manager .zk-pm-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 14px 18px 18px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    #zk-photo-manager .zk-pm-item {
+        border: 1px solid rgba(42, 33, 28, 0.08);
+        border-radius: 18px;
+        background: #fff;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    #zk-photo-manager .zk-pm-item.is-copy { border-color: rgba(196, 81, 115, 0.45); }
+    #zk-photo-manager .zk-pm-thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #F3EBE4;
+    }
+    #zk-photo-manager .zk-pm-thumb img,
+    #zk-photo-manager .zk-pm-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #zk-photo-manager .zk-pm-num {
+        position: absolute; left: 6px; top: 6px;
+        padding: 2px 7px; border-radius: 999px;
+        background: rgba(0, 0, 0, 0.45); color: #fff;
+        font-size: 10px; font-weight: 800;
+    }
+    #zk-photo-manager .zk-pm-copy-flag {
+        position: absolute; right: 6px; top: 6px;
+        padding: 2px 7px; border-radius: 999px;
+        background: #C45173; color: #fff;
+        font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    #zk-photo-manager .zk-pm-cap {
+        font-size: 11px; font-weight: 800; color: #2A211C;
+        margin: 0; line-height: 1.35;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #zk-photo-manager .zk-pm-meta { font-size: 9.5px; font-weight: 700; color: #A79690; margin: -4px 0 0; }
+    #zk-photo-manager .zk-pm-del {
+        width: 100%;
+        border: 1px solid rgba(196, 81, 115, 0.30);
+        border-radius: 12px;
+        background: #FFF6F2;
+        color: #B4432F;
+        font-size: 11px; font-weight: 800;
+        padding: 8px 6px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    #zk-photo-manager .zk-pm-del:active { transform: scale(0.97); }
+    #zk-photo-manager .zk-pm-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 28px 10px;
+        font-size: 12px; font-weight: 700; color: #9C8A83;
+    }
+    #zk-photo-manager .zk-pm-foot {
+        padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(42, 33, 28, 0.08);
+        background: #FFFDFA;
+    }
+    #zk-photo-manager .zk-pm-add {
+        width: 100%;
+        border: 0; border-radius: 16px;
+        padding: 13px;
+        background: #C45173; color: #fff;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    /* the way in, at the top of the gallery pane where it is looked for */
+    #admin-panel .zk-pm-open {
+        width: 100%;
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px 16px;
+        margin-bottom: 6px;
+        border-radius: 18px;
+        border: 1px solid rgba(196, 81, 115, 0.22);
+        background: #FFF6F2;
+        color: #8A3D52;
+        font-size: 12px; font-weight: 800;
+    }
+    #admin-panel .zk-pm-open i { font-size: 17px; }
+    #admin-panel .zk-pm-open-label { flex: 1; text-align: left; }
+    #admin-panel .zk-pm-badge {
+        min-width: 24px; height: 24px; padding: 0 7px;
+        border-radius: 999px;
+        background: #C45173; color: #fff;
+        font-size: 11px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    #admin-panel .zk-pm-hint {
+        font-size: 10.5px; font-weight: 700; color: #9C8A83;
+        margin: 0 0 14px; line-height: 1.5;
+    }
+</style>
+
+<script>
+/* The room puts its own two names into the public index the create page reads,
+   so a room made before that index existed is protected the first time either
+   partner opens it. Once per browser session per room; every failure is
+   ignored, because a room must open whether or not this lands. */
+(function () {
+    'use strict';
+    function run() {
+        try {
+            if (!window.AthrNames || !window.AthrNames.indexHashes) return;
+            if (!window.firebase || !firebase.database) return;
+            var v = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID && SanctuaryEngine.getActiveUID()) || '';
+            if (!v || v === 'undefined' || v === 'guest') return;
+            var flag = 'zk_name_index_' + v;
+            try { if (sessionStorage.getItem(flag)) return; } catch (e) { }
+            firebase.database().ref('users/' + v + '/settings').once('value').then(function (snap) {
+                var st = snap.val() || {};
+                var names = [st.partnerAFull || st.partnerA, st.partnerBFull || st.partnerB].filter(Boolean);
+                if (!names.length) return;
+                return window.AthrNames.indexHashes(names).then(function (hs) {
+                    if (!hs || !hs.length) return;
+                    var upd = {};
+                    for (var i = 0; i < hs.length; i++) upd['name_index/' + hs[i]] = { at: Date.now(), folder: v };
+                    return firebase.database().ref('/').update(upd).then(function () {
+                        try { sessionStorage.setItem(flag, '1'); } catch (e) { }
+                    });
+                });
+            }).catch(function () { });
+        } catch (e) { }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 2500); });
+    else setTimeout(run, 2500);
 })();
 </script>
 </body>

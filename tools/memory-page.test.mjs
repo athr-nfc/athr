@@ -18,6 +18,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = read('memory-page.js');
+/* the words come from room-words.js now: the page asks for them by name */
+const WORDS = read('room-words.js');
 
 function page() {
     const nodes = {};
@@ -36,7 +38,8 @@ function page() {
     return p;
 }
 
-function load(p) { const ctx = vm.createContext(p); vm.runInContext(SRC, ctx); return p; }
+function load(p) { const ctx = vm.createContext(p); vm.runInContext(WORDS, ctx);
+    vm.runInContext(SRC, ctx); return p; }
 
 test('two sections, and the audience is written on every row', () => {
     const p = load(page());

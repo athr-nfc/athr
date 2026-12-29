@@ -16,20 +16,27 @@
 
     function $(id) { return document.getElementById(id); }
 
-    function when(ts, now) {
-        var t = Number(ts) || 0;
-        if (!t) return 'never';
-        var gap = (Number(now) || Date.now()) - t;
-        if (gap < 0) gap = 0;
-        if (gap < 2 * MIN) return 'just now';
-        if (gap < HOUR) return Math.round(gap / MIN) + ' min ago';
-        if (gap < DAY) return Math.round(gap / HOUR) + ' h ago';
-        var days = Math.floor(gap / DAY);
-        if (days === 1) return 'yesterday';
-        return days + ' days ago';
+    /* The words are the room's, not this file's: room-words.js holds them in
+       both languages and athar:lang says when the room changed language. */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
     }
 
-    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+    function when(ts, now) {
+        var at = Number(ts) || 0;
+        if (!at) return t('knows.never');
+        var gap = (Number(now) || Date.now()) - at;
+        if (gap < 0) gap = 0;
+        if (gap < 2 * MIN) return t('knows.justNow');
+        if (gap < HOUR) return t('knows.minAgo', { n: Math.round(gap / MIN) });
+        if (gap < DAY) return t('knows.hourAgo', { n: Math.round(gap / HOUR) });
+        var days = Math.floor(gap / DAY);
+        if (days === 1) return t('knows.yesterday');
+        return t('knows.daysAgo', { n: days });
+    }
+
+    function plural(n, one, many) { return t(n === 1 ? one : many, { n: n }); }
 
     /* sig: { now, today: {done,total,items:[{a,b}]}, presence: {side,A,B}, moments } */
     function compute(sig) {
@@ -57,42 +64,42 @@
 
         rows.push({
             key: 'you',
-            label: 'You, last here',
-            value: mineAt ? when(mineAt, now) : 'not recorded yet',
-            src: 'who was in the room'
+            label: t('knows.labelYou'),
+            value: mineAt ? when(mineAt, now) : t('knows.notRecorded'),
+            src: t('knows.srcRoom')
         });
         rows.push({
             key: 'them',
-            label: 'Them, last here',
+            label: t('knows.labelThem'),
             value: theirAt ? when(theirAt, now)
-                : (theirs > 0 ? 'not seen in the room · something done today' : 'they have not been here yet'),
-            src: 'who was in the room'
+                : (theirs > 0 ? t('knows.doneToday') : t('knows.notHereYet')),
+            src: t('knows.srcRoom')
         });
 
         rows.push({
             key: 'today',
-            label: 'Today',
+            label: t('knows.labelToday'),
             value: done > 0
-                ? done + ' of ' + total + ' done · ' + mine + ' by you · ' + theirs + ' by them'
-                : 'Nothing done yet · open TODAY TASK',
-            src: "today's five things"
+                ? t('knows.doneOf', { done: done, total: total, mine: mine, theirs: theirs })
+                : t('knows.nothingDone'),
+            src: t('knows.srcFive')
         });
 
         var waiting = [];
-        if (onThem) waiting.push(plural(onThem, 'thing', 'things') + ' on them');
-        if (onMe) waiting.push(plural(onMe, 'thing', 'things') + ' on you');
+        if (onThem) waiting.push(t(onThem === 1 ? 'knows.thingOnThem' : 'knows.thingsOnThem', { n: onThem }));
+        if (onMe) waiting.push(t(onMe === 1 ? 'knows.thingOnYou' : 'knows.thingsOnYou', { n: onMe }));
         rows.push({
             key: 'waiting',
-            label: 'Waiting',
-            value: waiting.length ? waiting.join(' · ') : (done >= total ? 'Nothing · the day is done' : 'Nothing is half-done'),
-            src: 'who has answered'
+            label: t('knows.labelWaiting'),
+            value: waiting.length ? waiting.join(' · ') : (done >= total ? t('knows.dayDone') : t('knows.halfDone')),
+            src: t('knows.srcAnswered')
         });
 
         rows.push({
             key: 'kept',
-            label: 'Kept',
-            value: moments > 0 ? plural(moments, 'moment kept', 'moments kept') : 'Nothing kept yet · add the first in Together',
-            src: 'what you have kept'
+            label: t('knows.labelKept'),
+            value: moments > 0 ? t(moments === 1 ? 'knows.momentOne' : 'knows.moments', { n: moments }) : t('knows.nothingKept'),
+            src: t('knows.srcKept')
         });
 
         var newest = Math.max(mineAt, theirAt);
@@ -133,7 +140,7 @@
             }).join('');
         }
         var whenEl = $('of-knows-when');
-        if (whenEl) whenEl.textContent = s.newest ? 'as of ' + when(s.newest, Date.now()) : 'nothing recorded yet';
+        if (whenEl) whenEl.textContent = s.newest ? t('knows.asOf', { when: when(s.newest, Date.now()) }) : t('knows.nothingRecorded');
         return s;
     }
 
@@ -142,6 +149,7 @@
     function boot() {
         paint();
         document.addEventListener('athar:today', refresh);
+        document.addEventListener('athar:lang', refresh);
         try {
             if (window.ZekraPresence && typeof window.ZekraPresence.on === 'function') window.ZekraPresence.on(refresh);
         } catch (e) { /* the sheet still paints from what it has */ }

@@ -181,7 +181,17 @@
             nothingLost: 'Nothing is lost - try again in a moment.',
             sameQuestionEn: 'Same question in English (optional)',
             roundsSoFar: 'Rounds so far',
-            doneOf: '{done} of {total} done'
+            doneOf: '{done} of {total} done',
+            /* the six that were only ever written in Arabic: in an English room
+               they fell through to the key and printed "sealedHint" under the
+               guess box. A table with one side filled is a table that leaks its
+               own field names. */
+            eyebrowToday: 'Today',
+            titleFive: "Today's five",
+            titleWhoKnows: 'Who knows who',
+            aboutName: 'About {name}',
+            roundOpens: 'The round opens with the daily question.',
+            sealedHint: 'Sealed means nobody reads it until both of you have written yours.'
         },
         ar: {
             quickGame: 'لعبة سريعة · دور واحد',
@@ -247,7 +257,10 @@
         var lang = roomIsArabic() ? 'ar' : 'en';
         var s = LBL[lang][key];
         if (s == null) s = LBL.en[key];
-        if (s == null) return key;
+        /* Never the key. A key that reaches the screen is a field name shown to
+           a customer - "sealedHint" under the guess box - so a word missing from
+           both tables shows nothing instead, and a test keeps the tables whole. */
+        if (s == null) return '';
         if (vars) {
             Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
         }

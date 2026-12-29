@@ -17,6 +17,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SRC = read('state-sheet.js');
+/* the words come from room-words.js now: the sheet asks for them by name */
+const WORDS = read('room-words.js');
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -46,6 +48,7 @@ function makePage() {
 
 function load(page) {
     const ctx = vm.createContext(page);
+    vm.runInContext(WORDS, ctx);
     vm.runInContext(SRC, ctx);
     return page;
 }

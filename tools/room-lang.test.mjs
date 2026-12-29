@@ -71,10 +71,22 @@ test('the page loads it', () => {
     });
 });
 
-test('it is off unless asked for, and cannot break the room', () => {
-    assert.ok(/function enabled\(\)/.test(SRC), 'there is a flag');
-    assert.ok(/if \(!enabled\(\)\) return;/.test(SRC), 'and boot does nothing without it');
+test('it is on, and it cannot break the room', () => {
+    assert.ok(/function enabled\(\)/.test(SRC), 'there is a gate');
+    assert.ok(/if \(!enabled\(\)\) return;/.test(SRC), 'and boot does nothing when it is closed');
     assert.ok(/try \{ start\(\); \} catch \(e\)/.test(SRC), 'and a failure inside it cannot take the room down');
-    assert.ok(/window\.ATHR_ROOM_LANG === true/.test(SRC), 'the flag is the documented switch');
-    assert.ok(/zk_lang_on/.test(SRC), 'with a storage and a query-string form for the sweep');
+    /* on since Dec 29: the room speaks the language its couple chose, and the
+       switch is how they choose. Off is the exception, kept for a room that
+       misbehaves, and it needs no deploy. */
+    assert.ok(/return true;/.test(SRC.slice(SRC.indexOf('function enabled'), SRC.indexOf('function enabled') + 600)), 'on by default');
+    assert.ok(/window\.ATHR_ROOM_LANG === false/.test(SRC), 'the documented way to turn it off');
+    assert.ok(/zk_lang_off/.test(SRC), 'with a storage and a query-string form');
+});
+
+test('the switch carries both languages, and the choice follows the person', () => {
+    assert.ok(/\[\['ar', 'ع'\], \['en', 'EN'\]\]/.test(SRC), 'both languages are on it, not one button that toggles blind');
+    assert.ok(/data-lang/.test(SRC), 'each half says which language it is');
+    assert.ok(/settings\/lang\//.test(SRC), 'the choice is written to the vault, per side');
+    assert.ok(/function persist\(/.test(SRC), 'in one place');
+    assert.ok(/function reapply\(/.test(SRC), 'and the late-arriving stored choice can tell the layer to follow it');
 });
