@@ -19734,6 +19734,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
         };
 
+        /* The box above is where the couple's own words live, so the room's
+           language pass never walks it - which also means a line drawn while the
+           room was still English stayed English after the room turned Arabic.
+           A room that has been open before paints English until its stored
+           language arrives from the database, so this line was drawn English and
+           left that way. Redraw it when the language is announced. */
+        try {
+            document.addEventListener('athar:lang', function () {
+                try { if (typeof window.renderDualStory === 'function') window.renderDualStory(); } catch (e) { }
+            });
+        } catch (e) { }
+
         /* The empty story used to be faint grey words and nothing to press, so
            nobody could tell it was a place to write. This keeps its button in
            step with the card on screen: it shows only when the card on screen
