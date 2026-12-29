@@ -85,6 +85,21 @@
             if (!a) return;
             var hint = document.getElementById('zk-phone-hint');
             var bad = document.getElementById('zk-phone-bad');
+            /* The phone gate only belongs where the phone field is on screen and
+               fillable. While the shop is closed that field is display:none, and
+               the gate was swallowing every tap on a visible order button: the
+               link went nowhere, WhatsApp never opened, and the only thing the
+               page did was reveal a line inside a hidden box. A button that does
+               nothing is worse than an order without a number, so the click is
+               let through whenever the field is not there. The header's WhatsApp
+               button is never gated either: it carries no form choice. */
+            var field = document.getElementById('zk-order-phone');
+            var fieldShown = !!(field && field.offsetParent !== null);
+            if (!fieldShown || (a.closest && a.closest('#global-header'))) {
+                if (hint) hint.hidden = true;
+                if (bad) bad.hidden = true;
+                return;
+            }
             if (phoneOk()) { if (hint) hint.hidden = true; if (bad) bad.hidden = true; return; }
             e.preventDefault();
             var el = document.getElementById('zk-order-phone');
