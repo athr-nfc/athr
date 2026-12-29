@@ -22731,7 +22731,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!base) return;
                 return Promise.all([dqReadSide(db, base, me), dqReadSide(db, base, other)]).then(function (r) {
                     var mineT = r[0], theirsT = r[1];
-                    if (!mineT && !theirsT) return;             /* nothing was written that day */
+                    /* both reads came back and both were empty: nothing was
+                       written that day, so it is not a row. A refused read is
+                       null, not empty - that day may hold something of theirs,
+                       so the row stays and says sealed. */
+                    if (mineT === "" && theirsT === "") return;
                     var row = document.createElement("div");
                     row.className = "zk-dq-history-row";
                     var q = dqQuestionFor(key);
@@ -22749,7 +22753,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     row.appendChild(mineP);
                     var theirP = document.createElement("p");
                     theirP.className = "zk-dq-history-a";
-                    theirP.textContent = (theirsT === null ? "Sealed until you answer" : (theirsT || "—"));
+                    theirP.textContent = (theirsT === null ? "Sealed until you answer" : (theirsT || "No answer that day"));
                     row.appendChild(theirP);
                     box.appendChild(row);
                 });
