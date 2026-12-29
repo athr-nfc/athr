@@ -53,13 +53,13 @@
     // above this row does. The seed has no plant above the soil yet, so it has
     // no row to bend at.
     var ART = [
-        { src: 'plant/1-seed.png',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395, soil: 0,   eyeX: 240.5, eyeY: 330.9, span: 154.6 },
-        { src: 'plant/2-sprout.png', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415, soil: 173, eyeX: 214.9, eyeY: 352.0, span: 135.0 },
-        { src: 'plant/3-bud.png',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770, soil: 507, eyeX: 262.4, eyeY: 726.3, span: 181.6 },
-        { src: 'plant/4-buds.png',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800, soil: 568, eyeX: 406.1, eyeY: 757.1, span: 162.6 },
-        { src: 'plant/5-blooms.png', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735, soil: 511, eyeX: 262.3, eyeY: 617.7, span: 135.6 },
-        { src: 'plant/6-fuller.png', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825, soil: 585, eyeX: 310.4, eyeY: 705.1, span: 150.3 },
-        { src: 'plant/7-full.png',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740, soil: 536, eyeX: 416.3, eyeY: 693.7, span: 149.0 }
+        { src: 'plant/1-seed.webp',   w: 482, h: 621,  rim: 478, cx: 240.5, top: 148, base: 395, soil: 0,   eyeX: 240.5, eyeY: 330.9, span: 154.6 },
+        { src: 'plant/2-sprout.webp', w: 430, h: 635,  rim: 420, cx: 215.0, top: 150, base: 415, soil: 173, eyeX: 214.9, eyeY: 352.0, span: 135.0 },
+        { src: 'plant/3-bud.webp',    w: 546, h: 1037, rim: 524, cx: 262.0, top: 510, base: 770, soil: 507, eyeX: 262.4, eyeY: 726.3, span: 181.6 },
+        { src: 'plant/4-buds.webp',   w: 815, h: 1045, rim: 471, cx: 406.5, top: 552, base: 800, soil: 568, eyeX: 406.1, eyeY: 757.1, span: 162.6 },
+        { src: 'plant/5-blooms.webp', w: 531, h: 897,  rim: 373, cx: 262.5, top: 498, base: 735, soil: 511, eyeX: 262.3, eyeY: 617.7, span: 135.6 },
+        { src: 'plant/6-fuller.webp', w: 632, h: 987,  rim: 392, cx: 311.0, top: 593, base: 825, soil: 585, eyeX: 310.4, eyeY: 705.1, span: 150.3 },
+        { src: 'plant/7-full.webp',   w: 830, h: 956,  rim: 436, cx: 416.0, top: 510, base: 740, soil: 536, eyeX: 416.3, eyeY: 693.7, span: 149.0 }
     ];
 
     /* The face he drew, laid on the pot in the place of the face already in the
@@ -75,8 +75,8 @@
        size, mid where the eyes' centre falls across its width and eye where
        their line falls down its height. */
     var FACES = {
-        sleepy: 'plant/face-sleepy.png',
-        anxious: 'plant/face-anxious.png'
+        sleepy: 'plant/face-sleepy.webp',
+        anxious: 'plant/face-anxious.webp'
     };
 
     var FACE_FIT = {
@@ -86,8 +86,8 @@
 
     // the dead branch: cut end first, in the image's own pixels
     var DEAD = [
-        { src: 'plant/dead-1.png', w: 552, h: 451, cut: [551, 366.5] },
-        { src: 'plant/dead-2.png', w: 651, h: 330, cut: [650, 193.0] }
+        { src: 'plant/dead-1.webp', w: 552, h: 451, cut: [551, 366.5] },
+        { src: 'plant/dead-2.webp', w: 651, h: 330, cut: [650, 193.0] }
     ];
 
     // The room gives the plant 200 by 220, the orb gives it the circle. The pot
@@ -149,13 +149,14 @@
         var style = '--w:' + px(o.l.w) + ';--h:' + px(o.l.h) +
             ';--dx:' + px(o.dx) + ';--dy:' + px(o.dy);
         // the pot without its face, when a face of his is going on top of it
-        var potSrc = face && FACES[face] ? a.src.replace(/\.png$/, '-noface.png') : a.src;
-        var img = '<img src="' + a.src + '" alt="" draggable="false">';
-        var body = '<img src="' + potSrc + '" alt="" draggable="false">';
+        var potSrc = face && FACES[face] ? a.src.replace(/\.webp$/, '-noface.webp') : a.src;
+        var size = ' width="' + a.w + '" height="' + a.h + '"';
+        var img = '<img src="' + a.src + '" alt="" draggable="false"' + size + '>';
+        var body = '<img src="' + potSrc + '" alt="" draggable="false"' + size + '>';
         if (a.soil) {
             style += ';--soil:' + (a.soil / a.h * 100).toFixed(2) + '%' +
                 ';--stem:' + (a.cx / a.w * 100).toFixed(2) + '%';
-            body = '<div class="zk-part zk-part-base"><img src="' + potSrc + '" alt="" draggable="false"></div>' +
+            body = '<div class="zk-part zk-part-base"><img src="' + potSrc + '" alt="" draggable="false"' + size + '></div>' +
                 (inner || '') +
                 '<div class="zk-part zk-part-top">' + img + '</div>';
         } else if (inner) {
@@ -179,7 +180,7 @@
         var cx = box.w / 2 + (a.eyeX - a.w / 2) * l.sx;
         var eyeY = base - (a.base - a.eyeY) * l.sy;
         var fy = eyeY - fit.eye * fh;
-        return '<img class="zk-face" src="' + FACES[face] + '" alt="" draggable="false" ' +
+        return '<img class="zk-face" src="' + FACES[face] + '" alt="" draggable="false" width="' + fit.w + '" height="' + fit.h + '" ' +
             'style="--fw:' + px(fw) + ';--fh:' + px(fh) + ';--fx:' + px(cx - fw * fit.mid) +
             ';--fy:' + px(fy) + '" onerror="this.parentNode.removeChild(this)">';
     }
@@ -202,7 +203,7 @@
             ';--dy:' + px(rimY + box.cutDrop - d.cut[1] * s - hy) +
             ';--ox:' + px(d.cut[0] * s) + ';--oy:' + px(d.cut[1] * s) +
             ';--sag:' + sag + 'deg">' +
-            '<img src="' + d.src + '" alt="" draggable="false"></div>';
+            '<img src="' + d.src + '" alt="" draggable="false" width="' + d.w + '" height="' + d.h + '"></div>';
     }
 
     // The plant grows on the room's light: every memory, plan, daily ritual,
@@ -279,6 +280,23 @@
         };
     }
 
+    /* The drawing is a file, and until that file lands the browser would put a
+       torn-page glyph in the middle of the plant - on a phone that is a couple
+       of seconds, and on a first visit it is as long as 900 KB takes. The image
+       waits, invisible, until its own copy has arrived, then fades in. At rest
+       nothing changes: same drawing, same box, same place. */
+    function reveal(root) {
+        if (!root || !root.querySelectorAll) return;
+        var imgs = root.querySelectorAll('.zk-layer img');
+        for (var i = 0; i < imgs.length; i++) {
+            (function (img) {
+                if (img.classList.contains('is-ready')) return;
+                if (img.complete && img.naturalWidth > 0) { img.classList.add('is-ready'); return; }
+                img.addEventListener('load', function () { img.classList.add('is-ready'); });
+            })(imgs[i]);
+        }
+    }
+
     // the label and the bar, written from the count the plant itself is drawn
     // from. The hint is left to the room, which knows when the plant is resting.
     var resting = false;
@@ -300,8 +318,8 @@
         if (old && old.parentNode) old.parentNode.removeChild(old);
         var potImg = layers.querySelector('.zk-part-base img') ||
             layers.querySelector('.zk-layer-plant > img');
-        if (potImg) potImg.src = face ? a.src.replace(/\.png$/, '-noface.png') : a.src;
-        if (face) layers.insertAdjacentHTML('beforeend', faceLayer(a, BOXES.room));
+        if (potImg) potImg.src = face ? a.src.replace(/\.webp$/, '-noface.webp') : a.src;
+        if (face) { layers.insertAdjacentHTML('beforeend', faceLayer(a, BOXES.room)); reveal(layers); }
     }
 
     function syncMeter() {
@@ -525,6 +543,7 @@
                 var made = host.querySelector('.zk-plant-drawing');
                 if (!made) return;
                 made.setAttribute('data-key', key);
+                reveal(made);
                 if (prev) {
                     prev.classList.add('is-ghost');
                     var layers = made.querySelector('.zk-plant-layers');

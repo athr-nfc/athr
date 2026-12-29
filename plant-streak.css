@@ -207,6 +207,14 @@ html:not([data-zk-plant-quiet="1"]) .zk-pet-speech:not(.hidden) {
     -webkit-user-select: none;
     user-select: none;
     pointer-events: none;
+    /* the drawing arrives as a file; until it has, the box stays empty instead
+       of showing the browser's torn-page glyph in the middle of the plant */
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.zk-layer img.is-ready {
+    opacity: 1;
 }
 
 /* the drawing is cut at the soil row. The pot and its stand are furniture:
