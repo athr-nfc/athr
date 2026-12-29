@@ -19714,7 +19714,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        name is wrapped in first-strong isolates so it sits whole
                        where the sentence expects it, in either page direction. */
                     const isoName = '\u2068' + activeAuthorName + '\u2069';
-                    const emptyHint = `${isoName} hasn't written a story yet ✨`;
+                    /* This line lives inside the story box, which the room's
+                       language pass skips on purpose - it is where the couple's
+                       own words are, and a table must never reach them. So the
+                       one sentence the room itself writes there is translated
+                       here, with the same Arabic the pass already carries for
+                       it, and only that sentence. */
+                    let emptyHint = `${isoName} hasn't written a story yet ✨`;
+                    try {
+                        if (window.RoomLang && window.RoomLang.current && window.RoomLang.current() === 'ar') {
+                            emptyHint = isoName + ' لسه من غير قصة ✨';
+                        }
+                    } catch (e) { }
                     msgEl.innerHTML = `<span class="opacity-60 italic">${zkEsc(emptyHint)}</span>`;
                 } else {
                     msgEl.innerHTML = (typeof window.parseStoryText === 'function') ? window.parseStoryText(shownText) : shownText;
