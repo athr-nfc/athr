@@ -91,7 +91,13 @@
 
     function build(entries) {
         var docs = entries.map(function (e) {
-            var bag = tokens([e.title, e.ar, (e.phrases || []).join(' '), e.where, (e.steps || []).join(' ')].join(' '));
+            /* the Arabic side is indexed as fully as the English one: title,
+               where and every step. Indexing only the Arabic title meant a
+               natural Arabic question shared too few words with it to clear the
+               threshold, so the sheet said it was not sure - the plant looked
+               like it could not answer Arabic at all. */
+            var bag = tokens([e.title, e.ar, (e.phrases || []).join(' '), e.where, (e.steps || []).join(' '),
+                e.whereAr, (e.stepsAr || []).join(' '), (e.limitsAr || []).join(' ')].join(' '));
             var set = {};
             bag.forEach(function (t) { set[t] = (set[t] || 0) + 1; });
             return {
