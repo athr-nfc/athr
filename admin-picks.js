@@ -71,10 +71,39 @@
         } catch (e) { }
     }
 
+    /* The dropdown has to show the face the room is wearing. It used to open
+       on the first option whatever the room held, so the list and the room
+       could disagree with nothing said. */
+    function syncSelects() {
+        var st = state();
+        if (!st) return;
+        var pairs = [['user-name-font', 'userNameFont'], ['story-font', 'storyFont']];
+        for (var i = 0; i < pairs.length; i++) {
+            var el = document.getElementById(pairs[i][0]);
+            if (!el) continue;
+            var want = String(choice(pairs[i][1]) || '').trim().replace(/["']/g, '');
+            if (!want) continue;
+            for (var j = 0; j < el.options.length; j++) {
+                if (String(el.options[j].value).replace(/["']/g, '') === want) { el.selectedIndex = j; break; }
+            }
+        }
+        var all = document.querySelectorAll('select'), hdr = null;
+        for (var k = 0; k < all.length; k++) {
+            if (/bigFont/.test(all[k].getAttribute('onchange') || '')) { hdr = all[k]; break; }
+        }
+        if (hdr) {
+            var wb = String(choice('bigFont') || '').trim().replace(/["']/g, '');
+            for (var m = 0; m < hdr.options.length; m++) {
+                if (String(hdr.options[m].value).replace(/["']/g, '') === wb) { hdr.selectedIndex = m; break; }
+            }
+        }
+    }
+
     function paint() {
         var st = state();
         if (!st) return;
         stopOldHold();
+        try { syncSelects(); } catch (e) { }
 
         var nameFace = choice('userNameFont');
         if (nameFace) {
