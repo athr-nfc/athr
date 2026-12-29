@@ -42,6 +42,7 @@
         unsure: 'I am not sure about that one.',
         unsureAr: 'مش متأكد من ده، ومش هخمّن.',
         unsureLead: 'It is not in the written guide to this site, so I will not guess.',
+        unsureLeadAr: 'مش موجود في دليل الموقع، ومش هخمّن.',
         support: 'Send it to support instead',
         personalLead: 'That is not a how-to. One of these is better than anything I could say:',
         personalAr: 'مش دي حاجة شرح، دي حاجة تتحكي.',
@@ -329,9 +330,10 @@
         if (ar) {
             box.setAttribute('dir', 'rtl');
             box.setAttribute('lang', 'ar');
+            /* An Arabic room reads Arabic only: the English title and the
+               English lead were sitting under the Arabic heading. */
             box.appendChild(el('h3', 'wod-card-title', COPY.unsureAr));
-            box.appendChild(el('p', 'wod-p', COPY.unsure));
-            box.appendChild(el('p', 'wod-p', COPY.unsureLead));
+            box.appendChild(el('p', 'wod-p', COPY.unsureLeadAr));
         } else {
             box.appendChild(el('h3', 'wod-card-title', COPY.unsure));
             var a = el('p', 'wod-card-ar', COPY.unsureAr);
