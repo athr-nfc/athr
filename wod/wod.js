@@ -79,7 +79,7 @@
         kbMissing: 'The guide did not load. Open the page again on a network once, and it will be kept on the phone.'
     };
 
-    var state = { kb: null, index: null, ready: false, open: false };
+    var state = { kb: null, index: null, ready: false, open: false, last: '' };
 
     var ARABIC = /[\u0600-\u06FF]/;
 
@@ -269,6 +269,50 @@
         if (dom.wrap) dom.wrap.hidden = true;
     }
 
+    /* The room has its own language switch, and a couple can use it with the
+       sheet in front of them. The panel speaks one language, so when the room's
+       language stops matching the one the sheet was built in, the sheet is built
+       again from this same code: same heading, same button, same chips, same
+       footer, same margins, only the language differs. The question that was on
+       screen is asked again, so the answer arrives in the new language instead
+       of sitting there in the old one. */
+    function rebuild() {
+        var open = !!state.open;
+        var typed = (dom.input && dom.input.value) || '';
+        var last = state.last || '';
+        if (dom.wrap && dom.wrap.parentNode) dom.wrap.parentNode.removeChild(dom.wrap);
+        dom = {};
+        state.ar = null;
+        build();
+        if (typed && dom.input) dom.input.value = typed;
+        if (open) {
+            state.open = true;
+            dom.wrap.hidden = false;
+            try { dom.input.focus(); } catch (e) { /* the panel still works */ }
+        }
+        if (last) ask(last);
+    }
+
+    /* Watching the attribute the whole site already reads for this: whichever
+       code flips the language, the panel notices. It only acts when the answer
+       would differ, so it cannot spin. */
+    function watchLang() {
+        if (watchLang.done) return;
+        watchLang.done = true;
+        if (!window.MutationObserver) return;
+        try {
+            var mo = new MutationObserver(function () {
+                if (!dom.wrap) return;
+                if (roomIsArabic() === state.ar) return;
+                rebuild();
+            });
+            mo.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-zk-lang', 'lang', 'dir']
+            });
+        } catch (e) { /* the panel keeps the language it was built in */ }
+    }
+
     /* ---------- the answer ---------- */
 
     function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
@@ -399,17 +443,22 @@
     function askModel(text, arabic, route) {
         if (typeof fetch !== 'function') return;
         var ar = !!arabic;
+        /* The answer area this question was asked in. A reply that arrives after
+           the sheet has been built again belongs to the old sheet, not to the
+           one on screen, so it is written where it was asked and nowhere else. */
+        var host = dom.answer;
         var waiting = el('p', 'wod-note', ar ? COPY.modelWaitingAr : COPY.modelWaiting);
-        dom.answer.appendChild(waiting);
+        host.appendChild(waiting);
         function done() { if (waiting.parentNode) waiting.parentNode.removeChild(waiting); }
         /* The model is a fallback, so a fallback that says nothing leaves the
            person staring at "Asking the model..." with no answer and no way
            forward. It says so, and points at the support button that is already
            on the card above. */
         function failed() {
+            if (!host.isConnected) return;
             var p = el('p', 'wod-note', ar ? (COPY.modelFailedAr || COPY.supportAr) : COPY.modelFailed);
             if (ar) { p.setAttribute('dir', 'rtl'); p.setAttribute('lang', 'ar'); }
-            dom.answer.appendChild(p);
+            host.appendChild(p);
         }
         var body;
         try {
@@ -424,7 +473,8 @@
         }).then(function (data) {
             done();
             if (!data || data.unsure || !data.text) { failed(); return; }
-            dom.answer.appendChild(renderModel(String(data.text), ar));
+            if (!host.isConnected) return;
+            host.appendChild(renderModel(String(data.text), ar));
         }).catch(function () {
             done();
             failed();
@@ -466,6 +516,7 @@
     function ask(q) {
         var text = String(q || '').trim();
         if (!text) return;
+        state.last = text;
         build();
         clear(dom.answer);
         if (!state.ready) {
@@ -516,8 +567,10 @@
         }
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-    else mount();
+    function start() { mount(); watchLang(); }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
 
     /* Preload quietly so the first question is instant. */
     if (typeof fetch === 'function') setTimeout(function () { loadKB(); }, 1200);
