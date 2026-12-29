@@ -18382,7 +18382,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             a_pv: pvA,
                             a_p: null
                         });
-                        alert(`Partner A Auth synced for ${superAdminTarget}!`);
+                        alert(`Saved for ${superAdminTarget} - Partner A.\n\nThe room's own password check is updated. This does not change the password they sign in with, and it does not change their name: only they can change either, from Account & security on their own side.`);
                     } else if (userKey === 'parentb') {
                         if (!superAdminTarget) return alert("Error: No remote user selected.");
                         // A verifier is the only thing stored now, so if this browser cannot
@@ -18393,7 +18393,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             b_pv: pvA,
                             b_p: null
                         });
-                        alert(`Partner B Auth synced for ${superAdminTarget}!`);
+                        alert(`Saved for ${superAdminTarget} - Partner B.\n\nThe room's own password check is updated. This does not change the password they sign in with, and it does not change their name: only they can change either, from Account & security on their own side.`);
                     }
                 } catch (err) {
                     console.error("Admin Creds Error:", err);

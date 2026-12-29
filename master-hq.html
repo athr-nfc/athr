@@ -914,26 +914,26 @@ if (window.top === window.self) { try { location.replace('vault.html'); } catch 
                         </div>
                         <!-- Partner A Config -->
                         <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
-                            <h4 class="text-white font-black text-[13px] mb-3"> Partner A Auth</h4>
-                            <input type="text" id="admin-parenta-user" name="partner-a-name" autocomplete="off" placeholder="Name (e.g. Yaman)" aria-label="Partner A name"
+                            <h4 class="text-white font-black text-[13px] mb-1"> Partner A</h4>
+                            <p class="text-[10px] text-white/45 font-bold mb-3 leading-relaxed">The sign-in name cannot be changed here, and this does not change the password they sign in with. The button saves the room's own password check; only they can change their name or password, on their own side.</p>
+                            <input type="text" id="admin-parenta-user" name="partner-a-name" autocomplete="off" placeholder="Name" aria-label="Partner A name (read only)" readonly
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#3b82f6] touch-target">
                             <input type="text" id="admin-parenta-pass" name="password" autocomplete="off" placeholder="Password" aria-label="Partner A password"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#3b82f6] touch-target">
                             <button onclick="updateAdminCreds('parenta')"
-                                class="w-full bg-[#3b82f6] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(59,130,246,0.3)] touch-target">Update
-                                Partner A Auth</button>
+                                class="w-full bg-[#3b82f6] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(59,130,246,0.3)] touch-target">Save the password check</button>
                         </div>
 
                         <!-- Partner B Config -->
                         <div class="bg-[#1C1821] border border-white/5 p-6 rounded-[32px] shadow-lg">
-                            <h4 class="text-white font-black text-[13px] mb-3"> Partner B Auth</h4>
-                            <input type="text" id="admin-parentb-user" name="partner-b-name" autocomplete="off" placeholder="Name (e.g. Yamna)" aria-label="Partner B name"
+                            <h4 class="text-white font-black text-[13px] mb-1"> Partner B</h4>
+                            <p class="text-[10px] text-white/45 font-bold mb-3 leading-relaxed">The sign-in name cannot be changed here, and this does not change the password they sign in with. The button saves the room's own password check; only they can change their name or password, on their own side.</p>
+                            <input type="text" id="admin-parentb-user" name="partner-b-name" autocomplete="off" placeholder="Name" aria-label="Partner B name (read only)" readonly
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-2 outline-none focus:border-[#ec4899] touch-target">
                             <input type="text" id="admin-parentb-pass" name="password" autocomplete="off" placeholder="Password" aria-label="Partner B password"
                                 class="w-full bg-[#111] border border-white/10 rounded-2xl px-4 py-3 text-white text-[12px] mb-4 outline-none focus:border-[#ec4899] touch-target">
                             <button onclick="updateAdminCreds('parentb')"
-                                class="w-full bg-[#ec4899] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(236,72,153,0.3)] touch-target">Update
-                                Partner B Auth</button>
+                                class="w-full bg-[#ec4899] text-white font-bold rounded-2xl py-3 text-[12px] active:scale-95 shadow-[0_5px_15px_rgba(236,72,153,0.3)] touch-target">Save the password check</button>
                         </div>
 
                         <!-- Master Config -->
