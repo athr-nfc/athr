@@ -894,8 +894,9 @@ function goVault(){ window.location.replace('vault.html' + (window.location.sear
    it, so every customer copied a code between apps by hand. This button is
    a WhatsApp share link: the room's name and the code are already in the
    message, WhatsApp opens on the contact list, and nothing goes through a
-   server that could fail. The partner signs in with Google and types the
-   code, which is what the join field asks for. */
+   server that could fail. The partner signs in with their name and password
+   and types the code, which is what the join field asks for. Google is gone
+   from this page: one way in, and it is the one that keeps their room. */
 var waRoom='';
 function waLang(){ try { return localStorage.getItem('zk_lang')==='en' ? 'en' : 'ar'; } catch(e){ return 'ar'; } }
 function waMessage(){
@@ -903,8 +904,8 @@ function waMessage(){
     if(!code) return '';
     var room=waRoom || code;
     return waLang()==='en'
-        ? 'Our page on Athr is ' + room + '.\nThe page code is ' + code + '.\nSign in with Google and type the code.'
-        : 'صفحتنا على أثر اسمها ' + room + '.\nكود الصفحة: ' + code + '.\nادخل بجوجل واكتب الكود.';
+        ? 'Our page on Athr is ' + room + '.\nThe page code is ' + code + '.\nSign in and type the code.'
+        : 'صفحتنا على أثر اسمها ' + room + '.\nكود الصفحة: ' + code + '.\nادخل واكتب الكود.';
 }
 function waUrl(){
     var m=waMessage();
