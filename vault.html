@@ -18305,8 +18305,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // A verifier is the only thing stored now, so if this browser cannot
                         // make one, say so instead of saving nothing.
                         if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                        /* The sign-in name is not touched here. Writing a new
+                           a_u made the room derive a sign-in address that has no
+                           Auth account, so the partner was locked out while this
+                           said "synced". The verifier is all this field sets. */
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
-                            a_u: username,
                             a_pv: pvA,
                             a_p: null
                         });
@@ -18316,8 +18319,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         // A verifier is the only thing stored now, so if this browser cannot
                         // make one, say so instead of saving nothing.
                         if (!pvA) return alert("This browser cannot store a password verifier. Open the site over https and try again.");
+                        /* See partner A: the sign-in name stays as it is. */
                         await window.firebaseData.ref(`users/${superAdminTarget}/settings/dualAuth`).update({
-                            b_u: username,
                             b_pv: pvA,
                             b_p: null
                         });
