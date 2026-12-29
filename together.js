@@ -741,10 +741,14 @@ function tr(key, vars) {
             var textWrap = el('div', 'tg-rowtext');
             textWrap.appendChild(el('b', '', tr(slot.label)));
             var answerSide = (state.round && state.round.guessSide === 'A') ? 'B' : 'A';
-            var q = el('em', '', item ? text(item, slot.key === 'game' ? answerSide : 'B') : tr(slot.hint));
-            q.setAttribute('dir', (item && item.ar) ? 'rtl' : 'ltr');
-            q.setAttribute('dir', 'rtl');
-            textWrap.appendChild(q);
+            /* One grey line per row. When an item is drawn, that line is the
+               item itself; when none is drawn yet, the instruction line below
+               already says what the row wants, so there is nothing to add. */
+            if (item) {
+                var q = el('em', '', text(item, slot.key === 'game' ? answerSide : 'B'));
+                q.setAttribute('dir', 'rtl');
+                textWrap.appendChild(q);
+            }
             head2.appendChild(textWrap);
 
             var chips = el('div', 'tg-chips');

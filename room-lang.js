@@ -74,7 +74,7 @@
         "One thing to make today": "حاجة تعملها النهاردة",
         "Who knows who, one round": "مين يعرف مين، دور واحد",
         "Each of you answers alone": "كل واحد يجاوب لوحده",
-        "One extra, not from the five": "حاجة زيادة، مش من الخمسة",
+        "One extra on top of the five": "حاجة زيادة على الخمسة",
         "If you still have a minute": "لو لسه عندك دقيقة",
         "Surprise me": "فاجئني",
         "Quick game · one round": "لعبة سريعة · دور واحد",
