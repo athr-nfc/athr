@@ -66,11 +66,9 @@
         modelNoteAr: 'مكتوبة بموديل من الدليل المكتوب عن الموقع. اللي كتبته انت بس هو اللي اتبعت. إجابات اعرفني مش بتتبعت أبداً.',
         modelWaiting: 'Asking the model...',
         modelWaitingAr: 'بسأل الموديل...',
-        /* When the model does not answer at all. The Arabic is the guide's own
-           support line until the full sentence is given to us: nothing here is
-           written by us in Arabic. */
+        /* When the model does not answer at all. */
         modelFailed: 'The model did not answer just now. Send it to support instead.',
-        modelFailedAr: 'ابعت للدعم بدل كده',
+        modelFailedAr: 'الموديل ماردّش دلوقتي. ابعت للدعم بدل كده.',
         examples: ['How do I invite my partner?', 'How does the plant grow?', 'Why is a feature not working?'],
         examplesAr: ['إزاي أدعو شريكي؟', 'النبتة بتكبر إزاي؟', 'ليه حاجة مش شغالة؟'],
         suggestions: 'You can ask',
