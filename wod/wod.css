@@ -181,7 +181,12 @@
     padding: 14px 16px 4px;
     overflow-y: auto;
     min-height: 0;
+    /* A scroll settles on a card's edge, so the panel never shows a row of
+       chips sliced in half at the fold. */
+    scroll-snap-type: y proximity;
+    scroll-padding-block: 8px;
 }
+.wod-answer > .wod-card { scroll-snap-align: start; }
 
 .wod-card {
     background: #fff;
@@ -282,8 +287,17 @@
 }
 .wod-btn:hover { background: #FBF1EC; }
 
-.wod-near { margin-top: 12px; }
-.wod-near .wod-chip { margin: 6px 6px 0 0; }
+.wod-near {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+/* The label takes its own line, so no chip ever sits half beside it and no
+   chip is cut at the panel's edge. */
+.wod-near .wod-label { flex: 0 0 100%; }
+.wod-near .wod-chip { margin: 0; }
 
 .wod-note { margin: 6px 0 0; font-size: 12px; color: #8a6a60; }
 .wod-note.is-bad { color: #a4443f; }

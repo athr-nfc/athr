@@ -47,6 +47,9 @@
         personalLead: 'That is not a how-to. One of these is better than anything I could say:',
         personalAr: 'مش دي حاجة شرح، دي حاجة تتحكي.',
         openConflict: 'Say what is wrong',
+        openConflictAr: 'قول اللي مضايقك',
+        openWallAr: 'اطلب نتكلم',
+        openSuggestAr: 'حاجة صغيرة تفرحها',
         openWall: 'Ask to talk',
         openSuggest: 'One small thing to make them happy',
         where: 'Where',
@@ -86,11 +89,16 @@
     function roomIsArabic() {
         try {
             var root = document.documentElement;
-            if ((root.getAttribute('data-zk-lang') || '') === 'ar') return true;
-            if ((root.getAttribute('lang') || '').toLowerCase().indexOf('ar') === 0) return true;
-            if (window.ZK_I18N && window.ZK_I18N.lang === 'ar') return true;
-        } catch (e) { /* no document: stays English */ }
-        return false;
+            var chosen = root.getAttribute('data-zk-lang');
+            /* The room's own rule: Arabic unless it has been switched to
+               English. Anything else put an English panel inside an Arabic
+               room, which is the one thing he will not have. */
+            if (chosen) return chosen !== 'en';
+            if (window.ZK_I18N && window.ZK_I18N.lang) return window.ZK_I18N.lang !== 'en';
+            var lang = (root.getAttribute('lang') || '').toLowerCase();
+            if (lang.indexOf('ar') === 0) return true;
+        } catch (e) { /* no document: the room is still Arabic */ }
+        return true;
     }
 
     function wantsArabic(text) {
@@ -154,6 +162,7 @@
            which language it is in: an Arabic room gets an Arabic sheet, not
            Arabic answers inside English chrome */
         var ar0 = roomIsArabic();
+        state.ar = ar0;
 
         var wrap = el('div', 'wod-wrap');
         wrap.hidden = true;
@@ -169,16 +178,6 @@
         h.id = 'wod-title';
         if (ar0) { h.setAttribute('dir', 'rtl'); h.setAttribute('lang', 'ar'); }
         titles.appendChild(h);
-        /* In an Arabic room the English subtitle would be translated by the
-           room's own language pass into the same words as the title, so it is
-           left out rather than printed twice. */
-        if (!ar0) {
-            var ar = el('p', 'wod-title-ar', COPY.titleAr);
-            ar.setAttribute('dir', 'rtl');
-            ar.setAttribute('lang', 'ar');
-            titles.appendChild(ar);
-        }
-
         var closeBtn = el('button', 'wod-close', '');
         closeBtn.type = 'button';
         closeBtn.setAttribute('aria-label', COPY.close);
@@ -202,10 +201,6 @@
         form.appendChild(input);
         form.appendChild(send);
 
-        var hint = el('p', 'wod-hint', COPY.placeholderAr);
-        hint.setAttribute('dir', 'rtl');
-        hint.setAttribute('lang', 'ar');
-
         var chips = el('div', 'wod-chips');
         (ar0 ? COPY.examplesAr : COPY.examples).forEach(function (q) {
             var c = el('button', 'wod-chip', q);
@@ -221,7 +216,6 @@
         if (ar0) { foot.setAttribute('dir', 'rtl'); foot.setAttribute('lang', 'ar'); }
 
         body.appendChild(form);
-        if (!ar0) body.appendChild(hint);
         body.appendChild(chips);
         body.appendChild(answer);
         body.appendChild(foot);
@@ -283,13 +277,6 @@
         var t = el('h3', 'wod-card-title', ar ? (entry.ar || entry.title) : entry.title);
         box.appendChild(t);
 
-        if (entry.ar && !ar) {
-            var a = el('p', 'wod-card-ar', entry.ar);
-            a.setAttribute('dir', 'rtl');
-            a.setAttribute('lang', 'ar');
-            box.appendChild(a);
-        }
-
         var steps = (ar ? entry.stepsAr : entry.steps) || [];
         var ol = el('ol', 'wod-steps');
         steps.forEach(function (s) {
@@ -336,10 +323,6 @@
             box.appendChild(el('p', 'wod-p', COPY.unsureLeadAr));
         } else {
             box.appendChild(el('h3', 'wod-card-title', COPY.unsure));
-            var a = el('p', 'wod-card-ar', COPY.unsureAr);
-            a.setAttribute('dir', 'rtl');
-            a.setAttribute('lang', 'ar');
-            box.appendChild(a);
             box.appendChild(el('p', 'wod-p', COPY.unsureLead));
         }
 
@@ -439,13 +422,14 @@
         });
     }
 
-    function renderPersonal() {
+    function renderPersonal(arabic) {
+        var ar = !!arabic;
         var box = el('article', 'wod-card is-warm');
-        box.appendChild(el('h3', 'wod-card-title', COPY.personalLead));
-        var a = el('p', 'wod-card-ar', COPY.personalAr);
-        a.setAttribute('dir', 'rtl');
-        a.setAttribute('lang', 'ar');
-        box.appendChild(a);
+        if (ar) {
+            box.setAttribute('dir', 'rtl');
+            box.setAttribute('lang', 'ar');
+        }
+        box.appendChild(el('h3', 'wod-card-title', ar ? COPY.personalAr : COPY.personalLead));
 
         var row = el('div', 'wod-actions');
         var P = window.Plant || null;
@@ -461,9 +445,9 @@
             row.appendChild(b);
         }
 
-        flow(COPY.openConflict, function (P) { P.conflict(); });
-        flow(COPY.openWall, function (P) { P.open('wall'); });
-        flow(COPY.openSuggest, function (P) { P.open('suggest'); });
+        flow(ar ? COPY.openConflictAr : COPY.openConflict, function (P) { P.conflict(); });
+        flow(ar ? COPY.openWallAr : COPY.openWall, function (P) { P.open('wall'); });
+        flow(ar ? COPY.openSuggestAr : COPY.openSuggest, function (P) { P.open('suggest'); });
 
         if (row.childNodes.length) box.appendChild(row);
         else box.appendChild(el('p', 'wod-p', 'Open the room first, and the plant can take it from there.'));
@@ -484,9 +468,9 @@
             return;
         }
         var route = window.WODEngine.route(state.index, text);
-        var ar = wantsArabic(text);
+        var ar = (state.ar == null) ? roomIsArabic() : state.ar;
         if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry, ar));
-        else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal());
+        else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal(ar));
         else {
             dom.answer.appendChild(renderUnsure(route, ar));
             askModel(text, ar, route);
