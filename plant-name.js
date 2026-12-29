@@ -121,6 +121,24 @@
         setError('');
     }
 
+    /* A name is decoration; the day's question is not. The gate used to be the
+       only way in, so a visitor who did not want to name the rose never reached
+       the TODAY card behind it. "Not now" closes it for this visit and leaves
+       everything behind it usable. It comes back on the next visit, once, and
+       never in the middle of something. */
+    var SKIP_KEY = 'zk_plant_name_later';
+    function skippedNow() {
+        try { return sessionStorage.getItem(SKIP_KEY) === '1'; } catch (e) { return false; }
+    }
+    function skipForNow() {
+        try { sessionStorage.setItem(SKIP_KEY, '1'); } catch (e) { }
+        closeGate();
+    }
+    try {
+        var laterBtn = $('zk-naming-later');
+        if (laterBtn) laterBtn.addEventListener('click', function (e) { e.preventDefault(); skipForNow(); });
+    } catch (e) { }
+
     /* --- the name that did not land ----------------------------------------
        A write can be refused: a rule that has not caught up with a vault made a
        minute ago, a dropped connection. The name then lived on that phone alone,
@@ -257,6 +275,9 @@
             var name = waiting || local || readLocal(pendingKey());
             if (!name) {
                 if (isGuest()) return;
+                /* he said "not now" in this visit: the day's question comes
+                   first, and the gate waits for the next visit */
+                if (skippedNow()) return;
                 state.mode = 'first';
                 paintGate();
                 return;
