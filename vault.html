@@ -22178,7 +22178,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             document.head.appendChild(s);
         };
         var PLANT = ['plant-bank.js?v=1', 'plant-today.js?v=2', 'know-me.js?v=1'];
-        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=9'); }
+        function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=10'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
         var waiters = {};
@@ -22214,7 +22214,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             var t = e.target;
             while (t && t !== document) {
                 if (t.id === 'zk-tab-btn-together' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'together')) {
-                    window.__zkLazy('together.js?v=9'); return;
+                    window.__zkLazy('together.js?v=10'); return;
                 }
                 if (t.id === 'zk-plant-svg-host' || (t.getAttribute && t.getAttribute('data-zk-tab') === 'plant')) { warm(); return; }
                 t = t.parentNode;

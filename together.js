@@ -28,6 +28,7 @@
         side: 'A',
         names: { A: '', B: '' },
         day: '',
+        dayLoaded: false, // the day's own snapshot has been read
         set: {},          // slot -> itemId
         done: {},         // slot -> {A: ts, B: ts}
         used: {},         // itemId -> dayKey
@@ -342,10 +343,10 @@
         render();
     }
 
-    function watch(path, cb) {
+    function watch(path, cb, errCb) {
         var ref = root().child(path);
         var fn = ref.on('value', function (snap) { cb(snap.val()); }, function (err) {
-            failed(tr('errToday'), err);
+            if (errCb) errCb(err); else failed(tr('errToday'), err);
         });
         listeners.push(function () { ref.off('value', fn); });
         return ref;
@@ -374,17 +375,24 @@
         listeners = [];
 
         watch('day/' + state.day, function (v) {
+            state.dayLoaded = true;
             state.set = (v && v.set) || {};
             state.done = (v && v.done) || {};
-            if (!v || !v.set) ensureDay();
+            if (!state.set || !Object.keys(state.set).length) ensureDay();
             render();
+        }, function (err) {
+            /* the day could not be read: build the five from the same rule the
+               other side uses, so the two of them still see one set */
+            state.dayLoaded = true;
+            failed(tr('errToday'), err);
+            ensureDay();
         });
 
         watch('deck/used', function (v) {
             state.used = v || {};
             state.usedLoaded = true;
             render();
-            if (!state.set || !Object.keys(state.set).length) ensureDay();
+            ensureDay();
         });
         watch('custom', function (v) { state.custom = v || {}; render(); });
         watch('points', function (v) { state.points = { A: (v && v.A) || 0, B: (v && v.B) || 0 }; render(); });
@@ -413,46 +421,114 @@
         listeners.push(function () { ref.off('value', fn); });
     }
 
-    /* The day's five, built once per vault per day, from the bank, skipping
-       anything this vault has already had until the bank is used up. */
-    function pickFor(types, used, taken, vault) {
-        var pool = allItems().filter(function (i) { return types.indexOf(i.t) > -1 && !taken[i.id]; });
-        if (!pool.length) return null;
-        var fresh = pool.filter(function (i) { return !used[i.id]; });
-        if (!fresh.length) {
-            // this vault has seen every item of these kinds: start them again
-            fresh = pool;
-        }
-        fresh.sort(function (a, b) {
-            return hash(vault + '|' + a.id) - hash(vault + '|' + b.id);
-        });
-        return fresh[0];
+    /* The day's five, chosen once per vault per day.
+
+       Two things went wrong here. The set was decided from this device's own
+       memory of it (state.set), not from the database, so a second open - or a
+       phone whose used list answered before the day did - built a fresh five
+       and wrote it over the day's set. And the build marked its picks used as
+       it went, so the second build skipped the five that were already on
+       screen and put five different ones in their place. Answering one of them
+       was enough to make the whole block look new.
+
+       Now the five are computed from the vault and the day alone: a fixed
+       order per vault, and the day's place in it. Two devices, a reload, a
+       phone with no signal - all of them arrive at the same five, so the set
+       cannot drift inside a day even before it is stored. The store is then
+       decided by a transaction, so the first set written for the day is the
+       one that stays. */
+    function dayNumberOf(key) {
+        var p = String(key || '').split('-');
+        var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+        if (!y || !m || !d) return dayNumber();
+        return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
     }
 
-    function ensureDay() {
-        if (!state.vault || state.busy || !state.usedLoaded) return;
-        if (state.set && Object.keys(state.set).length) return;
-        state.busy = true;
-        var used = state.used || {};
+    /* A stable per-vault order over the bank, so the day's place in it means
+       the same thing on both sides. */
+    function poolFor(types, vault) {
+        return allItems()
+            .filter(function (i) { return types.indexOf(i.t) > -1; })
+            .sort(function (a, b) { return hash(vault + '|' + a.id) - hash(vault + '|' + b.id); });
+    }
+
+    function pickFor(types, taken, vault, dayNo) {
+        var pool = poolFor(types, vault).filter(function (i) { return !taken[i.id]; });
+        if (!pool.length) return null;
+        /* the day's own place in the order: the next one each day, the bank
+           again once it has all been seen */
+        var at = ((dayNo % pool.length) + pool.length) % pool.length;
+        return pool[at];
+    }
+
+    function buildDay() {
+        var dayNo = dayNumberOf(state.day);
         var taken = {};
         var set = {};
         SLOTS.forEach(function (slot) {
-            var item = pickFor(slot.types, used, taken, state.vault);
+            var item = pickFor(slot.types, taken, state.vault, dayNo);
             if (item) {
                 set[slot.key] = item.id;
                 taken[item.id] = true;
-                used[item.id] = state.day;
             }
         });
-        var writes = [];
-        writes.push(root().child('day/' + state.day + '/set').set(set));
-        writes.push(root().child('deck/used').update(used));
-        Promise.all(writes).catch(function (err) {
-            failed(tr('errFive'), err);
-        }).then(function () {
+        return set;
+    }
+
+    function ensureDay() {
+        if (!state.vault || state.busy || !state.usedLoaded || !state.dayLoaded) return;
+        if (state.set && Object.keys(state.set).length) return;
+        var set = buildDay();
+        if (!Object.keys(set).length) return;
+        state.busy = true;
+        var day = state.day;
+        /* The day's node is written once. Whoever gets there first decides it;
+           anyone who arrives after a set exists leaves the day exactly as it
+           is, answers and ticks included. */
+        root().child('day/' + day).transaction(function (cur) {
+            if (cur && cur.set && Object.keys(cur.set).length) return; // the day already has its five
+            var next = {};
+            Object.keys(cur || {}).forEach(function (k) { next[k] = cur[k]; });
+            next.set = set;
+            return next;
+        }, function (err, committed, snap) {
             state.busy = false;
+            var v = snap && snap.val ? snap.val() : null;
+            if (v && v.set) {
+                state.set = v.set;
+                state.done = v.done || state.done;
+            } else if (!err) {
+                state.set = set;
+            }
+            if (err) {
+                /* not stored, but the five are still the five: the same rule
+                   gives the other side the same ones */
+                state.set = set;
+                failed(tr('errFive'), err);
+            }
             render();
+            if (committed) {
+                var mine = {};
+                Object.keys(set).forEach(function (k) { mine[set[k]] = day; });
+                root().child('deck/used').update(mine).catch(function () { });
+            }
         });
+    }
+
+    /* the room can stay open past midnight: the day's five change once, there */
+    function checkDay() {
+        if (!state.vault) return;
+        var today = dayKey();
+        if (today === state.day) return;
+        state.day = today;
+        state.set = {};
+        state.done = {};
+        state.dayLoaded = false;
+        state.busy = false;
+        state.round = null;
+        state.answers = { A: null, B: null };
+        startListening();
+        render();
     }
 
     function toggleDone(slot, sideKey) {
@@ -471,12 +547,10 @@
         if (!pool.length) return;
         pool.sort(function (a, b) { return hash(state.vault + '#' + Date.now() + a.id) - hash(state.vault + '#' + Date.now() + b.id); });
         var pick = pool[0];
-        var set = Object.assign({}, state.set);
-        set.surprise = pick.id;
-        var used = Object.assign({}, state.used);
-        used[pick.id] = state.day;
-        root().child('day/' + state.day + '/set').set(set);
-        root().child('deck/used').set(used);
+        /* one child, not the whole set: a surprise pressed on one side must not
+           write over the five the other side is looking at */
+        root().child('day/' + state.day + '/set/surprise').set(pick.id);
+        root().child('deck/used/' + pick.id).set(state.day);
     }
 
     function sealGuess(textValue) {
@@ -855,6 +929,11 @@
         state.ready = true;
         startListening();
         render();
+        /* a room left open past midnight turns over on its own */
+        setInterval(checkDay, 60000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) checkDay();
+        });
     }
 
     var tries = 0;
@@ -877,6 +956,7 @@
     window.AtharTogether = {
         boot: boot,
         state: state,
+        checkDay: checkDay,
         refresh: function () { state.names = currentNames(); state.side = currentSide(); state.vault = currentVault(); render(); }
     };
 })();
