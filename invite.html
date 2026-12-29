@@ -269,9 +269,19 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (el) el.classList.toggle('hide', v !== id);
     });
   };
-  var bad = function (title, line) { set('b-title', title); set('b-line', line); show('view-bad'); };
+  var bad = function (title, line) {
+    var d = dead();
+    document.documentElement.setAttribute('dir', d === COPY.ar ? 'rtl' : 'ltr');
+    document.documentElement.setAttribute('lang', d === COPY.ar ? 'ar' : 'en');
+    set('b-title', title); set('b-line', line); show('view-bad');
+  };
+  /* The dead end is the one screen with no language switch on it, and the site's
+     rule is Arabic unless the person chose English. A guest whose phone has
+     never chosen used to land on a fully English page here, with no way to
+     ask for Arabic. A language they did choose still wins. */
+  var dead = function () { return COPY[LANG] || COPY.ar; };
   var token = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9]/g, '');
-  if (!token) { bad(T.badTitle, T.badLine); return; }
+  if (!token) { bad(dead().badTitle, dead().badLine); return; }
   /* The SDK comes in the three tags above this page. On a slow connection it
      can still be in flight when this line runs, and this page used to answer
      "this link is not valid" for a link that was perfectly fine - a dead end
@@ -291,7 +301,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         return;
       }
       if (++sdkTries < 40) { setTimeout(sdkAgain, 250); return; }
-      bad(T.badTitle, T.offline);
+      bad(dead().badTitle, dead().offline);
     };
     setTimeout(sdkAgain, 250);
     return;
@@ -492,15 +502,15 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
 
   ref.once('value').then(function (snap) {
     var inv = snap.val();
-    if (!inv) return bad(T.badTitle, T.badLine);
+    if (!inv) return bad(dead().badTitle, dead().badLine);
     if (inv.vaultId) typedVaultId = String(inv.vaultId);
     /* the table names these four lines revokedTitle/revokedLine and
        expiredTitle/expiredLine; this used to read T.revoked and T.expired, so
        a cancelled link fell back to English inside the Arabic page, and both
        showed the "not valid" heading instead of saying what happened */
-    if (inv.state === 'revoked') return bad(T.revokedTitle || T.badTitle, T.revokedLine || T.revoked || 'This link was cancelled.');
-    if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(T.expiredTitle || T.badTitle, T.expiredLine || T.expired || 'This link expired.');
-    if (inv.state === 'done') return bad(T.usedTitle, T.usedLine);
+    if (inv.state === 'revoked') return bad(dead().revokedTitle || dead().badTitle, dead().revokedLine || dead().revoked || 'This link was cancelled.');
+    if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(dead().expiredTitle || dead().badTitle, dead().expiredLine || dead().expired || 'This link expired.');
+    if (inv.state === 'done') return bad(dead().usedTitle, dead().usedLine);
     markOpened(inv);
 
 
@@ -511,8 +521,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
          line sends the person to sign in and find nothing. Read the folder the
          invite names and say which of the two it is. A refused read means the
          folder is not there: a vault is readable once its settings name you. */
-      var sayUsed = function () { bad(T.usedTitle, T.usedLine); };
-      var sayJoined = function () { bad(T.joinedTitle || T.usedTitle, T.joinedLine || T.usedLine); };
+      var sayUsed = function () { bad(dead().usedTitle, dead().usedLine); };
+      var sayJoined = function () { bad(dead().joinedTitle || dead().usedTitle, dead().joinedLine || dead().usedLine); };
       return firebase.database().ref('users/' + vaultId()).once('value').then(function (vs) {
         if (vs && vs.exists()) sayUsed(); else sayJoined();
       }, function () { sayJoined(); });
@@ -529,9 +539,9 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     show('view-form');
   }).catch(function (err) {
     if (err && /permission_denied|PERMISSION_DENIED/i.test(String(err.code || '') + ' ' + String(err.message || ''))) {
-      return bad(T.badTitle, T.rules || 'The database refused this.');
+      return bad(dead().badTitle, dead().rules || 'The database refused this.');
     }
-    bad(T.badTitle, T.badLine);
+    bad(dead().badTitle, dead().badLine);
   });
 
   form.addEventListener('submit', async function (e) {
@@ -792,7 +802,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     }).catch(function (err) {
       btn.disabled = false;
       btn.textContent = T.join || 'Join';
-      if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
+      if (err && err.message === 'used') return bad(dead().usedTitle, dead().usedLine);
       if (err && err.message === 'sameperson') return fail(T.samePerson || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
       if (err && err.message === 'hasvault') return fail(String(T.hasVault || 'This name already opens a vault ({vault}). Sign in with it instead of making a second one.').replace('{vault}', err.vault || ''));
       if (err && err.message === 'hasroom') return fail(String(T.hasRoom || 'This account already belongs to a vault ({vault}). Sign in with the name you joined with instead of opening a second one.').replace('{vault}', err.vault || ''));
