@@ -9036,20 +9036,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <i class="ri-lifebuoy-line text-lg"></i> Report a problem
                         </button>
                                                 <div id="zk-partner-gmail-row" class="hidden w-full bg-slate-100 rounded-[20px] p-3">
-                            <label for="in-partner-gmail"
-                                class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">Partner's
-                                Gmail</label>
-                            <div class="flex gap-2">
-                                <input id="in-partner-gmail" type="email" inputmode="email" autocomplete="email"
-                                    placeholder="partner@gmail.com"
-                                    class="flex-1 min-w-0 bg-white border border-slate-200 rounded-[16px] px-4 py-3 text-sm font-bold text-gray-700 outline-none">
-                                <button type="button" onclick="zkInvitePartnerByEmail(true)"
-                                    class="bg-slate-900 text-white rounded-[16px] px-4 py-3 font-black uppercase tracking-widest text-[10px]">Send</button>
-                            </div>
+                            <p class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-2">The way in for your partner</p>
+                            <p id="zk-partner-door-note" class="text-[11px] leading-relaxed text-slate-600 px-2 pb-3"></p>
+                            <a id="zk-partner-door-wa" href="#" target="_blank" rel="noopener"
+                                class="block w-full text-center bg-slate-900 text-white rounded-[16px] px-4 py-3 font-black uppercase tracking-widest text-[10px] no-underline">Send it on WhatsApp</a>
                         </div>
 <button type="button" onclick="zkInvitePartnerByEmail()"
                             class="w-full bg-slate-100 text-slate-600 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-colors shadow-sm flex items-center justify-center gap-2">
-                            <i class="ri-mail-add-line text-lg"></i> Add your partner's Gmail
+                            <i class="ri-whatsapp-line text-lg"></i> Send your partner the way in
                         </button>
                         <button type="button" onclick="SanctuaryEngine.logout()"
                             class="w-full bg-red-100/50 text-red-500 rounded-[20px] py-4 font-black uppercase tracking-widest text-[10px] hover:bg-red-200/50 transition-colors shadow-sm flex items-center justify-center gap-2">
@@ -17656,11 +17650,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
             };
 
-            /* One identity across the two doors: the owner names the partner's
-               Gmail here, and the partner signs in with Google and types this
-               vault's code to join. The invite is a note, not a permission: the
-               access is written by the invited account when it accepts. */
-            window.zkInvitePartnerByEmail = async function (submitted) {
+            /* The way in for the partner, in the owner's own settings.
+               Google came off the sign-in page, and the page code was never
+               the door: the partner signs in with their own name and the
+               password the owner set when the page was made, and picks their
+               own the first time. This row used to ask for the partner's
+               Gmail and then send the owner to a Google button and a code
+               field that no longer exist. It now says what the door is and
+               hands the owner one press that sends it, room name included. */
+            window.zkInvitePartnerByEmail = function () {
                 let folder = '';
                 try {
                     folder = String((typeof currentUser !== 'undefined' && currentUser && currentUser !== 'guest') ? currentUser : '');
@@ -17669,34 +17667,26 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     try { folder = String((window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : ''); } catch (e) { }
                 }
                 if (!folder || folder === 'undefined' || folder === 'null') return alert('Sign in to the vault first.');
-                const gmailRow = document.getElementById('zk-partner-gmail-row');
-                const gmailField = document.getElementById('in-partner-gmail');
-                if (!submitted) {
-                    /* A native prompt over a couple's own settings sheet is the
-                       browser talking to them, not their product. The field is
-                       part of the sheet instead. */
-                    if (gmailRow) gmailRow.classList.remove('hidden');
-                    if (gmailField) { try { gmailField.focus(); } catch (e) { } }
-                    return;
+                const row = document.getElementById('zk-partner-gmail-row');
+                const note = document.getElementById('zk-partner-door-note');
+                const link = document.getElementById('zk-partner-door-wa');
+                if (row) row.classList.remove('hidden');
+                /* the room's own name, because that is how the partner knows
+                   which page is theirs; the folder only when the room has not
+                   said its name yet */
+                const vs = window.vaultState || {};
+                let room = String(vs.n || '').trim();
+                if (!room) {
+                    const a = String(vs.parentA_name || '').trim(), b = String(vs.parentB_name || '').trim();
+                    if (a && b) room = a + ' & ' + b;
                 }
-                const typed = gmailField ? gmailField.value : '';
-                if (!typed) return alert("Type your partner's Gmail first.");
-                const email = String(typed).trim().toLowerCase();
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('That does not look like an email address.');
-                try {
-                    await firebase.database().ref('users/' + folder + '/settings/invite').set({ email: email, at: Date.now(), by: 'vault' });
-                    /* Google came off the sign-in page, and the code was never
-                       the door: a partner signs in with their own name and the
-                       password the owner set when the page was made, and picks
-                       their own password the first time. Telling the owner to
-                       pass on a code sent them to a field that no longer
-                       exists. */
-                    alert('Saved. Your partner signs in on the sign-in page with their name and the password you set for them when you made the page, and they choose their own the first time.');
-                    if (gmailField) gmailField.value = '';
-                    if (gmailRow) gmailRow.classList.add('hidden');
-                } catch (e) {
-                    alert('Could not save that: ' + ((e && e.message) || 'the database refused'));
-                }
+                if (!room) room = folder;
+                const ar = (document.documentElement.getAttribute('data-zk-lang') || 'ar') !== 'en';
+                const msg = ar
+                    ? ('صفحتنا على أثر اسمها ' + room + '.\nادخل باسمك وكلمة السر اللي بعتهالك، وأول مرة تدخل هتختار كلمة سر جديدة.')
+                    : ('Our page on Athr is ' + room + '.\nSign in with your name and the password I sent you. You will pick your own the first time.');
+                if (note) note.textContent = msg.replace(/\n/g, ' ');
+                if (link) link.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
             };
 
             /* The names are kept in state as they are typed; the button is the

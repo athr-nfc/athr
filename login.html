@@ -904,8 +904,8 @@ function waMessage(){
     if(!code) return '';
     var room=waRoom || code;
     return waLang()==='en'
-        ? 'Our page on Athr is ' + room + '.\nThe page code is ' + code + '.\nSign in and type the code.'
-        : 'صفحتنا على أثر اسمها ' + room + '.\nكود الصفحة: ' + code + '.\nادخل واكتب الكود.';
+        ? 'Our page on Athr is ' + room + '.\nSign in with your name and the password I sent you. You will pick your own the first time.'
+        : 'صفحتنا على أثر اسمها ' + room + '.\nادخل باسمك وكلمة السر اللي بعتهالك، وأول مرة تدخل هتختار كلمة سر جديدة.';
 }
 function waUrl(){
     var m=waMessage();
