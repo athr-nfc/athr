@@ -26,7 +26,7 @@ const T = tables();
 const EN = Object.keys(T.en);
 const AR = Object.keys(T.ar);
 
-const MODULES = ['feel-state.js', 'state-sheet.js', 'memory-page.js', 'our-feeling.js'];
+const MODULES = ['feel-state.js', 'state-sheet.js', 'memory-page.js', 'our-feeling.js', 'journal-versions.js', 'vault-safety.js'];
 
 function asked() {
     const out = new Set();
@@ -47,7 +47,7 @@ test('both languages carry the same words', () => {
 
 test('every word the panels ask for is there', () => {
     const used = asked();
-    assert.ok(used.length > 50, 'the panels ask by name: ' + used.length);
+    assert.ok(used.length > 60, 'the panels ask by name: ' + used.length);
     assert.deepEqual(used.filter((k) => !EN.includes(k) || !AR.includes(k)), []);
 });
 

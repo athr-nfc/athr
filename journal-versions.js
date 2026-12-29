@@ -36,6 +36,15 @@
 (function (window, document) {
     'use strict';
 
+    /* The drawer's own words, in the room's language: room-words.js holds them
+       in both languages and athar:lang says when the room changed. The words a
+       couple wrote - the page itself, the name on a version - never pass
+       through here. */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
+    }
+
     var CAP = 40;                       /* versions kept per page */
     var SEED_KEY = '0000000000000_seed';/* one fixed key, so two partners
                                            seeding the same page cannot make
@@ -158,6 +167,15 @@
         }
 
         return d.ref('/').update(upd).then(function () {
+
+    /* The drawer's own words, in the room's language: room-words.js holds them
+       in both languages and athar:lang says when the room changed. The words a
+       couple wrote - the page itself, the name on a version - never pass
+       through here. */
+    function t(key, vars) {
+        try { if (window.RoomWords) return window.RoomWords.t(key, vars); } catch (e) { /* fall through */ }
+        return '';
+    }
             if (made) {
                 noteRow(page, made.key, made.row);
                 prune(v, page);
@@ -279,8 +297,8 @@
         btn.type = 'button';
         btn.id = 'zk-jv-btn';
         btn.className = 'zk-jv-btn';
-        btn.setAttribute('aria-label', 'Versions of this page');
-        btn.title = 'Versions of this page';
+        btn.setAttribute('aria-label', t('jv.title'));
+        btn.title = t('jv.title');
         btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" width="13" height="13"><path d="M12 8v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="zk-jv-count" class="zk-jv-count">0</span>';
         btn.addEventListener('click', openSheet);
         anchor.parentNode.insertBefore(btn, anchor.nextSibling);
@@ -302,13 +320,13 @@
     function relTime(at) {
         if (!at) return '';
         var secs = Math.max(0, Math.round((Date.now() - at) / 1000));
-        if (secs < 60) return 'just now';
+        if (secs < 60) return t('jv.justNow');
         var mins = Math.round(secs / 60);
-        if (mins < 60) return mins + ' min ago';
+        if (mins < 60) return t('jv.minAgo', { n: mins });
         var hrs = Math.round(mins / 60);
-        if (hrs < 24) return hrs + ' h ago';
+        if (hrs < 24) return t('jv.hourAgo', { n: hrs });
         var days = Math.round(hrs / 24);
-        if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+        if (days < 7) return t(days === 1 ? 'jv.dayAgo' : 'jv.daysAgo', { n: days });
         try {
             return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
         } catch (e) { return ''; }
@@ -316,14 +334,14 @@
 
     function whoLabel(row) {
         if (row.name) return row.name;
-        if (row.by === 'A' || row.by === 'B') return 'Partner ' + row.by;
-        return row.kind === 'seed' ? 'Before' : 'A partner';
+        if (row.by === 'A' || row.by === 'B') return t(row.by === 'A' ? 'jv.partnerA' : 'jv.partnerB');
+        return row.kind === 'seed' ? t('jv.before') : t('jv.aPartner');
     }
 
     function previewText(row) {
         var t = String(row.type || '').replace(/\s+/g, ' ').trim();
         if (t) return t.length > 90 ? t.slice(0, 90) + '…' : t;
-        return row.draw ? '' : 'An empty page';
+        return row.draw ? '' : t('jv.emptyPage');
     }
 
     function sheet() {
@@ -334,11 +352,11 @@
         el.className = 'zk-jv-sheet';
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-modal', 'true');
-        el.setAttribute('aria-label', 'Versions of this page');
+        el.setAttribute('aria-label', t('jv.title'));
         el.innerHTML = '<div class="zk-jv-card">' +
             '<div class="zk-jv-head">' +
-              '<div><p class="zk-jv-title">Every version</p><p class="zk-jv-sub" id="zk-jv-sub"></p></div>' +
-              '<button type="button" class="zk-jv-x" id="zk-jv-x" aria-label="Close">✕</button>' +
+              '<div><p class="zk-jv-title">' + t('jv.everyVersion') + '</p><p class="zk-jv-sub" id="zk-jv-sub"></p></div>' +
+              '<button type="button" class="zk-jv-x" id="zk-jv-x" aria-label="' + t('jv.close') + '">✕</button>' +
             '</div>' +
             '<div class="zk-jv-list" id="zk-jv-list"></div>' +
             '</div>';
@@ -375,14 +393,15 @@
         var rows = versionsOfPage(page);
         var sub = document.getElementById('zk-jv-sub');
         if (sub) {
-            sub.textContent = 'Page ' + page + ' · ' +
-                (rows.length === 0 ? 'no versions yet' : rows.length + (rows.length === 1 ? ' version' : ' versions'));
+            sub.textContent = rows.length === 0
+                ? t('jv.pageNone', { n: page })
+                : t(rows.length === 1 ? 'jv.pageOne' : 'jv.pageMany', { n: page, m: rows.length });
         }
         list.textContent = '';
         if (!rows.length) {
             var empty = document.createElement('p');
             empty.className = 'zk-jv-empty';
-            empty.textContent = 'Nothing has been saved on this page yet. The first save starts the list.';
+            empty.textContent = t('jv.emptyList');
             list.appendChild(empty);
             return;
         }
@@ -414,7 +433,7 @@
         nm.textContent = whoLabel(row);
         var when = document.createElement('span');
         when.className = 'zk-jv-when';
-        when.textContent = relTime(row.at) + (row.kind === 'restore' ? ' · restored' : '');
+        when.textContent = relTime(row.at) + (row.kind === 'restore' ? t('jv.restored') : '');
         when.title = row.at ? new Date(row.at).toLocaleString() : '';
         who.appendChild(nm);
         who.appendChild(when);
@@ -435,18 +454,18 @@
         if (isCurrent) {
             var tag = document.createElement('span');
             tag.className = 'zk-jv-now';
-            tag.textContent = 'On the page';
+            tag.textContent = t('jv.onThePage');
             side.appendChild(tag);
         } else if (state.pending === row.key) {
             var yes = document.createElement('button');
             yes.type = 'button';
             yes.className = 'zk-jv-restore yes';
-            yes.textContent = 'Restore';
+            yes.textContent = t('jv.restore');
             yes.addEventListener('click', function () { doRestore(row); });
             var no = document.createElement('button');
             no.type = 'button';
             no.className = 'zk-jv-restore';
-            no.textContent = 'Keep';
+            no.textContent = t('jv.keep');
             no.addEventListener('click', function () { state.pending = null; renderList(); });
             side.appendChild(yes);
             side.appendChild(no);
@@ -454,7 +473,7 @@
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'zk-jv-restore';
-            btn.textContent = 'Restore';
+            btn.textContent = t('jv.restore');
             btn.addEventListener('click', function () {
                 state.pending = row.key;
                 renderList();
@@ -535,6 +554,27 @@
         cap: CAP,
         _state: state
     };
+
+    /* the drawer is open while the couple flips the room's language: rebuild
+       its labels in place, and never its rows' words */
+    document.addEventListener('athar:lang', function () {
+        try {
+            var btn = document.getElementById('zk-jv-btn');
+            if (btn) {
+                btn.setAttribute('aria-label', t('jv.title'));
+                btn.title = t('jv.title');
+            }
+            var el = document.getElementById('zk-jv-sheet');
+            if (el) {
+                var head = el.querySelector('.zk-jv-title');
+                if (head) head.textContent = t('jv.everyVersion');
+                var x = document.getElementById('zk-jv-x');
+                if (x) x.setAttribute('aria-label', t('jv.close'));
+                var sub = document.getElementById('zk-jv-sub');
+                if (sub && state.open) renderList();
+            }
+        } catch (e) { /* the drawer keeps what it has */ }
+    });
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', mount);

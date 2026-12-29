@@ -330,6 +330,31 @@
         "This is what the plant keeps. Anything you both made is here. Anything that is only yours stays behind your own side and is listed only for you.":
             "ده اللي النبتة حافظاه. أي حاجة عملتوها سوا موجودة هنا. وأي حاجة بتاعتك انت بس بتفضل على صفك انت، ومكتوبة لك لوحدك.",
         "Write something sweet...": "اكتب حاجة حلوة...",
+
+        /* The room's input placeholders. They are attributes, not text, and the
+           walk already translates those - but only when the exact string is in
+           this table, which is why they stayed English. Nothing here is a
+           couple's own words: a placeholder is written by the room. */
+        "A name only the two of you use": "اسم انتوا الاتنين بس بتستخدموه",
+        "A lovely moment or something you appreciated...": "لحظة حلوة أو حاجة استريحتها...",
+        "A small thing to do together...": "حاجة صغيرة تعملوها سوا...",
+        "Add a short note...": "ضيف سطر قصير...",
+        "Add a sunny moment...": "ضيف لحظة دافية...",
+        "Artist": "الفنان",
+        "Deep in my soul, I found a memory...": "جوه قلبي لقيت ذكرى...",
+        "Enter Name...": "اكتب الاسم...",
+        "Enter Password...": "اكتب كلمة السر...",
+        "My dearest...": "حبيبي...",
+        "October 10, 2024 ♡ The best day ever": "١٠ أكتوبر ٢٠٢٤ ♡ أحلى يوم",
+        "One line, just for you for now": "سطر واحد، ليك لوحدك دلوقتي",
+        "Or paste the picture link here (https://...)": "أو الصق لينك الصورة هنا (https://...)",
+        "Our First Date": "أول يوم لينا",
+        "Partner's Nickname": "اسم الشريك",
+        "Paste lyrics here if auto-fetch fails...": "الصق الكلمات هنا لو الجلب التلقائي فشل...",
+        "Pour your heart out here... ✨": "اكتب اللي في قلبك هنا... ✨",
+        "Shared plant name": "اسم النبتة المشترك",
+        "What happened?": "حصل إيه؟",
+        "who are you? 🌸": "انت مين؟ 🌸",
     };
 
     /* ON. The room speaks the language its couple chose, and the switch in the
