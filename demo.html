@@ -10699,13 +10699,70 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 return true;
             }
 
+            /* ---- signing an upload ----------------------------------------
+               The upload preset is not a secret and cannot be one: it sits in
+               this page, so anyone who reads the page can upload into the
+               account under his name. The preset is signed from now on, and the
+               signature is asked for per upload, with the customer's own
+               Firebase token as the proof that a signed-in person is uploading.
+
+               There is no unsigned fallback on purpose. A fallback would reopen
+               exactly the hole this closes and would make a broken signer
+               invisible - the upload would keep working while the door stood
+               open. A signer that fails fails loudly, in the room's own notice. */
+            var ZK_SIGNER = 'https://athr-upload-signer.pages.dev/sign';
+            var ZK_UPLOAD_PRESET = 'zekra_vault_media';
+            async function zkSignUpload() {
+                if (!window.firebase || !firebase.auth || !firebase.auth().currentUser) {
+                    throw new Error('Sign-in is needed before an upload.');
+                }
+                var token = await firebase.auth().currentUser.getIdToken();
+                var ask = async function () {
+                    var ctrl = null, timer = null;
+                    try {
+                        if (typeof AbortController === 'function') {
+                            ctrl = new AbortController();
+                            /* a hung signer must not hang the upload screen */
+                            timer = setTimeout(function () { ctrl.abort(); }, 10000);
+                        }
+                        return await fetch(ZK_SIGNER, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ params: { upload_preset: ZK_UPLOAD_PRESET } }),
+                            signal: ctrl ? ctrl.signal : undefined
+                        });
+                    } finally { if (timer) clearTimeout(timer); }
+                };
+                var res;
+                try {
+                    res = await ask();
+                } catch (netErr) {
+                    /* one more try, and only when nothing answered: a signer
+                       that replied is never asked twice */
+                    await new Promise(function (r) { setTimeout(r, 600); });
+                    res = await ask();
+                }
+                if (!res || !res.ok) throw new Error('Signer refused the upload (' + (res ? res.status : 'no response') + ').');
+                var s = await res.json();
+                if (!s || !s.signature || !s.timestamp || !s.api_key) throw new Error('Signer returned no signature.');
+                return s;
+            }
+
             async function uploadToStorage(file, path, resourceType = null) {
                 try {
                     console.log("🚀 Starting Cloudinary Upload...");
                     const formData = new FormData();
                     const fileName = (path && String(path).split('/').pop()) || (file && file.name) || 'upload.bin';
                     formData.append('file', file, fileName);
-                    formData.append('upload_preset', 'zekra_vault_media');
+                    /* the signature comes before anything is sent: without it
+                       the upload does not leave the page. Only these fields are
+                       signed, so nothing else may be added to this form without
+                       going into the signer's params too. */
+                    const signedUpload = await zkSignUpload();
+                    formData.append('upload_preset', signedUpload.upload_preset || ZK_UPLOAD_PRESET);
+                    formData.append('timestamp', signedUpload.timestamp);
+                    formData.append('api_key', signedUpload.api_key);
+                    formData.append('signature', signedUpload.signature);
 
                     // ★ DYNAMIC ENDPOINT: Use /video/upload for video & audio files, /image/upload for images
                     const mime = (file && file.type ? file.type : '').toLowerCase();
