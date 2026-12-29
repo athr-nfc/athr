@@ -343,26 +343,58 @@ function tr(key, vars) {
         return 'A';
     }
 
-    /* The names the room is actually wearing. The header is the one place the
-       couple always recognises, so it is read first: a stored name that the
-       header does not show is a leftover from another room or an old test, and
-       printing it in a question ("the thing that reveals Yahya most") is worse
-       than printing no name at all. */
+    /* The names the room is actually wearing. The room's own title is the one
+       place the couple always recognises - the header carries it, and the room
+       record carries it - so the pair is read from there first. A stored name
+       that the title does not carry is a leftover from another room, a demo
+       seed or an old test, and printing it in a question ("the thing that
+       reveals Yahya most" in a room that never held a Yahya) is worse than
+       printing no name at all. */
+    var NAME_SEP = /\s*(?:&|\+|\u2665|\u2661|\u2764|\u2763|\u2665\ufe0f|\ud83c\udf39|\ud83d\udc95|\ud83d\udc96|\ud83d\udc97|\ud83d\udc93|\ud83d\udc98|\ud83d\udc9d|\ud83d\udc9e|\ud83d\udc9f|\ud83d\udc9b|\ud83d\udc9a|\ud83d\udc99|\ud83e\udd0d|\ud83e\udd0e|\u2728|\ud83d\udcab|\u2b50|\u00d7|\|\/|\u00b7|\band\b|\u0648)\s*/i;
+
+    function nameParts(raw) {
+        var txt = String(raw || '').trim();
+        if (!txt) return {};
+        var parts = txt.split(NAME_SEP).map(function (x) {
+            /* a stray mark left on the edge of a name is not part of it */
+            return x.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
+        }).filter(Boolean);
+        if (parts.length >= 2) return { A: parts[0], B: parts[1], raw: txt };
+        return {};
+    }
+
     function headerNames() {
         try {
             var el = document.getElementById('ui-n');
-            var raw = el ? String(el.textContent || '') : '';
-            if (!raw.trim()) return {};
-            var parts = raw.split(/\s*(?:&|\+|\u2665|\u2661|\u2764|\ud83c\udf39|\band\b|\u0648)\s*/i)
-                .map(function (x) { return x.trim(); })
-                .filter(Boolean);
-            if (parts.length >= 2) return { A: parts[0], B: parts[1] };
-            return {};
+            return nameParts(el ? String(el.textContent || '') : '');
         } catch (e) { return {}; }
     }
 
-    function currentNames() {
+    /* The room's own pair, in the order the couple sees it: the header, then
+       the room's stored title. Nothing else can introduce a name. */
+    function roomPair() {
         var hdr = headerNames();
+        if (hdr.A && hdr.B) return hdr;
+        var vs = window.vaultState || {};
+        var t = nameParts(vs.n);
+        if (t.A && t.B) return t;
+        return hdr;
+    }
+
+    /* Two spellings of one name: the room shows a shortened form in its title
+       and the record keeps what was typed. Compared on the first word, case
+       and spacing aside, so "yossif" and "Yossif Ahmed" are the same person. */
+    function sameName(x, y) {
+        var k = function (v) {
+            return String(v || '').toLowerCase().replace(/\s+/g, ' ').trim().split(' ')[0];
+        };
+        var a = k(x), b = k(y);
+        if (!a || !b) return false;
+        return a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0;
+    }
+
+    function currentNames() {
+        var pair = roomPair();
         var zk = window.__zkPartnerNames || {};
         var vs = window.vaultState || {};
         var clean = function (v) {
@@ -370,10 +402,27 @@ function tr(key, vars) {
             if (!s || s === 'A' || s === 'B' || s === 'Partner A' || s === 'Partner B') return '';
             return s;
         };
-        return {
-            A: clean(hdr.A) || clean(zk.a) || clean(vs.parentA_name) || '',
-            B: clean(hdr.B) || clean(zk.b) || clean(vs.parentB_name) || ''
-        };
+        /* A pair read off the room's own title is the whole answer: a stored
+           field is only used when the room has no title to read, because a
+           stored field is exactly what carried another room's name. */
+        if (pair.A && pair.B) {
+            var a = clean(pair.A) || '';
+            var b = clean(pair.B) || '';
+            /* the title reads left to right; the sides are who signed in. The
+               stored pair only says which title half belongs to which side,
+               so a title written the other way round still names the right
+               person without ever introducing a name of its own. */
+            var sA = clean(vs.parentA_name);
+            var sB = clean(vs.parentB_name);
+            if (a && b && a !== b && sA && sB && sameName(a, sB) && sameName(b, sA)) {
+                var t = a; a = b; b = t;
+            }
+            if (a && b && a !== b) return { A: a, B: b };
+        }
+        var A = clean(pair.A) || clean(zk.a) || clean(vs.parentA_name) || '';
+        var B = clean(pair.B) || clean(zk.b) || clean(vs.parentB_name) || '';
+        if (A && B && A === B) B = '';
+        return { A: A, B: B };
     }
 
     /* ---------- data ---------- */
