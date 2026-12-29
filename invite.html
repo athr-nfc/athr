@@ -508,9 +508,34 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       }, function () { return null; });
   }
 
-  ref.once('value').then(function (snap) {
-    var inv = snap.val();
-    if (!inv) return bad(dead().badTitle, dead().badLine);
+  /* One read per field, never one read of the whole invitation. The claim each
+     person leaves behind carries a verifier for their password, and a node that
+     anyone holding the link can read must not carry one: the verifier stays
+     inside the claim, which only the two people who claimed this invitation can
+     read. What this page needs before anyone joins is the state, the expiry, the
+     id the master typed, and the other side's name and account. */
+  var fieldOf = function (s) { return (s && s.exists()) ? s.val() : null; };
+  var safe = function (path) {
+    return ref.child(path).once('value').then(function (s) { return s; }, function () { return null; });
+  };
+  var readInvite = function () {
+    return Promise.all([
+      safe('state'), safe('expiresAt'), safe('vaultId'), safe('opened'),
+      safe('claims/A/him'), safe('claims/A/at'), safe('claims/A/uid'), safe('claims/A/lang'),
+      safe('claims/B/him'), safe('claims/B/at'), safe('claims/B/uid'), safe('claims/B/lang')
+    ]).then(function (s) {
+      var inv = { state: fieldOf(s[0]), expiresAt: fieldOf(s[1]), vaultId: fieldOf(s[2]), opened: fieldOf(s[3]), claims: {} };
+      ['A', 'B'].forEach(function (side, i) {
+        var b = 4 + i * 4;
+        var him = fieldOf(s[b]);
+        if (!him) return;
+        inv.claims[side] = { him: him, at: fieldOf(s[b + 1]), uid: fieldOf(s[b + 2]), side: side, lang: fieldOf(s[b + 3]) };
+      });
+      return inv;
+    });
+  };
+  readInvite().then(function (inv) {
+    if (!inv.state && !inv.claims.A && !inv.claims.B) return bad(dead().badTitle, dead().badLine);
     if (inv.vaultId) typedVaultId = String(inv.vaultId);
     /* the table names these four lines revokedTitle/revokedLine and
        expiredTitle/expiredLine; this used to read T.revoked and T.expired, so
@@ -673,9 +698,17 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       };
       return null;
     }).then(function () {
-      return ref.child('claims').once('value');
-    }).then(function (cs) {
-      var claims = cs.val() || {};
+      /* Each claim on its own: the whole `claims` node is not a read this page
+         can ask for any more, and a side nobody has taken yet refuses the read,
+         so a refusal there means "not claimed", not a failure. */
+      var readClaim = function (side) {
+        return ref.child('claims/' + side).once('value').then(function (s) { return s; }, function () { return null; });
+      };
+      return Promise.all([readClaim('A'), readClaim('B')]);
+    }).then(function (csPair) {
+      var claims = {};
+      if (fieldOf(csPair[0])) claims.A = csPair[0].val();
+      if (fieldOf(csPair[1])) claims.B = csPair[1].val();
       var a = claims.A, b = claims.B;
       /* two claims that carry one account are one person twice, never a
          couple: no vault is built from that */
