@@ -66,6 +66,11 @@
         modelNoteAr: 'مكتوبة بموديل من الدليل المكتوب عن الموقع. اللي كتبته انت بس هو اللي اتبعت. إجابات اعرفني مش بتتبعت أبداً.',
         modelWaiting: 'Asking the model...',
         modelWaitingAr: 'بسأل الموديل...',
+        /* When the model does not answer at all. The Arabic is the guide's own
+           support line until the full sentence is given to us: nothing here is
+           written by us in Arabic. */
+        modelFailed: 'The model did not answer just now. Send it to support instead.',
+        modelFailedAr: 'ابعت للدعم بدل كده',
         examples: ['How do I invite my partner?', 'How does the plant grow?', 'Why is a feature not working?'],
         examplesAr: ['إزاي أدعو شريكي؟', 'النبتة بتكبر إزاي؟', 'ليه حاجة مش شغالة؟'],
         suggestions: 'You can ask',
@@ -405,6 +410,15 @@
         var waiting = el('p', 'wod-note', ar ? COPY.modelWaitingAr : COPY.modelWaiting);
         dom.answer.appendChild(waiting);
         function done() { if (waiting.parentNode) waiting.parentNode.removeChild(waiting); }
+        /* The model is a fallback, so a fallback that says nothing leaves the
+           person staring at "Asking the model..." with no answer and no way
+           forward. It says so, and points at the support button that is already
+           on the card above. */
+        function failed() {
+            var p = el('p', 'wod-note', ar ? (COPY.modelFailedAr || COPY.supportAr) : COPY.modelFailed);
+            if (ar) { p.setAttribute('dir', 'rtl'); p.setAttribute('lang', 'ar'); }
+            dom.answer.appendChild(p);
+        }
         var body;
         try {
             body = JSON.stringify({ q: text, lang: ar ? 'ar' : 'en', ctx: ctxFor(route) });
@@ -417,10 +431,11 @@
             return r.json();
         }).then(function (data) {
             done();
-            if (!data || data.unsure || !data.text) return;
+            if (!data || data.unsure || !data.text) { failed(); return; }
             dom.answer.appendChild(renderModel(String(data.text), ar));
         }).catch(function () {
             done();
+            failed();
         });
     }
 
