@@ -158,7 +158,7 @@
             slotChallenge: 'Main challenge', slotChallengeHint: 'One thing to make today',
             slotGame: 'Quick game', slotGameHint: 'Who knows who, one round',
             slotQuestion: 'Daily question', slotQuestionHint: 'Each of you answers alone',
-            slotSurprise: 'Surprise', slotSurpriseHint: 'One extra, not from the five',
+            slotSurprise: 'Surprise', slotSurpriseHint: 'One extra on top of the five',
             slotBonus: 'Bonus', slotBonusHint: 'If you still have a minute',
             typePhoto: 'Photo', typeWriting: 'Writing', typeGuessing: 'Guessing',
             typeMemory: 'Memory', typeMusic: 'Song', typeCreative: 'Creative', typeQuestion: 'Question',
@@ -214,7 +214,7 @@
             slotChallenge: 'التحدي الأساسي', slotChallengeHint: 'حاجة تعملها النهاردة',
             slotGame: 'لعبة سريعة', slotGameHint: 'مين يعرف مين، دور واحد',
             slotQuestion: 'سؤال النهاردة', slotQuestionHint: 'كل واحد يجاوب لوحده',
-            slotSurprise: 'مفاجأة', slotSurpriseHint: 'حاجة زيادة، مش من الخمسة',
+            slotSurprise: 'مفاجأة', slotSurpriseHint: 'حاجة زيادة على الخمسة',
             slotBonus: 'بونس', slotBonusHint: 'لو لسه عندك دقيقة',
             typePhoto: 'صورة', typeWriting: 'كتابة', typeGuessing: 'تخمين',
             typeMemory: 'ذكرى', typeMusic: 'أغنية', typeCreative: 'إبداع', typeQuestion: 'سؤال',
@@ -768,7 +768,11 @@ function tr(key, vars) {
             row.appendChild(el('p', 'tg-need', tr(needKey)));
 
             var actType = item ? item.t : '';
-            var actLabel = (actType === 'photo') ? tr('actPhoto')
+            /* with no item drawn yet the slot still knows what it will ask for:
+               the challenge and the bonus are photo or make-something, the game
+               is a round, the question is written. The label follows the slot,
+               not an empty item. */
+            var actLabel = (actType === 'photo' || (!item && (slot.key === 'challenge' || slot.key === 'bonus'))) ? tr('actPhoto')
                 : (slot.key === 'game' || actType === 'guessing') ? tr('actPlay')
                 : (slot.key === 'surprise') ? tr('actDraw')
                 : tr('actWrite');
