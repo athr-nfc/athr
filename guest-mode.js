@@ -132,13 +132,17 @@
         a.id = 'athar-partner-door';
         a.href = 'login.html';
         a.textContent = DOOR[currentLang()];
+        /* a fixed element with only left:50% shrinks to half the screen, which
+           broke this line into three rows over the couple's names; centring it
+           with left/right 0 and max-content keeps it one quiet row */
         a.style.cssText = [
-            'position:fixed', 'left:50%', 'top:calc(40px + env(safe-area-inset-top))',
-            'transform:translateX(-50%)', 'z-index:2147482000',
-            'max-width:min(92vw,420px)', 'box-sizing:border-box',
+            'position:fixed', 'left:0', 'right:0', 'margin:0 auto',
+            'width:max-content', 'max-width:92vw',
+            'top:calc(38px + env(safe-area-inset-top))',
+            'z-index:2147482000', 'box-sizing:border-box',
             'background:rgba(255,253,248,.94)', 'color:#5A4F47',
             'border:1px solid #E6DFD5', 'border-radius:14px',
-            'font:600 11.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif',
+            'font:600 11px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif',
             'padding:8px 14px', 'text-align:center', 'text-decoration:none',
             'box-shadow:0 6px 18px -14px rgba(42,33,28,.5)',
             'direction:' + (currentLang() === 'ar' ? 'rtl' : 'ltr')
