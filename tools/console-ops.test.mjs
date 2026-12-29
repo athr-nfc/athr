@@ -321,3 +321,48 @@ test('a page name becomes the feature a person can act on', () => {
     assert.equal(Ops.featureOf('login.html', 'login.html'), 'Sign-in');
     assert.equal(Ops.featureOf('some-other.js'), 'some-other (script)');
 });
+
+/* The two card problems are not the same problem. A card that was never made
+   and a card that was switched off both used to read "has no working card",
+   which sent the master looking for a card that never existed. */
+function cardsOf(cards) {
+    const out = Ops.analyze({
+        now: NOW,
+        users: { omar: room() },
+        cards,
+        lookup: { omar: { folder: 'omar', side: 'A', name: 'Omar' }, layla: { folder: 'omar', side: 'B', name: 'Layla' } },
+        invites: {},
+        errors: {},
+        backups: { omar: { '1': { at: NOW - 1000 } } }
+    });
+    return out.rooms[0].findings.filter((f) => /^room\.no_card_/.test(f.code));
+}
+
+test('a side with no card at all says the card was never made', () => {
+    const found = cardsOf({ t1: { v: 'omar', s: 'A', on: true, e: 'u_omar@zekra.app' } });
+    assert.equal(found.length, 1);
+    assert.equal(found[0].code, 'room.no_card_B');
+    assert.equal(found[0].title, 'Partner B has no card');
+    assert.match(found[0].detail, /was ever made/);
+    assert.doesNotMatch(found[0].detail, /switched off/);
+});
+
+test('a side whose cards are all off says the card is switched off', () => {
+    const found = cardsOf({
+        t1: { v: 'omar', s: 'A', on: true, e: 'u_omar@zekra.app' },
+        t2: { v: 'omar', s: 'B', on: false, e: 'u_layla@zekra.app' }
+    });
+    assert.equal(found.length, 1);
+    assert.equal(found[0].code, 'room.no_card_B');
+    assert.match(found[0].title, /switched off/);
+    assert.match(found[0].detail, /switched off/);
+});
+
+test('a card labelled with the wrong side is not counted as that side', () => {
+    const found = cardsOf({
+        t1: { v: 'omar', s: 'A', on: true, e: 'u_omar@zekra.app' },
+        t2: { v: 'omar', s: 'A', on: true, e: 'u_layla@zekra.app' }
+    });
+    assert.equal(found.length, 1);
+    assert.equal(found[0].title, 'Partner B has no card');
+});
