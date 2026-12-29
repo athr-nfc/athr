@@ -163,6 +163,12 @@
             typePhoto: 'Photo', typeWriting: 'Writing', typeGuessing: 'Guessing',
             typeMemory: 'Memory', typeMusic: 'Song', typeCreative: 'Creative', typeQuestion: 'Question',
             surpriseMe: 'Surprise me', openRound: 'Open the round', sealIt: 'Seal it',
+            needChallenge: 'Take one photo of what it asks, then mark it done.',
+            needGame: 'One round: each of you writes a guess, then both open together.',
+            needQuestion: 'Each of you writes an answer alone, and neither sees it first.',
+            needSurprise: 'One extra thing, outside the five. Draw a new one any time.',
+            needBonus: 'If you still have a minute, this is the last one.',
+            actPhoto: 'Photograph', actWrite: 'Write', actPlay: 'Play', actDraw: 'Draw one', actOpen: 'Open',
             yourTrueAnswer: 'Your true answer', yourGuess: 'Your guess',
             guessSealed: 'Guess sealed', theBank: 'The bank', addToBank: 'Add to the bank',
             waiting: 'Waiting', todayRound: "Today's round",
@@ -213,6 +219,12 @@
             typePhoto: 'صورة', typeWriting: 'كتابة', typeGuessing: 'تخمين',
             typeMemory: 'ذكرى', typeMusic: 'أغنية', typeCreative: 'إبداع', typeQuestion: 'سؤال',
             surpriseMe: 'فاجئني', openRound: 'افتح', sealIt: 'اقفله',
+            needChallenge: 'صوّر حاجة واحدة من اللي مكتوب فوق، وبعدها علّم إنك خلصت.',
+            needGame: 'جولة واحدة: كل واحد يكتب تخمينه، وبعدين تفتحوا الاتنين مع بعض.',
+            needQuestion: 'كل واحد يكتب إجابته لوحده، ومحدش يشوف إجابة التاني قبل ما يكتب.',
+            needSurprise: 'حاجة زيادة، مش من الخمسة. تقدر تسحب واحدة جديدة في أي وقت.',
+            needBonus: 'لو لسه فاضل معاك دقيقة، دي الأخيرة.',
+            actPhoto: 'صوّر', actWrite: 'اكتب', actPlay: 'العب', actDraw: 'اسحب واحدة', actOpen: 'افتح',
             yourTrueAnswer: 'إجابتك الصح', yourGuess: 'تخمينك',
             guessSealed: 'التخمين اتقفل', theBank: 'البنك', addToBank: 'ضيفه للبنك',
             waiting: 'مستني', todayRound: 'دور النهاردة',
@@ -331,7 +343,26 @@ function tr(key, vars) {
         return 'A';
     }
 
+    /* The names the room is actually wearing. The header is the one place the
+       couple always recognises, so it is read first: a stored name that the
+       header does not show is a leftover from another room or an old test, and
+       printing it in a question ("the thing that reveals Yahya most") is worse
+       than printing no name at all. */
+    function headerNames() {
+        try {
+            var el = document.getElementById('ui-n');
+            var raw = el ? String(el.textContent || '') : '';
+            if (!raw.trim()) return {};
+            var parts = raw.split(/\s*(?:&|\+|\u2665|\u2661|\u2764|\ud83c\udf39|\band\b|\u0648)\s*/i)
+                .map(function (x) { return x.trim(); })
+                .filter(Boolean);
+            if (parts.length >= 2) return { A: parts[0], B: parts[1] };
+            return {};
+        } catch (e) { return {}; }
+    }
+
     function currentNames() {
+        var hdr = headerNames();
         var zk = window.__zkPartnerNames || {};
         var vs = window.vaultState || {};
         var clean = function (v) {
@@ -340,8 +371,8 @@ function tr(key, vars) {
             return s;
         };
         return {
-            A: clean(zk.a) || clean(vs.parentA_name) || '',
-            B: clean(zk.b) || clean(vs.parentB_name) || ''
+            A: clean(hdr.A) || clean(zk.a) || clean(vs.parentA_name) || '',
+            B: clean(hdr.B) || clean(zk.b) || clean(vs.parentB_name) || ''
         };
     }
 
@@ -729,19 +760,43 @@ function tr(key, vars) {
             head2.appendChild(chips);
             row.appendChild(head2);
 
-            if (slot.key === 'game' && item) {
-                /* once the round is played there is nothing left to open: the
-                   button only takes you to today's round and its verdict */
-                var roundDone = state.round && state.round.result;
-                var play = el('button', 'tg-btn tg-btn-soft', roundDone ? tr('todayRound') : tr('openRound'));
-                play.type = 'button';
-                play.addEventListener('click', function () {
-                    var panel = document.querySelector('[data-zk-panel="together"]');
-                    var round = document.getElementById('tg-round');
-                    if (round) round.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-                row.appendChild(play);
-            }
+            /* One plain line saying what this row wants, then one button that
+               starts it. The row used to be a title, a sentence and two
+               checkboxes: nothing on it said "tap here", so a first-time
+               customer could not tell how to do any of the five. */
+            var needKey = 'need' + slot.key.charAt(0).toUpperCase() + slot.key.slice(1);
+            row.appendChild(el('p', 'tg-need', tr(needKey)));
+
+            var actType = item ? item.t : '';
+            var actLabel = (actType === 'photo') ? tr('actPhoto')
+                : (slot.key === 'game' || actType === 'guessing') ? tr('actPlay')
+                : (slot.key === 'surprise') ? tr('actDraw')
+                : tr('actWrite');
+            var act = el('button', 'tg-btn tg-btn-soft', actLabel);
+            act.type = 'button';
+            act.setAttribute('data-zk-act', slot.key);
+            act.addEventListener('click', function () {
+                if (slot.key === 'surprise') { drawSurprise(); return; }
+                if (actType === 'photo' && window.FileReader) {
+                    /* the camera first: on a phone this opens straight into it */
+                    var pick = document.createElement('input');
+                    pick.type = 'file';
+                    pick.accept = 'image/*';
+                    pick.setAttribute('capture', 'environment');
+                    pick.style.display = 'none';
+                    pick.addEventListener('change', function () {
+                        var side = currentSide();
+                        toggleDone(slot.key, side);
+                        if (pick.parentNode) pick.parentNode.removeChild(pick);
+                    });
+                    document.body.appendChild(pick);
+                    pick.click();
+                    return;
+                }
+                var round = document.getElementById('tg-round');
+                if (round) round.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            row.appendChild(act);
             list.appendChild(row);
         });
         card.appendChild(list);
