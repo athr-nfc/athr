@@ -211,14 +211,22 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
      rest of the site asks, right here before the form. */
   var LANG = '';
   try { LANG = localStorage.getItem('zk_lang') === 'ar' ? 'ar' : (localStorage.getItem('zk_lang') ? 'en' : ''); } catch (e) { }
-  var T = COPY[LANG] || COPY.en;
+  /* The site's own rule is Arabic unless the person chose English, and a phone
+     that has never chosen is the common case on a forwarded invite link. The
+     waiting screen and the dead end are read before anyone picks anything, so
+     they used to be the one English surface on an Arabic site. The language
+     question is still asked, right above the form, and an answer still wins. */
+  var T = COPY[LANG] || COPY.ar;
   var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
   function paint() {
-    T = COPY[LANG] || COPY.en;
+    T = COPY[LANG] || COPY.ar;
     var row = document.getElementById('lang-row');
     if (row) row.classList.toggle('hide', !!LANG);
-    document.documentElement.setAttribute('dir', LANG === 'ar' ? 'rtl' : 'ltr');
-    document.documentElement.setAttribute('lang', LANG);
+    /* the direction follows the language actually on screen, which is Arabic
+       until the person answers the question above the form */
+    var shown = T === COPY.ar ? 'ar' : 'en';
+    document.documentElement.setAttribute('dir', shown === 'ar' ? 'rtl' : 'ltr');
+    document.documentElement.setAttribute('lang', shown);
     set('c-loading-title', T.loadingTitle); set('c-loading-line', T.loadingLine);
     set('c-title', T.title); set('c-line', T.line);
     set('c-l-him', T.lHim); set('c-l-pass', T.lPass);
