@@ -569,7 +569,7 @@ window.addEventListener('load',function(){
            the account was made, the vault write was refused, and the account
            stayed. Everything this attempt creates is deleted if it fails
            before the vault is written. */
-        var secondary=null, partnerCred=null, madePrimary=false, vaultWritten=false;
+        var secondary=null, partnerCred=null, madePrimary=false, vaultWritten=false, vaultAttempted=false;
         var dropCreatedAccounts=async function(){
             try{ if(!vaultWritten&&partnerCred&&secondary&&secondary.auth().currentUser){ await secondary.auth().currentUser.delete(); } }catch(e){}
             try{ if(secondary){ await secondary.delete(); } }catch(e){}
@@ -654,6 +654,7 @@ window.addEventListener('load',function(){
             /* one name per person in the room, the full name as the identity */
             var firstA=window.AthrNames?window.AthrNames.first(him):him;
             var firstB=window.AthrNames?window.AthrNames.first(partner):partner;
+            vaultAttempted=true;
             await firebase.database().ref('users/'+folder).set({
                 /* no role here: the rules only let the master write a role, and a
                    vault without one is an ordinary vault everywhere. Writing it was
@@ -685,6 +686,10 @@ window.addEventListener('load',function(){
                 }
             });
             vaultWritten=true;
+            /* this account now knows which room it belongs to, so a second room
+               for the same account cannot be opened from an invitation later,
+               whatever name it types there */
+            try{ if(window.SanctuaryEngine&&SanctuaryEngine.recordRoomPointer) SanctuaryEngine.recordRoomPointer(folder); }catch(e){ }
             /* both names resolve to this vault, so either partner can sign in by name */
             var lk=function(x){ return SanctuaryEngine.toLookupKey(x); };
             /* Routing only. This node is readable without an account, so it carries
@@ -699,7 +704,22 @@ window.addEventListener('load',function(){
                and carries the vault's own name so the address is derived from
                it, never from the spelling that was typed */
             if(aliasKey) writes.push(firebase.database().ref('admin_recovery/partner_lookup/'+aliasKey).set(rec(him,'A')));
-            await Promise.all(writes);
+            /* A row is written only when the name is ours: the rules refuse a row
+               that already belongs to somebody else, and that refusal is the one
+               true "this name is taken" answer this page can get. It is marked
+               here, where it happens, and nowhere else. A dropped connection, a
+               refused vault write and an auth failure are their own problems:
+               calling any of them "someone else's name" sends a customer off to
+               change a name that was never the trouble. */
+            for(var wi=0;wi<writes.length;wi++){
+                try{ await writes[wi]; }
+                catch(wErr){
+                    if(/permission_denied|permission denied/i.test(String((wErr&&wErr.code)||'')+' '+String((wErr&&wErr.message)||''))){
+                        var takenErr=new Error('name taken'); takenErr.nameTaken=true; takenErr.takenName=him; throw takenErr;
+                    }
+                    throw wErr;
+                }
+            }
             /* The name is the vault's address, so two people cannot share it.
                The account above is what makes a duplicate impossible - Firebase
                refuses the second account with that address - and this read-back
@@ -716,7 +736,17 @@ window.addEventListener('load',function(){
             say('Vault created. Opening it...',false);
             setTimeout(function(){ window.location.replace('vault.html'+(window.location.search||'')); },400);
         }catch(err){
-            var nameTaken=!!(err && (err.nameTaken || /permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||''))));
+            /* Only an explicit answer counts as "that name belongs to someone
+               else": err.nameTaken is set where the index row was refused, and
+               by the pre-check above. It used to be inferred from any failure
+               whose text mentioned permission, so a dropped connection or a
+               refused vault write was reported as somebody else's name - the
+               customer was told to change a name that was never the trouble. */
+            var nameTaken=!!(err && err.nameTaken);
+            /* A database refusal that is not about a name is still worth saying
+               plainly, and worth keeping out of the critical lane: it is the
+               site's rules, not the customer's spelling. */
+            var dbRefused=!!(err && !nameTaken && vaultAttempted && !vaultWritten && /permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||'')));
             /* A refused write means one of the names belongs to another vault. The
                vault is written before the names are claimed, so a refusal there used
                to leave a folder nobody could reach: take it back before the accounts
@@ -734,6 +764,10 @@ window.addEventListener('load',function(){
                 try{ if(window.zkError) zkError.capture('auth', new Error('create vault refused: a name already belongs to another vault'), {component:'create vault: name taken', severity:'warning'}); }catch(e){}
                 btn.disabled=false; btn.textContent='Create our vault';
                 return say('One of those names already belongs to another vault. Pick a different name, or sign in with it if it is yours.',true);
+            }
+            if(dbRefused){
+                btn.disabled=false; btn.textContent='Create our vault';
+                return say('The site\'s database refused to save the room, and nothing was kept. Try again in a minute; if it keeps happening, tell us when it happened and we will look.',true);
             }
             /* a buyer who cannot create a vault is the loudest failure there is */
             if(!expectedAuthOutcome(err)){ try{ if(window.zkError) zkError.capture('auth', err, {component:'create vault', severity:'critical'}); }catch(e){} }

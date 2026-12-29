@@ -130,6 +130,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       nameHint: 'You sign in with "{name}". In the room you both appear by your first name, "{first}".',
       nameHintEmpty: 'Type your full name. You sign in with it, and the room shows your first name only.',
       hasVault: 'This name already opens the vault "{vault}". Sign in with it instead of making a second one. Nothing was changed.',
+      hasRoom: 'This account already belongs to the vault "{vault}". A room is chosen by the couple, not by how a name is spelled on the day, so this link will not open a second one. Sign in with the name you joined with. Nothing was changed.',
       send: 'Open our vault', sending: 'Opening...',
       doneTitle: 'That is us', doneFoot: 'You can close this page.',
       done: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
@@ -176,6 +177,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       nameHint: 'هتدخل باسم "{name}". وفي الخزنة هتظهر انت والتاني باسمكم الأول: "{first}".',
       nameHintEmpty: 'اكتب اسمك كامل. هتدخل بيه، والخزنة هتورّي اسمك الأول بس.',
       hasVault: 'الاسم ده بيفتح خزنة "{vault}" خلاص. ادخل بيها بدل ما تعمل خزنة تانية. مفيش حاجة اتغيرت.',
+      hasRoom: 'الحساب ده تابع لخزنة "{vault}" خلاص. الخزنة بتتحدد بالاتنين مش بطريقة كتابة الاسم في يوم معيّن، فاللينك ده مش هيفتح خزنة تانية. ادخل بالاسم اللي دخلت بيه أول مرة. مفيش حاجة اتغيرت.',
       send: 'افتح خزنتنا', sending: 'بيفتح...',
       doneTitle: 'تمام', doneFoot: 'تقدر تقفل الصفحة.',
       done: 'وصلنا الأسماء. بنفتح خزنتكم دلوقتي، وهتدخلوا باسمكم وكلمة السر اللي اخترتها.',
@@ -464,6 +466,30 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       }, function () { return null; });
   }
 
+  /* The room an account already belongs to. The name check above asks the index
+     by spelling, and a spelling the index has never seen answers nothing. The
+     account answers for every spelling: `accounts/<uid>/vaultId` is written the
+     first time a person is inside a room (SanctuaryEngine.recordRoomPointer),
+     it is the one node a signed-in account can read about itself, and the rules
+     only accept a folder that already names that account's address. If it names
+     another room, this join would be a second room for the same person - which
+     is the thing he asked us to stop ("وما تكررش تاني"). */
+  function roomThisAccountAlreadyHas(uid) {
+    if (!uid) return Promise.resolve(null);
+    var db = firebase.database();
+    return db.ref('accounts/' + uid + '/vaultId').once('value')
+      .then(function (snap) {
+        var folder = snap && snap.val();
+        if (!folder) return null;
+        if (String(folder).toLowerCase() === vaultId().toLowerCase()) return null;   // this same invitation
+        return db.ref('users/' + folder + '/settings').once('value').then(function (vs) {
+          if (!vs || !vs.exists()) return null;          // a pointer at a room that is gone
+          var st = vs.val() || {};
+          return String(st.vaultName || folder);
+        }, function () { return String(folder); });
+      }, function () { return null; });
+  }
+
   ref.once('value').then(function (snap) {
     var inv = snap.val();
     if (!inv) return bad(T.badTitle, T.badLine);
@@ -526,7 +552,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
        gets a name of their own, and the room shows one person twice. The
        database refuses this write too; say why here, before an account is
        made, instead of letting it fail with a shrug. */
-    if (otherClaim && otherClaim.him && mailOf(name) === mailOf(otherClaim.him)) {
+    if (otherClaim && otherClaim.him && (mailOf(name) === mailOf(otherClaim.him)
+        || (window.AthrNames && window.AthrNames.same(name, otherClaim.him)))) {
       return fail(T.sameName || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
     }
 
@@ -557,10 +584,12 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
     var db = firebase.database();
     var email = mailOf(name);
     var myPv = null, myUid = null;
+    var accountWasThere = false;   // an existing account, not a new person joining
     var nameA = '', nameB = '';   // the two names, for the room's greeting below
 
     signIn(email, pass).then(function (out) {
       myUid = out.cred.user.uid;
+      accountWasThere = !!out.existing;
       /* The name check above covers the usual case. This covers the rest: the
          account that just signed in already holds the other side, so this is
          one person standing on both sides. Leave the session clean and stop. */
@@ -570,11 +599,21 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         same.code = 'sameperson';
         throw same;
       }
+      /* One account, one room, whatever name it types this time. */
+      return roomThisAccountAlreadyHas(myUid).then(function (roomName) {
+        if (!roomName) return null;
+        try { firebase.auth().signOut(); } catch (e) { }
+        var held = new Error('hasroom');
+        held.code = 'hasroom';
+        held.vault = roomName;
+        throw held;
+      });
+    }).then(function () {
       /* An account that was already there is not a new person joining: it is
          someone who may already own a vault. Making a second vault for them is
          exactly how one couple ended up with three, so ask the name whether it
          already opens a vault before a claim or a vault is written. */
-      if (!out.existing) return null;
+      if (!accountWasThere) return null;
       return vaultThisNameAlreadyOpens(name).then(function (vaultName) {
         if (!vaultName) return null;
         try { firebase.auth().signOut(); } catch (e) { }
@@ -716,7 +755,15 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
         };
         return db.ref('users/' + folderNow + '/settings').once('value').then(function (s) {
           if (!s || !s.exists()) return built;   /* no room, no row */
-          return writeRows().then(function () { return built; });
+          return writeRows()
+            /* the account now knows which room it belongs to, so a later join
+               under a different spelling of the same name finds this room
+               instead of opening a second one. Best effort: the join is done. */
+            .then(function () {
+              try { if (window.SanctuaryEngine && SanctuaryEngine.recordRoomPointer) return SanctuaryEngine.recordRoomPointer(folderNow); } catch (e) { }
+              return null;
+            })
+            .then(function () { return built; });
         }, function () { return built; });       /* refused is not proof of a room */
       }
       return built;
@@ -748,6 +795,7 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       if (err && err.message === 'used') return bad(T.usedTitle, T.usedLine);
       if (err && err.message === 'sameperson') return fail(T.samePerson || 'That name is already on this invitation. This link is for the other person: send it to them, and let them choose their own name.');
       if (err && err.message === 'hasvault') return fail(String(T.hasVault || 'This name already opens a vault ({vault}). Sign in with it instead of making a second one.').replace('{vault}', err.vault || ''));
+      if (err && err.message === 'hasroom') return fail(String(T.hasRoom || 'This account already belongs to a vault ({vault}). Sign in with the name you joined with instead of opening a second one.').replace('{vault}', err.vault || ''));
       if (err && err.message === 'weak') return fail(T.weak);
 
       if (err && (err.code === 'taken' || /email-already-in-use/.test(err.code || ''))) return fail(T.taken || 'That name is taken. Try another.');

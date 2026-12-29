@@ -531,7 +531,7 @@
             return false;
         }
 
-        static async isIdentityTaken(folderName, userA, userB) {
+        static async isIdentityTaken(folderName, userA, userB, ownerUid) {
             if (!Engine.isMaster()) throw new Error("Unauthorized");
             const lowerFolder = (folderName || "").toLowerCase();
             const snap = await firebase.database().ref('users').once('value');
@@ -540,7 +540,15 @@
                to compare lowercased strings only, which let two vaults exist for
                one person spelled a little differently ("Jana" / "Jana W"), and
                never looked at the sign-in address at all, so a vault could be
-               written onto an address another vault already owns. */
+               written onto an address another vault already owns.
+
+               The name comparison is AthrNames.key: one name, however it is
+               spelled that day - a doubled letter, a damma, an alef form, ta
+               marbuta against ha, ya against alef maqsura - is one person. And
+               the account that would own the room is asked as well: an owner
+               who already has a room does not get a second one under a new
+               spelling of their own name. That is the rule he asked for when he
+               said "وما تكررش تاني". */
             const N = (window.AthrNames && typeof window.AthrNames.key === 'function') ? window.AthrNames : null;
             const k = function (v) { return N ? N.key(v) : String(v || '').trim().toLowerCase(); };
             const near = function (a, b) { return N ? N.near(a, b) : false; };
@@ -556,6 +564,12 @@
             for (const [f, data] of Object.entries(users)) {
                 if (f.toLowerCase() === lowerFolder) return "folder";
                 const st = (data && data.settings) || {};
+                /* the same account, a second room: the spelling does not matter,
+                   the owner does */
+                if (ownerUid && st.ownerUid && String(st.ownerUid) === String(ownerUid)) {
+                    Engine._lastOwnerConflict = { folder: f };
+                    return "owner";
+                }
                 const auth = st.dualAuth || {};
                 const existing = [auth.a_u, auth.b_u, st.partnerA, st.partnerB, st.partnerAFull, st.partnerBFull].filter(Boolean);
                 for (const typedName of typed) {
@@ -585,6 +599,10 @@
         static identityTakenMessage(taken, typedName) {
             const who = String(typedName || '').trim();
             if (taken === 'folder') return 'A vault with that id already exists. Choose another id.';
+            if (taken === 'owner') {
+                const c = Engine._lastOwnerConflict || {};
+                return 'This account already has a room' + (c.folder ? ' ("' + c.folder + '")' : '') + '. A room is chosen by the couple, not by how a name was spelled on the day: sign in to that room instead of making a second one. If it really is a different couple, they need an account of their own.';
+            }
             if (taken === 'username') return 'There is already a vault with the name "' + who + '". If that is the same person, they should sign in with it instead of making a second vault. If it is someone else, give them a name of their own.';
             if (taken === 'address') return 'That name already belongs to a vault: its sign-in address is in use. Sign in with it instead of writing a second vault onto it.';
             if (taken === 'near') {
@@ -1463,6 +1481,25 @@
             } catch (e) { return Promise.resolve(false); }
         }
 
+        /* Which room this account belongs to, written by the account itself.
+
+           `accounts/<uid>/vaultId` is the one node an account can read back
+           about itself without being the master, and the rules only accept a
+           folder that already names this account's address. That makes it the
+           only signal a join page has for "this account is already in a room",
+           and it is what stops the same person from opening a second room under
+           a new spelling of their own name. Best effort: a refusal here costs
+           nothing, because the join itself is already done. */
+        static recordRoomPointer(folder) {
+            try {
+                if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
+                const u = firebase.auth().currentUser;
+                if (!u || !u.uid) return Promise.resolve(false);
+                return firebase.database().ref('accounts/' + u.uid + '/vaultId').set(String(folder))
+                    .then(function () { return true; }, function () { return false; });
+            } catch (e) { return Promise.resolve(false); }
+        }
+
         static recordSession(folder, side) {
             try {
                 if (!folder || !window.firebase || !firebase.database) return Promise.resolve(false);
@@ -1492,6 +1529,7 @@
                         ua: ua.slice(0, 120),
                         email: u.email || ''
                     }).then(function () { return Engine.recordSideEmail(folder, sideKey, u.email); })
+                      .then(function () { return Engine.recordRoomPointer(folder); })
                       .then(function () { return true; }).catch(function () { return false; });
                 };
 
@@ -2121,13 +2159,18 @@
             /* Two claims carrying one account are one person on both sides, not a
                couple: that is how a vault gets named "Yassen and Yassen". The
                older single-claim shape above shares its uid on purpose, so it is
-               left alone. */
+               left alone. The same name spelled differently is the same person
+               too: "Mohammed" and "Mohamed" on one invitation are one person
+               standing on both sides, not a couple. */
             if (!legacySingle && a.uid && b.uid && a.uid === b.uid) {
                 throw new Error('Both names on this invitation belong to one account. Send the second link to the other person.');
             }
             const nameA = String(a.him || '').trim();
             const nameB = String(b.him || '').trim();
             if (!nameA || !nameB) throw new Error('One of the two names is missing.');
+            if (!legacySingle && window.AthrNames && window.AthrNames.same(nameA, nameB)) {
+                throw new Error('Both names on this invitation belong to one account. Send the second link to the other person.');
+            }
             if (!a.pv || !b.pv) throw new Error('One of the two has not chosen a password yet.');
 
             const folder = 'v' + key;
@@ -2142,7 +2185,7 @@
                to keep Arabic letters, which is not an address Firebase accepts */
             const mailOf = function (n) { return Engine.authEmailFor(n); };
 
-            const taken = await Engine.isIdentityTaken(folder, nameA, nameB);
+            const taken = await Engine.isIdentityTaken(folder, nameA, nameB, b.uid || a.uid);
             if (taken === 'folder') throw new Error('That vault already exists (' + folder + ').');
             if (taken) throw new Error(Engine.identityTakenMessage(taken, nameA + ' / ' + nameB));
 
