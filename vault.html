@@ -9410,20 +9410,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     } catch (e) { }
                     if (nf) {
                         var n = document.getElementById('ui-n');
-                        if (n) n.style.setProperty('font-family', nf, 'important');
+                        if (n) window.zkSetFace(n, nf);
                         var pl = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name');
                         for (var i = 0; i < pl.length; i++) {
                             pl[i].setAttribute('data-zk-choice-font', '');
                             pl[i].style.setProperty('--zk-choice-font', nf);
-                            pl[i].style.setProperty('font-family', nf, 'important');
+                            window.zkSetFace(pl[i], nf);
                         }
                     }
                     if (mf) {
                         var m = document.getElementById('ui-msg');
                         if (m) {
-                            m.style.setProperty('font-family', mf, 'important');
-                            m.setAttribute('data-zk-choice-font', '');
-                            m.style.setProperty('--zk-choice-font', mf);
+                            window.zkSetFace(m, mf);
                         }
                     }
                 };
@@ -9471,7 +9469,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         /* the room's own class rules carry the default face; an
                            inline declaration without !important lost to them on
                            #ui-n, which is why the big names kept the old font */
-                        el.style.setProperty('font-family', family, 'important');
+                        window.zkSetFace(el, family);
                         /* the names at the top of the room are painted by the
                            two plate spans, not by #ui-n - they carried the
                            default face and ignored the pick */
@@ -9480,7 +9478,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         for (var i = 0; i < plates.length; i++) {
                             plates[i].setAttribute('data-zk-choice-font', '');
                             plates[i].style.setProperty('--zk-choice-font', family);
-                            plates[i].style.setProperty('font-family', family, 'important');
+                            window.zkSetFace(plates[i], family);
                         }
                     };
                     var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
@@ -9495,6 +9493,33 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             };
 
             // ★ FONT DROPDOWN FIX: Dynamically inject Google Font + apply to preview elements immediately
+            /* The Arabic faces that go behind a chosen face.
+
+               A face picked for a name or a story that is written in Arabic
+               has to keep Arabic faces behind it: a display face picked for
+               Latin letters has no Arabic of its own, and without a face
+               behind it the Arabic words drop to whatever the phone calls its
+               default - which is the "it comes out English" complaint.
+
+               arabic-runs.js already builds that chain for anything it marks,
+               but this handler wrote the bare face with !important, which beat
+               the chain and left the Arabic with nothing behind it. Every
+               write in this handler goes through here now, so a pick is always
+               the face plus the Arabic faces behind it. */
+            window.zkFaceStack = function (face) {
+                var f = String(face || '').trim();
+                if (!f) return '';
+                return f + ', "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif';
+            };
+            window.zkSetFace = function (el, face) {
+                if (!el || !face) return;
+                try {
+                    el.style.setProperty('font-family', window.zkFaceStack(face), 'important');
+                    el.setAttribute('data-zk-choice-font', '');
+                    el.style.setProperty('--zk-choice-font', String(face).trim());
+                } catch (e) { }
+            };
+
             window.handleFontSelect = function(selectEl, vaultKey, targetElId) {
                 const fontVal = selectEl.value;
                 // 1. Save strictly to the targeted key
@@ -9513,21 +9538,21 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     // it through instead of holding the names in Cairo
                     vaultState.userNameFontCustom = true;
                     const elN = document.getElementById('ui-n');
-                    if (elN) elN.style.setProperty('font-family', fontVal, 'important');
+                    if (elN) window.zkSetFace(elN, fontVal);
                     /* The two names on the couple plate are the ones he actually
                        sees: #ui-n is hidden behind them in this style, and it was
                        the only element this handler touched, so picking a face
                        looked like nothing happened. Paint the plate too. */
                     ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                         var e = document.getElementById(id);
-                        if (e) { e.style.setProperty('font-family', fontVal, 'important'); markChoice(e); }
+                        if (e) { window.zkSetFace(e, fontVal); markChoice(e); }
                     });
                     markChoice(elN);
                     if (window.zkPaintNameFont) window.zkPaintNameFont();
                 } else if (vaultKey === 'bigFont') {
                     vaultState.bigFontCustom = true;
                     const elMsg = document.getElementById('ui-msg');
-                    if (elMsg) { elMsg.style.setProperty('font-family', fontVal, 'important'); markChoice(elMsg); }
+                    if (elMsg) { window.zkSetFace(elMsg, fontVal); markChoice(elMsg); }
                     const wInput = document.getElementById('welcome-msg-input');
                     if (wInput) { wInput.style.fontFamily = fontVal; markChoice(wInput); }
                 } else if (targetElId) {
@@ -9559,23 +9584,23 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (!face) face = vaultState[vaultKey] || '';
                         if (vaultKey === 'userNameFont') {
                             var n = document.getElementById('ui-n');
-                            if (n) n.style.setProperty('font-family', face || "'Nunito'", 'important');
+                            if (n) window.zkSetFace(n, face || "'Nunito'");
                             if (face) {
                                 var pl = document.querySelectorAll('.zk-name-a,.zk-name-b');
                                 for (var pi = 0; pi < pl.length; pi++) {
                                     pl[pi].setAttribute('data-zk-choice-font', '');
                                     pl[pi].style.setProperty('--zk-choice-font', face);
-                                    pl[pi].style.setProperty('font-family', face, 'important');
+                                    window.zkSetFace(pl[pi], face);
                                 }
                             }
                             ['nf-a-name', 'nf-b-name'].forEach(function (id) {
                                 var e = document.getElementById(id);
-                                if (e) { e.style.setProperty('font-family', face || '', 'important'); e.setAttribute('data-zk-choice-font', ''); e.style.setProperty('--zk-choice-font', face || ''); }
+                                if (e) { window.zkSetFace(e, face); }
                             });
                             if (window.zkPaintNameFont) window.zkPaintNameFont();
                         } else if (vaultKey === 'bigFont') {
                             var m = document.getElementById('ui-msg');
-                            if (m) { m.style.setProperty('font-family', face || "'Poppins'", 'important'); m.setAttribute('data-zk-choice-font', ''); m.style.setProperty('--zk-choice-font', face || ''); }
+                            if (m) { window.zkSetFace(m, face || "'Poppins'"); }
                         }
                     };
                     requestAnimationFrame(zkRepaintFont);
