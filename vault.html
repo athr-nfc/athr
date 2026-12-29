@@ -218,15 +218,15 @@
      SanctuaryEngine.syncAllVaultsToLookup -->
 <script src="lookup-sync.js?v=1"></script>
 <script src="sanctuary-engine.js"></script>
-<script src="offline.js?v=1"></script>
+<script src="offline.js?v=1" defer></script>
 <!-- The master console's View button opens the room in here: their content
      unreadable, the page read-only, the mode impossible to miss. Loaded before
      the room's own scripts so the read-only guard is in place before the page
      captures any of its database references. -->
 <link rel="stylesheet" href="journal-versions.css?v=1">
 <link rel="stylesheet" href="inspect-mode.css?v=1">
-<script src="inspect-mode.js?v=2"></script>
-<script src="guest-mode.js?v=3"></script>
+<script src="inspect-mode.js?v=2" defer></script>
+<script src="guest-mode.js?v=3" defer></script>
 <script>
 /* iPhone videos are HEVC, and Chrome cannot decode them: the file arrives and
    then nothing plays, which is the "did not load: video" the error centre kept
@@ -22211,10 +22211,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 <script src="state-sheet.js?v=1" defer></script>
 <script src="memory-page.js?v=1" defer></script>
 <script src="room-lang.js?v=2"></script>
-    <script src="plant-name.js?v=1"></script>
-    <script src="cover-names.js?v=6"></script>
-    <script src="guest-voice.js?v=3"></script>
-<script src="badges.js?v=1"></script>
+    <script src="plant-name.js?v=1" defer></script>
+    <script src="cover-names.js?v=6" defer></script>
+    <script src="guest-voice.js?v=3" defer></script>
+<script src="badges.js?v=1" defer></script>
 
     <!-- Loading gate: lifts once the vault state has rendered, or after five
          seconds if loading fails. -->
