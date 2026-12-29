@@ -40,11 +40,13 @@
         '  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif !important;',
         '  line-height: 1.85 !important;',
         '}',
-        /* a face the couple chose comes first, with the Arabic face right
-           behind it: Latin text takes the choice, Arabic falls through to a
-           face that can actually shape it. Without this the header font could
-           never show, because an Arabic line is forced onto an Arabic face. */
-        '[data-zk-ar-major][data-zk-choice-font] {',
+        /* A face the couple chose comes first only when that face can shape
+           Arabic. A Latin pick is left out of the Arabic path entirely, so an
+           Arabic line is never drawn in a face that cannot carry it - which is
+           what a phone was doing when a letter went missing. Latin inside the
+           same line still takes the pick, because the picked face is first in
+           the list and only the Arabic letters fall through. */
+        '[data-zk-choice-ar] [data-zk-ar-major], [data-zk-ar-major][data-zk-choice-ar] {',
         '  font-family: var(--zk-choice-font), "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif !important;',
         '}',
         /* numbers and dates are read digit by digit: never spaced out */

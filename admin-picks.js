@@ -46,6 +46,13 @@
         return face + ', ' + AR_BACK;
     }
 
+    /* Which faces can shape Arabic. A picked face that cannot is allowed to
+       take Latin and nothing else: Arabic keeps the Arabic face instead of
+       falling to whatever the device happens to have, which is how a shadda
+       cluster lost its letter on a phone. */
+    var AR_FACES = /cairo|almarai|tajawal|alexandria|changa|el messiri|lemonada|marhey|noto kufi|noto sans arabic|noto naskh|reem kufi|amiri|aref ruqaa|ibm plex sans arabic|scheherazade|lateef|mada|markazi|rakkas|harmattan|katibeh|jomhuria/i;
+    function shapesArabic(face) { return AR_FACES.test(String(face || '')); }
+
     function paintOne(el, face) {
         if (!el || !face) return;
         try {
@@ -54,6 +61,10 @@
                face first and the Arabic faces right behind it */
             el.setAttribute('data-zk-choice-font', '');
             el.style.setProperty('--zk-choice-font', face);
+            /* the Arabic pass reads this one: a Latin pick never gets it, so
+               Arabic runs keep the Arabic face rather than the pick */
+            if (shapesArabic(face)) el.setAttribute('data-zk-choice-ar', '');
+            else el.removeAttribute('data-zk-choice-ar');
         } catch (e) { }
     }
 
