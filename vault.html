@@ -12671,9 +12671,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         } else {
                             await window.firebaseData.ref(`users/${vaultId}/journal/page_${journalPage}`).set(payload);
                         }
-                        try {
-                            await window.firebaseData.ref(`cards/${vaultId}/journal/page_${journalPage}`).set(payload);
-                        } catch (e2) {}
+                        /* The page also used to be copied to
+                           cards/<vault>/journal, which the rules refuse: cards/
+                           is the public card row keyed by a card token, and a
+                           vault folder is not one. The copy was refused on
+                           every single save - a permission_denied in the
+                           console each time, over a copy nothing reads. The
+                           page's home is users/, and that write is above. */
                         setJournalStatus('Saved ✓');
                     } catch (fbErr) {
                         console.warn('Journal Firebase save failed:', fbErr?.message || fbErr);
