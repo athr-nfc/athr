@@ -126,8 +126,8 @@
        file, so they never see it, and a preview is a demo room rather than a
        partner's, so it stays quiet there too. */
     var DOOR = {
-        ar: 'لو انت الشريك، ادخل',
-        en: 'If you are the partner, sign in here.'
+        ar: 'لو انت الشريك، ادخل باسمك وكلمة السر',
+        en: 'If you are the partner, sign in with your name and password.'
     };
     function door() {
         if (session.preview) return;
