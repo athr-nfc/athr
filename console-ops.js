@@ -300,12 +300,24 @@
 
             /* a card is the link that opens the room with no sign-in at all */
             ['A', 'B'].forEach(function (side) {
-                var live = r.cards.filter(function (c) { return c.on && c.side === side; });
+                var onThisSide = r.cards.filter(function (c) { return c.side === side; });
+                var live = onThisSide.filter(function (c) { return c.on; });
                 if (!live.length && r.cards.length) {
-                    r.findings.push(finding('room.no_card_' + side, 'warning', r.id,
-                        'Partner ' + side + ' has no working card',
-                        'Every card for this side is switched off, so the printed card opens nothing.',
-                        'cards'));
+                    /* Two different problems used to share one sentence: a card
+                       that was switched off, and a card that was never made.
+                       Looking for a switched-off card that does not exist is a
+                       dead end, so say which one it is. */
+                    if (!onThisSide.length) {
+                        r.findings.push(finding('room.no_card_' + side, 'warning', r.id,
+                            'Partner ' + side + ' has no card',
+                            'No card was ever made for this side, so there is no link that opens the room for them. One can be made from the console, or by either partner from the room\u2019s own page.',
+                            'cards'));
+                    } else {
+                        r.findings.push(finding('room.no_card_' + side, 'warning', r.id,
+                            'Partner ' + side + '\u2019s card is switched off',
+                            'Every card for this side is switched off, so the printed card opens nothing. The room and the other side are untouched.',
+                            'cards'));
+                    }
                 }
             });
             /* A card's `e` is the card's own identity - a generated address at
