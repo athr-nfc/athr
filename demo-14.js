@@ -977,7 +977,7 @@
             if (!list.length) {
                 if (textEl) textEl.innerText = loveNotesList.length
                     ? "No letters in this view yet."
-                    : "No letters yet. Leave a quiet note here.";
+                    : ((window.RoomLang && window.RoomLang.current && window.RoomLang.current() === "ar") ? "\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u062c\u0648\u0627\u0628\u0627\u062a. \u0633\u064a\u0628 \u0643\u0644\u0645\u0629 \u0635\u063a\u064a\u0631\u0629 \u0647\u0646\u0627." : "No letters yet. Leave a quiet note here.");
                 if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span>Our Memories</span>`;
                 if (dateBadge) dateBadge.innerText = "Today";
                 if (counterEl) counterEl.innerText = "0 / 0";
