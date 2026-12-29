@@ -21686,7 +21686,30 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
            question: until the bank answers, the card says nothing rather than
            something else. */
         try { if (window.ATHAR_DAILY && window.ATHAR_DAILY.today) { var _pd = window.ATHAR_DAILY.today(); if (_pd) return _pd; } } catch (e) { }
-        return "";
+        /* The plant's module is loaded lazily and in a room that is only being
+           looked at it often never loads, so asking it for the question left the
+           card empty. The bank itself is a plain script with no dependencies:
+           read it directly, and fetch it once if it is not here yet. */
+        var bank = [];
+        try { bank = (window.ATHAR_PLANT && window.ATHAR_PLANT.daily) || []; } catch (e) { bank = []; }
+        if (!bank.length) {
+            if (!window.__zkDqBankAsked) {
+                window.__zkDqBankAsked = true;
+                try {
+                    var sc = document.createElement("script");
+                    sc.src = "plant-bank.js?v=2";
+                    sc.onload = function () { window.__zkDqBankAsked = false; try { render(); } catch (e) { } };
+                    document.head.appendChild(sc);
+                } catch (e) { }
+            }
+            return "";
+        }
+        var d = new Date();
+        var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+        var item = bank[n % bank.length];
+        var ar = false;
+        try { ar = !!(window.RoomLang && window.RoomLang.current && window.RoomLang.current() === "ar"); } catch (e) { }
+        return ar ? (item.ar || item.en) : (item.en || item.ar);
     }
     function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
     function store() {
