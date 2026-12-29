@@ -9421,7 +9421,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (nf) {
                         var n = document.getElementById('ui-n');
                         if (n) window.zkSetFace(n, nf);
-                        var pl = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name');
+                        var pl = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name,#story-owner-name');
                         for (var i = 0; i < pl.length; i++) {
                             pl[i].setAttribute('data-zk-choice-font', '');
                             pl[i].style.setProperty('--zk-choice-font', nf);
@@ -9494,6 +9494,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     var nameFace = window.zkFontChoice('userNameFont', st.userNameFont);
                     var msgFace = window.zkFontChoice('bigFont', st.bigFont);
                     if (window.zkNameFontChosen && window.zkNameFontChosen(nameFace)) {
+                        /* the name on the message: the chip above the message text
+                           carries the same name, so it takes the same face */
+                        mark(document.getElementById('story-owner-name'), nameFace);
                         mark(document.getElementById('ui-n'), nameFace);
                         mark(document.getElementById('nf-a-name'), nameFace);
                         mark(document.getElementById('nf-b-name'), nameFace);
