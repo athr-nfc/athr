@@ -341,6 +341,13 @@
         "When you need me": "لما تحتاجني",
         "When you miss me": "لما توحشني",
         "When it is your birthday": "لما ييجي عيد ميلادك",
+        /* the four shape chips above the letter composer's detail line. His
+           words, given 29 Dec. The chip's stored value is data-ow-shape, so the
+           label is the only thing that changes. */
+        "A situation": "موقف",
+        "A date": "تاريخ",
+        "A time": "وقت",
+        "A birthday": "عيد ميلاد",
         "For a hard day": "ليوم صعب",
         "When we are far apart": "لما نبقى بعيد",
         "When we fight": "لما نتخانق",
