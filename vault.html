@@ -17685,7 +17685,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('That does not look like an email address.');
                 try {
                     await firebase.database().ref('users/' + folder + '/settings/invite').set({ email: email, at: Date.now(), by: 'vault' });
-                    alert('Saved. Your partner signs in with Google on the sign-in page, then types the vault code "' + folder + '" to join.');
+                    /* Google came off the sign-in page, and the code was never
+                       the door: a partner signs in with their own name and the
+                       password the owner set when the page was made, and picks
+                       their own password the first time. Telling the owner to
+                       pass on a code sent them to a field that no longer
+                       exists. */
+                    alert('Saved. Your partner signs in on the sign-in page with their name and the password you set for them when you made the page, and they choose their own the first time.');
                     if (gmailField) gmailField.value = '';
                     if (gmailRow) gmailRow.classList.add('hidden');
                 } catch (e) {
