@@ -477,7 +477,9 @@
             return;
         }
         var route = window.WODEngine.route(state.index, text);
-        var ar = (state.ar == null) ? roomIsArabic() : state.ar;
+        /* The room's language is read now, when the question is asked, so a
+           switch inside the room is honoured without a reload. */
+        var ar = roomIsArabic();
         if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry, ar));
         else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal(ar));
         else {
