@@ -21872,6 +21872,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     function side() { return (window.currentSide === "B") ? "B" : "A"; }
     function bag() { if (!window.vaultState) return null; if (!Array.isArray(window.vaultState.ow)) window.vaultState.ow = []; return window.vaultState.ow; }
     function esc(t) { return window.zkEsc(t); }
+    /* The composer's four situation lines are in the room's language table, but
+       the room's own pass never walks an <option>: options are on its skip list
+       with every other form control, so an Arabic room offered them in English.
+       The label is translated here and the value stays the English line, so what
+       gets stored is exactly what was stored before. */
+    function sitLabel(x) {
+        try {
+            var R = window.RoomLang;
+            if (R && R.current && R.current() === "ar" && R.table && R.table[x]) return R.table[x];
+        } catch (e) { }
+        return x;
+    }
     function shapes() {
         var box = document.getElementById("zk-ow-shapes");
         if (!box) return;
@@ -21879,7 +21891,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         var d = document.getElementById("zk-ow-detail");
         if (!d) return;
         if (shape === "situation") {
-            d.innerHTML = "<select id=\"zk-ow-sit\" class=\"zk-dq-input\">" + SITUATIONS.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select>";
+            d.innerHTML = "<select id=\"zk-ow-sit\" class=\"zk-dq-input\">" + SITUATIONS.map(function (x) { return "<option value=\"" + esc(x) + "\">" + esc(sitLabel(x)) + "</option>"; }).join("") + "</select>";
         } else if (shape === "date") {
             d.innerHTML = "<input type=\"date\" id=\"zk-ow-date\" class=\"zk-dq-input\">";
         } else if (shape === "time") {
