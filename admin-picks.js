@@ -139,6 +139,18 @@
         try { if (window.ZKFontPicks) window.ZKFontPicks.paint(); } catch (e) { }
         try { if (typeof window.svDB === 'function') window.svDB(); } catch (e) { }
         try { if (typeof window.pushToCloud === 'function') window.pushToCloud(); } catch (e) { }
+        /* The room's own save sends only the keys this device has already read,
+           and holds a key it has not: that is the right guard for the couple's
+           words, and the wrong one for a face. A held pick leaves the dropdown
+           showing one thing and the room another, with nothing said. A face is
+           a display setting and owns exactly one key, so it is written straight
+           to that key - it can overwrite nothing else. */
+        try {
+            var uid = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? SanctuaryEngine.getActiveUID() : null;
+            if (uid && window.firebase && firebase.apps && firebase.apps.length) {
+                firebase.database().ref('users/' + uid + '/data/' + key).set(v);
+            }
+        } catch (e) { }
         setTimeout(function () { try { window.ZKFontPicks.paint(); } catch (e) { } }, 400);
         setTimeout(function () { try { window.ZKFontPicks.paint(); } catch (e) { } }, 1500);
     }
