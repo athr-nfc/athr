@@ -348,6 +348,11 @@
         "A date": "تاريخ",
         "A time": "وقت",
         "A birthday": "عيد ميلاد",
+        /* the letters panel's own title and the letter box's placeholder. His
+           words, 29 Dec: the title is the same word the plant tab's card
+           already uses, so the panel and the card match. */
+        "Letters": "جوابات",
+        "Write the letter": "اكتب الجواب",
         "For a hard day": "ليوم صعب",
         "When we are far apart": "لما نبقى بعيد",
         "When we fight": "لما نتخانق",
