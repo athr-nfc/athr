@@ -332,6 +332,18 @@ function t(key, vars) {
     /* the pot is the only thing a customer sees before opening the room, so it
        carries the count: on while something is waiting, gone when the day is
        done, and it never says the same thing twice in a row */
+    /* The two badges are a bare number - "5" - so the room's numeral pass has
+       no pattern to catch and an Arabic room showed a Latin digit. Painted
+       here, in the room's own digits. */
+    function num(n) {
+        var s = String(n == null ? '' : n);
+        var ar = false;
+        try { ar = !!(window.RoomLang && window.RoomLang.current && window.RoomLang.current() === 'ar'); } catch (e) { }
+        if (!ar) return s;
+        var D = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
+        return s.replace(/[0-9]/g, function (d) { return D[Number(d)]; });
+    }
+
     function paintPot(st) {
         var left = st ? st.remaining : 0;
         var waiting = left > 0;
@@ -339,7 +351,7 @@ function t(key, vars) {
 
         var badge = document.getElementById('zk-pet-today-badge');
         if (badge) {
-            badge.textContent = waiting ? String(left) : '';
+            badge.textContent = waiting ? num(left) : '';
             badge.hidden = !waiting;
             if (waiting) badge.setAttribute('title', label);
             else badge.removeAttribute('title');
@@ -350,7 +362,7 @@ function t(key, vars) {
            things are waiting - and the number goes quiet when the day is done. */
         var tab = document.getElementById('zk-ritual-progress-badge');
         if (tab) {
-            tab.textContent = waiting ? String(left) : '';
+            tab.textContent = waiting ? num(left) : '';
             tab.hidden = !waiting;
             tab.classList.toggle('is-waiting', waiting);
             if (waiting) tab.setAttribute('title', label);
