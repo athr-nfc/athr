@@ -439,15 +439,20 @@
         } catch (e) { return ''; }
     }
     function siteLang() {
+        /* English is the room's default, and his call: a visitor lands in
+           English and stays there unless the couple picks Arabic on the switch.
+           This used to read the page's own lang attribute, which is set to
+           Arabic for the layout, so an untouched room read as Arabic and a
+           couple who never asked for it got an Arabic room. A choice made on
+           the site's own switch still counts. */
         try {
-            var l = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
-            if (l.indexOf('ar') === 0) return 'ar';
             var s = localStorage.getItem('zekra_lang');
             if (s === 'ar' || s === 'en') return s;
         } catch (e) { /* fall through */ }
         return 'en';
     }
-    /* his order: the room's own choice, then the site, then English */
+    /* his order: the room's own choice, then the site's, then English - and
+       English is what an untouched room gets */
     function current() { return stored() || siteLang() || 'en'; }
 
     /* A key that survives what a browser does to text: a different number of

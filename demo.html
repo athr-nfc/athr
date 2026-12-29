@@ -7590,7 +7590,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             <button type="button" data-zk="randomNote" class="cursor-pointer text-[10px] font-bold text-rose-500 hover:text-rose-600 bg-white px-3 py-1.5 rounded-full border border-rose-100 active:scale-95 flex items-center gap-1 f-qs">
                                 <i class="ri-shuffle-line"></i> Random
                             </button>
-                            <span id="note-counter" class="text-[10px] font-semibold text-gray-400 f-qs">0 / 0</span>
+                            <span id="note-counter" dir="ltr" class="text-[10px] font-semibold text-gray-400 f-qs">0 / 0</span>
                         </div>
                         <button type="button" data-zk="navigateNotes" data-arg="1" class="cursor-pointer w-9 h-9 rounded-full bg-white hover:bg-rose-50 border border-rose-100 text-rose-500 flex items-center justify-center active:scale-90 transition-all" title="Next">
                             <i class="ri-arrow-right-s-line text-lg"></i>
@@ -21677,12 +21677,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
     function questionOfTheDay() {
-        /* the plant's own bank, when it is loaded: same question for the two
-           of them, swapped by either of them, never repeated for months */
+        /* The plant's own bank answers, and only the bank. This used to fall
+           back to a second, English-only list of fourteen questions whenever the
+           bank had not loaded yet - so the card painted one question from that
+           list and then swapped to the bank's, and which one a person saw
+           depended on how fast the page loaded. That is why the question looked
+           like it changed every time someone left and came back. One source, one
+           question: until the bank answers, the card says nothing rather than
+           something else. */
         try { if (window.ATHAR_DAILY && window.ATHAR_DAILY.today) { var _pd = window.ATHAR_DAILY.today(); if (_pd) return _pd; } } catch (e) { }
-        var d = new Date();
-        var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-        return QUESTIONS[n % QUESTIONS.length];
+        return "";
     }
     function mySide() { return (window.currentSide === "B") ? "B" : "A"; }
     function store() {
@@ -21755,7 +21759,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     function render() {
         var qEl = document.getElementById("zk-dq-text");
         if (!qEl) return;
-        qEl.textContent = questionOfTheDay();
+        /* an empty answer from the bank means it has not loaded yet: leave the
+           card as it is and ask again, rather than printing a different
+           question and then replacing it */
+        var _q = questionOfTheDay();
+        if (_q) qEl.textContent = _q;
         var s = store() || {};
         var rec = s[dayKey()] || {};
         var me = mySide(), other = (me === "A") ? "B" : "A";
