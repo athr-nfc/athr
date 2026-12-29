@@ -43,12 +43,14 @@
             var pick = document.getElementById('zk-form-pick');
             if (pick) pick.textContent = label(chosen);
             /* No price here and none on the page: ordering happens in WhatsApp,
-               so the message names the shape and the person and stops there. */
+               so the message names the person and stops there. The shape tiles
+               are not shown, so nothing is chosen and the message must not
+               claim one: it says only what the customer actually did. */
             var nameEl = document.getElementById('zk-order-name');
             var who = nameEl && nameEl.value ? nameEl.value.trim().slice(0, 40) : '';
             var msg = lang() === 'en'
-                ? 'Hello Athr, I would like to order. Chosen form: ' + label(chosen) + '.'
-                : 'مرحبا أثر، عايز أطلب. الشكل اللي اخترته: ' + label(chosen) + '.';
+                ? 'Hello Athr, I would like to order.'
+                : 'مرحبا أثر، عايز أطلب.';
             if (who) msg += lang() === 'en' ? ' My name: ' + who + '.' : ' اسمي: ' + who + '.';
             var phone = phoneDigits();
             if (phone) msg += lang() === 'en' ? ' My phone: ' + phone + '.' : ' رقم موبايلي: ' + phone + '.';

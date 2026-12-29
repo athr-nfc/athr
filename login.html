@@ -321,6 +321,7 @@
             <label class="lbl" for="invite-email">PARTNER'S GMAIL</label>
             <input type="email" id="invite-email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" class="i" placeholder="their gmail">
             <button type="button" id="invite-btn" class="joinbtn">Add them to my vault</button>
+            <a id="invite-wa" class="joinbtn" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px;text-align:center;text-decoration:none">Send the code on WhatsApp</a>
         </div>
         <button type="button" id="acct-signout" class="linkbtn">Sign out</button>
     </div>
@@ -895,8 +896,54 @@ var joinCode=document.getElementById('join-code');
 var acctVault=document.getElementById('acct-vault');
 var inviteEmail=document.getElementById('invite-email');
 var inviteBtn=document.getElementById('invite-btn');
+var inviteWa=document.getElementById('invite-wa');
 
 function goVault(){ window.location.replace('vault.html' + (window.location.search || '')); }
+
+/* ---- sending the code ------------------------------------------------
+   The page tells the owner to send the code and gave them no way to send
+   it, so every customer copied a code between apps by hand. This button is
+   a WhatsApp share link: the room's name and the code are already in the
+   message, WhatsApp opens on the contact list, and nothing goes through a
+   server that could fail. The partner signs in with Google and types the
+   code, which is what the join field asks for. */
+var waRoom='';
+function waLang(){ try { return localStorage.getItem('zk_lang')==='en' ? 'en' : 'ar'; } catch(e){ return 'ar'; } }
+function waMessage(){
+    var code=String((acctVault && acctVault.textContent) || '').trim();
+    if(!code) return '';
+    var room=waRoom || code;
+    return waLang()==='en'
+        ? 'Our page on Athr is ' + room + '.\nThe page code is ' + code + '.\nSign in with Google and type the code.'
+        : 'صفحتنا على أثر اسمها ' + room + '.\nكود الصفحة: ' + code + '.\nادخل بجوجل واكتب الكود.';
+}
+function waUrl(){
+    var m=waMessage();
+    return m ? ('https://wa.me/?text=' + encodeURIComponent(m)) : '';
+}
+function waPrepare(acc){
+    if(!inviteWa) return;
+    waRoom='';
+    var code=String((acc && acc.vaultId) || '').trim();
+    inviteWa.style.display = code ? 'block' : 'none';
+    if(!code) return;
+    /* the room's own name, when the database answers with it; the code is the
+       fallback, because a message naming the room is what tells the partner
+       which page this is */
+    try{
+        if(typeof firebase === 'undefined' || !firebase.database) return;
+        firebase.database().ref('users/' + code + '/settings').once('value').then(function(snap){
+            var st=(snap && snap.val()) || {};
+            var n=String(st.vaultName || '').trim();
+            if(!n){
+                var a=String(st.partnerA || '').trim(), b=String(st.partnerB || '').trim();
+                if(a && b) n=a + ' & ' + b;
+            }
+            if(n) waRoom=n;
+        }).catch(function(){});
+    }catch(e){}
+}
+
 function showAccount(acc){
     if(!acc) return;
     acctEmail.textContent=acc.email||'';
@@ -904,11 +951,13 @@ function showAccount(acc){
     acctState.style.display='block';
     gbtn.style.display='none';
     joinBlock.style.display='block';
+    waPrepare(acc);
 }
 function hideAccount(){
     acctState.style.display='none';
     gbtn.style.display='flex';
     joinBlock.style.display='none';
+    if(inviteWa) inviteWa.style.display='none';
 }
 
 if(window.ZekraAccount){
@@ -928,6 +977,11 @@ if(window.ZekraAccount){
         });
     });
     acctContinue.addEventListener('click',goVault);
+    if(inviteWa) inviteWa.addEventListener('click',function(e){
+        var url=waUrl();
+        if(!url){ e.preventDefault(); return; }
+        this.href=url;
+    });
     inviteBtn.addEventListener('click',function(){
         var email=(inviteEmail.value||'').trim();
         if(!email){ showError('Enter their Gmail first.'); return; }

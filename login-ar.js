@@ -20,6 +20,7 @@
         'Open my vault': 'افتح صفحتكم',
         "PARTNER'S GMAIL": 'جيميل شريكك',
         'Add them to my vault': 'ضيفه لصفحتكم',
+        'Send the code on WhatsApp': 'ابعت الكود على واتساب',
         'Sign out': 'خروج',
         'Sign in': 'دخول',
         'Create': 'حساب جديد',

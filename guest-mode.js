@@ -114,6 +114,38 @@
         document.body.appendChild(el);
     }
 
+    /* ---- 2b. the door a partner should use ----------------------------- */
+    /* A card opens the page to look at, and the person holding it is usually
+       the partner: they have no account on this page yet, and nothing in the
+       room says that signing in with Google and typing the page code is the
+       way in. One quiet line under the chip says it. A couple's own session
+       never reaches this file, so they never see it, and a preview is a demo
+       room rather than a partner's, so it stays quiet there too. */
+    var DOOR = {
+        ar: 'لو انت الشريك، ادخل بجوجل واكتب كود الصفحة',
+        en: 'If you are the partner, sign in with Google and type the page code.'
+    };
+    function door() {
+        if (session.preview) return;
+        if (document.getElementById('athar-partner-door')) return;
+        var a = document.createElement('a');
+        a.id = 'athar-partner-door';
+        a.href = 'login.html';
+        a.textContent = DOOR[currentLang()];
+        a.style.cssText = [
+            'position:fixed', 'left:50%', 'top:calc(40px + env(safe-area-inset-top))',
+            'transform:translateX(-50%)', 'z-index:2147482000',
+            'max-width:min(92vw,420px)', 'box-sizing:border-box',
+            'background:rgba(255,253,248,.94)', 'color:#5A4F47',
+            'border:1px solid #E6DFD5', 'border-radius:14px',
+            'font:600 11.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif',
+            'padding:8px 14px', 'text-align:center', 'text-decoration:none',
+            'box-shadow:0 6px 18px -14px rgba(42,33,28,.5)',
+            'direction:' + (currentLang() === 'ar' ? 'rtl' : 'ltr')
+        ].join(';');
+        document.body.appendChild(a);
+    }
+
     /* ---- 3. the controls that change things are not shown -------------- */
     /* Everything that edits in this page carries an edit / add / delete
        remixicon. Hiding the control that owns the icon keeps the reading
@@ -147,6 +179,7 @@
 
     function ready() {
         chip();
+        door();
         hideFixed();
         sweep(document.body);
         try {
