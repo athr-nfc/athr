@@ -166,8 +166,17 @@
 
         var wrap = el('div', 'wod-wrap');
         wrap.hidden = true;
+        /* The panel reads in the language it speaks. Inside an Arabic room the
+           page itself runs right to left, and an English panel inherited that:
+           the heading sat on the right and the punctuation moved to the wrong
+           end of the line - ".I am not sure about that one". One attribute on
+           the panel fixes the whole sheet, in both languages, and no rule in
+           wod.css sets a direction of its own to fight it. */
+        wrap.setAttribute('dir', ar0 ? 'rtl' : 'ltr');
+        wrap.setAttribute('lang', ar0 ? 'ar' : 'en');
 
         var sheet = el('div', 'wod-sheet');
+        sheet.setAttribute('dir', ar0 ? 'rtl' : 'ltr');
         sheet.setAttribute('role', 'dialog');
         sheet.setAttribute('aria-modal', 'true');
         sheet.setAttribute('aria-labelledby', 'wod-title');
