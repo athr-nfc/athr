@@ -170,7 +170,7 @@ window.zkAr = function () { try { return String(document.documentElement.getAttr
 <link rel="stylesheet" href="plant-streak.css?v=1">
 <link rel="stylesheet" href="plant-today.css?v=2">
 <link rel="stylesheet" href="our-feeling.css?v=2">
-<link rel="stylesheet" href="plant-name.css?v=1">
+<link rel="stylesheet" href="plant-name.css?v=2">
 <link rel="stylesheet" href="together.css?v=3">
 <link rel="stylesheet" href="know-me.css?v=1">
 <link rel="stylesheet" href="arabic.css?v=2">
@@ -6351,6 +6351,46 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
         } catch (e) { }
     })();
 </script>
+<style id="zk-room-top-and-ground">
+/* ==========================================================================
+   THE ROOM'S TOP, AND ITS GROUND (30 Dec 2026)
+
+   Two things he photographed on Khalil and Noureen's phone.
+
+   1. The colour was cut. The room's ground is painted on the body, and
+      body and html are pinned to one screen tall (body,html{height:100dvh}).
+      Everything past the first screen therefore showed the html's paper
+      instead of the room's ground, with a hard line across the page wherever
+      that box ended - mid-card, right under the moments heading. The body's
+      box now follows the room's own height, so the ground runs the whole way
+      down. The two states that pin the body on purpose - a locked scroll and
+      an open drawer - keep their own height and are left alone.
+
+   2. The top sat inside the phone. The page is drawn under the status bar
+      and the camera (viewport-fit=cover) but nothing here paid for that
+      space: the corner mark, the plant and the room's first line were at
+      16px from the very top, inside the cut-out, and the mark was clipped by
+      it. Each of them now clears the inset. Where the phone reports no inset
+      (Android in portrait reports 0) nothing moves at all.
+   ========================================================================== */
+
+body#b-wrap:not(.scroll-locked):not(.drawer-open) {
+    height: auto !important;
+    min-height: 100dvh !important;
+}
+
+#zekra-logo {
+    top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+}
+
+.zk-floating-pet {
+    top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+}
+
+#app-v {
+    padding-top: calc(80px + env(safe-area-inset-top, 0px)) !important;
+}
+</style>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -6565,6 +6605,12 @@ html.zk-clean #zk-chat-btn,html.zk-clean #sync-i{display:none!important}
 
                 <div id="zk-naming-gate" class="zk-naming hidden" role="dialog" aria-modal="true" aria-labelledby="zk-naming-title">
                     <div class="zk-naming-card">
+                        <!-- The thing being named, shown. The card used to ask
+                             for a name in words only, and he read it as a name
+                             for one of them (30 Dec): the plant is the subject,
+                             so the plant is in the card. Decorative here - the
+                             line under it is what says what this is. -->
+                        <img class="zk-naming-plant" src="plant/7-full.webp" alt="" aria-hidden="true">
                         <span class="zk-eyebrow">BETWEEN US</span>
                         <h3 class="zk-naming-title" id="zk-naming-title">I will stay here with you both. Name me.</h3>
                         <p class="zk-naming-ar" dir="rtl">أنا هفضل هنا معاكم. سمّوني.</p>

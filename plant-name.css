@@ -21,6 +21,20 @@
     font-family: 'Quicksand', sans-serif;
 }
 
+/* The plant itself, at the top of the card. The card asks "name me" in words
+   and the words were not enough: he read the card as asking for one of the
+   two names, not the plant's (Khalil and Noureen's room, 30 Dec). The drawing
+   is the same one the cover and the empty song card use, at the same size as
+   the song card's, so it reads as the room's own character and not a new icon.
+   Nothing else in the card moves: the words, the field and the two buttons
+   stay exactly where they were. */
+.zk-naming-plant {
+    display: block;
+    height: 56px;
+    width: auto;
+    margin: 0 auto 10px;
+}
+
 .zk-naming-title {
     margin: 8px 0 0;
     font-size: 18px;
