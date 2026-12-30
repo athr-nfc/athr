@@ -9978,6 +9978,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     if (tabStartInp && document.activeElement !== tabStartInp) tabStartInp.value = vaultState.sd || '';
 
                                     buildUI(true);
+                                    if (typeof window.paintCoinBalance === 'function') window.paintCoinBalance();
                                     if (typeof syncUI === 'function') syncUI();
                                     if (typeof updateSoulUI === 'function') updateSoulUI();
                                     if (typeof window.renderFirstDateExtra === 'function') window.renderFirstDateExtra();
@@ -9992,6 +9993,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 }
                             } else {
                                 buildUI(true);
+                                if (typeof window.paintCoinBalance === 'function') window.paintCoinBalance();
                                 if (typeof syncUI === 'function') syncUI();
                             }
                         });
@@ -15417,7 +15419,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 return (vaultState.products || []).filter(function (p) { return !RETIRED_PRODUCTS[p.id]; });
             }
 
+            /* one number for the whole room: every place that shows coins paints
+               from the resolver, so the shop, the profile and the spend paths
+               cannot disagree about what a couple has */
+            window.paintCoinBalance = function () {
+                try {
+                    var bal = vaultState[coinFieldFor()] || 0;
+                    var s1 = document.getElementById('u-shop-coins');
+                    if (s1) s1.innerText = bal;
+                    var s2 = document.getElementById('rech-coins-val');
+                    if (s2) s2.innerText = bal;
+                    var s3 = document.getElementById('marium-coins');
+                    if (s3) s3.innerText = bal + " \u{1F48E}";
+                } catch (e) { }
+            };
+
             function renderShopProducts() {
+                const shopBalanceEl = document.getElementById('u-shop-coins');
+                if (shopBalanceEl) shopBalanceEl.innerText = vaultState[coinFieldFor()] || 0;
                 const list = document.getElementById('shop-product-list');
                 if (!vaultState.products) return list.innerHTML = "<p class='text-center py-10 opacity-30'>Loading products...</p>";
 
