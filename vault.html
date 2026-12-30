@@ -9874,6 +9874,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     ? (SanctuaryEngine.getActiveUID() || currentUser) : currentUser;
                                 const authUid = (window.firebase && firebase.auth && firebase.auth().currentUser)
                                     ? firebase.auth().currentUser.uid : null;
+                                /* The demo writes its own session into this origin
+                                   so the sample room can run. A visitor who tries
+                                   the demo and then opens the room was treated as
+                                   a room called demo, which has no record, and was
+                                   told their vault was still being prepared. They
+                                   have no room yet: the sign-in page is the honest
+                                   answer, and the demo's session goes with it. */
+                                if (/^demo([_-]|$)/i.test(String(vidNow || ''))) {
+                                    try { localStorage.removeItem('zekra_session_id'); } catch (e) { }
+                                    try { location.replace('login.html'); } catch (e) { }
+                                    return;
+                                }
                                 if (!vidNow || vidNow === 'undefined' || vidNow === 'null' || (authUid && vidNow === authUid)) {
                                     if (attempt < 5) return setTimeout(function () { zkRoomReady(attempt + 1); }, 700);
                                     return;
