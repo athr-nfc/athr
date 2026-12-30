@@ -132,6 +132,12 @@
           "status": {
             ".write": "auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)",
             ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'active' || newData.val() === 'suspended' || newData.val() === 'banned' || newData.val() === 'inactive' || newData.val() === 'deleted')"
+          },
+          "cardEmails": {
+            "$slot": {
+              ".write": "(auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (auth != null && auth.token.email != null && (root.child('users').child($folder).child('settings').child('authEmails').child('a').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('b').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('c').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('d').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('f').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('g').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('h').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('i').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('google').val() === auth.token.email || root.child('users').child($folder).child('settings').child('authEmails').child('googleB').val() === auth.token.email))",
+              ".validate": "!newData.exists() || (auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || (newData.isString() && newData.val().matches(/^[A-Za-z0-9]+@cards\\.athar\\.app$/) && newData.val().length <= 80 && (root.child('cards').child(newData.val().replace('@cards.athar.app','')).child('v').val() === null || root.child('cards').child(newData.val().replace('@cards.athar.app','')).child('v').val() === $folder && root.child('cards').child(newData.val().replace('@cards.athar.app','')).child('on').val() !== false))"
+            }
           }
         }
       }
@@ -314,7 +320,8 @@
         "seen": {
           ".write": "auth != null && auth.token.email != null && data.parent().child('e').val() === auth.token.email",
           ".validate": "newData.hasChildren(['at']) && newData.child('at').isNumber() && (!newData.child('device').exists() || newData.child('device').isString()) && (!newData.child('ua').exists() || (newData.child('ua').isString() && newData.child('ua').val().length <= 160))"
-        }
+        },
+        ".validate": "(auth != null && auth.token.email != null && (auth.token.email === 'admin_zekra_9454@zekra.com' || root.child('admin_config').child('master').child('e').val() === auth.token.email)) || !data.exists() || !newData.exists() || (newData.child('v').val() === data.child('v').val() && newData.child('e').val() === data.child('e').val())"
       }
     },
     "audit": {
