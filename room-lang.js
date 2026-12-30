@@ -915,11 +915,21 @@
                     var cs = null;
                     try { cs = window.getComputedStyle(el); } catch (e) { return; }
                     if (!cs || stackHasArabic(cs.fontFamily)) return;
-                    if (!FONTMARK.has(el)) FONTMARK.set(el, el.style.fontFamily || '');
-                    el.style.fontFamily = cs.fontFamily + ', ' + AR_FALLBACK;
+                    if (!FONTMARK.has(el)) {
+                        /* the page sets some of these fonts inline and marked
+                           important, so the fallback goes in the same way: same
+                           weight, written after, and the original value and its
+                           priority are kept to be put back in English */
+                        FONTMARK.set(el, {
+                            v: el.style.getPropertyValue('font-family'),
+                            p: el.style.getPropertyPriority('font-family')
+                        });
+                    }
+                    el.style.setProperty('font-family', cs.fontFamily + ', ' + AR_FALLBACK, 'important');
                 } else if (FONTMARK.has(el)) {
-                    var was = FONTMARK.get(el);
-                    if (was) el.style.fontFamily = was; else el.style.removeProperty('font-family');
+                    var was = FONTMARK.get(el) || {};
+                    if (was.v) el.style.setProperty('font-family', was.v, was.p || '');
+                    else el.style.removeProperty('font-family');
                     FONTMARK.delete(el);
                 }
             });
