@@ -10061,6 +10061,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                                     buildUI(true);
                                     if (typeof window.paintCoinBalance === 'function') window.paintCoinBalance();
+                                    /* the shop sits open on the room page, so it is
+                                       filled here rather than when a tab is pressed:
+                                       until now nothing called this on load and the
+                                       shop was an empty box with its coins beside it */
+                                    if (typeof renderShopProducts === 'function') { try { renderShopProducts(); } catch (e) { } }
                                     if (typeof syncUI === 'function') syncUI();
                                     if (typeof updateSoulUI === 'function') updateSoulUI();
                                     if (typeof window.renderFirstDateExtra === 'function') window.renderFirstDateExtra();
@@ -10076,6 +10081,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             } else {
                                 buildUI(true);
                                 if (typeof window.paintCoinBalance === 'function') window.paintCoinBalance();
+                                if (typeof renderShopProducts === 'function') { try { renderShopProducts(); } catch (e) { } }
                                 if (typeof syncUI === 'function') syncUI();
                             }
                         });
