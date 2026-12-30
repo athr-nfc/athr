@@ -18,6 +18,10 @@
 <meta name="twitter:image" content="https://athr-nfc.github.io/athr/assets/athar-share-1200x630.png">
 <link rel="icon" type="image/png" sizes="32x32" href="athar-logo-navy-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="athar-logo-navy-180.png">
+<!-- The room's own Arabic face, for the card's PIN screen only. The cover above
+     it is untouched: this font is applied to the PIN panel, so the door looks
+     like the room it opens and nothing that was already on this page moves. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <style>
     /* The same cover the vault opens with: Nile blue, and the plant is the
        loader. A card link is not a sign-in, so it must not look like one:
@@ -122,6 +126,11 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="firebase-config.js"></script>
+<!-- The card's second lock: four digits the couple set in their own room.
+     Loaded here, before the card's own code, so the card page can ask for
+     them before it writes a session or opens the room. A room with no PIN
+     set never sees it. -->
+<script src="card-pin.js?v=1"></script>
 <script>
 /* ==========================================================================
    The card is the key.
@@ -212,7 +221,10 @@
                does not carry it. */
             var full = window.__zkCardFull === true;
             localStorage.setItem('zekra_session_id', JSON.stringify({
-                id: vault, uid: vault, role: full ? 'user' : 'guest', side: side(), lastLogin: Date.now()
+                id: vault, uid: vault, role: full ? 'user' : 'guest', side: side(),
+                /* the card this session came from: the room asks the card page
+                   for the PIN again if this tab has not passed it */
+                card: token, lastLogin: Date.now()
             }));
             localStorage.setItem('zekra_partner_side', side());
             localStorage.setItem('zekra_user_gender', side() === 'B' ? 'female' : 'male');
@@ -294,16 +306,39 @@
             }
 
             /* the console can see a card being used; a failure here never
-               stands between the visitor and the vault */
+               stands between the visitor and the vault. update, not set: this
+               node also carries the PIN's attempt count, and set would wipe
+               it on every open. */
             try {
                 var ua = navigator.userAgent || '';
                 var device = /iPhone|iPad|iPod/.test(ua) ? 'iPhone'
                     : (/Android/.test(ua) ? 'Android'
                         : (/Macintosh/.test(ua) ? 'Mac'
                             : (/Windows/.test(ua) ? 'Windows' : 'Browser')));
-                db.ref('cards/' + token + '/seen').set({ at: Date.now(), device: device, ua: ua.slice(0, 120) });
+                db.ref('cards/' + token + '/seen').update({ at: Date.now(), device: device, ua: ua.slice(0, 120) });
             } catch (e) { }
 
+            /* The PIN, if the couple set one. Asked here, before the session
+               is written and before the room is opened: the room's own data is
+               not fetched until the four digits are right. A room with no PIN
+               set goes straight through, exactly as it did before. */
+            var PIN = window.AthrCardPin;
+            var pinRecord = null;
+            if (PIN && PIN.read) {
+                try { pinRecord = await PIN.read(db, vault); } catch (e) { pinRecord = null; }
+            }
+            if (pinRecord && pinRecord.h) {
+                PIN.gate({
+                    db: db,
+                    token: token,
+                    vault: vault,
+                    lang: LANG,
+                    record: pinRecord,
+                    onPass: function () { go(); }
+                });
+                return;
+            }
+            if (PIN && PIN.markPassed) PIN.markPassed(token);
             go();
         } catch (e) {
             showDead(false);

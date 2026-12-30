@@ -40,6 +40,13 @@ window.zkAr = function () { try { return String(document.documentElement.getAttr
 })();
 </script>
 
+<!-- The card's PIN. Two jobs, both additions: a card session that has not
+     passed the PIN in this tab is sent back to the card page instead of
+     opening the room, and the couple get a switch to set or change the PIN in
+     the same place they manage their cards. A room with no PIN set, and every
+     sign-in by name and password, goes through untouched. -->
+<script src="card-pin.js?v=1"></script>
+
 <!-- One escape helper, used everywhere a name, a note, a letter, a mood, a
      plan or any other partner-typed string is put into the page as HTML.
      zkEsc is the only implementation; the older per-screen helpers further
