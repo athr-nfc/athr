@@ -1,0 +1,3354 @@
+{
+ "version": 1,
+ "updated": "2026-12-30",
+ "note": "What the site actually does, written from the code and checked against the page it describes. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
+ "areas": {
+  "room": "The room",
+  "plant": "The plant",
+  "tasks": "Today's tasks",
+  "feeling": "Our feeling",
+  "together": "Together",
+  "knowme": "Know me",
+  "letters": "Letters",
+  "card": "The card",
+  "account": "Account and sign-in",
+  "invite": "Inviting a partner",
+  "miftah": "The private vault",
+  "shop": "The shop",
+  "trouble": "When something is wrong",
+  "assistant": "The assistant"
+ },
+ "entries": [
+  {
+   "id": "room-open",
+   "area": "room",
+   "title": "Open your room",
+   "ar": "إزاي أفتح الأوضة",
+   "phrases": [
+    "how do i open the room",
+    "open the room",
+    "open my vault",
+    "where is the room",
+    "الاوضة",
+    "افتح الاوضة",
+    "ادخل الاوضة"
+   ],
+   "where": "vault.html, after you sign in with your own name and password",
+   "whereAr": "الأوضة، أول ما تدخل",
+   "steps": [
+    "Go to vault.html and sign in with your own name and password.",
+    "The room opens on the Plant tab.",
+    "On the phone the same address opens the phone's saved copy when the network is down."
+   ],
+   "stepsAr": [
+    "ادخل باسمك انت والباسورد بتاعك.",
+    "الأوضة بتفتح على النبتة.",
+    "من غير نت؟ نفس العنوان بيفتح النسخة اللي على موبايلك."
+   ],
+   "limits": [
+    "The room belongs to the two of you; a partner who has not finished joining opens it read-only."
+   ],
+   "limitsAr": [
+    "الأوضة بتاعتكم انتوا الاتنين؛ الشريك اللي لسه مكمّلش دخوله بيفتحها للقراءة بس."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-corner-modal",
+      "data-zk-tab=\"space\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-tabs",
+   "area": "room",
+   "title": "What the four tabs are",
+   "ar": "الأقسام الأربعة",
+   "phrases": [
+    "what are the tabs",
+    "four tabs",
+    "plant tab",
+    "today task tab",
+    "our feeling tab",
+    "together tab",
+    "التابات",
+    "ايه التابات"
+   ],
+   "where": "vault.html, the bar under the room header",
+   "whereAr": "الأوضة، الشريط اللي تحت الاسم",
+   "steps": [
+    "Plant: the rose, its light, its menu and Know Me.",
+    "TODAY TASK: the day's five check-ins and the counter.",
+    "OUR FEELING: the four doors and the moments list.",
+    "Together: the daily five, one round of Who knows who, and your own question."
+   ],
+   "stepsAr": [
+    "النبتة: الوردة، ونورها، والقائمة، والتعارف.",
+    "مهامك: الخمس مهام بتاعة اليوم والعداد.",
+    "إحساسنا: الأربع أبواب وقائمة اللحظات.",
+    "سوا: الخمسة اليوميين، ودور من مين يعرف مين، وسؤالك انت."
+   ],
+   "limits": [
+    "There is no fifth tab. The assistant opens over the room, not inside the bar."
+   ],
+   "limitsAr": [
+    "مفيش قسم خامس. المساعدة بتفتح فوق الأوضة، مش جوه الشريط."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-zk-tab=\"space\"",
+      "data-zk-tab=\"rituals\"",
+      "data-zk-tab=\"moments\"",
+      "data-zk-tab=\"together\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-rename",
+   "area": "plant",
+   "title": "Rename the shared plant",
+   "ar": "أغيّر اسم النبتة",
+   "phrases": [
+    "rename the plant",
+    "change the plant name",
+    "plant name",
+    "plant settings",
+    "edit plant settings",
+    "اسم النبتة",
+    "اغير اسم النبتة"
+   ],
+   "where": "vault.html, Plant tab, the name above the drawing",
+   "whereAr": "النبتة، الاسم اللي فوق الرسمة",
+   "steps": [
+    "Open the Plant tab.",
+    "Tap the plant's name; it has a small pencil beside it.",
+    "Type the new name and confirm."
+   ],
+   "stepsAr": [
+    "روح للنبتة.",
+    "دوس على اسم النبتة؛ جنبه قلم صغير.",
+    "اكتب الاسم الجديد وأكّد."
+   ],
+   "limits": [
+    "The name belongs to the room, so both partners see the same one."
+   ],
+   "limitsAr": [
+    "الاسم ده بتاع الأوضة، فانتوا الاتنين بتشوفوا نفس الاسم."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-edit-plant-name\"",
+      "id=\"zk-room-plant-name\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-light",
+   "area": "plant",
+   "title": "How the plant grows, and what light is",
+   "ar": "النور والنمو",
+   "phrases": [
+    "how does the plant grow",
+    "what is light",
+    "plant stages",
+    "seven stages",
+    "light points",
+    "why did my plant shrink",
+    "النور",
+    "بتكبر ازاي",
+    "النبتة مش بتكبر",
+    "النبتة صغيرة ليه",
+    "ازاي النبتة تكبر"
+   ],
+   "where": "vault.html, Plant tab, the growth bar under the drawing",
+   "whereAr": "النبتة، شريط النمو اللي تحت الرسمة",
+   "steps": [
+    "Light comes from real things done in the room: 3 for a task ticked, 5 for a day with something done, 1 for opening the room on a new day.",
+    "The plant has seven stages, from seed to full bloom, at 0, 6, 16, 30, 50, 75 and 110 light.",
+    "Tapping the plant adds nothing. Saying hello is a greeting, not a score."
+   ],
+   "stepsAr": [
+    "النور بييجي من حاجات حقيقية: ٣ لكل مهمة تعلّم عليها، و٥ لليوم اللي فيه حاجة اتعملت، و١ أول ما تفتح الأوضة في يوم جديد.",
+    "النبتة سبع مراحل، من بذرة لوردة كاملة، وآخر مرحلة عند ١١٠ نور.",
+    "الدوس على النبتة مش بيضيف حاجة. السلام سلام، مش نقط."
+   ],
+   "limits": [
+    "Light never falls on its own today: there is no decay, and a quiet week is not punished.",
+    "A master reset sets light to zero and the plant back to its smallest stage."
+   ],
+   "limitsAr": [
+    "النور مش بينقص لوحده: مفيش خسارة، والأسبوع الهادي مش بيتعاقب عليه.",
+    "إعادة الضبط الكاملة بترجّع النور صفر والنبتة لأصغر مرحلة."
+   ],
+   "checks": [
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "const LIGHT = {",
+      "task: 3",
+      "day: 5",
+      "visit: 1",
+      "ceiling: 110"
+     ]
+    },
+    {
+     "file": "plant-streak.js",
+     "has": [
+      "GROWTH_AT = [0, 6, 16, 30, 50, 75, 110]"
+     ]
+    }
+   ],
+   "sources": [
+    "zekra-companion.js",
+    "plant-streak.js"
+   ]
+  },
+  {
+   "id": "plant-say-hello",
+   "area": "plant",
+   "title": "Say hello to the plant",
+   "ar": "سلّم على النبتة",
+   "phrases": [
+    "say hello",
+    "hello button",
+    "pocket hug",
+    "tap the plant",
+    "اسلم على النبتة"
+   ],
+   "where": "vault.html, Plant tab, the small button under the pot",
+   "whereAr": "النبتة، الزرار الصغير تحت الأصيص",
+   "steps": [
+    "Tap the button under the pot.",
+    "The plant answers in its own line."
+   ],
+   "stepsAr": [
+    "دوس على الزرار اللي تحت الأصيص.",
+    "النبتة بترد بجملتها."
+   ],
+   "limits": [
+    "Saying hello gives no light and moves no stage."
+   ],
+   "limitsAr": [
+    "السلام مش بيدّي نور ولا بيحرّك المرحلة."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-pocket-hug\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "plant-menu",
+   "area": "plant",
+   "title": "What is inside the plant's menu",
+   "ar": "قائمة النبتة",
+   "phrases": [
+    "plant menu",
+    "what is in the plant",
+    "know me",
+    "conflict mode",
+    "break the wall",
+    "plant rewards",
+    "قائمة النبتة",
+    "منيو النبتة"
+   ],
+   "where": "vault.html, Plant tab, the menu under the drawing",
+   "whereAr": "النبتة، القائمة اللي تحت الرسمة",
+   "steps": [
+    "The menu holds Know Me, something to make them happy, conflict mode, the wall, the plant's memory and what you have earned.",
+    "Each one opens as its own sheet over the room."
+   ],
+   "stepsAr": [
+    "القائمة فيها اللي النبتة تعرفه عنك، وحاجة تفرحها، ومالك النهارده؟، ونتكلم؟، وذاكرة النبتة، واللي كسبتوه.",
+    "كل واحدة بتفتح لوحدها فوق الأوضة."
+   ],
+   "limits": [
+    "Conflict mode and the wall write only to your own private side. The other partner never sees what you wrote there."
+   ],
+   "limitsAr": [
+    "مالك النهارده؟ ونتكلم؟ بيكتبوا في ناحيتك انت بس. الطرف التاني مش بيشوف اللي كتبته هناك."
+   ],
+   "checks": [
+    {
+     "file": "plant.js",
+     "has": [
+      "conflictTitle",
+      "wallTitle",
+      "memoryTitle",
+      "rewardsTitle",
+      "suggestTitle"
+     ]
+    }
+   ],
+   "sources": [
+    "plant.js",
+    "plant-bank.js"
+   ]
+  },
+  {
+   "id": "room-light",
+   "area": "room",
+   "title": "Change the room's light",
+   "ar": "غيّر نور الأوضة",
+   "phrases": [
+    "room light",
+    "change the light",
+    "switch room light",
+    "نور الاوضة"
+   ],
+   "where": "vault.html, room header, the light button beside the room's dots",
+   "whereAr": "فوق في الأوضة، زرار النور جنب النقط",
+   "steps": [
+    "Tap the light button in the room header to cycle the room's light."
+   ],
+   "stepsAr": [
+    "دوس على زرار النور اللي فوق عشان تغيّر نور الأوضة."
+   ],
+   "limits": [
+    "It changes the room's look only. It does not touch the plant's light."
+   ],
+   "limitsAr": [
+    "بيغيّر شكل الأوضة بس. مش بيلمس نور النبتة."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-time-cycle\"",
+      "zk-room-light-dots"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-style",
+   "area": "room",
+   "title": "Style the room",
+   "ar": "ظبط شكل الأوضة",
+   "phrases": [
+    "style room",
+    "change theme",
+    "wallpaper",
+    "change colours",
+    "room fonts",
+    "الوان الاوضة",
+    "غير الشكل"
+   ],
+   "where": "vault.html, room settings, the Style room sheet",
+   "whereAr": "إعدادات الأوضة، ظبط شكل الأوضة",
+   "steps": [
+    "Open the room settings and choose Style room.",
+    "Pick the theme, the wallpaper and the fonts.",
+    "Confirm to keep it."
+   ],
+   "stepsAr": [
+    "افتح إعدادات الأوضة واختار ظبط شكل الأوضة.",
+    "اختار اللون والخلفية والخطوط.",
+    "أكّد عشان يتحفظ."
+   ],
+   "limits": [
+    "With a wallpaper set, the panels turn to glass and an opacity slider appears."
+   ],
+   "limitsAr": [
+    "لما تحط خلفية، الكروت بتبقى زجاج وبيظهر شريط تظبط بيه الشفافية."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-corner-modal",
+      "zk-branch-pill"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-tuck",
+   "area": "room",
+   "title": "Tuck the plant away",
+   "ar": "خبّي النبتة",
+   "phrases": [
+    "tuck",
+    "hide the plant",
+    "put the plant away",
+    "اخبي النبتة"
+   ],
+   "where": "vault.html, Plant tab, the dock button",
+   "whereAr": "النبتة، زرار التخبية",
+   "steps": [
+    "Tap the dock button to tuck the plant to the corner.",
+    "Tap the dock label to bring it back."
+   ],
+   "stepsAr": [
+    "دوس على زرار التخبية عشان تخبّي النبتة في الركن.",
+    "دوس على علامة التخبية عشان ترجّعها."
+   ],
+   "limits": [
+    "Nothing is lost; it is the same plant."
+   ],
+   "limitsAr": [
+    "مفيش حاجة بتضيع؛ هي نفس النبتة."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-pet-dock\"",
+      "id=\"zk-pet-dock-label\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "room-offline",
+   "area": "room",
+   "title": "The room without a network",
+   "ar": "من غير نت",
+   "phrases": [
+    "offline",
+    "no internet",
+    "works offline",
+    "without network",
+    "من غير نت",
+    "اوفلاين"
+   ],
+   "where": "vault.html, and offline.js",
+   "whereAr": "الموقع، والنسخة اللي على الموبايل",
+   "steps": [
+    "The site keeps a copy on the phone, so the room opens without a network.",
+    "What you write offline waits on the phone and is saved when the network returns."
+   ],
+   "stepsAr": [
+    "الموقع بيحتفظ بنسخة على الموبايل، فالأوضة بتفتح من غير نت.",
+    "اللي بتكتبه من غير نت بيستنى على الموبايل وبيتحفظ لما النت يرجع."
+   ],
+   "limits": [
+    "Photos and voice notes wait for the network.",
+    "When a save fails, the room says so instead of pretending it saved."
+   ],
+   "limitsAr": [
+    "الصور والرسايل الصوتية بتستنى النت.",
+    "لما الحفظ يفشل، الأوضة بتقول كده بدل ما تدّعي إنها حفظت."
+   ],
+   "checks": [
+    {
+     "file": "offline.js",
+     "has": [
+      "offline"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "offline.js"
+     ]
+    }
+   ],
+   "sources": [
+    "offline.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-what",
+   "area": "tasks",
+   "title": "What the day's five check-ins are",
+   "ar": "الخمس مهام",
+   "phrases": [
+    "daily tasks",
+    "what are today tasks",
+    "five check-ins",
+    "understand the daily tasks",
+    "المهام اليومية",
+    "خمس مهام",
+    "المهام اليومية بتاعة ايه",
+    "فهمني المهام"
+   ],
+   "where": "vault.html, TODAY TASK tab",
+   "whereAr": "مهامك",
+   "steps": [
+    "The five are Question of the day, Today's Frame (a photo), Sticky Note, Desk Doodle and a voice hello.",
+    "Each one is one small thing for the day. None of them is required."
+   ],
+   "stepsAr": [
+    "الخمسة هما: سؤال اليوم، وصورة النهاردة، وورقة لاصقة، ورسمة المكتب، وسلام صوتي.",
+    "كل واحدة حاجة صغيرة لليوم. ومفيش واحدة إجبارية."
+   ],
+   "limits": [
+    "They are the same five every day. The question is the one that changes daily."
+   ],
+   "limitsAr": [
+    "هما نفس الخمسة كل يوم. السؤال هو اللي بيتغير كل يوم."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-ritual-card-question\"",
+      "id=\"zk-ritual-card-photo\"",
+      "id=\"zk-ritual-card-note\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-question",
+   "area": "tasks",
+   "title": "Answer the question of the day",
+   "ar": "سؤال اليوم",
+   "phrases": [
+    "question of the day",
+    "answer the question",
+    "daily question",
+    "سؤال اليوم",
+    "ازاي اجاوب سؤال اليوم"
+   ],
+   "where": "vault.html, TODAY TASK tab, the first card",
+   "whereAr": "مهامك، أول كارت",
+   "steps": [
+    "Read the question in the first card.",
+    "Write your answer and tap Save answer.",
+    "You see the other answer only after you have written yours."
+   ],
+   "stepsAr": [
+    "اقرا السؤال في أول كارت.",
+    "اكتب إجابتك ودوس حفظ الإجابة.",
+    "مش هتشوف إجابة الطرف التاني غير بعد ما تكتب إجابتك."
+   ],
+   "limits": [
+    "One question a day, renewed each morning."
+   ],
+   "limitsAr": [
+    "سؤال واحد في اليوم، بيتجدد كل صباح."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-dq-answer\"",
+      "id=\"zk-dq-save\"",
+      "id=\"zk-dq-text\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "plant.js"
+   ]
+  },
+  {
+   "id": "tasks-photo",
+   "area": "tasks",
+   "title": "Add today's photo",
+   "ar": "صورة اليوم",
+   "phrases": [
+    "add a photo",
+    "todays frame",
+    "upload a photo",
+    "photo task",
+    "صورة النهاردة",
+    "ازاي اضيف صورة",
+    "اضيف صورة النهاردة",
+    "ارفع صوره",
+    "ارفع صورة",
+    "احط صوره",
+    "احط صورة",
+    "ازاي ارفع صوره",
+    "صوره النهارده",
+    "مهمه الصوره"
+   ],
+   "where": "vault.html, TODAY TASK tab, Today's Frame card",
+   "whereAr": "مهامك، كارت صورة النهاردة",
+   "steps": [
+    "Tap Add a Photo and choose an image.",
+    "It appears in the card for both of you."
+   ],
+   "stepsAr": [
+    "دوس ضيف صورة واختار صورة.",
+    "بتظهر في الكارت ليكم انتوا الاتنين."
+   ],
+   "limits": [
+    "Uploads in the room are capped at 50 MB for video and 20 MB for audio."
+   ],
+   "limitsAr": [
+    "الرفع في الأوضة لحد ٥٠ ميجا للفيديو و٢٠ ميجا للصوت."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-input-ritual-photo\"",
+      "zk-photo-preview-grid"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-note",
+   "area": "tasks",
+   "title": "Leave a sticky note",
+   "ar": "ورقة لاصقة",
+   "phrases": [
+    "sticky note",
+    "leave a note",
+    "note task",
+    "ورقة لاصقة"
+   ],
+   "where": "vault.html, TODAY TASK tab, Sticky Note card",
+   "whereAr": "مهامك، كارت الورقة اللاصقة",
+   "steps": [
+    "Write one line in the Sticky Note card and save it."
+   ],
+   "stepsAr": [
+    "اكتب سطر واحد في كارت الورقة اللاصقة واحفظه."
+   ],
+   "limits": [
+    "It is the day's note, not a long letter."
+   ],
+   "limitsAr": [
+    "دي ورقة اليوم، مش جواب طويل."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-save-daily-note\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-doodle",
+   "area": "tasks",
+   "title": "Draw a doodle",
+   "ar": "ارسم",
+   "phrases": [
+    "doodle",
+    "draw something",
+    "desk doodle",
+    "ارسم",
+    "رسمة"
+   ],
+   "where": "vault.html, TODAY TASK tab, Desk Doodle card",
+   "whereAr": "مهامك، كارت رسمة المكتب",
+   "steps": [
+    "Draw on the card and tap save.",
+    "Clear starts the page again."
+   ],
+   "stepsAr": [
+    "ارسم على الكارت ودوس حفظ.",
+    "مسح بيبدأ الصفحة من الأول."
+   ],
+   "limits": [
+    "The doodle is the day's, like the other four."
+   ],
+   "limitsAr": [
+    "الرسمة بتاعة اليوم، زي الأربعة التانيين."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-save-doodle\"",
+      "id=\"zk-btn-clear-doodle\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-voice",
+   "area": "tasks",
+   "title": "Record a voice hello",
+   "ar": "رسالة صوتية",
+   "phrases": [
+    "voice note",
+    "record voice",
+    "voice hello",
+    "رسالة صوتية"
+   ],
+   "where": "vault.html, TODAY TASK tab, the voice card",
+   "whereAr": "مهامك، كارت الصوت",
+   "steps": [
+    "Tap record, speak, then stop.",
+    "Listen before sending, then send it."
+   ],
+   "stepsAr": [
+    "دوس سجّل، اتكلم، وبعدين وقّف.",
+    "اسمع قبل ما تبعت، وبعدين ابعتها."
+   ],
+   "limits": [
+    "The browser has to allow the microphone. If the permission is refused, the recording stops."
+   ],
+   "limitsAr": [
+    "المتصفح لازم يسمح بالمايك. لو الإذن اترفض، التسجيل بيقف."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-btn-record-voice\"",
+      "id=\"zk-btn-stop-voice\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-counter",
+   "area": "tasks",
+   "title": "Why the badge says 0/4 while there are five tasks",
+   "ar": "العداد",
+   "phrases": [
+    "counter",
+    "0/4",
+    "how many tasks",
+    "task counter",
+    "العداد",
+    "كام مهمة"
+   ],
+   "where": "vault.html, the TODAY TASK tab label",
+   "whereAr": "مهامك، الرقم اللي على القسم",
+   "steps": [
+    "The badge counts the four cards: photo, note, doodle and voice.",
+    "The question of the day is the fifth; the bar inside the plant counts all five."
+   ],
+   "stepsAr": [
+    "العداد بيعد الأربع كروت: الصورة، والورقة، والرسمة، والصوت.",
+    "سؤال اليوم هو الخامس؛ والشريط اللي جوه النبتة بيعد الخمسة كلهم."
+   ],
+   "limits": [
+    "Two counters, one truth: four cards plus the question."
+   ],
+   "limitsAr": [
+    "عدادين، وحقيقة واحدة: أربع كروت زائد السؤال."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-ritual-progress-badge\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "tasks-reset",
+   "area": "tasks",
+   "title": "When the tasks reset",
+   "ar": "امتى بتتصفر",
+   "phrases": [
+    "when do tasks reset",
+    "tasks reset",
+    "new day tasks",
+    "امتى بتتصفر المهام"
+   ],
+   "where": "vault.html, TODAY TASK tab",
+   "whereAr": "مهامك",
+   "steps": [
+    "Each morning the five come back empty.",
+    "What you wrote before stays where it was; nothing is deleted."
+   ],
+   "stepsAr": [
+    "كل صباح الخمسة بيرجعوا فاضيين.",
+    "اللي كتبته قبل كده بيفضل مكانه؛ مفيش حاجة بتتمسح."
+   ],
+   "limits": [
+    "The day is the room's day, not each phone's clock."
+   ],
+   "limitsAr": [
+    "اليوم هو يوم الأوضة، مش ساعة كل موبايل."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Renews daily"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "moment-add",
+   "area": "feeling",
+   "title": "Add a memory or a moment",
+   "ar": "إزاي أضيف ذكرى",
+   "phrases": [
+    "how do i create a memory",
+    "how do i edit a memory",
+    "add a memory",
+    "add a moment",
+    "write a memory",
+    "create or edit a memory",
+    "اكتب ذكرى",
+    "ضيف ذكرى",
+    "ازاي اضيف ذكرى",
+    "اضيف ذكرى جديدة",
+    "اكتب حاجة في الذكريات",
+    "ازاي اكتب ذكرى",
+    "اضيف ذكرى",
+    "ازاي اضيف ذكري",
+    "اكتب ذكري جديده"
+   ],
+   "where": "vault.html, OUR FEELING tab, the Plant memory card",
+   "whereAr": "إحساسنا، كارت ذاكرة النبتة",
+   "steps": [
+    "Open the room and tap OUR FEELING.",
+    "In the plant room tap Sweet notes for something good, or Talk for something heavy.",
+    "Write one line and tap Send."
+   ],
+   "stepsAr": [
+    "روح لإحساسنا.",
+    "اختار كلام حلو لحاجة حلوة، أو موضوع نتكلم فيه لحاجة تقيلة.",
+    "اكتب سطر واحد ودوس ابعت."
+   ],
+   "limits": [
+    "A moment is text, up to 320 characters.",
+    "There is no edit control on a moment, and no delete button on the card yet."
+   ],
+   "limitsAr": [
+    "اللحظة نص، لحد ٣٢٠ حرف.",
+    "مفيش زرار تعديل على اللحظة، ولا زرار مسح على الكارت لسه."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-input-moment-text\"",
+      "id=\"zk-moments-form\"",
+      "id=\"zk-moments-feed\"",
+      "maxlength=\"320\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "moment-filter",
+   "area": "feeling",
+   "title": "Sort the moments list",
+   "ar": "أضيّق القائمة",
+   "phrases": [
+    "filter moments",
+    "see only sweet notes",
+    "sort the list",
+    "فلتر",
+    "اشوف حاجة معينة"
+   ],
+   "where": "vault.html, OUR FEELING tab, the chips above the list",
+   "whereAr": "إحساسنا، الشرائح اللي فوق القائمة",
+   "steps": [
+    "Tap All, Sweet notes, Talk, or For me to narrow the list."
+   ],
+   "stepsAr": [
+    "دوس الكل، أو كلام حلو، أو موضوع نتكلم فيه، أو ليّا عشان تضيّق القائمة."
+   ],
+   "limits": [
+    "The filter is a view only; nothing is deleted."
+   ],
+   "limitsAr": [
+    "دي طريقة عرض بس؛ مفيش حاجة بتتمسح."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-filter=\"warmth\"",
+      "data-filter=\"tender\"",
+      "data-filter=\"for-me\""
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "moment-ack",
+   "area": "feeling",
+   "title": "Answer a moment the other one sent you",
+   "ar": "رد على ذكرى",
+   "phrases": [
+    "reply to a moment",
+    "acknowledge",
+    "answer a sweet note",
+    "رد على الذكرى",
+    "اعمل ايه في الذكرى"
+   ],
+   "where": "vault.html, OUR FEELING tab, on the moment's card",
+   "whereAr": "إحساسنا، على كارت اللحظة",
+   "steps": [
+    "Open the moment that was sent to you.",
+    "Tap Acknowledge to say you saw it, or write a reply.",
+    "On a Talk topic, your reply is what moves it to discussing."
+   ],
+   "stepsAr": [
+    "افتح اللحظة اللي اتبعتتلك.",
+    "دوس شفتها عشان تقول إنك شفتها، أو اكتب رد.",
+    "في موضوع نتكلم فيه، ردك هو اللي بينقله لحالة بنتكلم فيه."
+   ],
+   "limits": [
+    "The dead branch on the plant stays while a topic is unanswered."
+   ],
+   "limitsAr": [
+    "الغصن الميت على النبتة بيفضل ما دام فيه موضوع من غير رد."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Acknowledge"
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "replyText",
+      "ackText"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "moment-delete",
+   "area": "feeling",
+   "title": "A moment you want taken down",
+   "ar": "ذكرى عايز تمسحها",
+   "phrases": [
+    "delete a moment",
+    "remove a memory",
+    "take down a moment",
+    "امسح ذكرى",
+    "اشيل ذكرى"
+   ],
+   "where": "the support button in the room",
+   "whereAr": "زرار الدعم في الأوضة",
+   "steps": [
+    "There is no delete button on a moment yet, for either of you.",
+    "Tap the support button in the room and say which moment it is and when it was written.",
+    "It comes down from the vault's side, not from the card."
+   ],
+   "stepsAr": [
+    "مفيش زرار مسح على اللحظة لسه، ولا ليك ولا للطرف التاني.",
+    "دوس على زرار الدعم في الأوضة وقول أي لحظة وامتى اتكتبت.",
+    "بتتشال من ناحية الخزنة، مش من الكارت."
+   ],
+   "limits": [
+    "Neither partner can delete a moment from the list today; the room has the function, the screen has no control for it yet."
+   ],
+   "limitsAr": [
+    "مفيش حد من الطرفين يقدر يمسح لحظة من القائمة النهاردة؛ الوظيفة موجودة في الأوضة، والشاشة لسه مفيش فيها زرار ليها."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay"
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "function deleteMoment"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "topic-add",
+   "area": "feeling",
+   "title": "Open something in Talk",
+   "ar": "افتح موضوع نتكلم فيه",
+   "phrases": [
+    "to talk about",
+    "open a topic",
+    "add a problem",
+    "dead branch",
+    "موضوع نتكلم فيه",
+    "الغصن"
+   ],
+   "where": "vault.html, the plant room, the Talk branch",
+   "whereAr": "إحساسنا، غصن الكلام",
+   "steps": [
+    "In the plant room tap Talk and write the thing.",
+    "It lands on the tender branch and counts as an open problem until the other one answers."
+   ],
+   "stepsAr": [
+    "في إحساسنا دوس على غصن الكلام واكتب الحاجة.",
+    "بتنزل على الغصن الطري وبتتحسب مشكلة مفتوحة لحد ما الطرف التاني يرد."
+   ],
+   "limits": [
+    "The branch shows how many are open, not who wrote them."
+   ],
+   "limitsAr": [
+    "الغصن بيوضح كام واحد مفتوح، مش مين اللي كتبهم."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-zk-branch=\"tender\"",
+      "id=\"zk-branch-talk\""
+     ]
+    },
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "tone === 'tender'"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "topic-close",
+   "area": "feeling",
+   "title": "Mark a topic as resolved",
+   "ar": "اقفل الموضوع",
+   "phrases": [
+    "mark resolved",
+    "close a topic",
+    "topic resolved",
+    "اقفل الموضوع",
+    "خلصنا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the topic you wrote",
+   "whereAr": "إحساسنا، الموضوع اللي كتبته",
+   "steps": [
+    "Wait until the other one has replied.",
+    "As the writer, a row of ready sentences appears on the topic; tap one to close it.",
+    "It moves to resolved and stops hanging on the branch."
+   ],
+   "stepsAr": [
+    "استنى لحد ما الطرف التاني يرد.",
+    "بصفتك الكاتب، بيظهر على الموضوع سطر جمل جاهزة؛ دوس واحدة عشان تقفله.",
+    "بيتنقل لـ اتحل وبيسيب الغصن."
+   ],
+   "limits": [
+    "Only the person who wrote the topic can close it. The reply alone does not close it."
+   ],
+   "limitsAr": [
+    "اللي كتب الموضوع بس هو اللي يقدر يقفله. الرد لوحده مش بيقفله."
+   ],
+   "checks": [
+    {
+     "file": "zekra-companion.js",
+     "has": [
+      "acceptedAt",
+      "isAuthor"
+     ]
+    }
+   ],
+   "sources": [
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "feeling-doors",
+   "area": "feeling",
+   "title": "What the four doors in OUR FEELING are",
+   "ar": "الأربع أبواب",
+   "phrases": [
+    "four doors",
+    "our feeling doors",
+    "is there something between us",
+    "repair session",
+    "plant memory door",
+    "الاربع ابواب",
+    "في حاجة بيننا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the row at the top",
+   "whereAr": "إحساسنا، السطر اللي فوق",
+   "steps": [
+    "Is there something between us: a private line about today, not open yet.",
+    "Repair session: a guided session, not open yet.",
+    "Today's tasks: opens TODAY TASK.",
+    "Plant memory: the moments list below."
+   ],
+   "stepsAr": [
+    "في حاجة بيننا؟: سطر خاص عن النهاردة، لسه مفتوحش.",
+    "جلسة الصلح: جلسة متدرجة، لسه مفتوحتش.",
+    "مهام اليوم: بيفتح مهامك.",
+    "ذاكرة النبتة: قائمة اللحظات اللي تحت."
+   ],
+   "limits": [
+    "The first two doors are visible but switched off. They say Soon on the card."
+   ],
+   "limitsAr": [
+    "أول بابين ظاهرين بس مقفولين. على الكارت مكتوب قريبًا."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "data-of-door=\"state\"",
+      "data-of-door=\"repair\"",
+      "data-of-door=\"tasks\"",
+      "data-of-door=\"memory\"",
+      "of-sec-state",
+      "of-sec-repair"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "state-soon",
+   "area": "feeling",
+   "title": "Is there something between us, today",
+   "ar": "في حاجة بيننا النهاردة",
+   "phrases": [
+    "something between us",
+    "say how i feel",
+    "my line for today",
+    "ask to talk",
+    "مضايق",
+    "زعلان",
+    "في حاجة بيننا"
+   ],
+   "where": "vault.html, OUR FEELING tab, the first door",
+   "whereAr": "إحساسنا، أول باب",
+   "steps": [
+    "The card shows today's line box and an Ask to talk button.",
+    "Both are switched off for now."
+   ],
+   "stepsAr": [
+    "الكارت بيوضح مكان سطر النهاردة وزرار اطلب نتكلم.",
+    "الاتنين مقفولين دلوقتي."
+   ],
+   "limits": [
+    "It is not open yet: the box and the buttons are disabled until it is built and tested. Nothing you type there is saved."
+   ],
+   "limitsAr": [
+    "لسه مفتوحش: المكان والأزرار متعطّلة لحد ما يتبني ويتجرب. ومفيش حاجة بتكتبها هناك بتتحفظ."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"of-state-line\"",
+      "of-actions"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "repair-soon",
+   "area": "feeling",
+   "title": "The repair session",
+   "ar": "جلسة الصلح",
+   "phrases": [
+    "repair session",
+    "reconciliation",
+    "start a session",
+    "جلسة صلح",
+    "نصلح"
+   ],
+   "where": "vault.html, OUR FEELING tab, the second door",
+   "whereAr": "إحساسنا، تاني باب",
+   "steps": [
+    "The card shows the three steps a session will follow.",
+    "Start a session is switched off for now."
+   ],
+   "stepsAr": [
+    "الكارت بيوضح التلات خطوات اللي الجلسة هتمشي عليها.",
+    "ابدأ جلسة مقفول دلوقتي."
+   ],
+   "limits": [
+    "Not open yet. It opens here when it is ready, and it will ask both of you before anything is shared."
+   ],
+   "limitsAr": [
+    "لسه مفتوحش. هيفتح هنا لما يبقى جاهز، وهيسأل انتوا الاتنين قبل ما أي حاجة تتشارك."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-sec-repair",
+      "Start a session"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "memory-soon",
+   "area": "feeling",
+   "title": "The plant memory door",
+   "ar": "ذاكرة النبتة",
+   "phrases": [
+    "plant memory door",
+    "what the plant remembers",
+    "ذاكرة النبتة"
+   ],
+   "where": "vault.html, OUR FEELING tab, the fourth door",
+   "whereAr": "إحساسنا، رابع باب",
+   "steps": [
+    "The door opens the moments list underneath it.",
+    "What the plant has learned from Know Me lives in the plant's own memory sheet."
+   ],
+   "stepsAr": [
+    "الباب بيفتح قائمة اللحظات اللي تحته.",
+    "اللي النبتة اتعلمته من التعارف موجود في لوحة ذاكرة النبتة نفسها."
+   ],
+   "limits": [
+    "The door counts moments; it does not yet show a separate list of what the plant remembers about each of you."
+   ],
+   "limitsAr": [
+    "الباب بيعد اللحظات؛ لسه مش بيوضح قائمة لوحدها باللي النبتة فاكراه عن كل واحد فيكم."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-sec-memory",
+      "of-door-state-memory"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "plant.js"
+   ]
+  },
+  {
+   "id": "together-what",
+   "area": "together",
+   "title": "What the Together tab holds",
+   "ar": "قسم سوا",
+   "phrases": [
+    "together tab",
+    "daily five",
+    "main challenge",
+    "surprise me",
+    "تاب together"
+   ],
+   "where": "vault.html, Together tab",
+   "whereAr": "سوا",
+   "steps": [
+    "Five slots for the day: main challenge, quick game, daily question, surprise and bonus.",
+    "Each slot takes one thing from the bank or your own question."
+   ],
+   "stepsAr": [
+    "خمس خانات لليوم: التحدي الأساسي، ولعبة سريعة، وسؤال اليوم، ومفاجأة، وبونص.",
+    "كل خانة بتاخد حاجة من البنك أو سؤالك انت."
+   ],
+   "limits": [
+    "A fresh room starts empty and fills itself from the bank."
+   ],
+   "limitsAr": [
+    "الأوضة الجديدة بتبدأ فاضية وبتتملى من البنك لوحدها."
+   ],
+   "checks": [
+    {
+     "file": "together.js",
+     "has": [
+      "Main challenge",
+      "Quick game",
+      "Daily question",
+      "Surprise",
+      "Bonus"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js",
+    "together-bank.js"
+   ]
+  },
+  {
+   "id": "together-sealed",
+   "area": "together",
+   "title": "Who knows who, and why answers stay sealed",
+   "ar": "مين يعرف مين",
+   "phrases": [
+    "who knows who",
+    "sealed answers",
+    "guess game",
+    "مين يعرف مين",
+    "اللعبة"
+   ],
+   "where": "vault.html, Together tab, the quick game slot",
+   "whereAr": "سوا، خانة اللعبة السريعة",
+   "steps": [
+    "Each of you answers alone.",
+    "Nothing shows until both answers are in."
+   ],
+   "stepsAr": [
+    "كل واحد فيكم بيجاوب لوحده.",
+    "مفيش حاجة بتظهر لحد ما الإجابتين تخلص."
+   ],
+   "limits": [
+    "Neither side can peek early; the answers open together."
+   ],
+   "limitsAr": [
+    "مفيش حد يقدر يبص بدري؛ الإجابات بتفتح سوا."
+   ],
+   "checks": [
+    {
+     "file": "together.js",
+     "has": [
+      "answers",
+      "round"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js"
+   ]
+  },
+  {
+   "id": "together-custom",
+   "area": "together",
+   "title": "Write your own question",
+   "ar": "اكتب سؤالك",
+   "phrases": [
+    "write my own question",
+    "custom question",
+    "add my question",
+    "اكتب سؤالي"
+   ],
+   "where": "vault.html, Together tab, the custom question box",
+   "whereAr": "سوا، مكان السؤال من عندك",
+   "steps": [
+    "Type your question in the box and keep it.",
+    "It joins the bank for the two of you."
+   ],
+   "stepsAr": [
+    "اكتب سؤالك في المكان وسيبه.",
+    "بينضم للبنك بتاعكم انتوا الاتنين."
+   ],
+   "limits": [
+    "A custom question is up to 300 characters."
+   ],
+   "limitsAr": [
+    "السؤال من عندك لحد ٣٠٠ حرف."
+   ],
+   "checks": [
+    {
+     "file": "database.rules.json",
+     "has": [
+      "custom"
+     ]
+    },
+    {
+     "file": "together.js",
+     "has": [
+      "custom"
+     ]
+    }
+   ],
+   "sources": [
+    "together.js",
+    "database.rules.json"
+   ]
+  },
+  {
+   "id": "knowme-what",
+   "area": "knowme",
+   "title": "What Know Me is",
+   "ar": "التعارف",
+   "phrases": [
+    "know me",
+    "twenty questions",
+    "know me quiz",
+    "اعرفني",
+    "الاسئلة"
+   ],
+   "where": "vault.html, Plant tab, the Know Me entry",
+   "whereAr": "النبتة، كارت التعارف",
+   "steps": [
+    "Twenty questions in five groups: you, your feelings, love, relationships, and taste.",
+    "Answer one at a time; every question can be skipped.",
+    "The plant uses your answers to choose small suggestions for you."
+   ],
+   "stepsAr": [
+    "عشرين سؤال في خمس مجموعات: شخصيتك، ومشاعرك، والحب، والعلاقات، وذوقك.",
+    "جاوب واحد ورا التاني؛ وكل سؤال ينفع تعدّيه.",
+    "النبتة بتستخدم إجاباتك عشان تختارلك اقتراحات صغيرة."
+   ],
+   "limits": [
+    "There is no score and no result page. It is not a test."
+   ],
+   "limitsAr": [
+    "مفيش درجات ولا صفحة نتيجة. ده مش امتحان."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"zk-knowme-mount\"",
+      "know-me.js"
+     ]
+    },
+    {
+     "file": "know-me-bank.js",
+     "has": [
+      "g: 'me'",
+      "g: 'feel'",
+      "g: 'love'",
+      "g: 'rel'",
+      "g: 'taste'"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "know-me.js",
+    "know-me-bank.js"
+   ]
+  },
+  {
+   "id": "knowme-change",
+   "area": "knowme",
+   "title": "Change an answer later",
+   "ar": "اغير إجابتي",
+   "phrases": [
+    "change my answer",
+    "edit know me",
+    "answer again",
+    "اغير اجابتي"
+   ],
+   "where": "vault.html, Plant tab, Know Me",
+   "whereAr": "النبتة، كارت التعارف، بعدين إجاباتي",
+   "steps": [
+    "Open Know Me again and go to the question.",
+    "Pick a different answer; the new one replaces the old."
+   ],
+   "stepsAr": [
+    "افتح التعارف تاني وروح للسؤال.",
+    "اختار إجابة تانية؛ الجديدة بتحل مكان القديمة."
+   ],
+   "limits": [
+    "Nothing is permanent, and the plant reads the latest answer."
+   ],
+   "limitsAr": [
+    "مفيش حاجة نهائية، والنبتة بتقرا آخر إجابة."
+   ],
+   "checks": [
+    {
+     "file": "know-me.js",
+     "has": [
+      "answers"
+     ]
+    }
+   ],
+   "sources": [
+    "know-me.js"
+   ]
+  },
+  {
+   "id": "knowme-privacy",
+   "area": "knowme",
+   "title": "Who can see your Know Me answers",
+   "ar": "مين يشوف إجاباتي",
+   "phrases": [
+    "can my partner see my answers",
+    "know me privacy",
+    "private answers",
+    "مين يشوف اجاباتي"
+   ],
+   "where": "the database rules, knowme and knowme_meta",
+   "whereAr": "ناحيتك في الخزنة",
+   "steps": [
+    "Your answers live under your own side of the vault, and the rules let only your sign-in read them.",
+    "The other partner can see that you started and how many you finished, never what you answered."
+   ],
+   "stepsAr": [
+    "إجاباتك بتتحفظ في ناحيتك انت، ومحدش غيرك يقدر يقراها.",
+    "الطرف التاني بيشوف إنك بدأت وكام واحد خلصت، ومش بيشوف إجاباتك أبدًا."
+   ],
+   "limits": [
+    "Not even after both of you finish."
+   ],
+   "limitsAr": [
+    "ولا حتى بعد ما انتوا الاتنين تخلصوا."
+   ],
+   "checks": [
+    {
+     "file": "database.rules.json",
+     "has": [
+      "knowme",
+      "knowme_meta"
+     ]
+    },
+    {
+     "file": "know-me.js",
+     "has": [
+      "knowme/"
+     ]
+    }
+   ],
+   "sources": [
+    "database.rules.json",
+    "know-me.js"
+   ]
+  },
+  {
+   "id": "letters-sealed",
+   "area": "letters",
+   "title": "Sealed letters that open when",
+   "ar": "رسالة مختومة",
+   "phrases": [
+    "scheduled letters",
+    "sealed letter",
+    "open when letter",
+    "letter opens later",
+    "رسالة مختومة",
+    "رسايل",
+    "ازاي ابعت رسالة تفتح بعدين",
+    "رساله تفتح بعدين",
+    "رساله مختومه",
+    "اكتب رساله مختومه",
+    "رسايل تفتح بعدين"
+   ],
+   "where": "vault.html, the sealed letters shelf, opened from the room's letters button",
+   "whereAr": "رف الجوابات المختومة، بيتفتح من زرار الجوابات في الأوضة",
+   "steps": [
+    "Open the sealed letters shelf.",
+    "Write the letter and choose when it may open.",
+    "It stays sealed on the shelf until then."
+   ],
+   "stepsAr": [
+    "افتح رف الجوابات المختومة.",
+    "اكتب الجواب واختار امتى ينفع يتفتح.",
+    "بيفضل مختوم على الرف لحد الميعاد."
+   ],
+   "limits": [
+    "A sealed letter is a letter, not a reminder: nothing is sent to a phone.",
+    "Deleting a sealed letter removes it for both of you."
+   ],
+   "limitsAr": [
+    "الجواب المختوم جواب، مش تذكير: مفيش حاجة بتتبعت على موبايل.",
+    "مسح جواب مختوم بيشيله للطرفين."
+   ],
+   "checks": [
+    {
+     "file": "zk-notes.js",
+     "has": [
+      "sealed",
+      "zk-ow-item"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "zk-ow-btn"
+     ]
+    }
+   ],
+   "sources": [
+    "zk-notes.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "letters-journal",
+   "area": "letters",
+   "title": "The sketchbook pages",
+   "ar": "دفتر الرسم",
+   "phrases": [
+    "sketchbook",
+    "journal page",
+    "drawing book",
+    "دفتر"
+   ],
+   "where": "vault.html, the sketchbook, opened from its page number",
+   "whereAr": "دفتر الرسم، بيتفتح من رقم صفحته",
+   "steps": [
+    "Open the sketchbook and draw or type on the page.",
+    "The room saves the page as you go."
+   ],
+   "stepsAr": [
+    "افتح الدفتر وارسم أو اكتب على الصفحة.",
+    "الأوضة بتحفظ الصفحة وانت بتشتغل."
+   ],
+   "limits": [
+    "Pages are saved one at a time, by their page number."
+   ],
+   "limitsAr": [
+    "الصفحات بتتحفظ واحدة واحدة، برقم صفحتها."
+   ],
+   "checks": [
+    {
+     "file": "zk-notes.js",
+     "has": [
+      "journal"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "journal-page-num"
+     ]
+    }
+   ],
+   "sources": [
+    "zk-notes.js",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "letters-bucket",
+   "area": "letters",
+   "title": "The bucket list",
+   "ar": "قائمة الأمنيات",
+   "phrases": [
+    "bucket list",
+    "wish list",
+    "things to do together",
+    "باكيت ليست",
+    "قائمة الامنيات"
+   ],
+   "where": "vault.html, the bucket list card",
+   "whereAr": "كارت قائمة الأمنيات",
+   "steps": [
+    "Add a thing you want to do together.",
+    "Tick it when it happens."
+   ],
+   "stepsAr": [
+    "ضيف حاجة عايزين تعملوها سوا.",
+    "علّم عليها لما تحصل."
+   ],
+   "limits": [
+    "It is a list for the two of you, not a plan with dates."
+   ],
+   "limitsAr": [
+    "دي قائمة ليكم انتوا الاتنين، مش خطة بتواريخ."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "Bucket List"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "card-use",
+   "area": "card",
+   "title": "How the NFC card opens your room",
+   "ar": "الكارت بيشتغل إزاي",
+   "phrases": [
+    "how do i use my nfc card",
+    "use my card",
+    "tap the card",
+    "card opens the room",
+    "الكارت",
+    "الميدالية",
+    "ازاي استخدم الكارت",
+    "الكارت بيفتح ازاي",
+    "ازاي الكارت يفتح الاوضه",
+    "الميداليه بتشتغل ازاي"
+   ],
+   "where": "the physical card or medallion, and card.html",
+   "whereAr": "الكارت أو الميدالية نفسها",
+   "steps": [
+    "Hold the phone near the card.",
+    "The phone opens the room's own address for your vault.",
+    "If the phone is already signed in, it opens on your side."
+   ],
+   "stepsAr": [
+    "قرّب الموبايل من الكارت.",
+    "الموبايل بيفتح عنوان الأوضة بتاعت خزنتك.",
+    "لو الموبايل داخل بالفعل، بتفتح على ناحيتك."
+   ],
+   "limits": [
+    "A phone that is not signed in opens the room from the card's own link, with no name and no password.",
+    "A card made to be written on opens with a partner's permission; a card you make from the room opens read-only.",
+    "The card holds a link, not a password."
+   ],
+   "limitsAr": [
+    "الموبايل اللي مش داخل بيفتح الأوضة من غير اسم ولا باسورد.",
+    "الكارت اللي معمول عشان يكتب بيفتح بنفس صلاحية الشريك. غير كده الكارت اللي بتعمله من الأوضة بيفتح للقراءة بس.",
+    "الكارت فيه لينك، مش باسورد."
+   ],
+   "checks": [
+    {
+     "file": "card.html",
+     "has": [
+      "zk-dead-title"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "card link"
+     ]
+    }
+   ],
+   "sources": [
+    "card.html",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "card-link",
+   "area": "card",
+   "title": "Get the card link for a vault",
+   "ar": "لينك الكارت",
+   "phrases": [
+    "card link",
+    "copy the card link",
+    "link that opens without sign in",
+    "لينك الكارت"
+   ],
+   "where": "master-hq.html, the console, per vault row",
+   "whereAr": "إعدادات الأوضة، كارت الخزنة",
+   "steps": [
+    "Open the console and find the vault.",
+    "Copy the card link for the partner you want.",
+    "Write it to the card or send it."
+   ],
+   "stepsAr": [
+    "افتح إعدادات الأوضة وانزل لكارت الخزنة.",
+    "لو مفيش كارت، دوس اعمل كارت واستنى لحد ما يخلص.",
+    "دوس انسخ اللينك، واكتبه على الكارت أو ابعته."
+   ],
+   "limits": [
+    "The card link opens the room on any phone with no sign-in, so treat it like the card itself: whoever has it can look.",
+    "If the card is lost, kill it from the room's card block: it stops opening the room, and you can make a new one."
+   ],
+   "limitsAr": [
+    "لينك الكارت بيفتح الأوضة على أي موبايل من غير دخول، فعامله زي الكارت نفسه: اللي معاه يقدر يبص.",
+    "لو الكارت ضاع، دوس ألغيه واعمل واحد جديد."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "copyCard",
+      "cardLinkA"
+     ]
+    },
+    {
+     "file": "database.rules.json",
+     "has": [
+      "cards"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "database.rules.json"
+   ]
+  },
+  {
+   "id": "card-dead",
+   "area": "card",
+   "title": "The card page says it is not working",
+   "ar": "الكارت مش شغال",
+   "phrases": [
+    "card not working",
+    "card link is dead",
+    "card says try again",
+    "الكارت مش شغال"
+   ],
+   "where": "card.html",
+   "whereAr": "صفحة الكارت",
+   "steps": [
+    "The page means the card's link is cancelled or was never valid.",
+    "The owner makes a new card link from the console and writes the card again."
+   ],
+   "stepsAr": [
+    "الصفحة معناها إن لينك الكارت اتلغى أو ما كانش صحيح من الأصل.",
+    "اللي عمل الكارت بيعمل واحد جديد من الأوضة ويكتب الكارت تاني."
+   ],
+   "limits": [
+    "A lost card is cancelled this way: a new link, and the old one stops opening anything."
+   ],
+   "limitsAr": [
+    "الكارت الضايع بيتلغي بالطريقة دي: لينك جديد، والقديم بيبطّل يفتح أي حاجة."
+   ],
+   "checks": [
+    {
+     "file": "card.html",
+     "has": [
+      "zk-dead-title",
+      "zk-retry"
+     ]
+    }
+   ],
+   "sources": [
+    "card.html"
+   ]
+  },
+  {
+   "id": "card-design-closed",
+   "area": "card",
+   "title": "The card design screen is closed for now",
+   "ar": "تصميم الكارت مقفول دلوقتي",
+   "phrases": [
+    "how do i design my card",
+    "design my card",
+    "card designer",
+    "design the card myself",
+    "where do i design the card",
+    "when does the design open",
+    "custom card design",
+    "ازاي اصمم الكارت",
+    "ازاى اصمم الكارت",
+    "التصميم",
+    "التصميم مقفول",
+    "امتى التصميم هيفتح",
+    "صمم كارتك",
+    "تصميم الكارت"
+   ],
+   "where": "index.html, the shop section under the hero",
+   "whereAr": "الصفحة الرئيسية، قسم المتجر تحت أول الصفحة",
+   "steps": [
+    "The shop says the design is locked: \"التصميم مقفول دلوقتي، هيفتح قريب.\"",
+    "The two design cards under that line show a button that says \"مقفول\".",
+    "To order now, use the ticket at the top of the page: \"اطلب على واتساب\"."
+   ],
+   "stepsAr": [
+    "المتجر بيقول إن التصميم مقفول: «التصميم مقفول دلوقتي، هيفتح قريب.»",
+    "الكارتين اللي تحت السطر ده عليهم زرار مكتوب عليه «مقفول».",
+    "لو عايز تطلب دلوقتي، استخدم التذكرة اللي فوق الصفحة: «اطلب على واتساب»."
+   ],
+   "limits": [
+    "There is no screen on the site where you draw your own card today; the design opens when it opens.",
+    "Nothing else on the shop page starts a design: the lock line and the WhatsApp ticket are what the page offers."
+   ],
+   "limitsAr": [
+    "مفيش شاشة على الموقع ترسم عليها كارتك بنفسك دلوقتي؛ التصميم هيفتح لما يفتح.",
+    "مفيش حاجة تانية في المتجر بتبدأ تصميم: السطر المقفول وتذكرة واتساب هما اللي الصفحة بتعرضهم."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "التصميم مقفول دلوقتي، هيفتح قريب",
+      "اطلب على واتساب",
+      "zr-locknote"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "card-what-goes-on-it",
+   "area": "card",
+   "title": "What can go on your card",
+   "ar": "إيه اللي بيتحط على الكارت",
+   "phrases": [
+    "what goes on the card",
+    "can i put a photo on the card",
+    "our song on the card",
+    "qr on the card",
+    "spotify on the card",
+    "what can the card carry",
+    "ايه بيتحط على الكارت",
+    "صورة على الكارت",
+    "اغنيتنا على الكارت",
+    "سبوتيفاي على الكارت",
+    "كود QR على الكارت",
+    "الكارت فيه ايه"
+   ],
+   "where": "the card itself: the front carries the photo, the name, the date and the place; the back carries a message, a QR code and a Spotify bar",
+   "whereAr": "الكارت نفسه: الوش فيه الصورة والاسم والتاريخ والمكان، والضهر فيه رسالة وكود QR وشريط سبوتيفاي",
+   "steps": [
+    "The front carries a photo, the name, the date and the place.",
+    "The back can carry a message, a QR code for a link you choose, and a Spotify bar for your song.",
+    "Everything on the back is optional; the card is fine with none of it."
+   ],
+   "stepsAr": [
+    "الوش فيه صورة، واسم، وتاريخ، ومكان.",
+    "الضهر ممكن فيه رسالة، وكود QR للينك انت تختاره، وشريط سبوتيفاي لأغنيتكم.",
+    "كل حاجة على الضهر اختيارية؛ الكارت بيكمل من غيرها."
+   ],
+   "limits": [
+    "You do not fill these in on the site today: the design screen is closed (\"التصميم مقفول دلوقتي، هيفتح قريب.\"), so the details are agreed with us on WhatsApp.",
+    "The QR holds a link, so it opens whatever that link opens; it is not a password."
+   ],
+   "limitsAr": [
+    "مش انت اللي بتملا الحاجات دي على الموقع دلوقتي: شاشة التصميم مقفولة («التصميم مقفول دلوقتي، هيفتح قريب.»)، فالتفاصيل بتتفق عليها معانا على واتساب.",
+    "الكود بيشيل لينك، فبيفتح اللي اللينك بيفتحه؛ مش باسورد."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "لينك سبوتيفاي",
+      "لينك الكود",
+      "كود QR"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "card-print",
+   "area": "card",
+   "title": "How the card is made and reaches you",
+   "ar": "الكارت بيتطبع ويوصلك إزاي",
+   "phrases": [
+    "how does the card get printed",
+    "when will my card arrive",
+    "card delivery",
+    "how do i get my card",
+    "printing the card",
+    "الكارت بيوصل امتى",
+    "الكارت بيتطبع فين",
+    "التوصيل",
+    "امتى الكارت يوصل",
+    "how long does delivery take",
+    "delivery time",
+    "how many days for delivery",
+    "التوصيل بياخد قد ايه",
+    "كم يوم التوصيل",
+    "الشحن بياخد كام يوم"
+   ],
+   "where": "index.html, the three steps under \"ثلاث خطوات\" and the WhatsApp ticket",
+   "whereAr": "الصفحة الرئيسية، التلات خطوات وتذكرة واتساب",
+   "steps": [
+    "You order on WhatsApp: \"اطلب على واتساب\".",
+    "The names and the shape are agreed in that conversation: \"تقولنا الأسماء، وتختار الشكل اللي عاجبكم\".",
+    "The card arrives with your names on it (\"الشكل اللي اخترته يوصلك\"), and the order is delivered to your address (\"إحنا نجهز الطلب ونوصله لحد عندكم\")."
+   ],
+   "stepsAr": [
+    "بتطلب على واتساب: «اطلب على واتساب».",
+    "الأسماء والشكل بيتفقوا في المحادثة دي: «تقولنا الأسماء، وتختار الشكل اللي عاجبكم».",
+    "الكارت بيوصلك واسمكم عليه («الشكل اللي اخترته يوصلك»)، وإحنا بنوصل الطلب لحد عندكم («إحنا نجهز الطلب ونوصله لحد عندكم»)."
+   ],
+   "limits": [
+    "Nothing is printed from the site itself, and the page shows no price and no delivery date: both are agreed in the WhatsApp conversation.",
+    "The answer comes the same day (\"بيترد عليه في نفس اليوم\"); the printing and the delivery happen after that."
+   ],
+   "limitsAr": [
+    "مفيش طباعة من الموقع نفسه، والصفحة مش بتعرض سعر ولا ميعاد توصيل: الاتنين بيتفقوا على واتساب.",
+    "الرد بيجي في نفس اليوم («بيترد عليه في نفس اليوم»)؛ الطباعة والتوصيل بعد كده."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "تقولنا الأسماء، وتختار الشكل اللي عاجبكم",
+      "إحنا نجهز الطلب ونوصله لحد عندكم",
+      "بيترد عليه في نفس اليوم"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "login-names",
+   "area": "account",
+   "title": "Sign in with your own name",
+   "ar": "الدخول باسمي",
+   "phrases": [
+    "how do i sign in",
+    "log in",
+    "my name and password",
+    "which name do i type",
+    "تسجيل الدخول",
+    "باسم ايه"
+   ],
+   "where": "login.html",
+   "whereAr": "صفحة الدخول",
+   "steps": [
+    "Type your own name, the one you set when you joined.",
+    "Type your password.",
+    "The room opens on your side."
+   ],
+   "stepsAr": [
+    "اكتب اسمك انت، اللي عملته وقت ما انضميت.",
+    "اكتب الباسورد بتاعك.",
+    "الأوضة بتفتح على ناحيتك."
+   ],
+   "limits": [
+    "The vault name is the room's name, not a login.",
+    "Your partner has their own name and password for the same room."
+   ],
+   "limitsAr": [
+    "اسم الخزنة هو اسم الأوضة، مش اسم دخول.",
+    "الشريك ليه اسمه وباسورده هو لنفس الأوضة."
+   ],
+   "checks": [
+    {
+     "file": "login.html",
+     "has": [
+      "su-alias",
+      "id=\"p\""
+     ]
+    }
+   ],
+   "sources": [
+    "login.html"
+   ]
+  },
+  {
+   "id": "login-google",
+   "area": "account",
+   "title": "Signing in with Google: there is no Google button",
+   "ar": "الدخول بجوجل: مفيش زرار جوجل",
+   "phrases": [
+    "google sign in",
+    "sign in with google",
+    "sign in with my gmail",
+    "google account",
+    "جوجل",
+    "الدخول بجوجل",
+    "ازاي ادخل بجوجل",
+    "مفيش جوجل",
+    "حساب جوجل"
+   ],
+   "where": "login.html, the sign-in page",
+   "whereAr": "صفحة الدخول",
+   "steps": [
+    "The sign-in page has one way in: your own name and your password (Sign in, then Enter our world).",
+    "If the account was made with Google, the account page says so: \"This account signs in with Google, so the way back is your Google account, not a password on this site.\"",
+    "On a device that is not already signed in there is no Google button to press; send it to support and we take it from there."
+   ],
+   "stepsAr": [
+    "صفحة الدخول فيها طريق واحد: اسمك انت وباسوردك (Sign in، وبعدها Enter our world).",
+    "لو الحساب اتعمل بجوجل، صفحة الحساب بتقولها صريح: «الحساب ده بيدخل بجوجل، فالرجوع بقى من حساب جوجل بتاعك، مش بكلمة سر على الموقع ده.»",
+    "على جهاز مش داخل بالفعل مفيش زرار جوجل تدوسه؛ ابعتها للدعم وإحنا نكملها."
+   ],
+   "limits": [
+    "Google is not a way in from this site any more: someone who joined with Google cannot start that sign-in on a new device.",
+    "An account made with a name and a password uses its own password; Google does not open it."
+   ],
+   "limitsAr": [
+    "جوجل مش طريق دخول من الموقع خلاص: اللي انضم بجوجل مش هينفع يبدأ الدخول ده على جهاز جديد.",
+    "الحساب اللي باسم وباسورد بيستخدم باسورده؛ جوجل مش بتفتحه."
+   ],
+   "checks": [
+    {
+     "file": "login.html",
+     "has": [
+      "Google is gone",
+      "Enter our world"
+     ]
+    },
+    {
+     "file": "account.html",
+     "has": [
+      "This account signs in with Google"
+     ]
+    }
+   ],
+   "sources": [
+    "login.html",
+    "account.html"
+   ]
+  },
+  {
+   "id": "password-change",
+   "area": "account",
+   "title": "Change your password",
+   "ar": "أغير الباسورد",
+   "phrases": [
+    "change my password",
+    "new password",
+    "reset password",
+    "اغير الباسورد",
+    "باسورد جديد",
+    "ازاي اغير الباسورد",
+    "اغير كلمة السر"
+   ],
+   "where": "account.html, How you sign in",
+   "whereAr": "صفحة حسابك، قسم إزاي بتدخل",
+   "steps": [
+    "Open account.html.",
+    "Under How you sign in type your current password, then the new one twice.",
+    "Tap Change my password."
+   ],
+   "stepsAr": [
+    "افتح صفحة حسابك.",
+    "تحت إزاي بتدخل اكتب الباسورد الحالي، وبعدين الجديد مرتين.",
+    "دوس غيّر الباسورد."
+   ],
+   "limits": [
+    "You need the current password. This is the only place that changes the sign-in password."
+   ],
+   "limitsAr": [
+    "محتاج الباسورد الحالي. ده المكان الوحيد اللي بيغيّر باسورد الدخول."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "id=\"pw-go\"",
+      "Change my password",
+      "Current password"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "password-forgot",
+   "area": "account",
+   "title": "You forgot your password",
+   "ar": "نسيت الباسورد",
+   "phrases": [
+    "forgot my password",
+    "lost my password",
+    "cant sign in",
+    "no reset link",
+    "نسيت الباسورد",
+    "مش قادر ادخل",
+    "مش فاكر الباسورد"
+   ],
+   "where": "account.html, Not here yet; and the support form",
+   "whereAr": "صفحة حسابك، وزرار الدعم",
+   "steps": [
+    "There is no email reset: this project sends no mail, so no reset link exists.",
+    "Use the support form and say what happened, from the phone or the name you use."
+   ],
+   "stepsAr": [
+    "مفيش استعادة بالبريد: الموقع مش بيبعت إيميلات، فمفيش لينك استعادة أصلاً.",
+    "استخدم زرار الدعم وقول اللي حصل، من الموبايل أو الاسم اللي بتستخدمه."
+   ],
+   "limits": [
+    "Nobody can read your password back to you, including the site's owner.",
+    "Signing a device out remotely and passkeys are not built yet either."
+   ],
+   "limitsAr": [
+    "مفيش حد يقدر يقرالك الباسورد، ولا حتى صاحب الموقع.",
+    "تسجيل خروج جهاز من بعيد ومفاتيح الدخول لسه مش متعملين كمان."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Email password reset",
+      "Not here yet"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "recovery",
+   "area": "account",
+   "title": "Restore your account",
+   "ar": "أرجّع حسابي",
+   "phrases": [
+    "restore my account",
+    "recover my account",
+    "account recovery",
+    "ارجع حسابي",
+    "استعادة",
+    "ازاي ارجع حسابي"
+   ],
+   "where": "account.html, the Recovery section",
+   "whereAr": "صفحة حسابك، قسم الاستعادة",
+   "steps": [
+    "Open account.html and read the Recovery section.",
+    "It shows what is on file for your account and what can be done from here."
+   ],
+   "stepsAr": [
+    "افتح صفحة حسابك واقرا قسم الاستعادة.",
+    "بيوضح اللي محفوظ عن حسابك واللي ينفع يتعمل من هنا."
+   ],
+   "limits": [
+    "There is no self-service restore for a forgotten password; that goes through support."
+   ],
+   "limitsAr": [
+    "مفيش استعادة لوحدك لباسورد منسي؛ ده بيمشي عن طريق الدعم."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "id=\"recovery\"",
+      "Recovery"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "profile-who",
+   "area": "account",
+   "title": "Change your profile",
+   "ar": "أغير اسمي وصورتي",
+   "phrases": [
+    "change my profile",
+    "change my name",
+    "change my photo",
+    "profile",
+    "اغير بروفايلي",
+    "اسمي",
+    "ازاي اغير اسمي"
+   ],
+   "where": "account.html, Who you are; and the room's settings",
+   "whereAr": "صفحة حسابك، وإعدادات الأوضة",
+   "steps": [
+    "Open account.html for who you are and how you sign in.",
+    "For the name and photo the room shows, use the room settings."
+   ],
+   "stepsAr": [
+    "صفحة حسابك بتوضح مين انت وإزاي بتدخل.",
+    "للاسم والصورة اللي الأوضة بتوضحهم، استخدم إعدادات الأوضة."
+   ],
+   "limits": [
+    "Changing your display name does not change the name you sign in with."
+   ],
+   "limitsAr": [
+    "تغيير اسمك الظاهر مش بيغيّر الاسم اللي بتدخل بيه."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Who you are"
+     ]
+    },
+    {
+     "file": "vault.html",
+     "has": [
+      "id=\"adm-display-name\""
+     ]
+    }
+   ],
+   "sources": [
+    "account.html",
+    "vault.html"
+   ]
+  },
+  {
+   "id": "devices",
+   "area": "account",
+   "title": "Which devices are signed in",
+   "ar": "الأجهزة",
+   "phrases": [
+    "devices",
+    "signed in devices",
+    "recent activity",
+    "الاجهزة",
+    "ازاي اشوف الاجهزة",
+    "الاجهزة اللي داخلة"
+   ],
+   "where": "account.html, Devices and Recent activity",
+   "whereAr": "صفحة حسابك، الأجهزة والنشاط الأخير",
+   "steps": [
+    "Open account.html and read Devices and Recent activity.",
+    "Each device shows the first and last time it was seen."
+   ],
+   "stepsAr": [
+    "افتح صفحة حسابك واقرا الأجهزة والنشاط الأخير.",
+    "كل جهاز بيوضح أول وآخر مرة اتشاف فيها."
+   ],
+   "limits": [
+    "Signing a device out from there is not built yet; it needs server rights the project does not have."
+   ],
+   "limitsAr": [
+    "تسجيل خروج جهاز من هناك لسه مش متعمل."
+   ],
+   "checks": [
+    {
+     "file": "account.html",
+     "has": [
+      "Devices",
+      "Recent activity"
+     ]
+    }
+   ],
+   "sources": [
+    "account.html"
+   ]
+  },
+  {
+   "id": "sign-out",
+   "area": "account",
+   "title": "Log out or switch profile",
+   "ar": "أخرج",
+   "phrases": [
+    "log out",
+    "sign out",
+    "switch profile",
+    "اخرج",
+    "تسجيل الخروج"
+   ],
+   "where": "vault.html, room settings, beside the support button",
+   "whereAr": "إعدادات الأوضة، جنب زرار الدعم",
+   "steps": [
+    "Open the room settings.",
+    "Tap Log out.",
+    "Your name and password bring the room back."
+   ],
+   "stepsAr": [
+    "افتح إعدادات الأوضة.",
+    "دوس تسجيل الخروج.",
+    "اسمك وباسوردك بيرجّعوا الأوضة."
+   ],
+   "limits": [
+    "Logging out on this device does not sign the other partner out."
+   ],
+   "limitsAr": [
+    "الخروج من الجهاز ده مش بيخرّج الشريك التاني."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "SanctuaryEngine.logout()",
+      "Log out"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "invite-how",
+   "area": "invite",
+   "title": "How your partner joins",
+   "ar": "الشريك يدخل إزاي",
+   "phrases": [
+    "how do i invite my partner",
+    "invite my partner",
+    "join the vault",
+    "invite link",
+    "اعزم شريكي",
+    "الدعوة",
+    "my partner cannot join",
+    "partner cannot join",
+    "how does my partner get in",
+    "ازاي اعزم شريكي",
+    "الشريك بيدخل ازاي",
+    "ازاي ادعو شريكي",
+    "ادعو شريكي",
+    "ازاي اجيب شريكي",
+    "اجيب شريكي",
+    "ابعت دعوه",
+    "ابعت دعوة",
+    "اعمل دعوه",
+    "اعمل دعوة",
+    "دعوه الشريك",
+    "ازاي الشريك يدخل"
+   ],
+   "where": "master-hq.html creates the two links; invite.html is where they land",
+   "whereAr": "لينك الدعوة اللي بيوصلك",
+   "steps": [
+    "The room's owner creates two invite links from the console, one for each partner.",
+    "Send each link to its person.",
+    "They open it, choose their name and a password, and the vault builds itself when both have finished."
+   ],
+   "stepsAr": [
+    "صاحب الموقع بيعمل لينكي دعوة، واحد لكل شريك.",
+    "ابعت كل لينك لصاحبه.",
+    "بيفتحوه، ويختاروا اسمهم وباسورد، والخزنة بتتبنى لما الاتنين يخلصوا."
+   ],
+   "limits": [
+    "The room cannot invite on its own yet; the links come from the console.",
+    "A link works once, for one person."
+   ],
+   "limitsAr": [
+    "مفيش دعوة من جوه الأوضة لسه؛ اللينكات بتيجي من صاحب الموقع.",
+    "اللينك بيشتغل مرة واحدة، لشخص واحد."
+   ],
+   "checks": [
+    {
+     "file": "invite.html",
+     "has": [
+      "id=\"c-title\""
+     ]
+    },
+    {
+     "file": "database.rules.json",
+     "has": [
+      "invites"
+     ]
+    }
+   ],
+   "sources": [
+    "invite.html",
+    "database.rules.json",
+    "master-hq.html"
+   ]
+  },
+  {
+   "id": "invite-expiry",
+   "area": "invite",
+   "title": "An invite link that expired",
+   "ar": "الدعوة انتهت",
+   "phrases": [
+    "invite expired",
+    "link expired",
+    "invite not valid",
+    "الدعوة انتهت",
+    "اللينك مش شغال"
+   ],
+   "where": "invite.html, the not-valid screen",
+   "whereAr": "صفحة اللينك",
+   "steps": [
+    "An invite link lasts seven days.",
+    "After that the owner makes a new one from the console."
+   ],
+   "stepsAr": [
+    "لينك الدعوة بيعيش سبع أيام.",
+    "بعد كده صاحب الموقع بيعمل واحد جديد."
+   ],
+   "limits": [
+    "An expired link cannot be revived; a new one replaces it."
+   ],
+   "limitsAr": [
+    "اللينك اللي انتهى مش بيرجع يشتغل؛ الجديد بيحل مكانه."
+   ],
+   "checks": [
+    {
+     "file": "invite.html",
+     "has": [
+      "id=\"b-title\""
+     ]
+    }
+   ],
+   "sources": [
+    "invite.html"
+   ]
+  },
+  {
+   "id": "miftah-what",
+   "area": "miftah",
+   "title": "What the private vault is",
+   "ar": "الخزنة الشخصية",
+   "phrases": [
+    "private vault",
+    "miftah",
+    "my accounts",
+    "password vault",
+    "الخزنة",
+    "مفتاح",
+    "ازاي استخدم الخزنة"
+   ],
+   "where": "miftah.html",
+   "whereAr": "الخزنة الشخصية، من الموقع",
+   "steps": [
+    "Open miftah.html.",
+    "It holds your own accounts: the service, the username, the password.",
+    "It lives on this device only, unlocked by your password."
+   ],
+   "stepsAr": [
+    "افتح الخزنة الشخصية من الموقع.",
+    "بتحتفظ بحساباتك انت: الخدمة، واسم المستخدم، والباسورد.",
+    "بتعيش على الجهاز ده بس، وبتتفتح بباسوردك."
+   ],
+   "limits": [
+    "There is no account and no server copy. If the device loses the vault and you have no recovery code, it cannot be restored."
+   ],
+   "limitsAr": [
+    "مفيش حساب ولا نسخة على أي حاجة برّه الجهاز ده. لو الجهاز ضيّع الخزنة ومفيش معاك كود استعادة، مش هينفع ترجع."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Public Identity",
+      "id=\"gHello\""
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "miftah-add",
+   "area": "miftah",
+   "title": "Add an account to the private vault",
+   "ar": "أضيف حساب للخزنة",
+   "phrases": [
+    "add an account",
+    "add a password",
+    "save a login",
+    "add a service",
+    "how do i add an account",
+    "اضيف حساب",
+    "اضيف خدمة",
+    "ازاي اضيف حساب",
+    "احفظ باسورد"
+   ],
+   "where": "miftah.html, Accounts, the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، شيت إضافة حساب",
+   "steps": [
+    "Open Accounts and press \"+ Add account\".",
+    "Search the service by name in \"Search services…\" and pick it from the list.",
+    "Type the username or email, choose Public or Private, then type the password.",
+    "Press \"Save account\". A tap on the saved row copies the username and the password and opens the service."
+   ],
+   "stepsAr": [
+    "افتح الحسابات ودوس «+ Add account».",
+    "دوّر على الخدمة باسمها في «Search services…» واختارها من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، وبعدها اكتب الباسورد.",
+    "دوس «Save account». دوسة على السطر المحفوظ بتنسخ الاسم والباسورد وتفتح الخدمة."
+   ],
+   "limits": [
+    "The list holds the services in the catalogue, 75 of them; a service that is not in it is saved by name in the vault's own add row (Name, Username, Password).",
+    "If the vault is locked you can unlock it in place with the master password, or save the account without a password (\"Save this account without a password\")."
+   ],
+   "limitsAr": [
+    "القائمة فيها الخدمات اللي في الكتالوج، 75 خدمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة (Name, Username, Password).",
+    "لو الخزنة مقفولة تقدر تفتحها في مكانها بالباسورد الأساسي، أو تحفظ الحساب من غير باسورد («Save this account without a password»)."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Search services…",
+      "Save account",
+      "Save this account without a password"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "window.MIFTAH_SERVICES"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-services-list",
+   "area": "miftah",
+   "title": "Which services the private vault knows",
+   "ar": "الخدمات اللي الخزنة بتعرفها",
+   "phrases": [
+    "which services",
+    "is instagram in the list",
+    "what services are there",
+    "list of services",
+    "الخدمات",
+    "ايه الخدمات",
+    "في كام خدمة",
+    "الخدمة مش موجودة"
+   ],
+   "where": "miftah.html, the Add account sheet; the list itself is miftah-services.js",
+   "whereAr": "مفتاح، شيت إضافة حساب؛ والقائمة نفسها في ملف الخدمات",
+   "steps": [
+    "The list holds 75 services, and \"Search services…\" filters it by name as you type.",
+    "It covers social and messaging (Instagram, WhatsApp, TikTok, Telegram, Snapchat, Facebook, X), mail and accounts (Google, Gmail, Apple, Microsoft, iCloud), work (GitHub, Notion, Slack, Figma, Canva, Adobe), money (PayPal, Stripe, Binance, Coinbase, Wise), shopping (Amazon, eBay, Etsy) and entertainment (Netflix, Spotify, Steam, PlayStation).",
+    "The sheet says how many it is showing: \"75 known services\"."
+   ],
+   "stepsAr": [
+    "القائمة فيها 75 خدمة، و«Search services…» بيفلترها بالاسم وانت بتكتب.",
+    "فيها السوشيال والماسنجر (انستجرام، واتساب، تيك توك، تليجرام، سناب شات، فيسبوك، X)، والإيميل والحسابات (جوجل، جيميل، آبل، مايكروسوفت، آيكلاود)، والشغل (جيت هاب، نوشن، سلاك، فيجما، كانفا، أدوبي)، والفلوس (باي بال، سترايب، باينانس، كوين بيس، وايز)، والتسوق (أمازون، إيباي، إتسي)، والترفيه (نتفليكس، سبوتيفاي، ستيم، بلايستيشن).",
+    "الشيت بيقول بيوري كام: «75 known services»."
+   ],
+   "limits": [
+    "The list does not grow from the site: a service that is not in it is saved by name in the vault's own add row (Name, Username, Password)."
+   ],
+   "limitsAr": [
+    "القائمة مش بتكبر من الموقع: أي خدمة مش موجودة فيها بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة (Name, Username, Password)."
+   ],
+   "checks": [
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"instagram\"",
+      "\"id\":\"netflix\"",
+      "\"id\":\"fiverr\"",
+      "\"id\":\"paypal\""
+     ]
+    },
+    {
+     "file": "miftah.html",
+     "has": [
+      "known services",
+      "Search services…"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-instagram",
+   "area": "miftah",
+   "title": "Add Instagram to the private vault",
+   "ar": "أضيف انستجرام للخزنة",
+   "phrases": [
+    "add instagram",
+    "instagram in the vault",
+    "save my instagram",
+    "instagram password",
+    "اضيف انستجرام",
+    "انستجرام في الخزنة",
+    "باسورد انستجرام"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Instagram in \"Search services…\".",
+    "Pick Instagram from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://www.instagram.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Instagram في «Search services…».",
+    "اختار Instagram من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح instagram.com."
+   ],
+   "limits": [
+    "Instagram is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "انستجرام موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"instagram\"",
+      "https://www.instagram.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-whatsapp",
+   "area": "miftah",
+   "title": "Add WhatsApp to the private vault",
+   "ar": "أضيف واتساب للخزنة",
+   "phrases": [
+    "add whatsapp",
+    "whatsapp in the vault",
+    "save my whatsapp",
+    "واتساب في الخزنة",
+    "اضيف واتساب"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type WhatsApp in \"Search services…\".",
+    "Pick WhatsApp from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://web.whatsapp.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب WhatsApp في «Search services…».",
+    "اختار WhatsApp من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح web.whatsapp.com."
+   ],
+   "limits": [
+    "WhatsApp is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "واتساب موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"whatsapp\"",
+      "https://web.whatsapp.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-google",
+   "area": "miftah",
+   "title": "Add Google or Gmail to the private vault",
+   "ar": "أضيف جوجل أو جيميل للخزنة",
+   "phrases": [
+    "add google",
+    "add gmail",
+    "google in the vault",
+    "save my gmail",
+    "اضيف جوجل",
+    "اضيف جيميل",
+    "جيميل في الخزنة"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Google in \"Search services…\".",
+    "Pick Google from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://accounts.google.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Google في «Search services…».",
+    "اختار Google من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح accounts.google.com."
+   ],
+   "limits": [
+    "Google is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "جوجل موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"google\"",
+      "https://accounts.google.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-netflix",
+   "area": "miftah",
+   "title": "Add Netflix to the private vault",
+   "ar": "أضيف نتفليكس للخزنة",
+   "phrases": [
+    "add netflix",
+    "netflix in the vault",
+    "save my netflix",
+    "نتفليكس في الخزنة",
+    "اضيف نتفليكس"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Netflix in \"Search services…\".",
+    "Pick Netflix from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://www.netflix.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Netflix في «Search services…».",
+    "اختار Netflix من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح netflix.com."
+   ],
+   "limits": [
+    "Netflix is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "نتفليكس موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"netflix\"",
+      "https://www.netflix.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-recovery",
+   "area": "miftah",
+   "title": "The recovery code for the private vault",
+   "ar": "كود الاستعادة",
+   "phrases": [
+    "recovery code",
+    "vault recovery",
+    "lost my vault password",
+    "كود الاستعادة"
+   ],
+   "where": "miftah.html, Recovery",
+   "whereAr": "الخزنة الشخصية، الاستعادة",
+   "steps": [
+    "Keep the recovery code somewhere outside this device.",
+    "It is the only way back in if the password is lost."
+   ],
+   "stepsAr": [
+    "سيب كود الاستعادة في مكان برّه الجهاز ده.",
+    "هو الطريق الوحيد للرجوع لو الباسورد ضاع."
+   ],
+   "limits": [
+    "The code opens the vault; it does not bring back a vault that was never saved on this device."
+   ],
+   "limitsAr": [
+    "الكود بيفتح الخزنة؛ مش بيرجّع خزنة ما اتحفظتش على الجهاز ده أصلاً."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Recovery"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "miftah-public",
+   "area": "miftah",
+   "title": "What a public card shows",
+   "ar": "الكارت العام",
+   "phrases": [
+    "public identity",
+    "public card",
+    "what others see",
+    "الكارت العام"
+   ],
+   "where": "miftah.html, Public Identity",
+   "whereAr": "الخزنة الشخصية، الهوية العامة",
+   "steps": [
+    "Choose which accounts appear on the card, by username.",
+    "Anyone who scans it sees only those, never a password."
+   ],
+   "stepsAr": [
+    "اختار الحسابات اللي تظهر على الكارت، باسم المستخدم.",
+    "اللي بيمسحه بيشوف دول بس، ومش بيشوف أي باسورد."
+   ],
+   "limits": [
+    "A password is never on the public card, even for the accounts you chose."
+   ],
+   "limitsAr": [
+    "الباسورد مش بيظهر على الكارت العام أبدًا، ولا للحسابات اللي انت اخترتها."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "Public Identity",
+      "Digital Footprint"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html"
+   ]
+  },
+  {
+   "id": "shop-what",
+   "area": "shop",
+   "title": "What the shop sells",
+   "ar": "المتجر",
+   "phrases": [
+    "what do you sell",
+    "the products",
+    "the card",
+    "the medallion",
+    "السعر",
+    "بتشتغلوا ايه"
+   ],
+   "where": "index.html",
+   "whereAr": "صفحة المتجر",
+   "steps": [
+    "The shop page lists four shapes: medallion (ميدالية), card (كارت), clear sticker (ستيكر شفاف) and printed sticker (ستيكر مطبوع).",
+    "The shape is chosen with us in the WhatsApp conversation, not on the page."
+   ],
+   "stepsAr": [
+    "صفحة المتجر بتوضح أربع أشكال: ميدالية، وكارت، وستيكر شفاف، وستيكر مطبوع.",
+    "الشكل بتختاره معانا على واتساب، مش على الصفحة."
+   ],
+   "limits": [
+    "No price is shown on the page today; the price is agreed in the WhatsApp conversation."
+   ],
+   "limitsAr": [
+    "مفيش سعر معروض على الصفحة دلوقتي؛ السعر بيتفق عليه على واتساب."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "data-form=\"medallion\"",
+      "data-form=\"clear_sticker\"",
+      "data-form=\"printed_sticker\""
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "shop-order",
+   "area": "shop",
+   "title": "Place an order",
+   "ar": "أطلب",
+   "phrases": [
+    "how do i order",
+    "place an order",
+    "buy",
+    "order on whatsapp",
+    "اطلب",
+    "اشتري",
+    "ازاي اطلب",
+    "عايز اطلب",
+    "اطلب الكارت",
+    "ازاي اشتري الكارت",
+    "order a card",
+    "buy a card",
+    "اشتري كارت",
+    "اطلب كارت"
+   ],
+   "where": "index.html, the checkout, or the WhatsApp link",
+   "whereAr": "المتجر، الدفع، أو لينك واتساب",
+   "steps": [
+    "Tap the ticket \"اطلب على واتساب\" on the shop page; it opens WhatsApp with the order started.",
+    "Send the message, and tell us the names there.",
+    "The answer comes the same day (\"بيترد عليه في نفس اليوم\")."
+   ],
+   "stepsAr": [
+    "دوس على تذكرة «اطلب على واتساب» في صفحة المتجر؛ بتفتح واتساب والطلب مبدوء.",
+    "ابعت الرسالة وقولنا الأسماء هناك.",
+    "الرد بيجي في نفس اليوم («بيترد عليه في نفس اليوم»)."
+   ],
+   "limits": [
+    "Nothing is paid on the site: the payment is agreed in the WhatsApp conversation."
+   ],
+   "limitsAr": [
+    "مفيش دفع على الموقع: الدفع بيتفق عليه على واتساب."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "wa.me/201090672847",
+      "اطلب على واتساب",
+      "بيترد عليه في نفس اليوم"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "trouble-save",
+   "area": "trouble",
+   "title": "Something did not save",
+   "ar": "حاجة مش بتتحفظ",
+   "phrases": [
+    "why is a feature not working",
+    "did not save",
+    "my changes are gone",
+    "save failed",
+    "مش بتتحفظ",
+    "مش شغال"
+   ],
+   "where": "the room, and the support form",
+   "whereAr": "الأوضة، وزرار الدعم",
+   "steps": [
+    "Check the line the room shows under the thing you saved; when a save fails the room says so.",
+    "Try again on the network.",
+    "If it still fails, send a support report from the room."
+   ],
+   "stepsAr": [
+    "بص على السطر اللي الأوضة بتوضحه تحت الحاجة اللي حفظتها؛ لما الحفظ يفشل الأوضة بتقول كده.",
+    "جرّب تاني والنت شغال.",
+    "لو لسه بيفشل، ابعت بلاغ دعم من الأوضة."
+   ],
+   "limits": [
+    "Nothing is silently kept: a save that fails stays on the phone and is not in the vault."
+   ],
+   "limitsAr": [
+    "مفيش حاجة بتتحفظ في السر: الحفظ اللي بيفشل بيفضل على الموبايل ومش في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html",
+    "zekra-companion.js"
+   ]
+  },
+  {
+   "id": "trouble-old-version",
+   "area": "trouble",
+   "title": "The site looks like an old version",
+   "ar": "الموقع شكله قديم",
+   "phrases": [
+    "old version",
+    "stale page",
+    "changes not showing",
+    "hard refresh",
+    "نسخة قديمة"
+   ],
+   "where": "the browser, and offline.js",
+   "whereAr": "المتصفح",
+   "steps": [
+    "Close the tab and open the address again.",
+    "If it still looks old, clear the site's data for this address in the browser, then open it once more."
+   ],
+   "stepsAr": [
+    "اقفل الصفحة وافتح العنوان تاني.",
+    "لو لسه شكله قديم، امسح بيانات الموقع للعنوان ده في المتصفح، وبعدين افتحه مرة كمان."
+   ],
+   "limits": [
+    "The phone keeps a copy on purpose so the room opens offline; that copy is what goes stale."
+   ],
+   "limitsAr": [
+    "الموبايل بيحتفظ بنسخة عن قصد عشان الأوضة تفتح من غير نت؛ النسخة دي هي اللي بتبقى قديمة."
+   ],
+   "checks": [
+    {
+     "file": "offline.js",
+     "has": [
+      "cache"
+     ]
+    }
+   ],
+   "sources": [
+    "offline.js"
+   ]
+  },
+  {
+   "id": "trouble-video",
+   "area": "trouble",
+   "title": "An iPhone video will not play",
+   "ar": "الفيديو مش بيلعب",
+   "phrases": [
+    "video will not play",
+    "iphone video",
+    "hevc",
+    "black video",
+    "الفيديو مش شغال"
+   ],
+   "where": "the room's gallery and moments",
+   "whereAr": "معرض الأوضة واللحظات",
+   "steps": [
+    "The room plays the formats the browser can decode.",
+    "An iPhone video in a format the browser cannot decode is converted before it plays."
+   ],
+   "stepsAr": [
+    "الأوضة بتشغّل الصيغ اللي المتصفح يقدر يفتحها.",
+    "فيديو الآيفون بصيغة المتصفح مش قادر يفتحها بيتحوّل قبل ما يتشغّل."
+   ],
+   "limits": [
+    "A very large video can still fail; uploads are capped at 50 MB."
+   ],
+   "limitsAr": [
+    "الفيديو الكبير جدًا ممكن يفشل برضه؛ الرفع محدود بـ ٥٠ ميجا."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "video"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "trouble-support",
+   "area": "trouble",
+   "title": "Report a problem",
+   "ar": "بلّغ عن مشكلة",
+   "phrases": [
+    "report a problem",
+    "support",
+    "contact you",
+    "send a ticket",
+    "ابلغ عن مشكلة",
+    "الدعم",
+    "ازاي ابلغ عن مشكلة",
+    "عايز اكلم حد"
+   ],
+   "where": "vault.html, the support button beside sign-out; or the WhatsApp link on the site",
+   "whereAr": "إعدادات الأوضة، زرار الدعم جنب تسجيل الخروج؛ أو لينك واتساب على الموقع",
+   "steps": [
+    "Tap the support button in the room.",
+    "Write what happened and where.",
+    "Send; it arrives as a ticket with the page you were on."
+   ],
+   "stepsAr": [
+    "دوس على زرار الدعم في الأوضة.",
+    "اكتب اللي حصل وفين.",
+    "ابعت؛ بيوصل كتذكرة ومعاها الصفحة اللي كنت فيها."
+   ],
+   "limits": [
+    "A ticket is read by the site's owner. Nothing in the room is sent with it unless you attach it."
+   ],
+   "limitsAr": [
+    "التذكرة بيقراها صاحب الموقع. مفيش حاجة من الأوضة بتتبعت معاها إلا لو انت رفعتها."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "support-overlay",
+      "support-text",
+      "support-where",
+      "support-send"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "trouble-soon",
+   "area": "trouble",
+   "title": "A button says Soon or is switched off",
+   "ar": "الزرار مقفول",
+   "phrases": [
+    "button is disabled",
+    "says soon",
+    "not open yet",
+    "why is this greyed out",
+    "مقفول",
+    "لسه"
+   ],
+   "where": "OUR FEELING, the four doors",
+   "whereAr": "إحساسنا، الأربع أبواب",
+   "steps": [
+    "Some cards say Soon on purpose: the state card and the repair session.",
+    "They are shown so you know what is coming, and they are switched off until they are built and tested."
+   ],
+   "stepsAr": [
+    "فيه كروت مكتوب عليها قريبًا عن قصد: كارت الحالة وجلسة الصلح.",
+    "ظاهرين عشان تعرف اللي جاي، ومقفولين لحد ما يتبنوا ويتجربوا."
+   ],
+   "limits": [
+    "Nothing you type in a Soon card is saved."
+   ],
+   "limitsAr": [
+    "مفيش حاجة بتكتبها في كارت قريبًا بتتحفظ."
+   ],
+   "checks": [
+    {
+     "file": "vault.html",
+     "has": [
+      "of-soon",
+      "Soon"
+     ]
+    }
+   ],
+   "sources": [
+    "vault.html"
+   ]
+  },
+  {
+   "id": "assistant-what",
+   "area": "assistant",
+   "title": "What I can and cannot do",
+   "ar": "بتعرفي تعملي ايه",
+   "phrases": [
+    "what can you do",
+    "who are you",
+    "what is your name",
+    "are you a chatbot",
+    "بتعرفي تعملي ايه",
+    "اسمك ايه"
+   ],
+   "where": "this sheet, over any page",
+   "whereAr": "اللوحة دي، فوق أي صفحة",
+   "steps": [
+    "I answer questions about this site from a written, checked list of how it actually works.",
+    "I can tell you where a thing lives and what to tap.",
+    "I cannot change anything for you, and I cannot see your partner's private side."
+   ],
+   "stepsAr": [
+    "بجاوب على أسئلة عن الموقع ده من قائمة مكتوبة ومتراجعة عن شغله الحقيقي.",
+    "بقدر أقولك الحاجة فين ودوس على ايه.",
+    "مش بقدر أغيّر حاجة عنك، ومش بشوف ناحية شريكك الخاصة."
+   ],
+   "limits": [
+    "I do not have a name of my own yet. The plant's shared name is the one the room shows, and you can change it.",
+    "When something is not in my list I say I am not sure and offer the support button instead of guessing."
+   ],
+   "limitsAr": [
+    "مفيش عندي اسم خاص بيا لسه. اسم النبتة المشترك هو اللي الأوضة بتوضحه، وينفع تغيّره.",
+    "لما حاجة مش في قائمتي بقول إني مش متأكد وبعرض زرار الدعم بدل ما أخمّن."
+   ],
+   "checks": [
+    {
+     "file": "wod/wod.js",
+     "has": [
+      "WODEngine",
+      "not sure"
+     ]
+    }
+   ],
+   "sources": [
+    "wod/wod.js",
+    "wod/knowledge.json"
+   ]
+  },
+  {
+   "id": "assistant-privacy",
+   "area": "assistant",
+   "title": "What I can see",
+   "ar": "بتشوفي ايه",
+   "phrases": [
+    "what can you see",
+    "do you read my messages",
+    "privacy of the assistant",
+    "بتشوفي ايه",
+    "الخصوصية"
+   ],
+   "where": "this sheet",
+   "whereAr": "اللوحة دي",
+   "steps": [
+    "I read only the question you type here.",
+    "I do not read your room, your moments, your Know Me answers or your partner's side."
+   ],
+   "stepsAr": [
+    "بقرا السؤال اللي بتكتبه هنا بس.",
+    "مش بقرا أوضتك، ولا لحظاتك، ولا إجابات اعرفني، ولا ناحية شريكك."
+   ],
+   "limits": [
+    "I read only what this vault already holds. Nothing you ask me is sent to anyone else."
+   ],
+   "limitsAr": [
+    "بقرا اللي الخزنة دي فيها بالفعل بس. ومفيش حاجة بتسألني عنها بتتبعت لحد تاني."
+   ],
+   "checks": [
+    {
+     "file": "wod/wod.js",
+     "has": [
+      "WODEngine"
+     ]
+    },
+    {
+     "file": "wod/knowledge.json",
+     "has": [
+      "assistant-privacy"
+     ]
+    }
+   ],
+   "sources": [
+    "wod/wod.js",
+    "wod/knowledge.json"
+   ]
+  }
+ ]
+}

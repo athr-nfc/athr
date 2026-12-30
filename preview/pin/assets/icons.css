@@ -1,0 +1,157 @@
+/* Remix Icon 4.2.0, cut down to the 134 glyphs this site actually shows.
+   The whole font used to be 160KB for a handful of icons. The full font is still
+   named as a fallback for anything outside the subset, so an icon nobody
+   counted still draws instead of turning into an empty box. */
+@font-face{font-family:'remixicon';src:url('https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.woff2?t=1708865856766') format('woff2');font-display:swap}
+@font-face{font-family:'remixicon';src:url('remixicon-subset.woff2') format('woff2');font-display:swap;unicode-range:U+EA11,U+EA13,U+EA4E,U+EA60,U+EA62,U+EA64,U+EA6C,U+EA6E,U+EA74,U+EA78,U+EA8A,U+EAB8,U+EAD1,U+EAD3,U+EB01,U+EB25,U+EB27,U+EB2D,U+EB2E,U+EB2F,U+EB31,U+EB4D,U+EB51,U+EB6B,U+EB77,U+EB79,U+EB7A,U+EB7B,U+EB81,U+EB96,U+EB97,U+EB99,U+EB9C,U+EB9D,U+EC19,U+EC26,U+EC2A,U+EC4C,U+EC55,U+EC60,U+EC61,U+EC80,U+EC82,U+EC84,U+EC86,U+ECA1,U+ECB5,U+ECC9,U+ECEE,U+ED8D,U+EDA5,U+EDBB,U+EE03,U+EE0A,U+EE0B,U+EE0E,U+EE10,U+EE11,U+EE17,U+EE47,U+EE49,U+EE4B,U+EE59,U+EE66,U+EE6B,U+EE7D,U+EE90,U+EEA3,U+EEA5,U+EEC6,U+EECB,U+EECC,U+EECD,U+EECE,U+EED2,U+EED8,U+EEDC,U+EEEA,U+EEEC,U+EEF8,U+EF14,U+EF4F,U+EF50,U+EF83,U+EFC2,U+EFC5,U+EFD7,U+EFD8,U+EFE0,U+EFE1,U+F00A,U+F03D,U+F045,U+F04A,U+F064,U+F0A9,U+F0B3,U+F0D1,U+F0D5,U+F0D7,U+F0D9,U+F0E7,U+F104,U+F106,U+F107,U+F10C,U+F124,U+F15A,U+F15D,U+F17C,U+F17D,U+F186,U+F19B,U+F1AF,U+F1BF,U+F201,U+F244,U+F24A,U+F250,U+F25E,U+F263,U+F274,U+F299,U+F2AC,U+F2BB,U+F2BC,U+F2DB,U+F338,U+F36B,U+F36D,U+F3E7,U+F44D,U+F4C8,U+F4E9}
+[class^="ri-"], [class*=" ri-"]{font-family: 'remixicon' !important; font-style: normal; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;}
+.ri-lg{font-size: 1.3333em; line-height: 0.75em; vertical-align: -.0667em;}
+.ri-xl{font-size: 1.5em; line-height: 0.6666em; vertical-align: -.075em;}
+.ri-xxs{font-size: .5em;}
+.ri-xs{font-size: .75em;}
+.ri-sm{font-size: .875em}
+.ri-1x{font-size: 1em;}
+.ri-2x{font-size: 2em;}
+.ri-3x{font-size: 3em;}
+.ri-4x{font-size: 4em;}
+.ri-5x{font-size: 5em;}
+.ri-6x{font-size: 6em;}
+.ri-7x{font-size: 7em;}
+.ri-8x{font-size: 8em;}
+.ri-9x{font-size: 9em;}
+.ri-10x{font-size: 10em;}
+.ri-fw{text-align: center; width: 1.25em;}
+.ri-add-circle-line:before{content:"\ea11"}
+.ri-add-line:before{content:"\ea13"}
+.ri-arrow-down-s-line:before{content:"\ea4e"}
+.ri-arrow-left-line:before{content:"\ea60"}
+.ri-arrow-left-right-line:before{content:"\ea62"}
+.ri-arrow-left-s-line:before{content:"\ea64"}
+.ri-arrow-right-line:before{content:"\ea6c"}
+.ri-arrow-right-s-line:before{content:"\ea6e"}
+.ri-arrow-up-down-line:before{content:"\ea74"}
+.ri-arrow-up-s-line:before{content:"\ea78"}
+.ri-award-line:before{content:"\ea8a"}
+.ri-bear-smile-line:before{content:"\eab8"}
+.ri-bold:before{content:"\ead1"}
+.ri-book-2-line:before{content:"\ead3"}
+.ri-brush-line:before{content:"\eb01"}
+.ri-calendar-event-line:before{content:"\eb25"}
+.ri-calendar-line:before{content:"\eb27"}
+.ri-camera-3-line:before{content:"\eb2d"}
+.ri-camera-fill:before{content:"\eb2e"}
+.ri-camera-lens-fill:before{content:"\eb2f"}
+.ri-camera-line:before{content:"\eb31"}
+.ri-chat-1-line:before{content:"\eb4d"}
+.ri-chat-3-line:before{content:"\eb51"}
+.ri-chat-quote-line:before{content:"\eb6b"}
+.ri-chat-voice-line:before{content:"\eb77"}
+.ri-check-double-line:before{content:"\eb79"}
+.ri-check-fill:before{content:"\eb7a"}
+.ri-check-line:before{content:"\eb7b"}
+.ri-checkbox-circle-line:before{content:"\eb81"}
+.ri-close-circle-fill:before{content:"\eb96"}
+.ri-close-circle-line:before{content:"\eb97"}
+.ri-close-large-line:before{content:"\f4c8"}
+.ri-close-line:before{content:"\eb99"}
+.ri-cloud-fill:before{content:"\eb9c"}
+.ri-cloud-line:before{content:"\eb9d"}
+.ri-delete-back-2-fill:before{content:"\ec19"}
+.ri-delete-bin-6-line:before{content:"\ec26"}
+.ri-delete-bin-line:before{content:"\ec2a"}
+.ri-door-open-line:before{content:"\ec4c"}
+.ri-download-cloud-2-fill:before{content:"\ec55"}
+.ri-drag-move-2-line:before{content:"\ec60"}
+.ri-drag-move-fill:before{content:"\ec61"}
+.ri-edit-2-line:before{content:"\ec80"}
+.ri-edit-box-line:before{content:"\ec82"}
+.ri-edit-circle-line:before{content:"\ec84"}
+.ri-edit-line:before{content:"\ec86"}
+.ri-error-warning-line:before{content:"\eca1"}
+.ri-eye-line:before{content:"\ecb5"}
+.ri-file-add-line:before{content:"\ecc9"}
+.ri-file-list-3-fill:before{content:"\ecee"}
+.ri-font-size:before{content:"\ed8d"}
+.ri-gallery-line:before{content:"\eda5"}
+.ri-gift-line:before{content:"\edbb"}
+.ri-heading:before{content:"\ee03"}
+.ri-heart-3-fill:before{content:"\ee0a"}
+.ri-heart-3-line:before{content:"\ee0b"}
+.ri-heart-fill:before{content:"\ee0e"}
+.ri-heart-pulse-fill:before{content:"\ee10"}
+.ri-heart-pulse-line:before{content:"\ee11"}
+.ri-history-line:before{content:"\ee17"}
+.ri-hourglass-fill:before{content:"\f338"}
+.ri-id-card-line:before{content:"\f4e9"}
+.ri-image-add-line:before{content:"\ee47"}
+.ri-image-edit-line:before{content:"\ee49"}
+.ri-image-line:before{content:"\ee4b"}
+.ri-information-line:before{content:"\ee59"}
+.ri-instagram-line:before{content:"\ee66"}
+.ri-italic:before{content:"\ee6b"}
+.ri-landscape-line:before{content:"\ee7d"}
+.ri-layout-grid-line:before{content:"\ee90"}
+.ri-leaf-line:before{content:"\eea3"}
+.ri-lifebuoy-line:before{content:"\eea5"}
+.ri-loader-4-line:before{content:"\eec6"}
+.ri-lock-2-fill:before{content:"\eecb"}
+.ri-lock-2-line:before{content:"\eecc"}
+.ri-lock-fill:before{content:"\eecd"}
+.ri-lock-line:before{content:"\eece"}
+.ri-lock-star-fill:before{content:"\f44d"}
+.ri-lock-unlock-line:before{content:"\eed2"}
+.ri-logout-box-line:before{content:"\eed8"}
+.ri-logout-circle-line:before{content:"\eedc"}
+.ri-magic-line:before{content:"\eeea"}
+.ri-mail-add-line:before{content:"\eeec"}
+.ri-mail-lock-line:before{content:"\eef8"}
+.ri-map-pin-line:before{content:"\ef14"}
+.ri-mic-fill:before{content:"\ef4f"}
+.ri-mic-line:before{content:"\ef50"}
+.ri-music-2-line:before{content:"\ef83"}
+.ri-paint-fill:before{content:"\efc2"}
+.ri-palette-line:before{content:"\efc5"}
+.ri-pause-fill:before{content:"\efd7"}
+.ri-pause-line:before{content:"\efd8"}
+.ri-pencil-line:before{content:"\efe0"}
+.ri-pencil-ruler-2-fill:before{content:"\efe1"}
+.ri-play-fill:before{content:"\f00a"}
+.ri-qr-code-line:before{content:"\f03d"}
+.ri-question-line:before{content:"\f045"}
+.ri-quill-pen-line:before{content:"\f04a"}
+.ri-refresh-line:before{content:"\f064"}
+.ri-safe-2-line:before{content:"\f0a9"}
+.ri-save-line:before{content:"\f0b3"}
+.ri-search-line:before{content:"\f0d1"}
+.ri-seedling-line:before{content:"\f0d5"}
+.ri-send-plane-2-fill:before{content:"\f0d7"}
+.ri-send-plane-fill:before{content:"\f0d9"}
+.ri-settings-4-fill:before{content:"\f0e7"}
+.ri-shield-flash-fill:before{content:"\f104"}
+.ri-shield-keyhole-fill:before{content:"\f106"}
+.ri-shield-keyhole-line:before{content:"\f107"}
+.ri-shield-user-line:before{content:"\f10c"}
+.ri-shuffle-line:before{content:"\f124"}
+.ri-smartphone-line:before{content:"\f15a"}
+.ri-snowy-fill:before{content:"\f15d"}
+.ri-sparkling-2-line:before{content:"\f36b"}
+.ri-sparkling-line:before{content:"\f36d"}
+.ri-spotify-fill:before{content:"\f17c"}
+.ri-spotify-line:before{content:"\f17d"}
+.ri-star-fill:before{content:"\f186"}
+.ri-sticky-note-line:before{content:"\f19b"}
+.ri-subtract-line:before{content:"\f1af"}
+.ri-sun-line:before{content:"\f1bf"}
+.ri-text:before{content:"\f201"}
+.ri-twitter-x-line:before{content:"\f3e7"}
+.ri-underline:before{content:"\f244"}
+.ri-upload-2-line:before{content:"\f24a"}
+.ri-upload-line:before{content:"\f250"}
+.ri-user-add-line:before{content:"\f25e"}
+.ri-user-heart-line:before{content:"\f263"}
+.ri-user-smile-line:before{content:"\f274"}
+.ri-voiceprint-fill:before{content:"\f299"}
+.ri-wallet-3-line:before{content:"\f2ac"}
+.ri-whatsapp-fill:before{content:"\f2bb"}
+.ri-whatsapp-line:before{content:"\f2bc"}
+.ri-zoom-in-line:before{content:"\f2db"}

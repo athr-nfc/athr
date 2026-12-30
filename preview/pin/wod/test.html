@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Athar · the guide, asked its own ten questions</title>
+<link rel="stylesheet" href="wod.css">
+<style>
+    :root { --maroon:#4D1727; --rose:#E89FB2; --cream:#F6EDE8; --gold:#9C8762; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:28px 20px 80px; background:#FBF5F1; color:#4a3a35;
+           font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+    h1 { font-size:20px; color:var(--maroon); margin:0 0 4px; }
+    .sub { font-size:12.5px; color:#8a6a60; margin:0 0 18px; }
+    .sub code { background:#F1E4DC; padding:1px 5px; border-radius:4px; font-size:11.5px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden;
+            box-shadow:0 8px 24px rgba(77,23,39,.06); }
+    th, td { text-align:left; vertical-align:top; padding:12px 14px; border-bottom:1px solid #F3E7E0; font-size:12.5px; }
+    th { background:#FFF6F2; color:var(--maroon); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+    td.q { width:26%; font-weight:600; color:#3f302c; }
+    td.a { width:52%; }
+    td.m { width:22%; font-size:11px; color:#7a5f57; }
+    .pill { display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+            padding:3px 8px; border-radius:999px; }
+    .pill.ok { background:#E8F3EA; color:#2F6B43; }
+    .pill.bad { background:#FBE9E7; color:#A4443F; }
+    ol { margin:6px 0 0; padding-left:18px; line-height:1.6; }
+    .id { font-family:ui-monospace,Menlo,monospace; font-size:10px; color:#a98f86; }
+    .ar { font-size:11.5px; color:var(--gold); }
+    .limits { margin-top:6px; padding-left:9px; border-left:2px solid var(--rose); font-size:11px; color:#7a5f57; }
+    .bar { margin:18px 0 10px; font-size:12px; color:#6b5048; }
+    .bar b { color:var(--maroon); }
+</style>
+</head>
+<body>
+<h1>The guide, asked its own ten questions</h1>
+<p class="sub">Every answer below comes from <code>wod/knowledge.json</code> through <code>wod/wod-engine.js</code>. No model is called. The right-hand column is the entry that answered, which is the same id the sheet shows under its answer.</p>
+<div class="bar" id="bar">asking…</div>
+<table>
+    <thead><tr><th>Asked</th><th>What she answers</th><th>From</th></tr></thead>
+    <tbody id="rows"></tbody>
+</table>
+
+<script src="wod-engine.js"></script>
+<script src="wod.js"></script>
+<script>
+(function () {
+    var QUESTIONS = [
+        'How do I create or edit a memory?',
+        'How do I use my NFC card?',
+        'How do I invite my partner?',
+        'How do I change my plant settings?',
+        'Why is a feature not working?',
+        'How do I restore my account?',
+        'How do I use scheduled letters?',
+        'How do I change my profile?',
+        'How do I understand the daily tasks?',
+        'How do I use my private vault?'
+    ];
+    var rows = document.getElementById('rows');
+    var bar = document.getElementById('bar');
+
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+    }
+
+    fetch('knowledge.json').then(function (r) { return r.json(); }).then(function (kb) {
+        var index = window.WODEngine.build(kb.entries);
+        var good = 0;
+        QUESTIONS.forEach(function (q) {
+            var route = window.WODEngine.route(index, q);
+            var tr = el('tr');
+
+            tr.appendChild(el('td', 'q', q));
+
+            var a = el('td', 'a');
+            if (route.kind === 'site' && route.entry) {
+                good++;
+                a.appendChild(el('div', null, route.entry.title));
+                if (route.entry.ar) {
+                    var ar = el('div', 'ar', route.entry.ar);
+                    ar.setAttribute('dir', 'rtl');
+                    a.appendChild(ar);
+                }
+                var ol = el('ol');
+                route.entry.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+                a.appendChild(ol);
+                if (route.entry.limits && route.entry.limits.length) {
+                    var lim = el('div', 'limits');
+                    lim.appendChild(el('span', null, 'What it does not do: ' + route.entry.limits.join(' ')));
+                    a.appendChild(lim);
+                }
+            } else {
+                a.appendChild(el('div', null, route.kind === 'personal' ? 'Personal: opens the plant’s own flows.' : 'Not sure: offers the support form.'));
+            }
+            tr.appendChild(a);
+
+            var m = el('td', 'm');
+            var pill = el('span', 'pill ' + (route.kind === 'site' ? 'ok' : 'bad'), route.kind === 'site' ? 'answered' : route.kind);
+            m.appendChild(pill);
+            m.appendChild(el('div', 'id', route.entry ? route.entry.id : '—'));
+            if (route.entry && route.entry.where) m.appendChild(el('div', null, route.entry.where));
+            tr.appendChild(m);
+
+            rows.appendChild(tr);
+        });
+        bar.innerHTML = '';
+        bar.appendChild(el('b', null, good + ' of ' + QUESTIONS.length));
+        bar.appendChild(document.createTextNode(' answered from the guide. The floating button bottom-right is the same sheet a person would open on the site.'));
+    });
+})();
+</script>
+</body>
+</html>
