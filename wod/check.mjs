@@ -105,7 +105,7 @@ for (const entry of entries) {
     }
 }
 
-/* The ten questions a person actually asks, each of which must still land on a
+/* The questions a person actually asks, each of which must still land on a
    real entry. Kept here as well as in the test so the check fails if an entry
    is renamed without its questions following. */
 const QUESTIONS = [
@@ -118,7 +118,10 @@ const QUESTIONS = [
     ['How do I use scheduled letters?', 'letters-sealed'],
     ['How do I change my profile?', 'profile-who'],
     ['How do I understand the daily tasks?', 'tasks-what'],
-    ['How do I use my private vault?', 'miftah-what']
+    ['How do I use my private vault?', 'miftah-what'],
+    ['How do I design my card?', 'card-design-closed'],
+    ['How do I add Instagram to my vault?', 'miftah-instagram'],
+    ['How do I sign in with Google?', 'login-google']
 ];
 for (const [q, id] of QUESTIONS) {
     if (!seen.has(id)) fail('questions', `"${q}" points at ${id}, which is not an entry`);
