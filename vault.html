@@ -14496,7 +14496,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             }
                         });
                         chatMsgs.scrollTop = chatMsgs.scrollHeight;
-                        zkChatClearTrouble();
+                        /* rows arrived but not one of them could be drawn: that
+                           is the silent empty room, and it gets the same line a
+                           dead listener gets */
+                        var zkDrawn = chatMsgs.querySelectorAll('.msg-bubble').length;
+                        if (zkDrawn === 0 && snap.numChildren && snap.numChildren() > 0) zkChatShowTrouble();
+                        else zkChatClearTrouble();
                     }, err => {
                         /* the listener is dead, not the chat: say so, and let the
                            next open attach a fresh one instead of trusting a flag
