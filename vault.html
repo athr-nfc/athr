@@ -11901,7 +11901,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                wins when it holds a number; the fallback is the room's real
                balance, and the spend takes from the same field the check read. */
             function coinFieldFor() {
-                const sideKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
+                const sideKey = coinFieldFor();
                 if (typeof vaultState[sideKey] === 'number') return sideKey;
                 const fields = ['coins_yossif', 'coins_marium', 'coins'];
                 for (let i = 0; i < fields.length; i++) {
@@ -12829,7 +12829,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     });
 
                     if (unlockedCoins > 0) {
-                        const coinsKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
+                        const coinsKey = coinFieldFor();
                         vaultState[coinsKey] = (vaultState[coinsKey] || 0) + unlockedCoins;
                         svDB();
 
@@ -12840,7 +12840,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         if (shopCoins) shopCoins.innerText = vaultState[coinsKey];
 
                         const profileCoins = document.getElementById('marium-coins');
-                        if (profileCoins) profileCoins.innerText = vaultState.coins_marium + " 🪙";
+                        if (profileCoins) profileCoins.innerText = (vaultState[coinFieldFor()] || 0) + " 🪙";
 
                         if (typeof renderM === 'function') renderM();
                     }
@@ -14103,7 +14103,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 // Update Coin Balance in Header
                 const coinsEl = document.getElementById('hdr-coins');
-                const coinsKey = isY ? 'coins_yossif' : 'coins_marium';
+                const coinsKey = coinFieldFor();
                 if (coinsEl) coinsEl.innerText = `🪙 ${vaultState[coinsKey] || 0}`;
 
                 const extractedNames = (window.SanctuaryEngine && typeof SanctuaryEngine.extractPartnerNames === 'function')
@@ -15092,7 +15092,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                 // Store
                 const mCon = document.getElementById('marium-coins');
-                if (mCon) mCon.innerText = (vaultState.coins_marium || 0) + " 💎";
+                if (mCon) mCon.innerText = (vaultState[coinFieldFor()] || 0) + " 💎";
                 renderProductEditor();
 
                 // Mount Operational Feeds (Orders & Top-ups)
@@ -15203,7 +15203,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     document.body.style.top = `-${window.lastScrollY}px`;
                     renderShopProducts();
                     const u = currentUser;
-                    document.getElementById('u-shop-coins').innerText = (u === 'yossif' ? vaultState.coins_yossif : vaultState.coins_marium) || 0;
+                    document.getElementById('u-shop-coins').innerText = vaultState[coinFieldFor()] || 0;
                 } else {
                     closeAllOverlays();
                 }
@@ -15273,7 +15273,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             // 3. Economy & Purchase Logic
             window.divineGrantCoins = () => {
-                vaultState.coins_marium = (vaultState.coins_marium || 0) + 1000;
+                vaultState[coinFieldFor()] = (vaultState[coinFieldFor()] || 0) + 1000;
                 svDB(); initMasterHQValues();
                 alert("Divine Bounty Granted! +1000🪙 for Marium. 💎");
             };
@@ -15288,12 +15288,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             window.modCoins = function (isAdd) {
                 const amt = parseInt(document.getElementById('coin-amt').value) || 0;
-                if (!vaultState.coins_marium) vaultState.coins_marium = 0;
-                if (isAdd) vaultState.coins_marium += amt;
-                else vaultState.coins_marium = Math.max(0, vaultState.coins_marium - amt);
+                const coinField = coinFieldFor();
+                if (!vaultState[coinField]) vaultState[coinField] = 0;
+                if (isAdd) vaultState[coinField] += amt;
+                else vaultState[coinField] = Math.max(0, vaultState[coinField] - amt);
 
-                document.getElementById('marium-coins').innerText = vaultState.coins_marium + " 💎";
-                document.getElementById('u-shop-coins').innerText = vaultState.coins_marium;
+                document.getElementById('marium-coins').innerText = (vaultState[coinFieldFor()] || 0) + " 💎";
+                document.getElementById('u-shop-coins').innerText = vaultState[coinFieldFor()] || 0;
                 logOrder('Admin', isAdd ? `Added ${amt} 🪙` : `Removed ${amt} 🪙`);
                 svDB();
             };
@@ -15312,7 +15313,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const finalCost = Math.floor(p.cost * (1 - (p.discount || 0) / 100));
 
                 // Fetch dynamic active coin balance based on current user
-                const coinsKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
+                const coinsKey = coinFieldFor();
                 if ((vaultState[coinsKey] || 0) < finalCost) {
                     if (confirm(`Not enough coins! 🪙 You need ${finalCost}.\n\nWould you like to request a Coin Top-up from the Master now?`)) {
                         if (typeof confirmRecharge === 'function') confirmRecharge(Math.max(100, finalCost), Math.ceil(Math.max(100, finalCost) / 5));
