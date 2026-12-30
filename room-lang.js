@@ -16,6 +16,16 @@
     'use strict';
 
     var AR = {
+        /* the shop's own words: the site's labels, never a couple's content.
+           The product names are theirs and are not in this table. */
+        "All": "الكل",
+        "Fonts": "خطوط",
+        "Upgrades": "ترقيات",
+        "Themes": "ثيمات",
+        "Effects": "مؤثرات",
+        "Features": "مميزات",
+        "Special": "خاص",
+        "Buy": "اشتري",
         "Our Song 🎵": "أغنيتنا 🎵",
         "Our Moments 📸": "لحظاتنا 📸",
         "Daily Msg & Days ⏳": "رسالة اليوم والأيام ⏳",

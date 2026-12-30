@@ -15615,6 +15615,10 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             </div>
                         </div>`;
                 }).join('');
+                /* the labels the room owns, in the room's language: the products
+                   were drawn just now, after the page's own language pass had
+                   already run */
+                try { if (window.RoomLang && RoomLang.pass) RoomLang.pass(true); } catch (e) { }
             }
 
             function renderMyItems() {
