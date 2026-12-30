@@ -926,6 +926,39 @@
         });
     }
 
+    /* Some of the room's font rules are written with !important, and an inline
+       font-family cannot win against those - so the Arabic fallback is added to
+       the rules themselves: each rule that fixes a font that cannot draw Arabic
+       gets a twin right beside it with the same selector, the same family and an
+       Arabic family after it. Same weight, so it wins on order. Done once per
+       page and only in an Arabic room. */
+    var IMPORTANT_DONE = false;
+
+    function importantFontPass() {
+        if (IMPORTANT_DONE) return;
+        IMPORTANT_DONE = true;
+        var sheets = [];
+        try { sheets = Array.prototype.slice.call(document.styleSheets); } catch (e) { return; }
+        sheets.forEach(function (sheet) {
+            var rules = null;
+            try { rules = sheet.cssRules; } catch (e) { return; }   /* cross-origin: not ours */
+            if (!rules) return;
+            var list = [];
+            for (var i = 0; i < rules.length; i++) list.push(rules[i]);
+            list.forEach(function (rule) {
+                try {
+                    if (!rule.style || !rule.selectorText) return;
+                    var fam = rule.style.getPropertyValue('font-family');
+                    if (!fam || stackHasArabic(fam)) return;
+                    var important = rule.style.getPropertyPriority('font-family') === 'important';
+                    if (!important) return;
+                    var copy = rule.selectorText + ' { font-family: ' + fam + ', ' + AR_FALLBACK + ' !important; }';
+                    sheet.insertRule(copy, rules.length);
+                } catch (e) { }
+            });
+        });
+    }
+
     function apply(lang) {
         var root = document.documentElement;
         root.setAttribute('data-zk-lang', lang);
@@ -953,6 +986,7 @@
         seededPass(lang);
         numberPass(lang);
         fontPass(lang);
+        if (lang === 'ar') importantFontPass();
         var btn = $('zk-lang-switch');
         if (btn) {
             /* both languages are on the switch and the one in use is filled, so
