@@ -153,7 +153,11 @@
                 if (s.indexOf('ar') === 0) return 'ar';
             }
         } catch (e) { }
-        return (String(navigator.language || 'ar').toLowerCase().indexOf('en') === 0) ? 'en' : 'ar';
+        /* nothing stored: the site opens in Arabic, so the card does too. The
+           phone's own language used to decide here, which is how the same couple
+           could get an English card and an Arabic room depending on which link
+           they used. */
+        return 'ar';
     })();
     var COPY = {
         ar: {
