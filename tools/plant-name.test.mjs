@@ -150,6 +150,9 @@ test('the plant rename button opens the same card, not a second path', () => {
 });
 
 test('the page loads the card and its styles', () => {
-    assert.ok(PAGE.indexOf('href="plant-name.css?v=1"') !== -1, 'stylesheet linked');
+    /* the version number moves whenever the card's styles change, so a phone
+       that already has the old file fetches the new one; the page must keep
+       linking the stylesheet, whatever the stamp */
+    assert.ok(/href="plant-name\.css\?v=\d+"/.test(PAGE), 'stylesheet linked');
     assert.ok(PAGE.indexOf('src="plant-name.js?v=1"') !== -1, 'script loaded');
 });
