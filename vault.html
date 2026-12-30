@@ -11901,7 +11901,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                wins when it holds a number; the fallback is the room's real
                balance, and the spend takes from the same field the check read. */
             function coinFieldFor() {
-                const sideKey = coinFieldFor();
+                const sideKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
                 if (typeof vaultState[sideKey] === 'number') return sideKey;
                 const fields = ['coins_yossif', 'coins_marium', 'coins'];
                 for (let i = 0; i < fields.length; i++) {
