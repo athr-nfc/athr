@@ -138,8 +138,12 @@
         category: String(category || 'runtime').slice(0, 40),
         component: where,
         page: pageName(),
-        vault: String(meta.vault || ctx.vault || '').slice(0, 80),
-        uid: String(meta.uid || ctx.uid || '').slice(0, 80),
+        /* A row can ask for no account context at all. The assistant's gaps use
+           it: which room asked is not what the row is for, and a person asking
+           the plant something private should leave no trace of themselves
+           anywhere, including here. */
+        vault: meta.noContext ? '' : String(meta.vault || ctx.vault || '').slice(0, 80),
+        uid: meta.noContext ? '' : String(meta.uid || ctx.uid || '').slice(0, 80),
         severity: severity,
         status: 'open',
         count: 1,

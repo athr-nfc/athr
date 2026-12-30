@@ -42,7 +42,15 @@ const SITE = [
     ['ازاي اضيف ذكرى', 'moment-add'],
     ['الكارت بيشتغل ازاي', 'card-use'],
     ['إزاي أفتح الاوضة', 'room-open'],
-    ['ازاي اشتري', 'shop-order']
+    ['ازاي اشتري', 'shop-order'],
+    /* The card's design screen and the private vault's service list: the two
+       things a customer asks about that the guide used to have no answer for. */
+    ['How do I design my card?', 'card-design-closed'],
+    ['ازاي اصمم الكارت', 'card-design-closed'],
+    ['what can I put on the card?', 'card-what-goes-on-it'],
+    ['How do I add Instagram to my vault?', 'miftah-instagram'],
+    ['ازاي اضيف انستجرام', 'miftah-instagram'],
+    ['How do I sign in with Google?', 'login-google']
 ];
 
 const OFF_TOPIC = [

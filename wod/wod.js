@@ -313,6 +313,51 @@
         } catch (e) { /* the panel keeps the language it was built in */ }
     }
 
+    /* ---------- where the guide falls short, for us and not for them ----------
+
+       Every question the written guide cannot answer is a gap in the guide, and
+       the gaps cannot be found by reading the code: the only evidence of which
+       entry is missing is what people actually ask, and what they ask is the
+       one thing that must not be kept. Know Me answers and personal questions
+       are never sent anywhere, and a log of typed words would be that promise
+       broken by the back door.
+
+       So the row carries the shape of the question and never the question: the
+       language it was asked in, how many words it was, and the entries it came
+       closest to with their scores. That is enough to read "a lot of people ask
+       about the card and land near card-use" and to know what to write next,
+       and it says nothing about who asked or what they said. Personal routes
+       never reach this at all. */
+
+    function gapShape(route, text, arabic) {
+        var words = String(text == null ? '' : text).trim().split(/\s+/).filter(Boolean).length;
+        var near = ((route && route.ranked) || []).slice(0, 3).map(function (r) {
+            return r.entry.id + ' ' + Number(r.score).toFixed(2);
+        }).join(', ');
+        return (arabic ? 'ar' : 'en') + ' · ' + words + ' words · near: ' + (near || 'nothing');
+    }
+
+    function logRow(title, component) {
+        try {
+            if (!window.zkError || typeof window.zkError.capture !== 'function') return;
+            window.zkError.capture('guide', new Error(title), {
+                component: component,
+                title: title,
+                severity: 'warning',
+                /* a gap is not a person: no vault, no account, no words */
+                noContext: true
+            });
+        } catch (e) { /* the answer matters more than the log */ }
+    }
+
+    function logGap(route, text, arabic) {
+        logRow('guide gap: ' + gapShape(route, text, arabic), 'the guide');
+    }
+
+    function logModelMiss() {
+        logRow('the model did not answer', 'the guide');
+    }
+
     /* ---------- the answer ---------- */
 
     function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
@@ -457,6 +502,9 @@
            forward. It says so, and points at the support button that is already
            on the card above. */
         function failed() {
+            /* the fallback that was supposed to cover the gap did not answer
+               either, which is its own signal: the guide needs the entry more */
+            logModelMiss();
             if (!host.isConnected) return;
             var p = el('p', 'wod-note', ar ? (COPY.modelFailedAr || COPY.supportAr) : COPY.modelFailed);
             if (ar) { p.setAttribute('dir', 'rtl'); p.setAttribute('lang', 'ar'); }
@@ -536,6 +584,8 @@
         if (route.kind === 'site' && route.entry) dom.answer.appendChild(renderEntry(route.entry, ar));
         else if (route.kind === 'personal') dom.answer.appendChild(renderPersonal(ar));
         else {
+            /* the guide has no entry for this: record the shape, never the words */
+            logGap(route, text, ar);
             dom.answer.appendChild(renderUnsure(route, ar));
             askModel(text, ar, route);
         }

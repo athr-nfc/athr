@@ -1,7 +1,7 @@
 {
  "version": 1,
- "updated": "2026-12-29",
- "note": "What the site actually does, written from the code. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
+ "updated": "2026-12-30",
+ "note": "What the site actually does, written from the code and checked against the page it describes. One entry per thing a person can do or ask. Each entry carries the literal strings its controls leave in the repo, so wod/check.mjs can fail the build when one of them disappears. No entry names the plant character: the room names her.",
  "areas": {
   "room": "The room",
   "plant": "The plant",
@@ -1730,7 +1730,8 @@
     "لو الموبايل داخل بالفعل، بتفتح على ناحيتك."
    ],
    "limits": [
-    "A phone that is not signed in gets the card's own link, which is view-only.",
+    "A phone that is not signed in opens the room from the card's own link, with no name and no password.",
+    "A card made to be written on opens with a partner's permission; a card you make from the room opens read-only.",
     "The card holds a link, not a password."
    ],
    "limitsAr": [
@@ -1781,7 +1782,8 @@
     "دوس انسخ اللينك، واكتبه على الكارت أو ابعته."
    ],
    "limits": [
-    "The card link opens the room on any phone with no sign-in, so treat it like the card itself: whoever has it can look."
+    "The card link opens the room on any phone with no sign-in, so treat it like the card itself: whoever has it can look.",
+    "If the card is lost, kill it from the room's card block: it stops opening the room, and you can make a new one."
    ],
    "limitsAr": [
     "لينك الكارت بيفتح الأوضة على أي موبايل من غير دخول، فعامله زي الكارت نفسه: اللي معاه يقدر يبص.",
@@ -1848,6 +1850,170 @@
    ]
   },
   {
+   "id": "card-design-closed",
+   "area": "card",
+   "title": "The card design screen is closed for now",
+   "ar": "تصميم الكارت مقفول دلوقتي",
+   "phrases": [
+    "how do i design my card",
+    "design my card",
+    "card designer",
+    "design the card myself",
+    "where do i design the card",
+    "when does the design open",
+    "custom card design",
+    "ازاي اصمم الكارت",
+    "ازاى اصمم الكارت",
+    "التصميم",
+    "التصميم مقفول",
+    "امتى التصميم هيفتح",
+    "صمم كارتك",
+    "تصميم الكارت"
+   ],
+   "where": "index.html, the shop section under the hero",
+   "whereAr": "الصفحة الرئيسية، قسم المتجر تحت أول الصفحة",
+   "steps": [
+    "The shop says the design is locked: \"التصميم مقفول دلوقتي، هيفتح قريب.\"",
+    "The two design cards under that line show a button that says \"مقفول\".",
+    "To order now, use the ticket at the top of the page: \"اطلب على واتساب\"."
+   ],
+   "stepsAr": [
+    "المتجر بيقول إن التصميم مقفول: «التصميم مقفول دلوقتي، هيفتح قريب.»",
+    "الكارتين اللي تحت السطر ده عليهم زرار مكتوب عليه «مقفول».",
+    "لو عايز تطلب دلوقتي، استخدم التذكرة اللي فوق الصفحة: «اطلب على واتساب»."
+   ],
+   "limits": [
+    "There is no screen on the site where you draw your own card today; the design opens when it opens.",
+    "Nothing else on the shop page starts a design: the lock line and the WhatsApp ticket are what the page offers."
+   ],
+   "limitsAr": [
+    "مفيش شاشة على الموقع ترسم عليها كارتك بنفسك دلوقتي؛ التصميم هيفتح لما يفتح.",
+    "مفيش حاجة تانية في المتجر بتبدأ تصميم: السطر المقفول وتذكرة واتساب هما اللي الصفحة بتعرضهم."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "التصميم مقفول دلوقتي، هيفتح قريب",
+      "اطلب على واتساب",
+      "zr-locknote"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "card-what-goes-on-it",
+   "area": "card",
+   "title": "What can go on your card",
+   "ar": "إيه اللي بيتحط على الكارت",
+   "phrases": [
+    "what goes on the card",
+    "can i put a photo on the card",
+    "our song on the card",
+    "qr on the card",
+    "spotify on the card",
+    "what can the card carry",
+    "ايه بيتحط على الكارت",
+    "صورة على الكارت",
+    "اغنيتنا على الكارت",
+    "سبوتيفاي على الكارت",
+    "كود QR على الكارت",
+    "الكارت فيه ايه"
+   ],
+   "where": "the card itself: the front carries the photo, the name, the date and the place; the back carries a message, a QR code and a Spotify bar",
+   "whereAr": "الكارت نفسه: الوش فيه الصورة والاسم والتاريخ والمكان، والضهر فيه رسالة وكود QR وشريط سبوتيفاي",
+   "steps": [
+    "The front carries a photo, the name, the date and the place.",
+    "The back can carry a message, a QR code for a link you choose, and a Spotify bar for your song.",
+    "Everything on the back is optional; the card is fine with none of it."
+   ],
+   "stepsAr": [
+    "الوش فيه صورة، واسم، وتاريخ، ومكان.",
+    "الضهر ممكن فيه رسالة، وكود QR للينك انت تختاره، وشريط سبوتيفاي لأغنيتكم.",
+    "كل حاجة على الضهر اختيارية؛ الكارت بيكمل من غيرها."
+   ],
+   "limits": [
+    "You do not fill these in on the site today: the design screen is closed (\"التصميم مقفول دلوقتي، هيفتح قريب.\"), so the details are agreed with us on WhatsApp.",
+    "The QR holds a link, so it opens whatever that link opens; it is not a password."
+   ],
+   "limitsAr": [
+    "مش انت اللي بتملا الحاجات دي على الموقع دلوقتي: شاشة التصميم مقفولة («التصميم مقفول دلوقتي، هيفتح قريب.»)، فالتفاصيل بتتفق عليها معانا على واتساب.",
+    "الكود بيشيل لينك، فبيفتح اللي اللينك بيفتحه؛ مش باسورد."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "لينك سبوتيفاي",
+      "لينك الكود",
+      "كود QR"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "card-print",
+   "area": "card",
+   "title": "How the card is made and reaches you",
+   "ar": "الكارت بيتطبع ويوصلك إزاي",
+   "phrases": [
+    "how does the card get printed",
+    "when will my card arrive",
+    "card delivery",
+    "how do i get my card",
+    "printing the card",
+    "الكارت بيوصل امتى",
+    "الكارت بيتطبع فين",
+    "التوصيل",
+    "امتى الكارت يوصل",
+    "how long does delivery take",
+    "delivery time",
+    "how many days for delivery",
+    "التوصيل بياخد قد ايه",
+    "كم يوم التوصيل",
+    "الشحن بياخد كام يوم"
+   ],
+   "where": "index.html, the three steps under \"ثلاث خطوات\" and the WhatsApp ticket",
+   "whereAr": "الصفحة الرئيسية، التلات خطوات وتذكرة واتساب",
+   "steps": [
+    "You order on WhatsApp: \"اطلب على واتساب\".",
+    "The names and the shape are agreed in that conversation: \"تقولنا الأسماء، وتختار الشكل اللي عاجبكم\".",
+    "The card arrives with your names on it (\"الشكل اللي اخترته يوصلك\"), and the order is delivered to your address (\"إحنا نجهز الطلب ونوصله لحد عندكم\")."
+   ],
+   "stepsAr": [
+    "بتطلب على واتساب: «اطلب على واتساب».",
+    "الأسماء والشكل بيتفقوا في المحادثة دي: «تقولنا الأسماء، وتختار الشكل اللي عاجبكم».",
+    "الكارت بيوصلك واسمكم عليه («الشكل اللي اخترته يوصلك»)، وإحنا بنوصل الطلب لحد عندكم («إحنا نجهز الطلب ونوصله لحد عندكم»)."
+   ],
+   "limits": [
+    "Nothing is printed from the site itself, and the page shows no price and no delivery date: both are agreed in the WhatsApp conversation.",
+    "The answer comes the same day (\"بيترد عليه في نفس اليوم\"); the printing and the delivery happen after that."
+   ],
+   "limitsAr": [
+    "مفيش طباعة من الموقع نفسه، والصفحة مش بتعرض سعر ولا ميعاد توصيل: الاتنين بيتفقوا على واتساب.",
+    "الرد بيجي في نفس اليوم («بيترد عليه في نفس اليوم»)؛ الطباعة والتوصيل بعد كده."
+   ],
+   "checks": [
+    {
+     "file": "index.html",
+     "has": [
+      "تقولنا الأسماء، وتختار الشكل اللي عاجبكم",
+      "إحنا نجهز الطلب ونوصله لحد عندكم",
+      "بيترد عليه في نفس اليوم"
+     ]
+    }
+   ],
+   "sources": [
+    "index.html"
+   ]
+  },
+  {
    "id": "login-names",
    "area": "account",
    "title": "Sign in with your own name",
@@ -1896,37 +2062,57 @@
   {
    "id": "login-google",
    "area": "account",
-   "title": "Signing in with Google",
-   "ar": "الدخول بجوجل",
+   "title": "Signing in with Google: there is no Google button",
+   "ar": "الدخول بجوجل: مفيش زرار جوجل",
    "phrases": [
     "google sign in",
     "sign in with google",
-    "جوجل"
+    "sign in with my gmail",
+    "google account",
+    "جوجل",
+    "الدخول بجوجل",
+    "ازاي ادخل بجوجل",
+    "مفيش جوجل",
+    "حساب جوجل"
    ],
-   "where": "login.html, the Google button",
-   "whereAr": "صفحة الدخول، زرار جوجل",
+   "where": "login.html, the sign-in page",
+   "whereAr": "صفحة الدخول",
    "steps": [
-    "Tap the Google button and choose the account you joined with."
+    "The sign-in page has one way in: your own name and your password (Sign in, then Enter our world).",
+    "If the account was made with Google, the account page says so: \"This account signs in with Google, so the way back is your Google account, not a password on this site.\"",
+    "On a device that is not already signed in there is no Google button to press; send it to support and we take it from there."
    ],
    "stepsAr": [
-    "دوس على زرار جوجل واختار الحساب اللي انضميت بيه."
+    "صفحة الدخول فيها طريق واحد: اسمك انت وباسوردك (Sign in، وبعدها Enter our world).",
+    "لو الحساب اتعمل بجوجل، صفحة الحساب بتقولها صريح: «الحساب ده بيدخل بجوجل، فالرجوع بقى من حساب جوجل بتاعك، مش بكلمة سر على الموقع ده.»",
+    "على جهاز مش داخل بالفعل مفيش زرار جوجل تدوسه؛ ابعتها للدعم وإحنا نكملها."
    ],
    "limits": [
-    "Google only works for an account that was joined with Google. A name-and-password account uses its own password."
+    "Google is not a way in from this site any more: someone who joined with Google cannot start that sign-in on a new device.",
+    "An account made with a name and a password uses its own password; Google does not open it."
    ],
    "limitsAr": [
-    "جوجل بيشتغل بس لحساب انضم بجوجل. الحساب اللي باسم وباسورد بيستخدم باسورده."
+    "جوجل مش طريق دخول من الموقع خلاص: اللي انضم بجوجل مش هينفع يبدأ الدخول ده على جهاز جديد.",
+    "الحساب اللي باسم وباسورد بيستخدم باسورده؛ جوجل مش بتفتحه."
    ],
    "checks": [
     {
      "file": "login.html",
      "has": [
-      "google-btn"
+      "Google is gone",
+      "Enter our world"
+     ]
+    },
+    {
+     "file": "account.html",
+     "has": [
+      "This account signs in with Google"
      ]
     }
    ],
    "sources": [
-    "login.html"
+    "login.html",
+    "account.html"
    ]
   },
   {
@@ -2353,37 +2539,326 @@
    "id": "miftah-add",
    "area": "miftah",
    "title": "Add an account to the private vault",
-   "ar": "أضيف حساب",
+   "ar": "أضيف حساب للخزنة",
    "phrases": [
     "add an account",
     "add a password",
     "save a login",
-    "اضيف حساب"
+    "add a service",
+    "how do i add an account",
+    "اضيف حساب",
+    "اضيف خدمة",
+    "ازاي اضيف حساب",
+    "احفظ باسورد"
    ],
-   "where": "miftah.html, Accounts",
-   "whereAr": "الخزنة الشخصية، الحسابات",
+   "where": "miftah.html, Accounts, the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، شيت إضافة حساب",
    "steps": [
-    "Open Accounts and choose the service.",
-    "Fill the username and the password.",
-    "Save; it is sealed with your password."
+    "Open Accounts and press \"+ Add account\".",
+    "Search the service by name in \"Search services…\" and pick it from the list.",
+    "Type the username or email, choose Public or Private, then type the password.",
+    "Press \"Save account\". A tap on the saved row copies the username and the password and opens the service."
    ],
    "stepsAr": [
-    "افتح الحسابات واختار الخدمة.",
-    "املا اسم المستخدم والباسورد.",
-    "احفظ؛ بتتقفل بباسوردك."
+    "افتح الحسابات ودوس «+ Add account».",
+    "دوّر على الخدمة باسمها في «Search services…» واختارها من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، وبعدها اكتب الباسورد.",
+    "دوس «Save account». دوسة على السطر المحفوظ بتنسخ الاسم والباسورد وتفتح الخدمة."
    ],
    "limits": [
-    "The catalog has the services it has; a service that is not listed is not in it."
+    "The list holds the services in the catalogue, 75 of them; a service that is not in it is saved by name in the vault's own add row (Name, Username, Password).",
+    "If the vault is locked you can unlock it in place with the master password, or save the account without a password (\"Save this account without a password\")."
    ],
    "limitsAr": [
-    "الكتالوج فيه الخدمات اللي فيه؛ الخدمة اللي مش موجودة فيه مش موجودة."
+    "القائمة فيها الخدمات اللي في الكتالوج، 75 خدمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة (Name, Username, Password).",
+    "لو الخزنة مقفولة تقدر تفتحها في مكانها بالباسورد الأساسي، أو تحفظ الحساب من غير باسورد («Save this account without a password»)."
    ],
    "checks": [
     {
      "file": "miftah.html",
      "has": [
-      "Accounts",
-      "Recently Used"
+      "+ Add account",
+      "Search services…",
+      "Save account",
+      "Save this account without a password"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "window.MIFTAH_SERVICES"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-services-list",
+   "area": "miftah",
+   "title": "Which services the private vault knows",
+   "ar": "الخدمات اللي الخزنة بتعرفها",
+   "phrases": [
+    "which services",
+    "is instagram in the list",
+    "what services are there",
+    "list of services",
+    "الخدمات",
+    "ايه الخدمات",
+    "في كام خدمة",
+    "الخدمة مش موجودة"
+   ],
+   "where": "miftah.html, the Add account sheet; the list itself is miftah-services.js",
+   "whereAr": "مفتاح، شيت إضافة حساب؛ والقائمة نفسها في ملف الخدمات",
+   "steps": [
+    "The list holds 75 services, and \"Search services…\" filters it by name as you type.",
+    "It covers social and messaging (Instagram, WhatsApp, TikTok, Telegram, Snapchat, Facebook, X), mail and accounts (Google, Gmail, Apple, Microsoft, iCloud), work (GitHub, Notion, Slack, Figma, Canva, Adobe), money (PayPal, Stripe, Binance, Coinbase, Wise), shopping (Amazon, eBay, Etsy) and entertainment (Netflix, Spotify, Steam, PlayStation).",
+    "The sheet says how many it is showing: \"75 known services\"."
+   ],
+   "stepsAr": [
+    "القائمة فيها 75 خدمة، و«Search services…» بيفلترها بالاسم وانت بتكتب.",
+    "فيها السوشيال والماسنجر (انستجرام، واتساب، تيك توك، تليجرام، سناب شات، فيسبوك، X)، والإيميل والحسابات (جوجل، جيميل، آبل، مايكروسوفت، آيكلاود)، والشغل (جيت هاب، نوشن، سلاك، فيجما، كانفا، أدوبي)، والفلوس (باي بال، سترايب، باينانس، كوين بيس، وايز)، والتسوق (أمازون، إيباي، إتسي)، والترفيه (نتفليكس، سبوتيفاي، ستيم، بلايستيشن).",
+    "الشيت بيقول بيوري كام: «75 known services»."
+   ],
+   "limits": [
+    "The list does not grow from the site: a service that is not in it is saved by name in the vault's own add row (Name, Username, Password)."
+   ],
+   "limitsAr": [
+    "القائمة مش بتكبر من الموقع: أي خدمة مش موجودة فيها بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة (Name, Username, Password)."
+   ],
+   "checks": [
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"instagram\"",
+      "\"id\":\"netflix\"",
+      "\"id\":\"fiverr\"",
+      "\"id\":\"paypal\""
+     ]
+    },
+    {
+     "file": "miftah.html",
+     "has": [
+      "known services",
+      "Search services…"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-instagram",
+   "area": "miftah",
+   "title": "Add Instagram to the private vault",
+   "ar": "أضيف انستجرام للخزنة",
+   "phrases": [
+    "add instagram",
+    "instagram in the vault",
+    "save my instagram",
+    "instagram password",
+    "اضيف انستجرام",
+    "انستجرام في الخزنة",
+    "باسورد انستجرام"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Instagram in \"Search services…\".",
+    "Pick Instagram from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://www.instagram.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Instagram في «Search services…».",
+    "اختار Instagram من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح instagram.com."
+   ],
+   "limits": [
+    "Instagram is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "انستجرام موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"instagram\"",
+      "https://www.instagram.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-whatsapp",
+   "area": "miftah",
+   "title": "Add WhatsApp to the private vault",
+   "ar": "أضيف واتساب للخزنة",
+   "phrases": [
+    "add whatsapp",
+    "whatsapp in the vault",
+    "save my whatsapp",
+    "واتساب في الخزنة",
+    "اضيف واتساب"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type WhatsApp in \"Search services…\".",
+    "Pick WhatsApp from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://web.whatsapp.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب WhatsApp في «Search services…».",
+    "اختار WhatsApp من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح web.whatsapp.com."
+   ],
+   "limits": [
+    "WhatsApp is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "واتساب موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"whatsapp\"",
+      "https://web.whatsapp.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-google",
+   "area": "miftah",
+   "title": "Add Google or Gmail to the private vault",
+   "ar": "أضيف جوجل أو جيميل للخزنة",
+   "phrases": [
+    "add google",
+    "add gmail",
+    "google in the vault",
+    "save my gmail",
+    "اضيف جوجل",
+    "اضيف جيميل",
+    "جيميل في الخزنة"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Google in \"Search services…\".",
+    "Pick Google from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://accounts.google.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Google في «Search services…».",
+    "اختار Google من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح accounts.google.com."
+   ],
+   "limits": [
+    "Google is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "جوجل موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"google\"",
+      "https://accounts.google.com"
+     ]
+    }
+   ],
+   "sources": [
+    "miftah.html",
+    "miftah-services.js"
+   ]
+  },
+  {
+   "id": "miftah-netflix",
+   "area": "miftah",
+   "title": "Add Netflix to the private vault",
+   "ar": "أضيف نتفليكس للخزنة",
+   "phrases": [
+    "add netflix",
+    "netflix in the vault",
+    "save my netflix",
+    "نتفليكس في الخزنة",
+    "اضيف نتفليكس"
+   ],
+   "where": "miftah.html, Accounts, then the Add account sheet",
+   "whereAr": "مفتاح، الحسابات، وبعدها شيت إضافة حساب",
+   "steps": [
+    "Press \"+ Add account\" and type Netflix in \"Search services…\".",
+    "Pick Netflix from the list.",
+    "Type the username or email, choose Public or Private, type the password, and press \"Save account\".",
+    "A tap on the row copies them and opens https://www.netflix.com."
+   ],
+   "stepsAr": [
+    "دوس «+ Add account» واكتب Netflix في «Search services…».",
+    "اختار Netflix من القائمة.",
+    "اكتب اسم المستخدم أو الإيميل، واختار Public أو Private، واكتب الباسورد، ودوس «Save account».",
+    "دوسة على السطر بتنسخهم وتفتح netflix.com."
+   ],
+   "limits": [
+    "Netflix is in the list already; a service that is not in it is saved by name in the vault's own add row instead."
+   ],
+   "limitsAr": [
+    "نتفليكس موجود في القائمة؛ أي خدمة مش موجودة بتتحفظ بالاسم في سطر الإضافة اللي في الخزنة."
+   ],
+   "checks": [
+    {
+     "file": "miftah.html",
+     "has": [
+      "+ Add account",
+      "Save account"
+     ]
+    },
+    {
+     "file": "miftah-services.js",
+     "has": [
+      "\"id\":\"netflix\"",
+      "https://www.netflix.com"
      ]
     }
    ],
@@ -2487,30 +2962,31 @@
    "where": "index.html",
    "whereAr": "صفحة المتجر",
    "steps": [
-    "The shop page lists four forms: medallion, card, clear sticker and printed sticker.",
-    "Each form opens the checkout with its own price."
+    "The shop page lists four shapes: medallion (ميدالية), card (كارت), clear sticker (ستيكر شفاف) and printed sticker (ستيكر مطبوع).",
+    "The shape is chosen with us in the WhatsApp conversation, not on the page."
    ],
    "stepsAr": [
     "صفحة المتجر بتوضح أربع أشكال: ميدالية، وكارت، وستيكر شفاف، وستيكر مطبوع.",
-    "كل شكل بيفتح الدفع بسعره."
+    "الشكل بتختاره معانا على واتساب، مش على الصفحة."
    ],
    "limits": [
-    "Prices are the ones shown on the page at the time you open it."
+    "No price is shown on the page today; the price is agreed in the WhatsApp conversation."
    ],
    "limitsAr": [
-    "الأسعار هي اللي على الصفحة وقت ما تفتحها."
+    "مفيش سعر معروض على الصفحة دلوقتي؛ السعر بيتفق عليه على واتساب."
    ],
    "checks": [
     {
      "file": "index.html",
      "has": [
-      "zr-ticket"
+      "data-form=\"medallion\"",
+      "data-form=\"clear_sticker\"",
+      "data-form=\"printed_sticker\""
      ]
     }
    ],
    "sources": [
-    "index.html",
-    "shop-config.js"
+    "index.html"
    ]
   },
   {
@@ -2528,32 +3004,37 @@
     "ازاي اطلب",
     "عايز اطلب",
     "اطلب الكارت",
-    "ازاي اشتري الكارت"
+    "ازاي اشتري الكارت",
+    "order a card",
+    "buy a card",
+    "اشتري كارت",
+    "اطلب كارت"
    ],
    "where": "index.html, the checkout, or the WhatsApp link",
    "whereAr": "المتجر، الدفع، أو لينك واتساب",
    "steps": [
-    "Choose the form on the shop page.",
-    "Fill the checkout and send it.",
-    "Or tap the WhatsApp link and order there."
+    "Tap the ticket \"اطلب على واتساب\" on the shop page; it opens WhatsApp with the order started.",
+    "Send the message, and tell us the names there.",
+    "The answer comes the same day (\"بيترد عليه في نفس اليوم\")."
    ],
    "stepsAr": [
-    "اختار الشكل من المتجر.",
-    "املا الدفع وابعته.",
-    "أو دوس على لينك واتساب واطلب هناك."
+    "دوس على تذكرة «اطلب على واتساب» في صفحة المتجر؛ بتفتح واتساب والطلب مبدوء.",
+    "ابعت الرسالة وقولنا الأسماء هناك.",
+    "الرد بيجي في نفس اليوم («بيترد عليه في نفس اليوم»)."
    ],
    "limits": [
-    "Orders also go through WhatsApp at the number on the page."
+    "Nothing is paid on the site: the payment is agreed in the WhatsApp conversation."
    ],
    "limitsAr": [
-    "الطلبات بتمشي كمان على واتساب على الرقم اللي في الصفحة."
+    "مفيش دفع على الموقع: الدفع بيتفق عليه على واتساب."
    ],
    "checks": [
     {
      "file": "index.html",
      "has": [
       "wa.me/201090672847",
-      "zr-ticket"
+      "اطلب على واتساب",
+      "بيترد عليه في نفس اليوم"
      ]
     }
    ],
