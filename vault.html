@@ -9858,12 +9858,36 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     /* if the vault record is not there, say so instead of drawing
                        a finished-looking room over nothing */
                     if (currentRole !== 'master' && currentUser !== 'guest') {
-                        try {
-                            const vid = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID) ? (SanctuaryEngine.getActiveUID() || currentUser) : currentUser;
-                            window.firebaseData.ref('users/' + vid).once('value').then(function (snap) {
-                                if (!snap || !snap.exists()) showVaultWaiting();
-                            }).catch(function () { /* a refused read is not proof of an empty vault */ });
-                        } catch (e) { }
+                        /* One read, one id, taken the moment the page starts, used
+                           to decide whether the couple's room exists. Both halves
+                           can be wrong while the page is still waking up: the
+                           local session may not have hydrated, so the id falls
+                           back to the sign-in uid, which is never the room's own
+                           path - and an offline client answers "nothing here"
+                           without having asked anybody. Either way an established
+                           room was told it was still waiting for its second
+                           person. So: ask again, on a fresh id, and never call a
+                           room empty on an answer we did not get. */
+                        const zkRoomReady = (attempt) => {
+                            try {
+                                const vidNow = (window.SanctuaryEngine && SanctuaryEngine.getActiveUID)
+                                    ? (SanctuaryEngine.getActiveUID() || currentUser) : currentUser;
+                                const authUid = (window.firebase && firebase.auth && firebase.auth().currentUser)
+                                    ? firebase.auth().currentUser.uid : null;
+                                if (!vidNow || vidNow === 'undefined' || vidNow === 'null' || (authUid && vidNow === authUid)) {
+                                    if (attempt < 5) return setTimeout(function () { zkRoomReady(attempt + 1); }, 700);
+                                    return;
+                                }
+                                window.firebaseData.ref('users/' + vidNow).once('value').then(function (snap) {
+                                    if (snap && snap.exists()) return;
+                                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+                                    if (attempt < 4) return setTimeout(function () { zkRoomReady(attempt + 1); }, 900);
+                                    showVaultWaiting();
+                                }).catch(function () { /* a refused read is not proof of an empty vault */ });
+                            } catch (e) { }
+                        };
+                        window.__zkVaultReadyCheck = zkRoomReady;
+                        zkRoomReady(0);
                     }
 
                     if (currentUser !== 'guest') {
