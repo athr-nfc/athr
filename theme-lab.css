@@ -756,6 +756,20 @@ html[data-zk-theme="clay"] body::after {
     z-index: 99;
 }
 
+/* --- the couple's own ground runs to the top edge ------------------------
+   The bar above is the theme's ground, and on a room with the couple's own
+   photograph or wallpaper behind it, it cut their colour off in a straight
+   line under the wordmark - the one cut left on the screen. When the room
+   has a ground of its own, that ground is the room's colour to the top edge
+   and the bar steps aside. Rooms with no wallpaper are untouched: they keep
+   the bar exactly as it is. ------------------------------------------------- */
+html[data-zk-theme="clay"] body.zk-has-wall::after,
+html[data-zk-theme="clay"] body.zk-photo-bg::after {
+    display: none !important;
+    content: none !important;
+    background-image: none !important;
+}
+
 /* ==========================================================================
    4. A WALLPAPER OUTRANKS A THEME'S GROUND
    The couple's own wallpaper is the ground they picked; a theme is the rest of
