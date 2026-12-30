@@ -439,21 +439,21 @@
         } catch (e) { return ''; }
     }
     function siteLang() {
-        /* English is the room's default, and his call: a visitor lands in
-           English and stays there unless the couple picks Arabic on the switch.
-           This used to read the page's own lang attribute, which is set to
-           Arabic for the layout, so an untouched room read as Arabic and a
-           couple who never asked for it got an Arabic room. A choice made on
-           the site's own switch still counts. */
+        /* Arabic is the room's default: the room follows the site's language,
+           and the site opens in Arabic for someone who has not picked one.
+           A hard English stood here from Dec 29 to Dec 30, which is why an
+           untouched room came up in English while its couple read Arabic.
+           A couple's own pick still wins, because current() reads stored()
+           before it ever asks this question. */
         try {
             var s = localStorage.getItem('zekra_lang');
             if (s === 'ar' || s === 'en') return s;
         } catch (e) { /* fall through */ }
-        return 'en';
+        return 'ar';
     }
-    /* his order: the room's own choice, then the site's, then English - and
-       English is what an untouched room gets */
-    function current() { return stored() || siteLang() || 'en'; }
+    /* his order: the room's own choice, then the site's, then Arabic - and
+       Arabic is what an untouched room gets */
+    function current() { return stored() || siteLang() || 'ar'; }
 
     /* A key that survives what a browser does to text: a different number of
        spaces, a trailing space, and the emoji the room sometimes renders inside
