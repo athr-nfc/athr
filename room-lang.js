@@ -877,6 +877,55 @@
         });
     }
 
+    /* ---- the letters themselves --------------------------------------------
+       A couple picks the room's font from the picker, and the picker's fonts
+       are Latin: Pacifico, Poppins, Dancing Script, Quicksand. None of them
+       draws an Arabic letter, so every Arabic word in the room fell through to
+       whatever the phone calls sans-serif - which on Android is not a font
+       anybody chose, and is what he saw and called ugly.
+
+       The rule: in an Arabic room, a font that cannot draw Arabic is followed by
+       one that can. A stack that already names an Arabic family is left exactly
+       as it is, so a couple who picked one of the picker's Arabic fonts keeps
+       their choice, and an English room is not touched at all. The original
+       inline value is kept so switching back to English restores it. */
+    var ARABIC_FAMILIES = ['ibm plex sans arabic', 'noto sans arabic', 'cairo', 'almarai', 'tajawal',
+        'amiri', 'aref ruqaa', 'alexandria', 'noto kufi arabic', 'tahoma', 'geeza pro', 'segoe ui'];
+    var AR_FALLBACK = 'Cairo';
+    var FONTMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+
+    function stackHasArabic(family) {
+        var f = String(family || '').toLowerCase();
+        for (var i = 0; i < ARABIC_FAMILIES.length; i++) {
+            if (f.indexOf(ARABIC_FAMILIES[i]) !== -1) return true;
+        }
+        return false;
+    }
+
+    function fontPass(lang) {
+        if (!FONTMARK) return;
+        var scope = roots();
+        scope.forEach(function (room) {
+            var all = room.querySelectorAll('*');
+            Array.prototype.forEach.call(all, function (el) {
+                if (!el || el.nodeType !== 1) return;
+                if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'svg') return;
+                if (!String(el.textContent || '').trim()) return;
+                if (lang === 'ar') {
+                    var cs = null;
+                    try { cs = window.getComputedStyle(el); } catch (e) { return; }
+                    if (!cs || stackHasArabic(cs.fontFamily)) return;
+                    if (!FONTMARK.has(el)) FONTMARK.set(el, el.style.fontFamily || '');
+                    el.style.fontFamily = cs.fontFamily + ', ' + AR_FALLBACK;
+                } else if (FONTMARK.has(el)) {
+                    var was = FONTMARK.get(el);
+                    if (was) el.style.fontFamily = was; else el.style.removeProperty('font-family');
+                    FONTMARK.delete(el);
+                }
+            });
+        });
+    }
+
     function apply(lang) {
         var root = document.documentElement;
         root.setAttribute('data-zk-lang', lang);
@@ -903,6 +952,7 @@
         });
         seededPass(lang);
         numberPass(lang);
+        fontPass(lang);
         var btn = $('zk-lang-switch');
         if (btn) {
             /* both languages are on the switch and the one in use is filled, so
@@ -1110,6 +1160,7 @@
         table: AR, current: current, choose: choose, apply: apply, siteLang: siteLang,
         enabled: enabled, toggle: toggle, patternFor: patternFor, reapply: reapply,
         lastPassMs: function () { return lastPassMs; },
-        pass: function (force) { pass(force); }
+        pass: function (force) { pass(force); },
+        fontPass: fontPass
     };
 })();
