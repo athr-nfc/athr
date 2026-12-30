@@ -209,7 +209,7 @@
     /* ---- the gate on the card page ---------------------------------------- */
 
     var CSS = [
-        /* The card page's own palette, at the room's type: Nile blue ground,
+        /* The card page's own palette and its own face: Nile blue ground,
            the cream card the page already uses for its "this card is not
            active" state, warm tile, ink text, rust for a wrong code. */
         '.zkp-wrap{width:100%;max-width:360px;margin:0 auto;text-align:center;direction:inherit;',
