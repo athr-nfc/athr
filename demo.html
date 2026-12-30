@@ -23729,6 +23729,7 @@ html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v >
 #zekra-logo .zk-corner-word{content:var(--zk-corner-mark)!important;width:calc(var(--zk-corner-size)*828/536)!important;height:var(--zk-corner-size)!important;filter:var(--zk-corner-glow)!important}
 </style>
 <!-- the corner mark lets go as the page moves (30 Dec 2026) -->
+<!-- the corner mark lets go as the page moves (30 Dec 2026) -->
 <style id="zk-corner-fade">
 /* The mark stays pinned to the corner the whole way down - that is deliberate,
    the brand stays with the couple - but the page scrolls under it, so a card
@@ -23751,13 +23752,16 @@ html.zk-corner-gone #zekra-logo{pointer-events:none}
 <script>
 /* Scroll-driven, not timed: the mark's opacity is a function of how far the
    page has moved, so it can never sit half-faded over a card at rest, and it
-   comes back the moment they scroll back up. One rAF per scroll burst. */
+   comes back the moment they scroll back up.
+
+   The element is looked up on every pass rather than held: the room draws its
+   own header after this script runs and replaces the mark, so a reference
+   taken at parse time ends up pointing at a node nobody can see. */
 (function(){
-  var el=document.getElementById('zekra-logo');
-  if(!el) return;
-  var FROM=24, LEN=146, raf=0;
+  var FROM=24, LEN=146;
   function paint(){
-    raf=0;
+    var el=document.getElementById('zekra-logo');
+    if(!el) return;
     var y=window.pageYOffset||document.documentElement.scrollTop||0;
     var t=(y-FROM)/LEN; if(t<0)t=0; if(t>1)t=1;
     var v=1-t;
@@ -23765,10 +23769,11 @@ html.zk-corner-gone #zekra-logo{pointer-events:none}
     else { el.style.opacity=String(Math.round(v*1000)/1000); }
     document.documentElement.classList.toggle('zk-corner-gone', v<0.05);
   }
-  function ask(){ if(!raf) raf=window.requestAnimationFrame(paint); }
-  window.addEventListener('scroll',ask,{passive:true});
-  window.addEventListener('resize',ask,{passive:true});
+  window.addEventListener('scroll',paint,{passive:true});
+  window.addEventListener('resize',paint,{passive:true});
   paint();
+  /* the room's own boot replaces the mark; catch up once it has settled */
+  [300,900,1800,3200].forEach(function(ms){ setTimeout(paint, ms); });
 })();
 </script>
 
