@@ -103,11 +103,15 @@
         await db.ref('users/' + vault + '/settings/cardPin').set({ v: 1, h: h, at: Date.now() });
     }
     async function clearRecord(db, vault) {
-        /* set(null), not remove(): the room's own write gate wraps the SDK's
-           remove() and can swallow it, so the button would look like it worked
-           and leave the PIN in place. A set of null is the same delete and goes
-           through the gate that every other room write uses. */
-        await db.ref('users/' + vault + '/settings/cardPin').set(null);
+        /* Not a delete. The room's write gate (vault-safety.js) drops any
+           empty, null or default write on purpose - that rule is what stopped
+           a half-loaded room wiping a real one - so remove() and set(null) are
+           both swallowed there and the switch would say "removed" while the
+           PIN stayed. What the gate does allow is a real value, so removing
+           the PIN writes a small record that says, in as many words, that
+           there is no PIN. The card page reads any record without a hash as
+           "no PIN", so the door opens exactly as it did before one was set. */
+        await db.ref('users/' + vault + '/settings/cardPin').set({ v: 0, off: true, at: Date.now() });
     }
 
     /* ---- how many tries are left ------------------------------------------ */
