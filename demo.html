@@ -6401,6 +6401,18 @@ body#b-wrap:not(.scroll-locked):not(.drawer-open) {
     padding-top: calc(80px + env(safe-area-inset-top, 0px)) !important;
 }
 </style>
+<style id="zk-shop-ground">
+/* The store was written with white type: its panel is a dark glass sheet and
+   every product name, price label and Buy button is white on it. A later rule
+   gave the overlay the room's own ground (background:var(--bg) !important), so
+   in a pale room the panel turned pale and the white type vanished - measured
+   on the live room, .p-title at #FFFFFF on a near-white card. The store gets
+   its own ground back here. A night room is left exactly as it was, because
+   there the ground was already dark. */
+html:not([data-zk-theme="night"]) #shop-overlay.locked-full-overlay {
+    background-color: #0D0B10 !important;
+}
+</style>
 </head>
 
 <body id="b-wrap" style="display: block !important;">
@@ -15342,11 +15354,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // STRICT UID VALIDATION
                 if (!currentUser || currentUser === 'guest') {
                     console.error("CRITICAL: Purchase blocked - No User ID found.");
-                    alert("Session Expired. Please log in again to continue.");
+                    alert((window.zkAr && window.zkAr()) ? "الجلسة خلصت. ادخلوا تاني وكمّلوا." : "Session Expired. Please log in again to continue.");
                     return;
                 }
                 const p = vaultState.products.find(x => x.id === id);
-                if (RETIRED_PRODUCTS[id]) return alert("That item is no longer sold.");
+                if (RETIRED_PRODUCTS[id]) return alert((window.zkAr && window.zkAr()) ? "الحاجة دي مابقتش موجودة." : "That item is no longer sold.");
                 if (!p) return;
 
                 const finalCost = Math.floor(p.cost * (1 - (p.discount || 0) / 100));
@@ -15354,7 +15366,9 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 // Fetch dynamic active coin balance based on current user
                 const coinsKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
                 if ((vaultState[coinsKey] || 0) < finalCost) {
-                    if (confirm(`Not enough coins! 🪙 You need ${finalCost}.\n\nWould you like to request a Coin Top-up from the Master now?`)) {
+                    if (confirm((window.zkAr && window.zkAr())
+                        ? `الكوينز مش كفاية 🪙 محتاجين ${finalCost}.\n\nتحبوا تطلبوا كوينز زيادة من الكونسول دلوقتي؟`
+                        : `Not enough coins! 🪙 You need ${finalCost}.\n\nWould you like to request a Coin Top-up from the Master now?`)) {
                         if (typeof confirmRecharge === 'function') confirmRecharge(Math.max(100, finalCost), Math.ceil(Math.max(100, finalCost) / 5));
                     }
                     return;
@@ -15366,7 +15380,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 if (p.type === 'font') {
                     if (!vaultState.purchasedFonts) vaultState.purchasedFonts = { marium: {}, yossif: {} };
                     if (!vaultState.purchasedFonts[currentUser]) vaultState.purchasedFonts[currentUser] = {};
-                    if (vaultState.purchasedFonts[currentUser][id]) return alert("Font already purchased! 💖");
+                    if (vaultState.purchasedFonts[currentUser][id]) return alert((window.zkAr && window.zkAr()) ? "الخط ده اشتريتوه خلاص 💖" : "Font already purchased! 💖");
 
                     vaultState[coinsKey] -= finalCost;
                     vaultState.purchasedFonts[currentUser][id] = true;
@@ -15378,7 +15392,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
 
                 // Upgrade/Consumable logic: persistent items vs stackable effects
-                if (p.type === 'unlock' && vaultState.ownedItems[id]) return alert("Item already owned! 🎒");
+                if (p.type === 'unlock' && vaultState.ownedItems[id]) return alert((window.zkAr && window.zkAr()) ? "الحاجة دي عندكم خلاص 🎒" : "Item already owned! 🎒");
 
                 vaultState[coinsKey] -= finalCost;
 
