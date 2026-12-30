@@ -14335,6 +14335,46 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 listenChat();
             };
 
+            /* A chat that cannot load must not look like a chat with nothing in
+               it. This row says so in the words the room already uses for a
+               network that let it down, and tapping it tries again. */
+            function zkChatTroubleRow() {
+                const box = document.getElementById('soul-chat-msgs');
+                if (!box) return null;
+                let row = box.querySelector('.zk-chat-trouble');
+                if (row) return row;
+                row = document.createElement('div');
+                row.className = 'zk-chat-trouble';
+                row.setAttribute('role', 'status');
+                row.style.cssText = 'margin:10px auto;max-width:88%;text-align:center;font-size:12px;line-height:1.7;color:#8a5a44;background:rgba(255,255,255,.55);border-radius:14px;padding:8px 12px;cursor:pointer';
+                row.textContent = 'اتأكد من النت وجرّب تاني.';
+                row.addEventListener('click', function () {
+                    try { row.remove(); } catch (e) { }
+                    _chatListenerAttached = false;
+                    try { listenChat(); } catch (e) { }
+                });
+                box.appendChild(row);
+                return row;
+            }
+            function zkChatShowTrouble() { try { zkChatTroubleRow(); } catch (e) { } }
+            function zkChatClearTrouble() {
+                try {
+                    const box = document.getElementById('soul-chat-msgs');
+                    if (!box) return;
+                    const row = box.querySelector('.zk-chat-trouble');
+                    if (row) row.remove();
+                } catch (e) { }
+            }
+            /* a phone that comes back onto the network should try the chat
+               again by itself, not wait for the couple to close and reopen it */
+            window.addEventListener('online', function () {
+                try {
+                    if (_chatListenerAttached) return;
+                    _chatListenerAttached = false;
+                    listenChat();
+                } catch (e) { }
+            });
+
             // PRIVATE CHAT ENGINE 🛰️ (Advanced Media Support)
             let _chatListenerAttached = false;
             let _chatStatusAttached = false;
@@ -14385,7 +14425,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     window.firebaseData.ref(`users/${uid}/messages`).on('value', snap => {
                         chatMsgs.innerHTML = '';
                         let zkPrevDay = '';
-                        snap.forEach(m => {
+                        snap.forEach(m => { try {
                             const data = m.val() || {};
                             const { mySide } = getChatSides();
                             const sender = String(data.user || '').trim();
@@ -14449,9 +14489,22 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                 const tEl = b.querySelector('[id^="v-time-"]');
                                 if (tEl) zkShowVoiceLength(tEl, safeUrl);
                             }
+                            } catch (e) {
+                                /* one unreadable row must never take the rest of
+                                   the conversation with it */
+                                console.warn('Chat row skipped:', e && e.message);
+                            }
                         });
                         chatMsgs.scrollTop = chatMsgs.scrollHeight;
-                    }, err => console.warn('Chat listener error:', err && err.message));
+                        zkChatClearTrouble();
+                    }, err => {
+                        /* the listener is dead, not the chat: say so, and let the
+                           next open attach a fresh one instead of trusting a flag
+                           that no longer describes anything */
+                        console.warn('Chat listener error:', err && err.message);
+                        _chatListenerAttached = false;
+                        zkChatShowTrouble();
+                    });
                 };
                 if (typeof SanctuaryEngine !== 'undefined' && SanctuaryEngine.ensureAuth) {
                     SanctuaryEngine.ensureAuth(uid).then(attachChatMsgs).catch(attachChatMsgs);
