@@ -732,6 +732,88 @@
         });
     }
 
+    /* ---- the room's own counters -------------------------------------------
+       Arabic-Indic digits wherever the room counts. A Western digit inside
+       Egyptian Arabic reads as machine-made, and a digit that starts a run
+       lands on the wrong side of the word in RTL, so the count is written in
+       the same digits as the words around it.
+
+       The list is explicit, and that is the whole safety of it: every entry is
+       an element whose text the room writes itself. Nothing a couple typed can
+       be in one of them - their words live in the story, the notes, the
+       letters, the chat and the journal, and not one of those is here. Their
+       own digits (a birthday, a date they chose, a number in a note) are never
+       touched, because the room only counts inside these.
+
+       Only the digits change. The words in the line stay as they are: this
+       module does not invent Arabic, and a line that has no Arabic yet keeps
+       its English words and gets Arabic digits. */
+    var COUNTED = [
+        '#ui-day',                    /* days together */
+        '#days-next-milestone',       /* the next milestone line */
+        '#note-counter',              /* the notes deck: "1 / 6" */
+        '#jn-curr-count', '#jn-total-count',  /* missions completed */
+        '#journal-page-num',          /* "Page 1" */
+        '#zk-jv-count',               /* the versions drawer's count */
+        '#zk-moments-count-badge', '#zk-ritual-progress-badge',
+        '#zk-branch-count-sunny', '#zk-branch-count-talk', '#zk-branch-pop-count',
+        '#zk-pm-badge', '#zk-pm-count',
+        '#zk-floating-pet-tag',       /* the plant's tag: its level */
+        '#zk-ipod-elapsed', '#zk-ipod-left', '.zk-ipod-time',
+        '#g-timer',                   /* the game's clock */
+        '#glass-alpha-val', '#vaultState-wallblur-val',
+        '#u-shop-coins',              /* the room's own points */
+        '#zk-chat-badge', '#partner-vibe-time',
+        '.zk-today-card-count', '.zk-tab-count',
+        '[data-zk-count]'             /* a counter the room draws with no id */
+    ];
+
+    var NUMMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function arNumber(s) {
+        return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return AR_DIGITS[Number(d)]; });
+    }
+    /* text nodes, not the element's whole text: the counter's own markup (an
+       icon beside the number, a superscript) is left exactly where it is */
+    function numberWalk(node, lang) {
+        Array.prototype.forEach.call(node.childNodes || [], function (child) {
+            if (child.nodeType === 1) { numberWalk(child, lang); return; }
+            if (child.nodeType !== 3) return;
+            var raw = String(child.nodeValue == null ? '' : child.nodeValue);
+            var held = NUMMARK.get(child) || null;
+            if (lang === 'ar') {
+                if (!/[0-9]/.test(raw)) return;
+                NUMMARK.set(child, raw);
+                child.nodeValue = arNumber(raw);
+            } else if (held !== null) {
+                /* back to English: the digits the room wrote, not a guess */
+                child.nodeValue = held;
+                NUMMARK.delete(child);
+            }
+        });
+    }
+    /* The words pass skips the journal, because the couple writes in it. The
+       journal's page number is a counter that happens to live there, so the
+       counters use a narrower guard: only an editing area, or a node the room
+       marks as the couple's, keeps its digits. Every counter is named in the
+       list above rather than found by shape, so nothing a couple typed can
+       reach this pass. */
+    function numSkipped(el) {
+        try {
+            return !!(el.closest && el.closest('[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user]'));
+        } catch (e) { return false; }
+    }
+    function numberPass(lang) {
+        if (!NUMMARK) return;
+        COUNTED.forEach(function (sel) {
+            var found;
+            try { found = document.querySelectorAll(sel); } catch (e) { return; }
+            Array.prototype.forEach.call(found, function (el) {
+                if (!el || numSkipped(el)) return;
+                numberWalk(el, lang);
+            });
+        });
+    }
+
     /* Three things in the room are seeded by the site, not typed by the couple:
        the Daily Msg a new vault starts with, and the three Our Words cards. They
        stayed English inside an Arabic room. The rule that nothing a couple typed
@@ -810,6 +892,7 @@
             });
         });
         seededPass(lang);
+        numberPass(lang);
         var btn = $('zk-lang-switch');
         if (btn) {
             /* both languages are on the switch and the one in use is filled, so

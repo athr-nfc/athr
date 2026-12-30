@@ -11077,7 +11077,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                                 ${media}
                                                 <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
                                                     <span dir="auto" class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[10px] font-semibold f-qs truncate max-w-[68%]">${capText}</span>
-                                                    <span class="px-2 py-1 rounded-full bg-white/85 text-rose-500 text-[9px] font-bold f-nun uppercase tracking-wider">${idx + 1}/${items.length}</span>
+                                                    <span class="px-2 py-1 rounded-full bg-white/85 text-rose-500 text-[9px] font-bold f-nun uppercase tracking-wider" data-zk-count>${idx + 1}/${items.length}</span>
                                                 </div>
                                             </div>
                                             <div class="scard-face scard-back">
@@ -22872,6 +22872,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         if (s !== lastSig) { lastSig = s; render(); }
     }, 15000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+    /* The composer's situation list is a <select>, and the room's language walk
+       skips every form control, so its options are written in the room's
+       language by sitLabel() while they are built. Built once, in whatever
+       language the room was in at that moment: switching the room to Arabic
+       left the four situation lines in English until something else happened to
+       rebuild the sheet. One rebuild on the language change, and the list
+       follows the room like the rest of it. */
+    document.addEventListener("athar:lang", function () { try { render(); } catch (e) { } });
     document.addEventListener("click", function (e) {
         var t = e.target; if (!t) return;
         if (t.id === "zk-ow-btn" || (t.parentElement && t.parentElement.id === "zk-ow-btn")) {
