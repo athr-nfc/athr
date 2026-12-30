@@ -48,6 +48,7 @@ var SHELL = [
     'zk-notes.js',
     'apple-emoji.js',
     'badges.js',
+    'shake.js',
     'arabic-runs.js',
     'arabic.css',
     'error-collector.js',
