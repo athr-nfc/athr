@@ -103,7 +103,11 @@
         await db.ref('users/' + vault + '/settings/cardPin').set({ v: 1, h: h, at: Date.now() });
     }
     async function clearRecord(db, vault) {
-        await db.ref('users/' + vault + '/settings/cardPin').remove();
+        /* set(null), not remove(): the room's own write gate wraps the SDK's
+           remove() and can swallow it, so the button would look like it worked
+           and leave the PIN in place. A set of null is the same delete and goes
+           through the gate that every other room write uses. */
+        await db.ref('users/' + vault + '/settings/cardPin').set(null);
     }
 
     /* ---- how many tries are left ------------------------------------------ */
