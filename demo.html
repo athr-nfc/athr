@@ -6412,6 +6412,11 @@ body#b-wrap:not(.scroll-locked):not(.drawer-open) {
 html:not([data-zk-theme="night"]) #shop-overlay.locked-full-overlay {
     background-color: #0D0B10 !important;
 }
+/* the store's own heading was written dark for a pale panel; on the dark one
+   it disappears, so it takes the same warm light as the rest of the panel */
+html:not([data-zk-theme="night"]) #shop-overlay h2[class*="3A2D28"] {
+    color: #F3EADD !important;
+}
 </style>
 </head>
 
