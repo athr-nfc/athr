@@ -2141,7 +2141,19 @@
             const snap = await ref.once('value');
             const inv = snap.val();
             if (!inv) throw new Error('That invitation was not found.');
-            if (inv.state === 'done') throw new Error('That vault is already open.');
+            /* The invite can be spent with no vault behind it. The claims are
+               written first and the build that follows can fail - a dropped
+               signal, a tab closed in that second, a refused write - and then
+               "already open" is a lie, and this button refuses the one case it
+               exists for. Check the folder the invite names before refusing. */
+            const inviteFolder = inv.vaultId
+                ? String(inv.vaultId).replace(/[^A-Za-z0-9_-]/g, '')
+                : ('v' + key);
+            if (inv.state === 'done') {
+                const there = await firebase.database().ref('users/' + inviteFolder)
+                    .once('value').catch(function () { return null; });
+                if (there && there.exists()) throw new Error('That vault is already open.');
+            }
 
             const claims = inv.claims || {};
             let a = claims.A, b = claims.B;
@@ -2173,7 +2185,10 @@
             }
             if (!a.pv || !b.pv) throw new Error('One of the two has not chosen a password yet.');
 
-            const folder = 'v' + key;
+            /* The invite names the folder when the couple typed their own id;
+               the invite page sends them to that id, so the console has to
+               build the same one or it opens a room nobody's link points at. */
+            const folder = inviteFolder;
             /* The room shows one name per person, the first name; the full name
                stays the identity in dualAuth. Same rule as the invite page, so a
                vault built by the console and a vault built by the two of them

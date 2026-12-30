@@ -136,6 +136,8 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
       done: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
       badTitle: 'This link is not valid', badLine: 'The invitation was not found. Ask for a fresh one.', noVault: 'This link does not name a vault. Ask for a fresh one.',
       usedTitle: 'This link has been used', usedLine: 'The vault is already open. Sign in the usual way.',
+      notBuiltTitle: 'Both of you are in, and the room was never opened',
+      notBuiltLine: 'Your names are saved and nothing you did is lost, but the room itself was never built, so this link cannot open it. Whoever sent the link needs to finish it from the console.',
       joinedTitle: 'You have already joined',
       joinedLine: 'This link is yours and it is already used. The vault opens by itself when the other person finishes - nothing to do here.',
       claimedLine: 'We have your name. Your vault is being opened; you will sign in with your name and the password you chose.',
@@ -546,7 +548,17 @@ button:disabled{background:#EFEDEA;color:#A9A29C;cursor:not-allowed}
        showed the "not valid" heading instead of saying what happened */
     if (inv.state === 'revoked') return bad(dead().revokedTitle || dead().badTitle, dead().revokedLine || dead().revoked || 'This link was cancelled.');
     if (inv.expiresAt && Date.now() > inv.expiresAt) return bad(dead().expiredTitle || dead().badTitle, dead().expiredLine || dead().expired || 'This link expired.');
-    if (inv.state === 'done') return bad(dead().usedTitle, dead().usedLine);
+    /* "the vault is already open" is only true once there is a vault. A spent
+       link with no room behind it - the claims landed and the build did not -
+       sent people to sign in to nothing. Read the folder the invite names and
+       say which of the two it is, the same way the claimed side below does. */
+    if (inv.state === 'done') {
+      var saidDone = function () { bad(dead().usedTitle, dead().usedLine); };
+      var notBuilt = function () { bad(dead().notBuiltTitle || dead().usedTitle, dead().notBuiltLine || dead().usedLine); };
+      return firebase.database().ref('users/' + vaultId()).once('value').then(function (vs) {
+        if (vs && vs.exists()) saidDone(); else notBuilt();
+      }, notBuilt);
+    }
     markOpened(inv);
 
 
