@@ -11892,6 +11892,24 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             window.compressToBlob = compressToBlob;
 
             // GENERIC FILE BINDER (Refactored for Storage & Monetization)
+            /* One balance per room, and its field names came from the room this
+               code was first written in: side A read coins_yossif, side B read
+               coins_marium. Every room made since keeps its coins in one of
+               those and leaves the other absent - so a side-A customer holding
+               100 coins was told they had none, and the floating trigger image
+               and the cover could not be set at all. The side's own field still
+               wins when it holds a number; the fallback is the room's real
+               balance, and the spend takes from the same field the check read. */
+            function coinFieldFor() {
+                const sideKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
+                if (typeof vaultState[sideKey] === 'number') return sideKey;
+                const fields = ['coins_yossif', 'coins_marium', 'coins'];
+                for (let i = 0; i < fields.length; i++) {
+                    if (typeof vaultState[fields[i]] === 'number') return fields[i];
+                }
+                return sideKey;
+            }
+
             function bindFile(inputId, fileNameId, dbField, maxW, qual) {
                 const inp = document.getElementById(inputId);
                 const txt = document.getElementById(fileNameId);
@@ -11904,7 +11922,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const isFreeField = (dbField === 'bg' || dbField === 'moodImg' || dbField === 'c1b' || dbField === 'c2b' || dbField === 'chatBg');
                     if (!isFreeField) {
                         // Monetization Check for Branding/Images
-                        const currentCoins = vaultState[(currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium'] || 0;
+                        const currentCoins = vaultState[coinFieldFor()] || 0;
                         if (!vaultState.firsts?.img && currentCoins < 50) {
                             alert("🔒 LOCKED! 50 Coins required for Branding Update 💰");
                             inp.value = '';
@@ -11924,8 +11942,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             if ((dbField === 'c' || dbField === 'float') && vaultState.firsts?.img) {
                                 vaultState.firsts.img = false;
                             } else if (dbField === 'c' || dbField === 'float') {
-                                const coinsKey = (currentUser === 'yossif' || currentSide === 'A') ? 'coins_yossif' : 'coins_marium';
-                                vaultState[coinsKey] -= 50;
+                                const coinsKey = coinFieldFor();
+                                vaultState[coinsKey] = Math.max(0, (vaultState[coinsKey] || 0) - 50);
                             }
                         }
 
