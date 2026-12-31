@@ -38,7 +38,6 @@
         "Vault Media": "صور الخزنة",
         "Restore original wallpaper": "رجّع الخلفية الأصلية",
         "Off": "مطفي",
-        "Dancing Script (Default)": "Dancing Script (الأساسي)",
         "Our Song 🎵": "أغنيتنا 🎵",
         "Our Moments 📸": "لحظاتنا 📸",
         "Daily Msg & Days ⏳": "رسالة اليوم والأيام ⏳",

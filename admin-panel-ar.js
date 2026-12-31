@@ -103,6 +103,11 @@
         'Name': 'الاسم',
         'Font': 'الخط',
         'Nunito (Default)': 'نونيتو (الأساسي)',
+        /* the third font picker, the line under the names, has its own list and
+           its own default. The room's own table never sees a select - it skips
+           them on purpose - so the panel's dictionary is the only place this
+           label can be turned. */
+        'Dancing Script (Default)': 'Dancing Script (الأساسي)',
         'Montserrat (ExtraBold)': 'مونتسيرات (عريض جداً)',
         'Changa (ExtraBold)': 'تشانجا (عريض جداً)',
         'Tajawal (Black)': 'تجوّل (أسود)',
