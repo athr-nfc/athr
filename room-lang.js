@@ -825,52 +825,64 @@
     }
 
     /* Three things in the room are seeded by the site, not typed by the couple:
-       the Daily Msg a new vault starts with, and the three Our Words cards. They
-       stayed English inside an Arabic room. The rule that nothing a couple typed
-       is ever translated still holds, so these are matched exactly and only
-       inside their own containers: a note that happens to say the same words is
-       a different element and is never touched. */
+       the Daily Msg a new vault starts with, and the three Our Words cards.
+       They were translated for an Arabic room. His call on Dec 31: those are
+       the words a couple reads as feeling rather than as interface, so they
+       stay exactly as the site seeds them, in English, while the room's chrome
+       stays Arabic. The rule that nothing a couple typed is ever translated
+       still holds: a node is touched only when its whole text is one of the
+       site's own seeded lines, and only inside the two containers below.
+
+       They are also turned round rather than left to the page: an English
+       sentence that ends in a heart puts the heart on the wrong side once the
+       page runs right to left, so a seeded line is laid out left to right
+       inside an Arabic room. The direction and the lang are remembered and put
+       back when the room goes back to English. */
     var SEEDED = {
-        'You make my heart smile perfectly ❤️': 'قلبي بيضحك لما بتكلمني ❤️',
+        'You make my heart smile perfectly ❤️': 1,
         /* the room draws the heart as its own image, so the text node is
            left without it - the same sentence has to match both ways */
-        'You make my heart smile perfectly': 'قلبي بيضحك لما بتكلمني',
-        'always': 'دايمًا',
-        "I'm always with you": 'أنا معاك على طول',
-        'forever': 'للأبد',
-        'I never stop loving you': 'مش بطلت أحبك ولا هبطل',
-        'eternally': 'لآخر العمر',
-        "IT'S YOU,": 'إنت،',
-        'ONLY YOU': 'وإنت بس'
+        'You make my heart smile perfectly': 1,
+        'always': 1,
+        "I'm always with you": 1,
+        'forever': 1,
+        'I never stop loving you': 1,
+        'eternally': 1,
+        "IT'S YOU,": 1,
+        'ONLY YOU': 1
     };
     var SEEDED_IDS = ['ui-dm', 'sec-qts'];
-    var SEEDMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    var SEEDDIR = 'data-zk-seed-dir';
+    function seedHost(host) {
+        if (!host || !host.getAttribute) return;
+        if (host.getAttribute(SEEDDIR) !== null) return;
+        var prior = host.getAttribute(MARKDIR);
+        if (prior === null) prior = host.getAttribute('dir') || '';
+        host.setAttribute(SEEDDIR, prior);
+        if (host.getAttribute('dir') !== 'ltr') host.setAttribute('dir', 'ltr');
+        if (host.getAttribute('lang') !== 'en') host.setAttribute('lang', 'en');
+    }
+    function unseedHost(host) {
+        if (!host || !host.getAttribute) return;
+        var prior = host.getAttribute(SEEDDIR);
+        if (prior === null) return;
+        if (prior) host.setAttribute('dir', prior); else host.removeAttribute('dir');
+        host.removeAttribute('lang');
+        host.removeAttribute(SEEDDIR);
+    }
     function seededWalk(el, lang) {
         Array.prototype.forEach.call(el.childNodes || [], function (node) {
             if (node.nodeType === 1) { seededWalk(node, lang); return; }
             if (node.nodeType !== 3) return;
-            var raw = String(node.nodeValue == null ? '' : node.nodeValue);
-            var now = raw.trim();
+            var now = String(node.nodeValue == null ? '' : node.nodeValue).trim();
             if (!now) return;
-            var held = SEEDMARK.get(node) || null;
-            if (lang === 'ar') {
-                if (held && now !== held.value) { SEEDMARK.delete(node); held = null; }
-                var key = held ? held.key : now;
-                if (!Object.prototype.hasOwnProperty.call(SEEDED, key)) return;
-                var value = SEEDED[key];
-                if (now === value) return;
-                node.nodeValue = raw.replace(now, value);
-                if (!held) SEEDMARK.set(node, { key: key, value: value });
-                if (node.parentNode) setDir(node.parentNode);
-            } else if (held) {
-                node.nodeValue = raw.replace(now, held.key);
-                SEEDMARK.delete(node);
-                if (node.parentNode) clearDir(node.parentNode);
-            }
+            var host = node.parentNode;
+            if (!host || !host.getAttribute) return;
+            if (lang === 'ar' && Object.prototype.hasOwnProperty.call(SEEDED, now)) seedHost(host);
+            else unseedHost(host);
         });
     }
     function seededPass(lang) {
-        if (!SEEDMARK) return;
         SEEDED_IDS.forEach(function (id) {
             var box = $(id);
             if (box) seededWalk(box, lang);
