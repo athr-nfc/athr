@@ -1796,20 +1796,16 @@ body.no-scroll{overflow:hidden}
     for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
     return new Blob([u8],{type:mime});
   }
+  /* The picture stays in this page's own data. It is compressed to a small
+     JPEG before it gets here, and it is only ever shown on this page, so it
+     never needed to travel to a server - the upload was the one thing that
+     made a local picture depend on the network, and on a signed upload it
+     cannot do without a session this page does not ask for. The cost is
+     written down in the branch: a stored picture is a data URL, and the
+     public card only accepts an https picture, so an identity published that
+     way would carry no picture. */
   function uploadPicture(dataUrl){
-    return Promise.resolve().then(function(){
-      var blob=dataUrlToBlob(dataUrl);
-      var fd=new FormData();
-      fd.append('file', blob, 'miftah-avatar.jpg');
-      fd.append('upload_preset','zekra_vault_media');
-      return fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload',{method:'POST',body:fd});
-    }).then(function(res){
-      if(!res.ok) throw new Error('The picture could not be uploaded.');
-      return res.json();
-    }).then(function(data){
-      if(!data || !data.secure_url) throw new Error('The picture could not be uploaded.');
-      return data.secure_url;
-    });
+    return Promise.resolve(dataUrl);
   }
   if($('acPic')) $('acPic').addEventListener('change',function(){
     var f=this.files&&this.files[0], note=$('acNote');
