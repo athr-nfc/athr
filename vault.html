@@ -10092,6 +10092,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     Object.keys(target).forEach(k => { if (!(k in merged)) delete target[k]; });
                                     Object.assign(target, merged);
                                     Object.keys(_held).forEach(function (k) { target[k] = _held[k]; });
+                                    /* The snapshot changed the room's own data
+                                       without a save, so nothing redrew the
+                                       gallery screens: an open photo manager kept
+                                       showing "no photos" over a room that had
+                                       one. */
+                                    try {
+                                        if (typeof window.renderAdminGallery === 'function') window.renderAdminGallery();
+                                        var _pmNow = document.getElementById('zk-photo-manager');
+                                        if (_pmNow && !_pmNow.hidden && typeof window.renderPhotoManager === 'function') window.renderPhotoManager();
+                                    } catch (e) { }
                                     vaultState = target;
                                     window.vaultState = target;
                                     /* A save that failed is still this person's work.
