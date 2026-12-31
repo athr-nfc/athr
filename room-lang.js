@@ -581,6 +581,7 @@
         { re: /^(\d+) photos?$/,
           make: function (m) {
             var n = Number(m[1]);
+            if (n === 0) return 'مفيش صور';
             if (n === 1) return 'صورة واحدة';
             if (n === 2) return 'صورتين';
             return arDigits(n) + (n <= 10 ? ' صور' : ' صورة');
