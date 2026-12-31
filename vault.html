@@ -9652,6 +9652,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     localStorage.setItem(DB_ID, JSON.stringify(vaultState));
                 } catch (e) { /* ignore storage errors */ }
 
+                /* What this device has changed and not yet written. The push
+                   below is debounced, and a snapshot made before it lands still
+                   carries the old value; the merge takes that snapshot, so a
+                   photo deleted a moment ago came back. The keys are known from
+                   the moment of the change, not from the moment of the write. */
+                try {
+                    if (window.__zkLastSent && typeof window.__zkDiffPayload === 'function') {
+                        window.__zkInFlightKeys = Object.keys(window.__zkDiffPayload(window.__zkLastSent, vaultState));
+                    }
+                } catch (e) { }
+
                 const syncEl = document.getElementById('sync-i');
                 if (syncEl) {
                     syncEl.style.opacity = '1';
