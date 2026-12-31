@@ -43,6 +43,9 @@
         "Memory Details": "تفاصيل الذكرى",
         "Tap card to flip back": "دوس على الكارت تقلبه تاني",
         "Daily Msg": "رسالة اليوم",
+        /* the empty daily message writes its own placeholder, so it needs a line
+           here or an Arabic room asks the couple to write in English */
+        "Write your daily message... ✍️": "اكتب رسالة اليوم... ✍️",
         "Our Words": "كلامنا",
         "Live Vibe": "إحساس اللحظة",
         "Waiting for update": "مستنيين تحديث",
@@ -284,7 +287,6 @@
         "Our Special Place": "مكاننا",
         "Add the day it started ♡": "ضيف اليوم اللي بدأ فيه ♡",
         "Edit First Date": "عدّل أول يوم",
-        "we fight, we fix, we stay": "بنتخانق، بنصلّح، بنفضل",
         "Athr Official NFC Keepsake": "أثر · تذكار NFC رسمي",
         "The plant": "النبتة",
         "They will not see your answers": "مش هيشوفوا إجاباتك",
