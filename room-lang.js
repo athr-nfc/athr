@@ -802,6 +802,7 @@
         '#journal-page-num',          /* "Page 1" */
         '#zk-jv-count',               /* the versions drawer's count */
         '#zk-moments-count-badge', '#zk-ritual-progress-badge',
+        '#zk-pet-today-badge',        /* the pot's disc: today's things waiting */
         '#zk-branch-count-sunny', '#zk-branch-count-talk', '#zk-branch-pop-count',
         '#zk-pm-badge', '#zk-pm-count',
         '#zk-floating-pet-tag',       /* the plant's tag: its level */
