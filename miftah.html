@@ -881,6 +881,9 @@ body.no-scroll{overflow:hidden}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="firebase-config.js"></script>
 <script src="miftah-services.js"></script>
 
 <script>
@@ -1796,13 +1799,46 @@ body.no-scroll{overflow:hidden}
     for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
     return new Blob([u8],{type:mime});
   }
+  /* The preset is signed from now on: Cloudinary refuses an unsigned post for
+     it, which is why this page's picture upload had been failing with "could
+     not be uploaded" for everyone. The signature comes from the same signer the
+     studio uses, with this browser's own Firebase session - the room and this
+     page share one origin, so a couple already signed in here has one. With
+     nobody signed in there is no signature to be had, and the page says that
+     instead of blaming the picture. */
+  var ZK_SIGNER = 'https://athr-upload-signer.pages.dev/sign';
+  function zkSignPictureUpload(){
+    return Promise.resolve().then(function(){
+      if(!window.firebase || !firebase.auth) throw new Error('The picture needs the site sign-in, and it did not load. Check the connection and try again.');
+      var user = firebase.auth().currentUser;
+      if(!user) throw new Error('Sign in on the site first, then add the picture.');
+      return user.getIdToken().then(function(token){
+        return fetch(ZK_SIGNER, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ params: { upload_preset: 'zekra_vault_media' } })
+        });
+      }).then(function(res){
+        if(!res || !res.ok) throw new Error('The upload signer refused it (' + (res ? res.status : 'no answer') + ').');
+        return res.json();
+      }).then(function(out){
+        if(!out || !out.signature || !out.timestamp || !out.api_key) throw new Error('The upload signer returned no signature.');
+        return out;
+      });
+    });
+  }
   function uploadPicture(dataUrl){
     return Promise.resolve().then(function(){
       var blob=dataUrlToBlob(dataUrl);
-      var fd=new FormData();
-      fd.append('file', blob, 'miftah-avatar.jpg');
-      fd.append('upload_preset','zekra_vault_media');
-      return fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload',{method:'POST',body:fd});
+      return zkSignPictureUpload().then(function(signed){
+        var fd=new FormData();
+        fd.append('file', blob, 'miftah-avatar.jpg');
+        fd.append('upload_preset', signed.upload_preset || 'zekra_vault_media');
+        fd.append('timestamp', signed.timestamp);
+        fd.append('api_key', signed.api_key);
+        fd.append('signature', signed.signature);
+        return fetch('https://api.cloudinary.com/v1_1/dtxzjtlju/image/upload',{method:'POST',body:fd});
+      });
     }).then(function(res){
       if(!res.ok) throw new Error('The picture could not be uploaded.');
       return res.json();
