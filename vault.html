@@ -9756,6 +9756,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                            arrives while the write is in flight. */
                         window.__zkInFlightKeys = Object.keys(updates);
                         await firebase.database().ref(`users/${vaultId}/data`).update(updates);
+                        /* A snapshot made before this write can still arrive
+                           after it - Firebase delivers them in its own time -
+                           and it carries the old value. Remember when each key
+                           was written so the merge can tell old news from a
+                           real change by the other side. */
+                        try {
+                            const _w = window.__zkWrittenKeys || (window.__zkWrittenKeys = {});
+                            const _t = Date.now();
+                            Object.keys(updates).forEach(function (k) { _w[k] = _t; });
+                            Object.keys(_w).forEach(function (k) { if (_t - _w[k] > 60000) delete _w[k]; });
+                        } catch (e) { }
                         /* A field the guard held back is a field this device had
                            not read. Take the vault's own value for it, so the
                            screen never keeps showing something that was not
@@ -10066,6 +10077,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                        news, and taking it undid the write on
                                        screen until the next save put it back */
                                     const _inFlight = (window.__zkInFlightKeys || []).slice();
+                                    /* keys written in the last few seconds, and
+                                       therefore newer than a snapshot that was
+                                       already on its way when they were written */
+                                    try {
+                                        const _w = window.__zkWrittenKeys || {};
+                                        const _now = Date.now();
+                                        Object.keys(_w).forEach(function (k) {
+                                            if (_now - _w[k] < 10000 && _inFlight.indexOf(k) === -1) _inFlight.push(k);
+                                        });
+                                    } catch (e) { }
                                     const _held = {};
                                     _inFlight.forEach(function (k) { if (k in target) _held[k] = target[k]; });
                                     Object.keys(target).forEach(k => { if (!(k in merged)) delete target[k]; });
