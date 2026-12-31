@@ -9724,6 +9724,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
                     const changed = Object.keys(updates).length;
                     if (changed) {
+                        /* Which fields this device is writing, held for as long as
+                           the write is in the air. A snapshot that was made before
+                           the write lands still carries the old value - a photo
+                           the couple just deleted, for one - and the merge below
+                           used to take it, so the deleted photo came back on the
+                           next open and the next save put it back in the cloud.
+                           These keys are put back on top of any snapshot that
+                           arrives while the write is in flight. */
+                        window.__zkInFlightKeys = Object.keys(updates);
                         await firebase.database().ref(`users/${vaultId}/data`).update(updates);
                         /* A field the guard held back is a field this device had
                            not read. Take the vault's own value for it, so the
@@ -9752,6 +9761,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         console.log('ZEKRA: nothing changed, nothing written');
                     }
                     window.__zkLastSent = JSON.parse(JSON.stringify(payload));
+                    window.__zkInFlightKeys = [];
                     /* the stamp is a courtesy: a refused stamp must not turn a
                        write that landed into "not saved" on the screen */
                     try { await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP); } catch (stampErr) { }
@@ -9761,6 +9771,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     if (window.zkSaveState) window.zkSaveState.ok('');
                     return { ok: true, changed: changed };
                 } catch (e) {
+                    window.__zkInFlightKeys = [];
                     console.warn('Firebase cloud push failed:', e?.message || e);
                     /* keep what could not be written, and say so out loud */
                     try { if (window.zkUnsaved && updates && Object.keys(updates).length) window.zkUnsaved.save(vaultId, updates); } catch (e2) { }
@@ -10027,8 +10038,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                                     // Source of Truth: Merge Cloud data into Local State in-place to preserve Proxy & window.vaultState
                                     const merged = Object.assign({}, DEF, data);
                                     const target = (window.vaultState && typeof window.vaultState === 'object') ? window.vaultState : vaultState;
+                                    /* a field this device is writing right now is
+                                       not taken from a snapshot that was made
+                                       before that write: the snapshot is older
+                                       news, and taking it undid the write on
+                                       screen until the next save put it back */
+                                    const _inFlight = (window.__zkInFlightKeys || []).slice();
+                                    const _held = {};
+                                    _inFlight.forEach(function (k) { if (k in target) _held[k] = target[k]; });
                                     Object.keys(target).forEach(k => { if (!(k in merged)) delete target[k]; });
                                     Object.assign(target, merged);
+                                    Object.keys(_held).forEach(function (k) { target[k] = _held[k]; });
                                     vaultState = target;
                                     window.vaultState = target;
                                     /* A save that failed is still this person's work.
