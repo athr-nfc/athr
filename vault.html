@@ -8102,7 +8102,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                      asks first, exactly as the one in the Profile tab does, so the tap
                      that used to lose the room now lands on a question. -->
                 <button type="button" class="adm-logout"
-                    onclick="if(confirm('Sign out of this device? Your name and password bring the vault back.')){SanctuaryEngine.logout()}">Log out</button>
+                    onclick="if((window.zkAsk||function(e){return confirm(e)})('Sign out of this device? Your name and password bring the vault back.','نطلع من الجهاز ده؟ اسمك وكلمة السر هيرجّعوا الخزنة.')){SanctuaryEngine.logout()}">Log out</button>
                 <div id="c-adm" role="button" aria-label="Close settings">
                     <i class="ri-close-line"></i>
                 </div>
@@ -8472,7 +8472,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         <span class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Leaving?</span>
                         <p class="text-[11px] text-gray-500 mb-3" style="line-height:1.6">Signing out closes this vault on this device. Your name and password bring it back, and nothing in it is lost.</p>
                         <button type="button"
-                            onclick="if(confirm('Sign out of this device? Your name and password bring the vault back.')){SanctuaryEngine.logout()}"
+                            onclick="if((window.zkAsk||function(e){return confirm(e)})('Sign out of this device? Your name and password bring the vault back.','نطلع من الجهاز ده؟ اسمك وكلمة السر هيرجّعوا الخزنة.')){SanctuaryEngine.logout()}"
                             class="w-full bg-white border border-red-200 text-red-500 rounded-2xl py-3 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">
                             Log out
                         </button>
@@ -11584,7 +11584,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const item = items[i];
                 if (!item) return;
                 const cap = (item && item.cap) ? ('"' + item.cap + '"') : 'this photo';
-                if (!confirm('Delete ' + cap + ' from the vault?\n\nThis removes it from the room for both of you. The file stays in the media library.')) return;
+                if (!(window.zkAsk||function(e){return confirm(e)})('Delete ' + cap + ' from the vault?\n\nThis removes it from the room for both of you. The file stays in the media library.', 'نحذف ' + cap + ' من الخزنة؟\n\nهتتشال من الأوضة للاتنين، والملف بيفضل في مكتبة الميديا.')) return;
                 vaultState.g.splice(i, 1);
                 svDB();
                 window.renderPhotoManager();
@@ -11595,7 +11595,8 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const copies = zkPhotoCopies();
                 if (!copies.length) return;
                 const label = copies.length === 1 ? 'the 1 extra copy' : ('the ' + copies.length + ' extra copies');
-                if (!confirm('Delete ' + label + '?\n\nThe first copy of each photo stays in the vault.')) return;
+                const labelAr = copies.length === 1 ? 'النسخة الزيادة' : ('النسخ الزيادة (' + copies.length + ')');
+                if (!(window.zkAsk||function(e){return confirm(e)})('Delete ' + label + '?\n\nThe first copy of each photo stays in the vault.', 'نحذف ' + labelAr + '؟\n\nأول نسخة من كل صورة بتفضل في الخزنة.')) return;
                 /* highest index first, so the earlier indexes stay valid */
                 copies.sort((a, b) => b - a).forEach(i => vaultState.g.splice(i, 1));
                 svDB();
@@ -13168,7 +13169,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             const bCsk = document.getElementById('b-csk');
             if (bCsk) bCsk.onclick = async () => {
-                if (confirm('Clear this page?')) {
+                if ((window.zkAsk||function(e){return confirm(e)})('Clear this page?', 'نفضّي الصفحة دي؟')) {
                     journalPageCleared = true;
                     if (dcvs && dcx) {
                         dcx.save();
@@ -14026,7 +14027,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             // page comes back from the vault, and nothing is written.
             const bResEl = document.getElementById('b-res');
             if (bResEl) bResEl.onclick = () => {
-                if (!confirm('Clear the copy of this page kept in this browser and reload it from your vault?\n\nThe vault itself is not touched: nothing is deleted and nothing changes for your partner.')) return;
+                if (!(window.zkAsk||function(e){return confirm(e)})('Clear the copy of this page kept in this browser and reload it from your vault?\n\nThe vault itself is not touched: nothing is deleted and nothing changes for your partner.', 'نفضّي النسخة اللي في المتصفح ونرجّع الصفحة من الخزنة؟\n\nالخزنة نفسها مش بتتلمس: مفيش حاجة بتتحذف، ومفيش حاجة بتتغير عند الطرف التاني.')) return;
                 try { localStorage.removeItem(DB_ID); } catch (e) { /* private mode */ }
                 window.location.reload();
             };

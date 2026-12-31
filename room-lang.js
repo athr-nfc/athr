@@ -26,6 +26,19 @@
         "Features": "مميزات",
         "Special": "خاص",
         "Buy": "اشتري",
+        /* The settings sheet, walked in an Arabic room on Dec 31: its own
+           labels were still English there. The font names are names and are
+           left alone; only the label around them speaks the room's language. */
+        "Story Font": "خط الحكاية",
+        "Start Date / Days": "تاريخ البداية / الأيام",
+        "The words you wrote for each other": "الكلام اللي كتبتوه لبعض",
+        "Manage photos": "إدارة الصور",
+        "Every photo in the vault, in one screen. You delete; nothing goes on its own.":
+            "كل صورة في الخزنة في شاشة واحدة. الحذف بإيدكم، ومفيش حاجة بتتشال لوحدها.",
+        "Vault Media": "صور الخزنة",
+        "Restore original wallpaper": "رجّع الخلفية الأصلية",
+        "Off": "مطفي",
+        "Dancing Script (Default)": "Dancing Script (الأساسي)",
         "Our Song 🎵": "أغنيتنا 🎵",
         "Our Moments 📸": "لحظاتنا 📸",
         "Daily Msg & Days ⏳": "رسالة اليوم والأيام ⏳",
@@ -554,6 +567,8 @@
         /* the gallery's own counter: "1 of 1" is the room counting its memories,
            not a line anyone wrote */
         { re: /^(\d+) of (\d+)$/, make: function (m) { return arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
+        /* the media library's own counter */
+        { re: /^Items: (\d+)$/, make: function (m) { return 'الحاجات: ' + arDigits(m[1]); } },
         { re: /^Opens on (.+)$/, make: function (m) { return 'بتفتح يوم ' + m[1]; } },
         { re: /^Opens at (.+)$/, make: function (m) { return 'بتفتح الساعة ' + m[1]; } },
         { re: /^Every (.+), every year$/, make: function (m) { return 'كل ' + m[1] + '، كل سنة'; } },
@@ -1221,4 +1236,15 @@
         pass: function (force) { pass(force); },
         fontPass: fontPass
     };
+    /* A browser dialog is not a node: confirm and alert draw outside the page,
+       so the word pass can never reach them and they stayed English inside an
+       Arabic room. These two answer in the room's language. They are also the
+       guard for a page where this file did not load: the caller falls back to
+       the browser's own English. */
+    window.zkSay = function (en, ar) {
+        try {
+            return document.documentElement.getAttribute('data-zk-lang') === 'ar' ? ar : en;
+        } catch (e) { return en; }
+    };
+    window.zkAsk = function (en, ar) { return window.confirm(window.zkSay(en, ar)); };
 })();
