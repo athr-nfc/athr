@@ -36,6 +36,14 @@
         "Every photo in the vault, in one screen. You delete; nothing goes on its own.":
             "كل صورة في الخزنة في شاشة واحدة. الحذف بإيدكم، ومفيش حاجة بتتشال لوحدها.",
         "Vault Media": "صور الخزنة",
+        /* the photo manager, the screen behind Manage photos: it is drawn by
+           its own script and was still English inside an Arabic room */
+        "All photos": "كل الصور",
+        "Delete": "امسح",
+        "Delete the extra copies": "امسح النسخ الزيادة",
+        "No photos yet. Add the first one from this screen.": "لسه مفيش صور. ضيفوا أول واحدة من الشاشة دي.",
+        "One photo is kept twice. The copy is marked below.": "فيه صورة متحفظة مرتين. النسخة الزيادة متعلّمة تحت.",
+        "copy": "نسخة",
         "Restore original wallpaper": "رجّع الخلفية الأصلية",
         "Off": "مطفي",
         "Our Song 🎵": "أغنيتنا 🎵",
@@ -568,6 +576,17 @@
         { re: /^(\d+) of (\d+)$/, make: function (m) { return arDigits(m[1]) + ' من ' + arDigits(m[2]); } },
         /* the media library's own counter */
         { re: /^Items: (\d+)$/, make: function (m) { return 'الحاجات: ' + arDigits(m[1]); } },
+        /* the photo manager counts its photos, and Arabic counts them in three
+           different shapes, so the number decides the word */
+        { re: /^(\d+) photos?$/,
+          make: function (m) {
+            var n = Number(m[1]);
+            if (n === 1) return 'صورة واحدة';
+            if (n === 2) return 'صورتين';
+            return arDigits(n) + (n <= 10 ? ' صور' : ' صورة');
+          } },
+        { re: /^(\d+) photos are kept more than once\. The copies are marked below\.$/,
+          make: function (m) { return 'فيه ' + arDigits(m[1]) + ' صور متحفظة أكتر من مرة. النسخ الزيادة متعلّمة تحت.'; } },
         { re: /^Opens on (.+)$/, make: function (m) { return 'بتفتح يوم ' + m[1]; } },
         { re: /^Opens at (.+)$/, make: function (m) { return 'بتفتح الساعة ' + m[1]; } },
         { re: /^Every (.+), every year$/, make: function (m) { return 'كل ' + m[1] + '، كل سنة'; } },
