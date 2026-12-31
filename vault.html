@@ -9670,6 +9670,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 }
                 buildUI();
 
+                /* The gallery screens are drawn on demand, so a photo that
+                   arrives while one of them is open - the upload itself is the
+                   usual case - left the screen showing the list it had before
+                   the upload: an empty gallery with no Delete on it, while the
+                   room held the photo. Redraw them after every change. */
+                try {
+                    if (typeof window.renderAdminGallery === 'function') window.renderAdminGallery();
+                    var _pmOpen = document.getElementById('zk-photo-manager');
+                    if (_pmOpen && !_pmOpen.hidden && typeof window.renderPhotoManager === 'function') window.renderPhotoManager();
+                } catch (e) { }
+
                 if (!skipCloud && !window._syncingFromCloud) {
                     if (_svDbCloudTimer) clearTimeout(_svDbCloudTimer);
                     _svDbCloudTimer = setTimeout(() => {
