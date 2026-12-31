@@ -107,7 +107,10 @@
            its own default. The room's own table never sees a select - it skips
            them on purpose - so the panel's dictionary is the only place this
            label can be turned. */
-        'Dancing Script (Default)': 'Dancing Script (الأساسي)',
+        /* a Latin name first and Arabic inside brackets mirrors the brackets in
+           a right-to-left line, so the default is separated by the dot the rest
+           of the panel uses instead of a bracket */
+        'Dancing Script (Default)': 'Dancing Script · الأساسي',
         'Montserrat (ExtraBold)': 'مونتسيرات (عريض جداً)',
         'Changa (ExtraBold)': 'تشانجا (عريض جداً)',
         'Tajawal (Black)': 'تجوّل (أسود)',
