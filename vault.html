@@ -9660,6 +9660,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 try {
                     if (window.__zkLastSent && typeof window.__zkDiffPayload === 'function') {
                         window.__zkInFlightKeys = Object.keys(window.__zkDiffPayload(window.__zkLastSent, vaultState));
+                        /* A field can change and then change back before the
+                           save runs - add a photo, delete it again in the same
+                           second. Compared with what was last sent it looks
+                           unchanged, so nothing was written, and the photo the
+                           couple deleted stayed in the cloud. Remember every
+                           field that moved, and send those too. */
+                        const _d = window.__zkDirty || (window.__zkDirty = {});
+                        const _t = Date.now();
+                        window.__zkInFlightKeys.forEach(function (k) { _d[k] = _t; });
+                        Object.keys(_d).forEach(function (k) { if (_t - _d[k] > 60000) delete _d[k]; });
                     }
                 } catch (e) { }
 
@@ -9744,6 +9754,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                        so two people editing different things both keep their work.
                        A key neither of us touched is never sent at all. */
                     updates = window.__zkDiffPayload(window.__zkLastSent || {}, payload);
+                    /* a field that moved since the last save goes with it, even
+                       when it has moved back to the value that was last sent */
+                    try {
+                        const _d = window.__zkDirty || {};
+                        const _now = Date.now();
+                        Object.keys(_d).forEach(function (k) {
+                            if (_now - _d[k] > 60000) return;
+                            if (!Object.prototype.hasOwnProperty.call(payload, k)) return;
+                            if (JSON.stringify(updates[k]) === JSON.stringify(payload[k])) return;
+                            updates[k] = payload[k];
+                        });
+                    } catch (e) { }
                     const changed = Object.keys(updates).length;
                     if (changed) {
                         /* Which fields this device is writing, held for as long as
@@ -9795,6 +9817,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
                     window.__zkLastSent = JSON.parse(JSON.stringify(payload));
                     window.__zkInFlightKeys = [];
+                    window.__zkDirty = {};
                     /* the stamp is a courtesy: a refused stamp must not turn a
                        write that landed into "not saved" on the screen */
                     try { await firebase.database().ref(`users/${vaultId}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP); } catch (stampErr) { }
