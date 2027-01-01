@@ -450,6 +450,7 @@
         "Enter Password...": "اكتب كلمة السر...",
         "My dearest...": "حبيبي...",
         "October 10, 2024 ♡ The best day ever": "١٠ أكتوبر ٢٠٢٤ ♡ أحلى يوم",
+        "e.g. Trip to Dahab, Cinema date...": "مثلاً: رحلة، أو ليلة سينما...",
         "Write a memory or a free note that shows on the card... ✨": "اكتبوا ذكرى أو كلمة تظهر على الكارت...",
         "One line, just for you for now": "سطر واحد، ليك لوحدك دلوقتي",
         "Or paste the picture link here (https://...)": "أو الصق لينك الصورة هنا (https://...)",
