@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v110';
+var VERSION = 'zk-offline-v111';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -115,7 +115,7 @@ self.addEventListener('install', function (event) {
         self.addEventListener('message', function (e) {
             if (e && e.data && e.data.type === 'zk-activate-now') go();
         });
-        setTimeout(go, 20000);
+        setTimeout(go, 8000);
     }).then(function () { return self.skipWaiting(); }));
 });
 
