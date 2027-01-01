@@ -1744,7 +1744,20 @@
          */
         static async _verifyAuth(redirectIfFail) {
             try {
-                const user = await Engine._waitForInitialAuth(4000);
+                /* How long to wait depends on what this browser already holds.
+                   A visitor with no session has nothing to wait for: four
+                   seconds and then the sign-in page, as before. A browser that
+                   already carries a session is a customer coming back - WebKit
+                   (every iPhone) restores a Firebase session from IndexedDB and
+                   can take well over four seconds, and the old fixed wait threw
+                   that customer out to the sign-in form while their session was
+                   still arriving. It waits twenty seconds for them, and if the
+                   user still has not arrived it stays on the page instead of
+                   bouncing: the room's own reads retry, and a wrong guess here
+                   costs a refresh, while a bounce costs the customer. */
+                const holdsSession = !!Engine.getCurrentUser();
+                const user = await Engine._waitForInitialAuth(holdsSession ? 20000 : 4000);
+                if (!user && holdsSession) return false;
                 if (user) return true;
                 if (!redirectIfFail) return false;
                 const path = (window.location && window.location.pathname) || '';
