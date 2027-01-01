@@ -1303,12 +1303,30 @@
         try { document.dispatchEvent(new CustomEvent('athar:lang', { detail: { lang: lang } })); } catch (e) { }
     }
 
+    var passTimer = null;
+    function schedulePass(delay) {
+        if (passTimer) return;
+        passTimer = setTimeout(function () {
+            passTimer = null;
+            if (document.hidden) { dirty = true; return; }
+            try { pass(); } catch (e) { }
+        }, delay == null ? 250 : delay);
+    }
+
     function start() {
         mountSwitch();
         bindSwitch();
         announce(current());
+        /* A pass is a walk of the whole room - three thousand nodes - and the
+           room mutates constantly: the clock, the plant's numbers, presence, a
+           snapshot landing. Running the walk on every mutation batch was the
+           room's own jank: the observer fired, the pass rewrote text, the rewrite
+           was another mutation, and a phone sat in that loop. One timer that
+           cannot be re-armed while it waits coalesces all of it into one pass a
+           quarter second, and a hidden page does not walk at all - it is caught
+           up by the visibility listener below when it comes back. */
         if (window.MutationObserver) {
-            mo = new MutationObserver(function () { dirty = true; pass(); });
+            mo = new MutationObserver(function () { dirty = true; schedulePass(250); });
         }
         pass();
         /* The observer only sees what changes after it is attached. On a room
