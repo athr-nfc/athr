@@ -837,7 +837,12 @@
                                 if (zkToldWorker) return;
                                 try {
                                     navigator.serviceWorker.getRegistration().then(function (reg) {
-                                        if (!reg || !reg.waiting) return;
+                                        if (!reg) return;
+                                        /* the first install is not a waiting worker
+                                           yet, so the message goes to whichever of
+                                           the two exists */
+                                        var worker = reg.waiting || reg.installing;
+                                        if (!worker) return;
                                         var busy = false;
                                         try {
                                             var vids = document.querySelectorAll('video');
@@ -848,7 +853,7 @@
                                         } catch (e) { busy = false; }
                                         if (busy) return;
                                         zkToldWorker = true;
-                                        try { reg.waiting.postMessage({ type: 'zk-activate-now' }); } catch (e) { }
+                                        try { worker.postMessage({ type: 'zk-activate-now' }); } catch (e) { }
                                     }).catch(function () { });
                                 } catch (e) { }
                             };
