@@ -10848,8 +10848,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 const _nameText = (displayName === 'Our Sanctuary 🌸')
                     ? (window.zkCoupleTitle(_keptName) || _keptName || '\u00A0')
                     : (window.zkCoupleTitle(displayName) || displayName);
-                const _nameNow = String(uiN.innerText || '').replace(/\s+/g, ' ').trim();
-                const _nameWant = String(_nameText || '').replace(/\s+/g, ' ').trim();
+                /* the ampersand and the spaces around it are the room's
+                   decoration, not the name: the heading reads "Adam &Nour"
+                   once the rose is in it, and comparing that to "Adam & Nour"
+                   rewrote it on every pass - the wipe this guard exists to
+                   stop */
+                const _nameNow = String(uiN.innerText || '').replace(/[\s&]+/g, '');
+                const _nameWant = String(_nameText || '').replace(/[\s&]+/g, '');
                 if (_nameNow !== _nameWant) uiN.innerText = _nameText;
                 /* keep the name for the next cold open, whatever produced it */
                 try {
@@ -10884,8 +10889,16 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                         /* the same text, written again, is a new text node: the
                            line blinked on every redraw, and a half-typed story
                            was cut back to the saved one under the fingers */
+                        /* compared against the source, not against the page:
+                           the room's language pass rewrites the line in Arabic,
+                           so comparing the page to the saved English text said
+                           "different" every time and the line was rewritten
+                           again on every pass */
                         const _storyHtml = vaultState.w || "Our Story";
-                        if (uiMsg.innerHTML !== _storyHtml) uiMsg.innerHTML = _storyHtml;
+                        if (window.__zkStorySrc !== _storyHtml) {
+                            window.__zkStorySrc = _storyHtml;
+                            uiMsg.innerHTML = _storyHtml;
+                        }
                         /* The face the couple picked for the message, not a
                            fixed one. This pass runs on every redraw, so a fixed
                            face here put the pick back to the default the moment
