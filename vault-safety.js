@@ -500,6 +500,15 @@
             var app = document.getElementById('app-v');
             if (app) app.style.display = 'none';
             var want = opts.reason || 'unreadable';
+            /* A person who needs to sign in does not become "not ready" because
+               a read was refused. The guard shows the sign-in card, and the
+               room's own boot path asks for "not ready" a moment later - which
+               replaced the card with its sign-in button by "try again", and
+               that button reloads into the same state. */
+            if (want === 'not-ready' && retryEl && retryEl.getAttribute('data-reason') === 'signed-out') {
+                retryEl.style.display = 'flex';
+                return;
+            }
             if (retryEl && retryEl.getAttribute('data-reason') === want) {
                 retryEl.style.display = 'flex';
                 return;
