@@ -862,6 +862,57 @@
             return !!(el.closest && el.closest('[contenteditable=""], [contenteditable="true"], [data-zk-keep], [data-zk-user]'));
         } catch (e) { return false; }
     }
+    /* A digit the room writes in Arabic has to be drawn by a face that has
+       those digits. The day counter wears the theme's Latin display face, so
+       its Arabic-Indic digits fell through to a generic - and a count drawn by
+       a face nobody chose reads as a different number. The Arabic face goes in
+       front of the stack for a counted element, and a counter keeps normal
+       tracking: the Latin display face carries negative tracking, which is
+       wrong on anything holding Arabic and squeezes the digits together.
+       Only a stack whose Arabic family sits behind a generic is touched, so a
+       couple's own Arabic pick is left alone; English puts back what was
+       there. */
+    var GENERIC_FAMILIES = ['sans-serif', 'serif', 'monospace', 'cursive', 'fantasy',
+        'system-ui', '-apple-system', 'blinkmacsystemfont'];
+    var FACEMARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+    function faceForDigits(el, lang) {
+        if (!FACEMARK || !el || !el.style) return;
+        if (lang !== 'ar') {
+            if (!FACEMARK.has(el)) return;
+            var was = FACEMARK.get(el) || {};
+            if (was.f) el.style.setProperty('font-family', was.f, was.fp || '');
+            else el.style.removeProperty('font-family');
+            if (was.l) el.style.setProperty('letter-spacing', was.l, was.lp || '');
+            else el.style.removeProperty('letter-spacing');
+            FACEMARK.delete(el);
+            return;
+        }
+        var cs = null;
+        try { cs = window.getComputedStyle(el); } catch (e) { return; }
+        if (!cs) return;
+        var fam = String(cs.fontFamily || '');
+        if (!fam) return;
+        var parts = fam.split(',').map(function (s) {
+            return s.trim().replace(/^["']|["']$/g, '').toLowerCase();
+        });
+        var atArabic = -1, atGeneric = -1;
+        for (var i = 0; i < parts.length; i++) {
+            if (atArabic < 0 && ARABIC_FAMILIES.indexOf(parts[i]) !== -1) atArabic = i;
+            if (atGeneric < 0 && GENERIC_FAMILIES.indexOf(parts[i]) !== -1) atGeneric = i;
+        }
+        if (atArabic >= 0 && (atGeneric < 0 || atArabic < atGeneric)) return;
+        if (!FACEMARK.has(el)) {
+            FACEMARK.set(el, {
+                f: el.style.getPropertyValue('font-family'),
+                fp: el.style.getPropertyPriority('font-family'),
+                l: el.style.getPropertyValue('letter-spacing'),
+                lp: el.style.getPropertyPriority('letter-spacing')
+            });
+        }
+        el.style.setProperty('font-family', '"IBM Plex Sans Arabic", ' + fam, 'important');
+        el.style.setProperty('letter-spacing', 'normal', 'important');
+    }
+
     function numberPass(lang) {
         if (!NUMMARK) return;
         COUNTED.forEach(function (sel) {
@@ -870,6 +921,7 @@
             Array.prototype.forEach.call(found, function (el) {
                 if (!el || numSkipped(el)) return;
                 numberWalk(el, lang);
+                faceForDigits(el, lang);
             });
         });
     }

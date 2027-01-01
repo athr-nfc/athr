@@ -7533,6 +7533,17 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
             </section>
 
+            <!-- The partner's card carries three things on one line: the face,
+                 the feeling and the clock. On a phone that line cannot hold
+                 them, so the feeling wrapped to three lines and the clock was
+                 squeezed out of its own pill. The clock takes the line under
+                 the feeling now, and nothing is cut. -->
+            <style>
+                [data-zk-spk="partner"] { flex-wrap: wrap; row-gap: 8px; }
+                [data-zk-spk="partner"] > div:first-child { flex: 1 1 100%; min-width: 0; }
+                [data-zk-spk="partner"] #partner-vibe-time { flex: 0 0 auto; }
+            </style>
+
             <!-- 7. LIVE VIBE / MOOD SYNC -->
             <section class="s-box w-full text-center mt-4 relative z-[15]" data-k="vibe" id="sec-vibe">
                 <div class="g-card p-6 w-full relative z-10">
@@ -21122,7 +21133,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
             if (emojiEl) emojiEl.innerText = data.emoji || '❤️';
             if (textEl) textEl.innerText = data.text || 'Waiting for update...';
-            if (titleEl && data.by) titleEl.innerText = `\u2066${data.by}\u2069's Vibe:`;
+            if (titleEl && data.by) titleEl.innerText = `\u2066${data.by}'s Vibe:\u2069`;
             if (timeEl && data.timestamp) {
                 const diffMin = Math.floor((Date.now() - data.timestamp) / 60000);
                 /* a clock time is a Latin run: in the Arabic page the bidi
@@ -21332,7 +21343,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         function renderNoteItems(note) {
             const box = document.getElementById('note-items');
             if (!box) return;
-            const items = (note && Array.isArray(note.items)) ? note.items : [];
+            /* A letter keeps only what is still ahead of them. A finished task
+               used to stay inside the letter as a struck-through line with a
+               tick, which reads as a to-do list in the middle of a love
+               letter. The tick itself is still saved, and the room's plant
+               still counts it. */
+            const items = ((note && Array.isArray(note.items)) ? note.items : [])
+                .filter(function (it) { return it && !it.done; });
             if (!items.length) {
                 box.innerHTML = '';
                 box.classList.add('hidden');
@@ -21563,7 +21580,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (authorBadge) authorBadge.innerHTML = `<i class="ri-quill-pen-line"></i> <span style="text-transform:none">${noteEsc(shownAuthor || 'Sweetheart')}</span>`;
             if (dateBadge) dateBadge.innerText = note.date || '';
             if (counterEl) counterEl.innerText = `${currentNoteIndex + 1} / ${list.length}`;
-            if (delBtn) { delBtn.classList.remove('hidden'); delBtn.style.display = 'flex'; }
+            /* The bin sat on every letter. A letter is the card a couple
+               keeps, and the room already deletes one the way it deletes a
+               moment, a note or a page: press and hold, then answer the
+               question. The button stays in the page for that path, out of
+               sight. */
+            if (delBtn) { delBtn.classList.add('hidden'); delBtn.style.display = 'none'; }
         }
 
         // The composer's task field and the card's ticks. Delegated, so they
@@ -22700,7 +22722,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 <script src="feel-state.js?v=2" defer></script>
 <script src="state-sheet.js?v=2" defer></script>
 <script src="memory-page.js?v=2" defer></script>
-<script src="room-lang.js?v=3"></script>
+<script src="room-lang.js?v=4"></script>
     <script src="plant-name.js?v=1" defer></script>
     <script src="cover-names.js?v=6" defer></script>
     <script src="guest-voice.js?v=3" defer></script>
