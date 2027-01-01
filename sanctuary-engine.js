@@ -1754,7 +1754,17 @@
 
                 const holdsSession = !!Engine.getCurrentUser();
                 const user = await Engine._waitForInitialAuth(holdsSession ? 20000 : 4000);
-                if (!user && holdsSession) return false;
+                if (!user && holdsSession) {
+                    /* the session record outlived the sign-in. Leaving the room
+                       on its "try again" card would loop: try again reloads,
+                       finds the same record, and waits again. A person who
+                       needs to sign in gets the card that says so and offers
+                       the button. */
+                    try {
+                        if (window.ZKSafety && ZKSafety.showRetry) ZKSafety.showRetry({ reason: 'signed-out' });
+                    } catch (e) { }
+                    return false;
+                }
                 if (user) return true;
                 if (!redirectIfFail) return false;
                 const path = (window.location && window.location.pathname) || '';
