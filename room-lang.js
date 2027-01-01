@@ -62,6 +62,21 @@
         "Our first day": "أول يوم",
         "Memory Details": "تفاصيل الذكرى",
         "Tap card to flip back": "دوس على الكارت تقلبه تاني",
+        /* The first-date sheet. It is drawn by its own markup and none of its
+           labels were ever in this table, so an Arabic room opened that one
+           sheet in English while every surface around it spoke Arabic. The
+           emoji stay in the key: they are part of the button's own text, and a
+           bare "Picture" would reach nodes that have nothing to do with it. */
+        "Memory Title:": "اسم الذكرى:",
+        "Pick Date (Calendar):": "اختاروا التاريخ (من التقويم):",
+        "Subtitle / Romantic Note:": "سطر تحت الاسم / كلمة حلوة:",
+        "Card Extra Content (Text or Photo):": "حاجة زيادة على الكارت (كلام أو صورة):",
+        "Free Note inside card (optional):": "كلمة جوه الكارت (اختياري):",
+        "Upload Photo or Paste Link:": "ارفعوا صورة أو الصقوا اللينك:",
+        "📷 Tap to choose a picture from your device": "📷 دوسوا تختاروا صورة من جهازكم",
+        "📝 Free text": "📝 كلام حر",
+        "🖼️ Picture": "🖼️ صورة",
+        "Save Memory 💕": "احفظ الذكرى 💕",
         "Daily Msg": "رسالة اليوم",
         /* the empty daily message writes its own placeholder, so it needs a line
            here or an Arabic room asks the couple to write in English */
@@ -415,6 +430,7 @@
         "Enter Password...": "اكتب كلمة السر...",
         "My dearest...": "حبيبي...",
         "October 10, 2024 ♡ The best day ever": "١٠ أكتوبر ٢٠٢٤ ♡ أحلى يوم",
+        "Write a memory or a free note that shows on the card... ✨": "اكتبوا ذكرى أو كلمة تظهر على الكارت... ✨",
         "One line, just for you for now": "سطر واحد، ليك لوحدك دلوقتي",
         "Or paste the picture link here (https://...)": "أو الصق لينك الصورة هنا (https://...)",
         "Our First Date": "أول يوم لينا",
