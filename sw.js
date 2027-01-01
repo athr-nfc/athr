@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v108';
+var VERSION = 'zk-offline-v109';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -96,8 +96,27 @@ function fillShell() {
     });
 }
 
+/* A worker that takes over while the page is still fetching kills the requests
+   the old worker was answering: a clip halfway through its download arrives as
+   a failed request, the room restarts it from zero, and the customer sees the
+   poster for a second or two. That is what happened to a video in a customer's
+   room twice on 1 Jan, both times on a visit that installed a new build.
+   So the page says when: it messages this worker once it has nothing in flight,
+   and the timer below takes over anyway so a fix still lands on a page that
+   never speaks or a tab that is left open. */
 self.addEventListener('install', function (event) {
-    self.skipWaiting();
+    event.waitUntil(new Promise(function (resolve) {
+        var settled = false;
+        var go = function () {
+            if (settled) return;
+            settled = true;
+            resolve();
+        };
+        self.addEventListener('message', function (e) {
+            if (e && e.data && e.data.type === 'zk-activate-now') go();
+        });
+        setTimeout(go, 20000);
+    }).then(function () { return self.skipWaiting(); }));
 });
 
 /* Whatever the last worker had, this one starts with. Copies are local and

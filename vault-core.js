@@ -825,6 +825,40 @@
                             navigator.serviceWorker.getRegistration().then(function (reg) {
                                 if (reg && reg.update) reg.update().catch(function () { });
                             }).catch(function () { });
+                            /* A waiting worker is told when this page has nothing
+                               in flight. Taking over mid-download kills the
+                               request the old worker was answering, and a clip
+                               restarts from zero - the still picture a customer
+                               sees before the video plays. The worker waits for
+                               this message, and takes over on its own after
+                               twenty seconds if it never comes. */
+                            var zkToldWorker = false;
+                            var zkTellWorkerIdle = function () {
+                                if (zkToldWorker) return;
+                                try {
+                                    navigator.serviceWorker.getRegistration().then(function (reg) {
+                                        if (!reg || !reg.waiting) return;
+                                        var busy = false;
+                                        try {
+                                            var vids = document.querySelectorAll('video');
+                                            for (var i = 0; i < vids.length; i++) {
+                                                var v = vids[i];
+                                                if (v.networkState === 2 && !v.error && v.readyState < 3) { busy = true; break; }
+                                            }
+                                        } catch (e) { busy = false; }
+                                        if (busy) return;
+                                        zkToldWorker = true;
+                                        try { reg.waiting.postMessage({ type: 'zk-activate-now' }); } catch (e) { }
+                                    }).catch(function () { });
+                                } catch (e) { }
+                            };
+                            var zkIdleTries = 0;
+                            var zkIdleTimer = setInterval(function () {
+                                zkIdleTries++;
+                                zkTellWorkerIdle();
+                                if (zkToldWorker || zkIdleTries > 18) clearInterval(zkIdleTimer);
+                            }, 800);
+                            window.addEventListener('load', function () { setTimeout(zkTellWorkerIdle, 1200); });
                         }
                     } catch (e) { }
                     window.__zkCheckStalePage = function () {
