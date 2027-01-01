@@ -329,6 +329,13 @@ function zkVideoBind(el) {
     el.addEventListener('playing', done);
     el.addEventListener('canplay', done);
     el.addEventListener('loadeddata', function () { if (el.readyState >= 2) done(); });
+    /* When the last time this clip was seen to be arriving. A download that is
+       still moving is not a download that failed, and the retry below must not
+       cancel it. */
+    var mark = function () { try { el.setAttribute('data-zk-prog', String(Date.now())); } catch (e) { } };
+    el.addEventListener('progress', mark);
+    el.addEventListener('loadedmetadata', mark);
+    el.addEventListener('suspend', mark);
 }
 function zkVideoDead(el) {
     try {
@@ -363,8 +370,22 @@ function zkVideoRetry(el) {
             el.removeAttribute('data-zk-timer');
             try {
                 if (el.getAttribute('data-zk-played') === '1' || el.readyState >= 2) return;
-                el.setAttribute('src', src);
-                el.load();
+                /* The first request used to be cancelled here. This timer fires
+                   1.5s after an error and called load() no matter what the
+                   element was doing, so a clip that was still arriving - a cold
+                   transcode, or a first visit where the worker is filling its
+                   own cache on the same connection - had its download thrown
+                   away and started again from zero. That is the still picture a
+                   customer saw for a second or two before it played. If the
+                   element is loading and has been seen to progress in the last
+                   eight seconds, leave it alone; the timer re-arms and checks
+                   again instead of interrupting. */
+                var prog = Number(el.getAttribute('data-zk-prog') || '0');
+                var moving = !el.error && el.networkState === 2 && prog && (Date.now() - prog) < 8000;
+                if (!moving) {
+                    el.setAttribute('src', src);
+                    el.load();
+                }
             } catch (e) { }
             zkVideoRetry(el);
         }, ZK_VIDEO_BACKOFF[step]);
