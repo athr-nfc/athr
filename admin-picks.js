@@ -119,7 +119,11 @@
         var nameFace = choice('userNameFont');
         if (nameFace) {
             paintOne(document.getElementById('ui-n'), nameFace);
-            var plates = document.querySelectorAll('.zk-name-a,.zk-name-b');
+            /* every place a name is drawn: the cover names and the couple
+               plate. The plate used to be painted by the room itself and only
+               when a second check passed, so a face picked for the names
+               reached the header and stopped there. */
+            var plates = document.querySelectorAll('.zk-name-a,.zk-name-b,#nf-a-name,#nf-b-name,#story-owner-name');
             for (var i = 0; i < plates.length; i++) paintOne(plates[i], nameFace);
         }
 
@@ -138,8 +142,38 @@
        interval is the same shape the room already uses for its own holds: a
        cloud echo or a sync tick lands a second or two after a pick, and it
        used to win the last word. */
+    /* An Arabic room is offered the faces that can actually shape Arabic.
+       The Latin-only ones stay in the list, hidden, so a room that already
+       saved one keeps working and nothing is rewritten behind the couple's
+       back: they are simply not offered where they would do nothing. */
+    function trimPickerForArabic() {
+        var lang = '';
+        try {
+            lang = String(document.documentElement.getAttribute('data-lang') || document.documentElement.lang || '');
+        } catch (e) { lang = ''; }
+        if (!/^ar/i.test(lang)) return;
+        var sels = [];
+        ['user-name-font', 'story-font'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) sels.push(el);
+        });
+        var all = document.querySelectorAll('select');
+        for (var k = 0; k < all.length; k++) {
+            if (/bigFont/.test(all[k].getAttribute('onchange') || '')) sels.push(all[k]);
+        }
+        for (var s = 0; s < sels.length; s++) {
+            var opts = sels[s].options;
+            for (var o = 0; o < opts.length; o++) {
+                var v = String(opts[o].value || '').replace(/["']/g, '').trim();
+                if (v && !shapesArabic(v)) opts[o].hidden = true;
+                else opts[o].hidden = false;
+            }
+        }
+    }
+
     function start() {
         paint();
+        try { trimPickerForArabic(); } catch (e) { }
         var started = Date.now();
         setInterval(function () {
             if (Date.now() - started > 10 * 60 * 1000) return;

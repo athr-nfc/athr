@@ -14360,9 +14360,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     storyEl.style.fontFamily = storyPick || "'Dancing Script', cursive";
                 }
                 if (msgEl) {
+                    /* the couple's pick is the only painter of this line: it
+                       used to be forced back to Poppins unless a separate
+                       "custom" flag was set, so a chosen face did nothing here
+                       while the header changed. Poppins is the fallback for a
+                       room that has chosen nothing. */
                     const msgFace = window.zkFontChoice ? window.zkFontChoice('bigFont', vaultState.bigFont) : vaultState.bigFont;
-                    const useCustomMsgFont = msgFace && (vaultState.bigFontCustom || msgFace !== "'Nunito'");
-                    msgEl.style.fontFamily = useCustomMsgFont ? msgFace : "'Poppins', sans-serif";
+                    msgEl.style.fontFamily = msgFace || "'Poppins', sans-serif";
                 }
                 if (noteTitleEl) {
                     noteTitleEl.style.fontFamily = "'Dancing Script', cursive";

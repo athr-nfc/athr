@@ -1744,17 +1744,14 @@
          */
         static async _verifyAuth(redirectIfFail) {
             try {
-                /* How long to wait depends on what this browser already holds.
-                   A visitor with no session has nothing to wait for: four
-                   seconds and then the sign-in page, as before. A browser that
-                   already carries a session is a customer coming back - WebKit
-                   (every iPhone) restores a Firebase session from IndexedDB and
-                   can take well over four seconds, and the old fixed wait threw
-                   that customer out to the sign-in form while their session was
-                   still arriving. It waits twenty seconds for them, and if the
-                   user still has not arrived it stays on the page instead of
-                   bouncing: the room's own reads retry, and a wrong guess here
-                   costs a refresh, while a bounce costs the customer. */
+                /* A browser that already holds a session is not signed out.
+                   WebKit can take well over four seconds to hand back the
+                   Firebase user after a card's own sign-in, and bouncing on
+                   that guess is what put a customer on the sign-in page. Wait
+                   longer when this tab carries a session, and if the user still
+                   has not arrived, leave the page alone: the room's own reads
+                   retry when Auth catches up. */
+
                 const holdsSession = !!Engine.getCurrentUser();
                 const user = await Engine._waitForInitialAuth(holdsSession ? 20000 : 4000);
                 if (!user && holdsSession) return false;
