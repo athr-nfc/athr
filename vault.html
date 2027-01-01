@@ -10133,6 +10133,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                             window.__zkVaultLoaded = true;
                             if (window.ZKSafety) ZKSafety.hideRetry();
                             window.__latestVaultMeta = vaultData;
+                            /* A snapshot that carries exactly what this device
+                               already applied is not news. The room rebuilt
+                               itself on it - names, song and story - and a
+                               phone reads that as the page flickering. */
+                            try {
+                                const _snapSig = JSON.stringify(vaultData);
+                                if (_snapSig === window.__zkSnapSig) return;
+                                window.__zkSnapSig = _snapSig;
+                            } catch (e) { }
                             /* the vault keeps the language per person; it decides the
                                page and the settings panel, both ways */
                             try {
@@ -11001,9 +11010,18 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                    until the real one arrives and swap it in. */
                 let _keptName = '';
                 try { _keptName = localStorage.getItem(zkNameKey) || ''; } catch (e) { }
-                uiN.innerText = (displayName === 'Our Sanctuary 🌸')
+                /* Only when the name actually changed. This line ran on every
+                   redraw, and setting innerText throws the heading's children
+                   away and puts a plain string back - so the rose and the two
+                   split names were rebuilt on every snapshot, which on a phone
+                   reads as the name flashing, and left it blank for a moment
+                   in between. */
+                const _nameText = (displayName === 'Our Sanctuary 🌸')
                     ? (window.zkCoupleTitle(_keptName) || _keptName || '\u00A0')
                     : (window.zkCoupleTitle(displayName) || displayName);
+                const _nameNow = String(uiN.innerText || '').replace(/\s+/g, ' ').trim();
+                const _nameWant = String(_nameText || '').replace(/\s+/g, ' ').trim();
+                if (_nameNow !== _nameWant) uiN.innerText = _nameText;
                 /* keep the name for the next cold open, whatever produced it */
                 try {
                     const shownName = String(displayName || '').trim();
@@ -11034,7 +11052,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
-                        uiMsg.innerHTML = vaultState.w || "Our Story";
+                        /* the same text, written again, is a new text node: the
+                           line blinked on every redraw, and a half-typed story
+                           was cut back to the saved one under the fingers */
+                        const _storyHtml = vaultState.w || "Our Story";
+                        if (uiMsg.innerHTML !== _storyHtml) uiMsg.innerHTML = _storyHtml;
                         /* The face the couple picked for the message, not a
                            fixed one. This pass runs on every redraw, so a fixed
                            face here put the pick back to the default the moment
@@ -11119,7 +11141,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     }
 
                     renderJourney(!window.ZEKRA_IS_MOBILE);
-                    renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                    /* the player is an iframe: rebuilding it on every redraw
+                       made the song appear and disappear. It is rebuilt when
+                       the song or its words change, and not otherwise. */
+                    const _songSig = String(vaultState.a || '') + '|' + String(vaultState.lyrics || '');
+                    if (_songSig !== window.__zkSongSig) {
+                        window.__zkSongSig = _songSig;
+                        renderSmartPlayer(vaultState.a, vaultState.lyrics);
+                    }
 
                     const shopOverlay = document.getElementById('shop-overlay');
                     if (shopOverlay) {
