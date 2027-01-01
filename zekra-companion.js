@@ -1465,7 +1465,7 @@
         const feed = document.getElementById('zk-moments-feed');
         if (!feed) return;
         if (!filtered.length) {
-            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs">Nothing here yet — share a little moment above.</p></div>`;
+            feed.innerHTML = `<div class="zk-moment-card"><p class="text-xs text-center text-[#9E8C85] f-qs" data-zk-site>Nothing here yet — share a little moment above.</p></div>`;
             return;
         }
 
