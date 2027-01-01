@@ -2643,6 +2643,12 @@ function zkVideoRetry(el) {
         padding: 20px;
     }
 
+    /* The code pad is switched on with .active everywhere it is called
+       (the time-capsule tab and the console door). Without this rule the
+       class landed on a display:none element, so the tap closed the sheet
+       and nothing appeared: a dead control. */
+    #keypad-overlay.active { display: flex; }
+
     .keypad-container {
         width: 100%;
         max-width: 380px;
