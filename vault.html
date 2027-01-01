@@ -7476,6 +7476,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 </div>
             </section>
 
+            <!-- The milestone line under the day count is a pill. On a narrow
+                 phone its label needs two lines, and a pill that tall cuts the
+                 second line with its own curve, so the label sits in a rounded
+                 box that grows with it. -->
+            <style>
+                #days-next-milestone {
+                    border-radius: 12px;
+                    line-height: 1.35;
+                    padding: 3px 9px;
+                    max-width: 100%;
+                    text-align: center;
+                }
+            </style>
+
             <!-- 5. COUNTER & DAILY MESSAGE: Side-by-side Live Logic -->
             <section class="s-box w-full" data-k="stt" id="sec-stt">
                 <div class="grid grid-cols-2 gap-4 w-full">
