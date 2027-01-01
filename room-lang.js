@@ -169,6 +169,10 @@
         "Question of the day": "سؤال النهاردة",
         "One question a day. Each of you answers alone.": "سؤال كل يوم. كل واحد يجاوب لوحده.",
         "Open to both": "مفتوح للاتنين",
+        "One side left": "فاضل طرف واحد",
+        "Both answers are in.": "الاتنين جاوبوا.",
+        "Both answers shared": "الاتنين شاركوا إجابتهم",
+        "Saved. Waiting for the other side.": "اتحفظ. مستنيين الطرف التاني.",
         "Renews daily": "بيتجدد كل يوم",
         "Save answer": "احفظ الإجابة",
         "Your answer": "إجابتك",
@@ -244,6 +248,8 @@
         "Waiting on them": "مستني الطرف التاني",
         "You are first today": "إنت أول واحد",
         "Nothing kept yet · add the first in Together": "لسه فاضية · ضيف أول حاجة",
+        "A guide in the chat, not a page of words: it asks what happened, it listens, and it can say plainly who was in the wrong.":
+            "دليل في الشات، مش صفحة كلام: بيسأل إيه اللي حصل، وبيسمع، وينفع يقول بصراحة مين اللي غلط.",
         "Not named yet · set it in the plant settings": "لسه من غير اسم · سمّيها من الإعدادات",
         "Name me.": "سمّيني",
         "Keep this name": "خلّي الاسم ده",
@@ -633,8 +639,15 @@
         if (!out.length && document.body) out.push(document.body);
         return out;
     }
+    /* A container that holds the couple's words is skipped whole, because a
+       table entry as short as "Keep" must never reach their text. The site's
+       own lines that live inside such a container - the empty state of the
+       moments feed, for one - carry data-zk-site, and those are walked. */
+    var SITE_LINE = '[data-zk-site]';
     function skipped(el) {
-        try { if (el.closest && el.closest(SKIP_SUBTREE)) return true; } catch (e) { /* older browser */ }
+        try {
+            if (el.closest && el.closest(SKIP_SUBTREE) && !(el.closest && el.closest(SITE_LINE))) return true;
+        } catch (e) { /* older browser */ }
         return !!(el.matches && el.matches(KEEP));
     }
 
