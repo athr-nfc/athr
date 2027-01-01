@@ -22670,21 +22670,37 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
          plant or the Together tab, and each one boots itself when it arrives. -->
     <script>
     (function () {
-        var started = {};
-        window.__zkLazy = function (url) {
+        var started = {}, tries = {}, waiters = {};
+        function flush(url) {
+            (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } });
+            waiters[url] = [];
+        }
+        /* A phone drops one of these fetches now and then, and the block that
+           needed it stayed empty until the next tap - the plant, the Together
+           tab and the know-me card each fetched once and gave up. Ask again
+           twice, at 2s and 6s, before giving up for good; when the fetch is
+           fine this path is never entered. */
+        function load(url, attempt) {
             if (started[url]) return;
             started[url] = true;
             var s = document.createElement('script');
-            s.src = url; s.async = true;
-            s.onload = function () { (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
-            s.onerror = function () { started[url] = false; (waiters[url] || []).forEach(function (f) { try { f(); } catch (e) { } }); waiters[url] = []; };
+            s.src = attempt ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'zkr=' + attempt : url;
+            s.async = true;
+            s.onload = function () { tries[url] = 0; flush(url); };
+            s.onerror = function () {
+                started[url] = false;
+                var t = (tries[url] || 0) + 1;
+                if (t > 2) { flush(url); return; }
+                tries[url] = t;
+                setTimeout(function () { if (!started[url]) load(url, t); }, t === 1 ? 2000 : 6000);
+            };
             document.head.appendChild(s);
-        };
+        }
+        window.__zkLazy = function (url) { load(url, 0); };
         var PLANT = ['plant-bank.js?v=2', 'plant-today.js?v=4', 'know-me.js?v=2'];
         function warm() { PLANT.forEach(window.__zkLazy); window.__zkLazy('together.js?v=12'); }
         /* A tap must never be a no-op. If the script it needs is still on its
            way, the tap waits for it and then does what it was asked to do. */
-        var waiters = {};
         window.__zkWhenReady = function (urls, fn) {
             var left = urls.length, failed = false;
             urls.forEach(function (u) {
