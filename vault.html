@@ -22884,6 +22884,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         }
         var btn = document.getElementById("zk-dq-save");
         if (btn) btn.style.display = mine ? "none" : "";
+        /* "not this" goes with Save: once this side has answered, skipping the
+           question only moved the question on and left the answer sitting under
+           a question it was never written for - and the other side was still
+           told one answer was missing. It is a choice about a question you have
+           not answered yet, so it leaves when the answer does. */
+        var notBtn = document.getElementById("zk-dq-not");
+        if (notBtn) notBtn.style.display = mine ? "none" : "";
         var state = document.getElementById("zk-dq-state");
         if (state) {
             /* A guest session cannot write, and the room used to print "Saved."
