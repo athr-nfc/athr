@@ -173,7 +173,7 @@ window.zkAr = function () { try { return String(document.documentElement.getAttr
     href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&family=Cairo:wght@600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Changa:wght@700;800&family=Tajawal:wght@700;900&family=Montserrat:wght@600;700;800;900&family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Indie+Flower&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Color+Emoji&family=Aref+Ruqaa:wght@400;700&family=Alexandria:wght@400;700;900&family=Almarai:wght@400;700;800&family=El+Messiri:wght@400;600;700&family=Lemonada:wght@400;600;700&family=Marhey:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;700;900&family=Reem+Kufi:wght@400;700&display=swap"
     rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
-<link rel="stylesheet" href="theme-lab.css?v=1">
+<link rel="stylesheet" href="theme-lab.css?v=3">
 <link rel="stylesheet" href="admin-picks.css?v=1">
 
 <link rel="stylesheet" href="plant-streak.css?v=1">
@@ -6258,7 +6258,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     body.zk-glass #app-v .s-box,
     body.zk-has-wall #smart-player-container,
     body.zk-glass #smart-player-container {
-        background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
+        background: rgba(var(--glass-rgb, 255, 250, 246), var(--glass-alpha, 0.42)) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
         /* the frame is a light edge, not a card lifted off the page: the drop
@@ -6275,7 +6275,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     body.zk-glass #app-v .g-card,
     body.zk-has-wall #app-v .g-pink,
     body.zk-glass #app-v .g-pink {
-        background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
+        background: rgba(var(--glass-rgb, 255, 250, 246), var(--glass-alpha, 0.42)) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
         box-shadow: none !important;
@@ -6286,7 +6286,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
        edge and a little air around it, so the lines never sit on one another. */
     body.zk-has-wall #app-v #sec-qts .g-card,
     body.zk-glass #app-v #sec-qts .g-card {
-        background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
+        background: rgba(var(--glass-rgb, 255, 250, 246), var(--glass-alpha, 0.42)) !important;
         -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
         backdrop-filter: blur(26px) saturate(180%) !important;
         box-shadow:
@@ -6306,7 +6306,7 @@ input,textarea,select,[contenteditable="true"],.selectable,.sel,.ctbox{-webkit-u
     body.zk-glass #app-v .bg-white\/75,
     body.zk-has-wall #app-v .bg-gray-50,
     body.zk-glass #app-v .bg-gray-50 {
-        background: rgba(255, 250, 246, var(--glass-alpha, 0.42)) !important;
+        background: rgba(var(--glass-rgb, 255, 250, 246), var(--glass-alpha, 0.42)) !important;
     }
     /* The words were grey on grey: a grey message over a thin white pane over a
        dark wallpaper. The pane keeps its transparency and its blur - what
@@ -8274,7 +8274,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Reem Kufi'" style="font-family:'Reem Kufi'">Reem Kufi</option>
                     <option value="'Why You Mad'" style="font-family:'Why You Mad'">Why You Mad Custom Font 🔒</option>
                 </select>
-                <p class="adm-note zk-face-note">These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.</p>
 
                 <!-- The line under the names ("Our Story") had no picker of its
                      own, so its face could not be changed at all. Same list, its
@@ -8303,7 +8302,6 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <option value="'Noto Kufi Arabic'" style="font-family:'Noto Kufi Arabic'">Noto Kufi Arabic</option>
                     <option value="'Reem Kufi'" style="font-family:'Reem Kufi'">Reem Kufi</option>
                 </select>
-                <p class="adm-note zk-face-note">These shape Arabic: Cairo · Changa · Tajawal · Alexandria · Almarai · Amiri · Aref Ruqaa · El Messiri · Lemonada · Marhey · Noto Kufi Arabic · Reem Kufi. The rest are Latin only, so Arabic text keeps its Arabic face.</p>
 
                 <label for="motion-style-select" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Photo Motion & Performance</label>
                 <select id="motion-style-select"
@@ -10866,7 +10864,15 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     const uiMsg = document.querySelector('header p');
                     if (uiMsg) {
                         uiMsg.innerHTML = vaultState.w || "Our Story";
-                        uiMsg.style.fontFamily = "'Dancing Script', cursive";
+                        /* The face the couple picked for the message, not a
+                           fixed one. This pass runs on every redraw, so a fixed
+                           face here put the pick back to the default the moment
+                           anything repainted - a cloud snapshot, a language
+                           pass, the clock. The default stays Poppins, which is
+                           what the room has always shown. */
+                        const msgPick = window.zkFontChoice ? window.zkFontChoice('bigFont', vaultState.bigFont) : vaultState.bigFont;
+                        const msgPicked = msgPick && (vaultState.bigFontCustom || msgPick !== "'Nunito'");
+                        uiMsg.style.fontFamily = msgPicked ? msgPick : "'Poppins', sans-serif";
                     }
 
                     const uiCat = document.getElementById('ui-cat');
@@ -14101,8 +14107,11 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                 });
                 if (window.zkPaintNameFont) window.zkPaintNameFont();
                 if (storyEl) {
-                    // Always preserve the original cursive Dancing Script style for the header subtitle ("story!")
-                    storyEl.style.fontFamily = "'Dancing Script', cursive";
+                    /* Dancing Script is the room's own default, not the only
+                       face the line can wear: the picker writes storyFont, and
+                       a fixed face here undid it on every redraw. */
+                    var storyPick = window.zkFontChoice ? window.zkFontChoice('storyFont', vaultState.storyFont) : vaultState.storyFont;
+                    storyEl.style.fontFamily = storyPick || "'Dancing Script', cursive";
                 }
                 if (msgEl) {
                     const msgFace = window.zkFontChoice ? window.zkFontChoice('bigFont', vaultState.bigFont) : vaultState.bigFont;

@@ -56,6 +56,19 @@
    Warm off-white ground, near-black type, one serif for feeling. The card is
    not a box: it dissolves into the page and is separated by hairlines.
    ========================================================================== */
+/* A room with a wallpaper wears its panels as glass, and the glass was one
+   cream for every theme - so on a wallpaper the picker changed the ink and
+   almost nothing else, and changing the theme looked like nothing happened.
+   The glass takes the theme's own tint now; a room on its own page, with no
+   theme, keeps the cream it has always had. */
+html[data-zk-theme="paper"] {
+    --glass-rgb: 247, 243, 236;
+}
+
+html[data-zk-theme="clay"] {
+    --glass-rgb: 233, 223, 208;
+}
+
 html[data-zk-theme="paper"],
 html[data-zk-theme="paper"] body {
     background-color: #F7F3EC !important;
