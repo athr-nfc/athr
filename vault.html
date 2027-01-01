@@ -11436,6 +11436,20 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             }
 
             function buildUI(immediate) {
+                /* Nothing changed, nothing to redraw. The room rebuilds itself
+                   on every cloud snapshot and on every timer that asks for a
+                   paint, and every rebuild wrote the two names, the story line
+                   and the player again even when the data was the same as the
+                   last paint - which on a phone is the page flickering, the
+                   name going blank between the wipe and the rebuild, and a
+                   half-typed line cut back to the saved one. The signature is
+                   the whole of the room's data: if it is the same as the last
+                   paint, this paint has nothing to do. */
+                try {
+                    const _buildSig = JSON.stringify(window.vaultState || {});
+                    if (_buildSig === window.__zkBuildSig) return;
+                    window.__zkBuildSig = _buildSig;
+                } catch (e) { }
                 if (immediate) {
                     if (_buildUITimer) { clearTimeout(_buildUITimer); _buildUITimer = null; }
                     _buildUICore();
