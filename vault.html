@@ -21975,7 +21975,14 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             const curSub = (curSubRaw.trim() === 'Add the day it started ♡') ? '' : curSubRaw;
             const { mode, freeText, imageUrl } = getFirstDateData();
 
-            if (titleInp) titleInp.value = curTitle;
+            /* The stored title is often the room's own default, which is an
+               English sentence; showing it in an Arabic room put English inside
+               the sheet the room had just translated. Only the exact default is
+               swapped, and the save below puts it back, so nothing the couple
+               typed is ever touched and the stored value does not change. */
+            var fdArabic = false;
+            try { fdArabic = (document.documentElement.getAttribute('data-zk-lang') || '') === 'ar'; } catch (e) { fdArabic = false; }
+            if (titleInp) titleInp.value = (fdArabic && curTitle === 'Our First Date') ? 'أول يوم لينا' : curTitle;
             if (subInp) subInp.value = curSub;
             if (dateInp) {
                 dateInp.value = (window.vaultState && /^\d{4}-\d{2}-\d{2}$/.test(window.vaultState.sd || ''))
@@ -21999,7 +22006,12 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
             if (firstDateUploadPromise) {
                 try { await firstDateUploadPromise; } catch (e) {}
             }
-            const title = (document.getElementById('first-date-title-input')?.value || '').trim() || 'Our First Date';
+            /* what the sheet showed as the Arabic default is the English
+               default again by the time it is stored, so a couple who changes
+               nothing leaves the room exactly as they found it */
+            let typedTitle = (document.getElementById('first-date-title-input')?.value || '').trim();
+            if (typedTitle === 'أول يوم لينا') typedTitle = 'Our First Date';
+            const title = typedTitle || 'Our First Date';
             const sub = (document.getElementById('first-date-sub-input')?.value || '').trim();
             const calDate = document.getElementById('first-date-calendar-input')?.value || '';
             const freeText = (document.getElementById('first-date-free-text')?.value || '').trim();
@@ -22821,7 +22833,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
 <script src="feel-state.js?v=2" defer></script>
 <script src="state-sheet.js?v=2" defer></script>
 <script src="memory-page.js?v=2" defer></script>
-<script src="room-lang.js?v=6"></script>
+<script src="room-lang.js?v=7"></script>
     <script src="plant-name.js?v=1" defer></script>
     <script src="cover-names.js?v=6" defer></script>
     <script src="guest-voice.js?v=3" defer></script>

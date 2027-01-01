@@ -81,6 +81,22 @@
         "📝 Free text": "كلام حر",
         "🖼️ Picture": "صورة",
         "Save Memory 💕": "احفظ الذكرى",
+        /* The plan card's four chips are written into the room's own markup, so
+           they were never in this table and an Arabic room offered "Date Out",
+           "Movie", "Travel", "Surprise" in English. The word the room stores
+           stays the English one - only what the chip says changes - and the
+           Arabic carries no emoji: the icon on the English chip is drawn by the
+           room's own pass, and a character written back here has no face in this
+           font stack. Both forms are here because the emoji may already have
+           become an image by the time this table is asked. */
+        "🚗 Date Out": "خروجة",
+        "🎬 Movie": "فيلم",
+        "✈️ Travel": "سفر",
+        "🎁 Surprise": "مفاجأة",
+        "Date Out": "خروجة",
+        "Movie": "فيلم",
+        "Travel": "سفر",
+        "Surprise": "مفاجأة",
         "Daily Msg": "رسالة اليوم",
         /* the empty daily message writes its own placeholder, so it needs a line
            here or an Arabic room asks the couple to write in English */
