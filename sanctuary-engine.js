@@ -749,6 +749,22 @@
             })[0] || null;
         }
 
+        /* The language a room is born in. The site's own rule: nothing stored,
+           or "ar", means Arabic. An invitation carries the language each person
+           chose on their own phone, and that wins when it is there. */
+        static bornInArabic(claimLangs) {
+            try {
+                const list = claimLangs || [];
+                for (let i = 0; i < list.length; i++) {
+                    const v = String(list[i] || '').toLowerCase();
+                    if (v === 'ar' || v === 'en') return v === 'ar';
+                }
+                const stored = localStorage.getItem('zk_lang');
+                if (stored) return String(stored).toLowerCase() !== 'en';
+            } catch (e) { }
+            return true;
+        }
+
         /* The keys that must never sit where a card link can read them -
            the sign-in addresses, the owner, the invite, the card tokens and the
            side addresses - live in vault_keys/<vault>. The room reads them from
@@ -2244,7 +2260,7 @@
                 created: Date.now(),
                 data: {
                     n: vaultName,
-                    w: 'Our story starts here.',
+                    w: Engine.bornInArabic([a && a.lang, b && b.lang]) ? '\u062d\u0643\u0627\u064a\u062a\u0646\u0627 \u062a\u0628\u062f\u0623 \u0645\u0646 \u0647\u0646\u0627.' : 'Our story starts here.',
                     bg: '#FCE4EC',
                     coins: 0
                 },
@@ -2290,7 +2306,7 @@
                     created: Date.now(),
                     data: {
                         n: username,
-                        w: "Welcome to your new Sanctuary.",
+                        w: Engine.bornInArabic() ? '\u0647\u0646\u0627 \u0628\u062f\u0623\u062a \u062d\u0643\u0627\u064a\u062a\u0646\u0627.' : "Welcome to your new Sanctuary.",
                         bg: "#FCE4EC",
                         coins: 100
                     },
@@ -2374,7 +2390,7 @@
                     groupId: lowerFolder,
                     data: {
                         n: (userA && userB) ? `${userA} & ${userB}` : folderName,
-                        w: "Welcome to your new Sanctuary.",
+                        w: Engine.bornInArabic() ? '\u0647\u0646\u0627 \u0628\u062f\u0623\u062a \u062d\u0643\u0627\u064a\u062a\u0646\u0627.' : "Welcome to your new Sanctuary.",
                         bg: "#FCE4EC",
                         coins: 100
                     },
