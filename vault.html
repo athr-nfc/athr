@@ -9239,21 +9239,27 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     return true;
                 };
                 if (coreUp() && sameBuild()) { window.zkBootPaint(); return; }
-                if (window.__zkCoreFailed) {
+                /* While the retry is in flight the customer sees the loading
+                   line and nothing else: a button sitting next to "preparing"
+                   reads as a site that gave up before it tried. The card comes
+                   only after the retry has really failed, and never sooner than
+                   a moment after it started, so the attempt is something the
+                   person can see happening. */
+                var retryThenCard = function () {
+                    var started = Date.now();
                     window.zkBootRetryCore(function (ok) {
                         if (ok && coreUp()) { window.zkBootPaint(); return; }
-                        window.zkBootFail();
+                        var waited = Date.now() - started;
+                        var left = Math.max(0, 1600 - waited);
+                        window.setTimeout(function () { window.zkBootFail(); }, left);
                     });
-                    return;
-                }
+                };
+                if (window.__zkCoreFailed) { retryThenCard(); return; }
                 /* the tag is still in flight: the browser is blocking on it, so
                    the loading line is what the customer sees until it answers */
                 window.setTimeout(function () {
                     if (coreUp()) { window.zkBootPaint(); return; }
-                    window.zkBootRetryCore(function (ok) {
-                        if (ok && coreUp()) { window.zkBootPaint(); return; }
-                        window.zkBootFail();
-                    });
+                    retryThenCard();
                 }, 12000);
             })();
         </script>
