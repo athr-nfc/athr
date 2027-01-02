@@ -6467,7 +6467,8 @@ html:not([data-zk-theme="night"]) #shop-overlay h2[class*="3A2D28"] {
     window.zkBootFail = function () {
         var box = document.querySelector('#zk-boot .zk-boot-card');
         if (!box) return;
-        box.innerHTML = '<div class="zk-boot-line">بنجهّز صفحتك...</div>';
+        /* the failed state says it is not preparing any more, in his words */
+        box.innerHTML = '<div class="zk-boot-line">معلش، محتاجة تحميل تاني.</div>';
         var b = document.createElement('button');
         b.type = 'button';
         b.textContent = 'جرّب تاني';
