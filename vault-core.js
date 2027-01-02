@@ -1,3 +1,5 @@
+/* the build this file is: the page compares it with its own before painting */
+window.ZK_CORE_BUILD = 'v116';
 /* Extracted from vault.html, in place and in order: the room's global core.
    Same position in the page, same synchronous execution - only the bytes moved
    out of the page so a phone can cache them instead of re-reading 576KB of
@@ -1926,7 +1928,16 @@
                            so comparing the page to the saved English text said
                            "different" every time and the line was rewritten
                            again on every pass */
-                        const _storyHtml = vaultState.w || "Our Story";
+                        /* The creation default is not the couple's words: the
+                           owner's own view already treats it as "no story yet",
+                           and this line used to print it raw for a visitor, so a
+                           room that had written nothing showed the default
+                           sentence instead. Both defaults count, the English one
+                           and the Arabic one, and so does the older wording that
+                           rooms born before it carry. */
+                        const _wRaw = String(vaultState.w || '').trim();
+                        const _wIsDefault = /^(our story starts here\.?|welcome to your new sanctuary\.?|هنا بدأت حكايتنا\.?|حكايتنا تبدأ من هنا\.?)$/i.test(_wRaw);
+                        const _storyHtml = _wIsDefault ? '' : (vaultState.w || "Our Story");
                         if (window.__zkStorySrc !== _storyHtml) {
                             window.__zkStorySrc = _storyHtml;
                             uiMsg.innerHTML = _storyHtml;

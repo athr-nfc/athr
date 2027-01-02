@@ -15,7 +15,7 @@
    The master console is never served from the copy: if the network is gone,
    it fails rather than running old admin code.
    ========================================================================== */
-var VERSION = 'zk-offline-v115';
+var VERSION = 'zk-offline-v116';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 var MEDIA_CACHE = 'zk-media-v1';
@@ -36,6 +36,7 @@ var SHELL = [
     'offline.js',
     'vault-safety.js',
     'sanctuary-engine.js',
+    'vault-core.js?v=5',
     'firebase-config.js',
     'vendor/firebasejs/8.10.1/firebase-app.js',
     'vendor/firebasejs/8.10.1/firebase-database.js',

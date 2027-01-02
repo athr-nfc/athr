@@ -6432,6 +6432,58 @@ html:not([data-zk-theme="night"]) #shop-overlay h2[class*="3A2D28"] {
 </head>
 
 <body id="b-wrap" style="display: block !important;">
+<!-- The room does not paint until the file that wires it is really here.
+     A phone whose download of that file failed used to see the room with the
+     couple's names replaced by the placeholder and the theme gone: it looked
+     like a different room. Now it keeps the loading line, tries the file once
+     more on a fresh address, and if it still does not arrive offers one button.
+     The two lines on the card are the site's own words, reused, not new ones. -->
+<style id="zk-boot-style">
+    body.zk-waiting #b-wrap > *:not(#zk-boot) { visibility: hidden !important; }
+    #zk-boot { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: #FCE4EC; }
+    body:not(.zk-waiting) #zk-boot { display: none !important; }
+    #zk-boot .zk-boot-card { max-width: 300px; padding: 0 24px; text-align: center; color: #2A211C; font-family: 'Noto Sans Arabic', system-ui, sans-serif; }
+    #zk-boot .zk-boot-spin { width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(196,81,115,.22); border-top-color: #C45173; animation: zkBootSpin .9s linear infinite; }
+    @keyframes zkBootSpin { to { transform: rotate(360deg); } }
+    #zk-boot .zk-boot-line { font-size: 13px; opacity: .7; }
+    #zk-boot button { margin-top: 16px; padding: 12px 22px; border-radius: 14px; border: 0; background: #C45173; color: #fff; font-weight: 700; font-size: 14px; font-family: inherit; }
+</style>
+<div id="zk-boot" role="status" aria-live="polite">
+    <div class="zk-boot-card">
+        <div class="zk-boot-spin"></div>
+        <div class="zk-boot-line">بنجهّز صفحتك...</div>
+    </div>
+</div>
+<script>
+(function () {
+    var BUILD = 'v116';
+    var CORE = 'vault-core.js?v=5';
+    window.ZK_PAGE_BUILD = BUILD;
+    window.ZK_CORE_SRC = CORE;
+    try { document.body.classList.add('zk-waiting'); } catch (e) { }
+    window.zkBootPaint = function () {
+        try { document.body.classList.remove('zk-waiting'); } catch (e) { }
+    };
+    window.zkBootFail = function () {
+        var box = document.querySelector('#zk-boot .zk-boot-card');
+        if (!box) return;
+        box.innerHTML = '<div class="zk-boot-line">بنجهّز صفحتك...</div>';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'جرّب تاني';
+        b.onclick = function () { location.reload(); };
+        box.appendChild(b);
+    };
+    window.zkBootRetryCore = function (done) {
+        var s = document.createElement('script');
+        var base = window.__zkProbeRetry || window.ZK_CORE_SRC || CORE;
+        s.src = base + (base.indexOf('?') === -1 ? '?' : '&') + 'r=' + Date.now();
+        s.onload = function () { done(true); };
+        s.onerror = function () { done(false); };
+        document.head.appendChild(s);
+    };
+})();
+</script>
     <div id="vault-load-gate" role="status" aria-label="Loading"><div class="vlg-ring"></div></div>
     <script>
     /* The gate is the first thing painted, so the code that lifts it lives here,
@@ -9162,7 +9214,49 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
         </div>
     </div>
 
-        <script src="vault-core.js?v=4"></script>
+        <script src="vault-core.js?v=5" onload="window.__zkCoreLoaded=1" onerror="window.__zkCoreFailed=1"></script>
+        <script>
+            /* The file above wires the room. If it is not there, or it is a
+               different build from this page, the room must not paint half
+               wired: paint only when the two agree. */
+            (function () {
+                var BUILD = window.ZK_PAGE_BUILD;
+                var coreUp = function () {
+                    return !!(window.ZK_CORE_BUILD || typeof window.parseStoryText === 'function');
+                };
+                var sameBuild = function () {
+                    if (!coreUp()) return false;
+                    if (window.ZK_CORE_BUILD && BUILD && window.ZK_CORE_BUILD !== BUILD) {
+                        var key = 'zk_stamp_' + BUILD;
+                        try {
+                            if (!sessionStorage.getItem(key)) {
+                                sessionStorage.setItem(key, '1');
+                                location.reload();
+                                return false;
+                            }
+                        } catch (e) { }
+                    }
+                    return true;
+                };
+                if (coreUp() && sameBuild()) { window.zkBootPaint(); return; }
+                if (window.__zkCoreFailed) {
+                    window.zkBootRetryCore(function (ok) {
+                        if (ok && coreUp()) { window.zkBootPaint(); return; }
+                        window.zkBootFail();
+                    });
+                    return;
+                }
+                /* the tag is still in flight: the browser is blocking on it, so
+                   the loading line is what the customer sees until it answers */
+                window.setTimeout(function () {
+                    if (coreUp()) { window.zkBootPaint(); return; }
+                    window.zkBootRetryCore(function (ok) {
+                        if (ok && coreUp()) { window.zkBootPaint(); return; }
+                        window.zkBootFail();
+                    });
+                }, 12000);
+            })();
+        </script>
         <script>
             // Navigation Active State Handler (no-op when bottom nav is removed)
             function updateNavActive(navType) {
