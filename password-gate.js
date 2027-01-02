@@ -211,9 +211,19 @@
            the side is read from the address that is really signed in */
         var run = function (user) {
             var me = String((user && user.email) || '').toLowerCase();
-            firebase.database().ref('users/' + vault + '/settings').once('value').then(function (snap) {
+            /* the secret keys may have moved out of settings into vault_keys;
+               read them from there when they are there and from settings when
+               they are not, so this page behaves the same on both kinds of room */
+            var keysP = firebase.database().ref('vault_keys/' + vault).once('value').then(function (k) { return (k && k.val()) || null; }, function () { return null; });
+            Promise.all([firebase.database().ref('users/' + vault + '/settings').once('value'), keysP]).then(function (both) {
                 if (state || overlay) return;
+                var snap = both[0], keys = both[1];
                 var st = (snap && snap.val()) || {};
+                if (keys && typeof keys === 'object') {
+                    ['authEmails', 'ownerUid', 'invite', 'cardEmails', 'sideEmails'].forEach(function (k) {
+                        if (keys[k] !== undefined && keys[k] !== null) st[k] = keys[k];
+                    });
+                }
                 var mails = st.authEmails || {};
                 var sides = st.sideEmails || {};
                 var isA = !!me && (String(mails.a || '').toLowerCase() === me || String(sides.A || '').toLowerCase() === me);

@@ -749,13 +749,38 @@
             })[0] || null;
         }
 
+        /* The keys that must never sit where a card link can read them -
+           the sign-in addresses, the owner, the invite, the card tokens and the
+           side addresses - live in vault_keys/<vault>. The room reads them from
+           there when they are there, and from users/<vault>/settings when they
+           are not, so a room that has not migrated keeps working exactly as it
+           does today. Nothing is written by this; it is a read-through. */
+        static async secretValue(vault, key) {
+            const v = String(vault || '').trim();
+            const k = String(key || '').trim();
+            if (!v || !k) return { value: null, from: null };
+            try {
+                const s = await firebase.database().ref(`vault_keys/${v}/${k}`).once('value');
+                if (s.exists()) return { value: s.val(), from: 'keys' };
+            } catch (e) { /* not migrated yet, or not allowed: fall through */ }
+            try {
+                const s2 = await firebase.database().ref(`users/${v}/settings/${k}`).once('value');
+                if (s2.exists()) return { value: s2.val(), from: 'settings' };
+            } catch (e2) { }
+            return { value: null, from: null };
+        }
+
+        static async secretEmails(vault) {
+            const hit = await Engine.secretValue(vault, 'authEmails');
+            return hit.value || {};
+        }
+
         static async _rememberSignInAddress(folder, email) {
             const name = String(folder || '').trim();
             const addr = String(email || '').trim();
             if (!name || !addr) return;
             try {
-                const snap = await firebase.database().ref(`users/${name}/settings/authEmails`).once('value');
-                const list = snap.val() || {};
+                const list = await Engine.secretEmails(name);
                 const free = Engine._ownerSlotFor(list, addr);
                 if (!free) return;
                 /* written at the folder, because the rules read the owner list from there */
@@ -1471,9 +1496,10 @@
             try {
                 if (!folder || !email || !window.firebase || !firebase.database) return Promise.resolve(false);
                 const key = (String(side).toUpperCase() === 'B') ? 'B' : 'A';
-                const ref = firebase.database().ref('users/' + folder + '/settings/sideEmails/' + key);
-                return ref.once('value').then(function (snap) {
-                    const cur = snap.val();
+                return Engine.secretValue(folder, 'sideEmails').then(function (hit) {
+                    const node = (hit && hit.from === 'keys') ? 'vault_keys/' + folder : 'users/' + folder + '/settings';
+                    const ref = firebase.database().ref(node + '/sideEmails/' + key);
+                    const cur = (hit && hit.value) ? hit.value[key] : null;
                     if (cur && String(cur).toLowerCase() === String(email).toLowerCase()) return true;
                     if (cur) return false;
                     return ref.set(email).then(function () { return true; });
@@ -1546,9 +1572,9 @@
                    is checked too, since MASTER_EMAIL is read from the database
                    and may not have arrived yet when this runs. */
                 if (u.email && (u.email === Engine.MASTER_EMAIL || u.email === Engine.MASTER_EMAIL_FALLBACK)) {
-                    return firebase.database().ref('users/' + folder + '/settings/authEmails').once('value')
-                        .then(function (snap) {
-                            const em = snap.val() || {};
+                    return Engine.secretEmails(folder)
+                        .then(function (em0) {
+                            const em = em0 || {};
                             const me = String(u.email).toLowerCase();
                             const listed = Object.keys(em).some(function (k) {
                                 return String(em[k] || '').toLowerCase() === me;
@@ -1678,8 +1704,7 @@
                         allowed = true;
                     } else {
                         try {
-                            const snap = await firebase.database().ref(`users/${vaultId}/settings/authEmails`).once('value');
-                            const emails = snap.val() || {};
+                            const emails = await Engine.secretEmails(vaultId);
                             allowed = Object.keys(emails).some(function (k) { return emails[k] === user.email; });
                         } catch (readErr) { allowed = false; }
                     }
