@@ -134,8 +134,17 @@
         // the invited account's own session, after they have signed in and typed the
         // code: that is what makes it an acceptance rather than a silent grant.
         try {
-            var inviteSnap = await db().ref('users/' + clean + '/settings/invite').once('value');
-            var invite = inviteSnap.val() || {};
+            /* the invite may have moved out of settings into vault_keys; read it
+               from whichever node holds it, the same rule the room itself uses */
+            var invite = {};
+            try {
+                if (window.SanctuaryEngine && SanctuaryEngine.secretValue) {
+                    var hit = await SanctuaryEngine.secretValue(clean, 'invite');
+                    invite = hit.value || {};
+                } else {
+                    invite = (await db().ref('users/' + clean + '/settings/invite').once('value')).val() || {};
+                }
+            } catch (readInvite) { invite = {}; }
             var myEmail = String(user.email || '').toLowerCase();
             if (invite.email && String(invite.email).toLowerCase() === myEmail) {
                 var mineSnap = await db().ref('users/' + clean + '/settings/authEmails/googleB').once('value');
@@ -313,11 +322,16 @@
                 // The invite names the email and waits. It does not hand out access:
                 // the invited account has to sign in and enter the vault code, and the
                 // rules only let that account write its own slot afterwards.
-                await db().ref('users/' + state.account.vaultId + '/settings/invite').set({
+                var inviteNote = {
                     email: clean,
                     at: Date.now(),
                     by: String(state.account.email || '').toLowerCase()
-                });
+                };
+                if (window.SanctuaryEngine && SanctuaryEngine.secretWrite) {
+                    await SanctuaryEngine.secretWrite(state.account.vaultId, 'invite', inviteNote);
+                } else {
+                    await db().ref('users/' + state.account.vaultId + '/settings/invite').set(inviteNote);
+                }
             } catch (e) {
                 throw new Error('Could not save that invite. / مش قادر أحفظ الدعوة.');
             }

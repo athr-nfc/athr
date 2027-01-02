@@ -786,6 +786,52 @@
             return { value: null, from: null };
         }
 
+        /* Writing one of those keys. The new node first; if the rules do not
+           open it yet, the old place, so nothing depends on the new node
+           existing. Returns where it landed, or null when neither worked. */
+        static async secretWrite(vault, key, value) {
+            const v = String(vault || '').trim();
+            const k = String(key || '').trim();
+            if (!v || !k) return null;
+            try {
+                await firebase.database().ref(`vault_keys/${v}/${k}`).set(value);
+                return 'keys';
+            } catch (e) { /* the node is not open yet: the old place still works */ }
+            try {
+                await firebase.database().ref(`users/${v}/settings/${k}`).set(value);
+                return 'settings';
+            } catch (e2) { return null; }
+        }
+
+        /* Carry a room's secret keys out of settings and into vault_keys/<vault>.
+           Runs on an owner's sign-in, once: it does nothing when the room has
+           no such keys, nothing when the new node already holds something, and
+           nothing at all when the rules do not open the new node yet - in that
+           last case the room keeps working from the old place, untouched. Only
+           after the new node has the keys are they cleared from settings. */
+        static async migrateSecretKeys(vault) {
+            const v = String(vault || '').trim();
+            if (!v) return 'skipped';
+            const KEYS = ['authEmails', 'ownerUid', 'invite', 'cardEmails', 'sideEmails'];
+            const have = {};
+            try {
+                const snap = await firebase.database().ref(`users/${v}/settings`).once('value');
+                const st = snap.val() || {};
+                KEYS.forEach(function (k) { if (st[k] !== undefined && st[k] !== null) have[k] = st[k]; });
+            } catch (e) { return 'unreadable'; }
+            if (!Object.keys(have).length) return 'nothing-to-move';
+            let existing = null;
+            try { existing = (await firebase.database().ref(`vault_keys/${v}`).once('value')).val(); } catch (e) { existing = null; }
+            if (existing && Object.keys(existing).length) return 'already';
+            try {
+                await firebase.database().ref(`vault_keys/${v}`).set(have);
+            } catch (e) { return 'not-open'; }
+            const patch = {};
+            Object.keys(have).forEach(function (k) { patch[`settings/${k}`] = null; });
+            try { await firebase.database().ref(`users/${v}`).update(patch); } catch (e) { }
+            return 'moved';
+        }
+
         static async secretEmails(vault) {
             const hit = await Engine.secretValue(vault, 'authEmails');
             return hit.value || {};
@@ -1722,6 +1768,12 @@
                         try {
                             const emails = await Engine.secretEmails(vaultId);
                             allowed = Object.keys(emails).some(function (k) { return emails[k] === user.email; });
+                            /* the owner's own sign-in is when the room's secret keys
+                               move to their own node; in the background, once, and a
+                               no-op until the rules open that node */
+                            if (allowed && String(emails.a || '').toLowerCase() === String(user.email || '').toLowerCase()) {
+                                Engine.migrateSecretKeys(vaultId).catch(function () { });
+                            }
                         } catch (readErr) { allowed = false; }
                     }
                 }
